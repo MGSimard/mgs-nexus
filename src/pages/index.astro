@@ -1,4 +1,5 @@
 ---
+import HeroPlanet from "../components/HeroPlanet.astro";
 import Layout from "../layouts/Layout.astro";
 const LINKS = ["work", "stack", "intel", "logs", "schema"];
 ---
@@ -31,7 +32,7 @@ const LINKS = ["work", "stack", "intel", "logs", "schema"];
       <p>Date? Curr. Company?</p>
     </main>
     <div id="decor">
-      <img id="planet" src="/assets/planet.webp" alt="" aria-hidden="true" decoding="async" />
+      <HeroPlanet />
     </div>
   </div>
 </Layout>
@@ -82,20 +83,7 @@ const LINKS = ["work", "stack", "intel", "logs", "schema"];
       container-type: size;
       position: relative;
       overflow: clip;
-      background: var(--accent);
-    }
-    #planet {
-      position: absolute;
-      top: 50%;
-      left: 30%;
-      width: max(142cqh, 100cqw);
-      height: auto;
-      aspect-ratio: 1;
-      max-width: none;
-      object-fit: contain;
-      translate: 0 -50%;
-      pointer-events: none;
-      user-select: none;
+      background: var(--marathon-green);
     }
   }
 </style>

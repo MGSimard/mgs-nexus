@@ -1,18 +1,19 @@
 @layer reset, debug, ui-sdk, base, components;
 
-@layer debug {
+/* @layer debug {
   *,
   *::before,
   *::after {
     outline: 1px solid rgba(255, 0, 0, 1);
   }
-}
+} */
 
 :root {
   color-scheme: dark;
 
   --white: #ffffff;
-  --accent: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
+  --marathon-green: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
+  --accent: oklch(0.6447 0.241 27.38);
   --accent-foreground: oklch(0.1881 0.006 285.81); /* #131316 */
 
   --gray-98: oklch(0.9824 0.0013 286.38); /* #f9f9fa */
