@@ -73,6 +73,10 @@ fn hash2(p: vec2f) -> f32 {
   return f32(pcg3(vec3u(vec2u(p), u32(params.seed))).x) / 4294967295.0;
 }
 
+fn band(v: f32, steps: f32) -> f32 {
+  return floor(v * steps + 0.5) / steps;
+}
+
 fn orient(n: vec3f) -> vec3f {
   let cz = cos(params.tiltZ);
   let sz = sin(params.tiltZ);
@@ -136,12 +140,49 @@ fn craters(p: vec3f, density: f32) -> f32 {
   return h;
 }
 
+const SHARD: f32 = 4.0;
+
+fn feature(cell: vec3f) -> vec3f {
+  return cell + rand3(cell + vec3f(5.0, 9.0, 13.0)) * 0.8 + 0.1;
+}
+
+fn owner(point: vec3f) -> vec3f {
+  return plates(normalize(point - 41.0) * params.plateScale + 41.0).xyz;
+}
+
+fn shards(p: vec3f) -> vec4f {
+  let c = floor(p);
+  var f1 = 1e9;
+  var f2 = 1e9;
+  var a = c;
+  var b = c;
+  for (var z = -1; z <= 1; z++) {
+    for (var y = -1; y <= 1; y++) {
+      for (var x = -1; x <= 1; x++) {
+        let cell = c + vec3f(f32(x), f32(y), f32(z));
+        let dist = length(p - feature(cell));
+        if (dist < f1) {
+          f2 = f1;
+          b = a;
+          f1 = dist;
+          a = cell;
+        } else if (dist < f2) {
+          f2 = dist;
+          b = cell;
+        }
+      }
+    }
+  }
+  let ownA = owner(feature(a));
+  let ownB = owner(feature(b));
+  let edge = select(1.0, (f2 - f1) / SHARD, any(ownA != ownB));
+  return vec4f(ownA, edge);
+}
+
 fn plateAt(pos: vec3f) -> vec2f {
   let d = orient(normalize(pos));
-  let q = orient(pos);
-  let jag = vec3f(fbm(d * 5.0 + 11.0, 4u), fbm(d * 5.0 + 23.0, 4u), fbm(d * 5.0 + 37.0, 4u)) * 0.22
-    + vec3f(fbm(q * 14.0 + 3.0, 3u), fbm(q * 14.0 + 9.0, 3u), fbm(q * 14.0 + 17.0, 3u)) * 0.06;
-  let cell = plates((d + jag) * params.plateScale + 41.0);
+  let bend = vec3f(fbm(d * 6.0 + 11.0, 3u), fbm(d * 6.0 + 23.0, 3u), fbm(d * 6.0 + 37.0, 3u)) * 0.06;
+  let cell = shards((d + bend) * SHARD + 41.0);
   let rnd = rand3(cell.xyz + vec3f(55.0, 21.0, 89.0));
   let keep = rnd.x > params.removal;
   return vec2f(select(-1.0, cell.w - params.gap, keep), (rnd.y * 2.0 - 1.0) * params.lift);
@@ -162,8 +203,7 @@ fn top(pos: vec3f, offset: f32, screen: vec2f) -> vec3f {
   let n = normalize(pos);
   let m = shell(pos);
   let d = orient(n);
-  let mottle = fbm(d * 16.0 + 40.0, 4u);
-  let rim = smoothstep(0.0, 0.05, m);
+  let rim = step(0.01, m);
   let up = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.95);
   let t1 = normalize(cross(n, up));
   let t2 = cross(n, t1);
@@ -174,15 +214,16 @@ fn top(pos: vec3f, offset: f32, screen: vec2f) -> vec3f {
   let grain = normalize(n + vec3f(fbm(d * 22.0 + 11.0, 3u), fbm(d * 22.0 + 23.0, 3u), 0.0) * 0.12);
   let rock = normalize(grain - (t1 * (h1 - h0) + t2 * (h2 - h0)) / e * 0.035);
   let diffuse = max(dot(rock, l), 0.0);
-  var color = mix(RED_DARK, RED, 0.3 + 0.7 * diffuse) * (1.0 + 0.1 * mottle) * mix(0.6, 1.0, rim);
+  let lit = band(diffuse, 3.0);
+  var color = mix(RED_DARK, RED, 0.3 + 0.7 * lit) * mix(0.55, 1.0, rim);
   color *= 1.0 + offset * 4.0;
-  let blotch = smoothstep(0.06, 0.1, fbm(d * 2.2 + 70.0, 3u));
+  let blotch = step(0.08, fbm(d * 2.2 + 70.0, 3u));
   color = mix(color, color * vec3f(1.2, 1.9, 1.8), blotch * 0.55);
   let projected = orient(normalize(vec3f(screen, sqrt(max(1.0 - dot(screen, screen), 0.0)))));
   let lat = asin(clamp(projected.y, -1.0, 1.0)) / 3.14159265 * params.stripes;
   let band = abs(fract(lat) - 0.5);
   let line = 1.0 - smoothstep(params.stripeWidth - 0.02, params.stripeWidth + 0.02, 0.5 - band);
-  return mix(color, STRIPE * (0.75 + 0.35 * diffuse), line * 0.9);
+  return mix(color, STRIPE * (0.75 + 0.35 * lit), line * 0.9);
 }
 
 const STEPS: i32 = 48;
@@ -197,10 +238,9 @@ fn wall(pos: vec3f) -> vec3f {
     shell(pos + vec3f(0.0, 0.0, e)) - shell(pos - vec3f(0.0, 0.0, e)),
   );
   let n = normalize(-grad / max(length(grad), 1e-4) + dir * 0.2);
-  let depth = clamp((1.0 - length(pos)) / params.thickness, 0.0, 1.0);
-  let grit = 1.0 + 0.1 * fbm(orient(pos) * 40.0, 3u);
-  let diffuse = max(dot(n, l), 0.0);
-  return mix(WALL, RED * 0.85, diffuse) * grit * mix(1.0, 0.5, depth);
+  let depth = band(clamp((1.0 - length(pos)) / params.thickness, 0.0, 1.0), 2.0);
+  let diffuse = band(max(dot(n, l), 0.0), 2.0);
+  return mix(WALL, RED * 0.85, diffuse) * mix(1.0, 0.5, depth);
 }
 
 @fragment
@@ -249,8 +289,7 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
     let isTop = length(hitPos) > 1.0 + offset - 0.006;
     result = vec4f(select(wall(hitPos), top(hitPos, offset, p), isTop), 1.0);
   } else if (r < innerBound) {
-    let backDir = normalize(vec3f(p, -zi));
-    let shade = (0.6 + 0.4 * (1.0 - zi / innerBound)) * (1.0 + 0.12 * fbm(orient(backDir) * 7.0, 3u));
+    let shade = 0.6 + 0.4 * band(1.0 - zi / innerBound, 2.0);
     result = vec4f(INSIDE * shade, 1.0);
   }
 
