@@ -104,13 +104,21 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       }
       a {
         display: inline-block;
-        transition: translate 100ms var(--ease-out-quad);
+        @media (prefers-reduced-motion: no-preference) {
+          transition: translate 100ms var(--ease-out-quad);
+        }
+        &:focus-visible {
+          translate: 0.5rem 0;
+        }
       }
-      @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) and (pointer: fine) {
         li:hover a {
           translate: 0.5rem 0;
         }
       }
+    }
+    #current {
+      font-family: var(--font-mono);
     }
     #col-right {
       display: grid;
