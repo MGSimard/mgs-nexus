@@ -1,12 +1,13 @@
 ---
-import HeroPlanet from "../components/HeroPlanet.astro";
 import Layout from "../layouts/Layout.astro";
 const LINKS = ["work", "stack", "intel", "logs", "schema"];
+const FRAMES = [96, 82, 70, 60, 52];
+const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
 ---
 
 <Layout>
-  <div id="hero">
-    <main>
+  <main>
+    <div id="col-left">
       <video
         id="backdrop"
         src="/assets/landing.mp4"
@@ -27,13 +28,33 @@ const LINKS = ["work", "stack", "intel", "logs", "schema"];
           ))}
         </ul>
       </nav>
-      <p>SELECT ? TO CONTINUE</p>
-      <p>Date? Curr. Company?</p>
-    </main>
-    <div id="decor">
-      <HeroPlanet />
+      <p id="current">CURR. CO-FOUNDER & DESIGN ENGINEER @ ROGUE.NO</p>
     </div>
-  </div>
+    <div id="col-right">
+      <div id="illustration" aria-hidden="true">
+        <div id="slashes"></div>
+        <div id="planet">
+          <svg id="frames" viewBox="0 0 100 100">
+            {FRAMES.map((size) => (
+              <rect x={50 - size / 2} y={50 - size / 2.6} width={size} height={size / 1.3} />
+            ))}
+          </svg>
+          <img src="/assets/planet-shell.webp" alt="" decoding="async" />
+        </div>
+      </div>
+      <div id="type">
+        <p id="date-range">
+          <span>YR. ??? &ndash;</span>
+          <time>2026</time>
+        </p>
+        <ul id="roles">
+          {ROLES.map((role) => (
+            <li>{role}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </main>
 </Layout>
 
 <style>
@@ -42,19 +63,16 @@ const LINKS = ["work", "stack", "intel", "logs", "schema"];
       display: flex;
       flex-direction: column;
     }
-    #hero {
+    main {
       flex-grow: 1;
-      overflow: clip;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      text-transform: uppercase;
+      color: var(--accent);
     }
-    main {
+    #col-left {
       position: relative;
-      isolation: isolate;
-      overflow: clip;
-      @media (prefers-reduced-motion: reduce) {
-        background: url("/assets/landing.jpg") right center / cover no-repeat;
-      }
+      padding: 1rem;
     }
     #backdrop {
       position: absolute;
@@ -65,24 +83,101 @@ const LINKS = ["work", "stack", "intel", "logs", "schema"];
       object-fit: cover;
       object-position: right center;
       pointer-events: none;
-      @media (prefers-reduced-motion: reduce) {
-        display: none;
-      }
+      user-select: none;
     }
     h1 {
       font-family: var(--font-display);
-      color: var(--accent);
       font-size: clamp(2rem, 4vw, 6rem);
+      line-height: 1;
+      text-box-trim: trim-both cap alphabetic;
     }
     nav {
-      color: var(--accent);
-      text-transform: uppercase;
+      font-family: var(--font-heading);
+      font-size: clamp(1rem, 2vw, 2rem);
+      font-weight: 700;
     }
-    #decor {
+    #col-right {
+      display: grid;
+      align-items: center;
       container-type: size;
       position: relative;
-      overflow: clip;
+      font-family: var(--font-heading);
+      white-space: nowrap;
       background: var(--marathon-green);
+      overflow: clip;
+      ::selection {
+        color: var(--marathon-green);
+        background: var(--accent);
+      }
+    }
+    #illustration {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      user-select: none;
+      #slashes {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 12rem;
+        height: 8rem;
+        background: repeating-linear-gradient(-45deg, var(--accent) 0 0.5rem, transparent 0.5rem 1rem);
+        clip-path: polygon(0 0, calc(100% - 1rem) 0, calc(100% - 1rem) 4rem, 100% 4rem, 100% 100%, 0 100%);
+      }
+      #planet {
+        position: absolute;
+        top: 50%;
+        left: 30%;
+        width: max(142cqh, 100cqw);
+        aspect-ratio: 1;
+        translate: 0 -50%;
+        & > * {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+        }
+        #frames {
+          fill: none;
+          stroke: oklch(1 0 0 / 0.5);
+          stroke-width: 0.12;
+        }
+      }
+    }
+    #type {
+      padding: 1rem;
+      font-size: 2.75rem;
+      font-weight: 700;
+      z-index: 1;
+      #date-range {
+        span {
+          line-height: 1;
+          letter-spacing: -0.02em;
+        }
+        time {
+          font-size: 3em;
+          font-weight: 900;
+          font-variant-numeric: tabular-nums;
+          line-height: 0.9;
+          text-indent: -0.05em;
+          letter-spacing: -0.04em;
+        }
+        & > * {
+          display: block;
+        }
+      }
+      #roles {
+        font-size: 1.25rem;
+        list-style: none;
+        > * {
+          width: fit-content;
+        }
+        li:last-child {
+          color: var(--marathon-green);
+          background: var(--accent);
+        }
+      }
     }
   }
 </style>
