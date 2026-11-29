@@ -7,7 +7,6 @@ const FRAMES = [96, 82, 70, 60, 52];
   <div class="blocks">
     <i></i>
     <i></i>
-    <i class="hatched"></i>
   </div>
   <div class="rig">
     <svg class="frames" viewBox="0 0 100 100">
@@ -46,9 +45,10 @@ const FRAMES = [96, 82, 70, 60, 52];
       position: absolute;
       top: 0;
       left: 8cqw;
-      width: 9cqw;
+      width: 12.5cqw;
       height: 22cqh;
-      background: var(--stripes) -8cqw 0 / 100cqw 100cqh;
+      background: var(--stripes);
+      clip-path: polygon(0 0, 9cqw 0, 9cqw 15cqh, 100% 15cqh, 100% 100%, 0 100%);
     }
     .blocks i {
       position: absolute;
@@ -62,12 +62,6 @@ const FRAMES = [96, 82, 70, 60, 52];
       &:nth-child(2) {
         top: 7cqh;
         height: 8cqh;
-      }
-      &.hatched {
-        top: 15cqh;
-        width: 3.5cqw;
-        height: 7cqh;
-        background: var(--stripes) -17cqw -15cqh / 100cqw 100cqh;
       }
     }
     .rig {
