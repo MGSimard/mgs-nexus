@@ -202,6 +202,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       font-family: var(--font-heading);
       font-size: clamp(1rem, 2vw, 2rem);
       font-weight: 700;
+      color: var(--foreground);
       li {
         width: fit-content;
       }
@@ -215,15 +216,18 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         &::before {
           content: "";
           position: absolute;
-          inset: 0 0 0 -0.5rem;
+          inset: 0;
         }
         &:focus-visible {
           translate: 0.5rem 0;
         }
       }
       @media (hover: hover) and (pointer: fine) {
-        a:hover {
+        li:hover a {
           translate: 0.5rem 0;
+          &::before {
+            inset-inline-start: -0.5rem;
+          }
         }
       }
     }
