@@ -206,16 +206,23 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         width: fit-content;
       }
       a {
-        display: inline-block;
+        position: relative;
+        display: block;
+        padding-block: 0.5rem;
         @media (prefers-reduced-motion: no-preference) {
-          transition: translate 100ms var(--ease-out-quad);
+          transition: translate 150ms var(--ease-out-quad);
+        }
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0 0 0 -0.5rem;
         }
         &:focus-visible {
           translate: 0.5rem 0;
         }
       }
       @media (hover: hover) and (pointer: fine) {
-        li:hover a {
+        a:hover {
           translate: 0.5rem 0;
         }
       }
