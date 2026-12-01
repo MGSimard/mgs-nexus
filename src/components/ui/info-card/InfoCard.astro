@@ -9,30 +9,56 @@ interface Props extends VariantProps<typeof infoCard> {
   align?: "start" | "center" | "end";
   delay?: number;
   closeDelay?: number;
+  disabled?: boolean;
 }
 
-const { title, open = false, side = "right", align = "start", delay, closeDelay, ...variants } = Astro.props;
+const {
+  title,
+  open = false,
+  side = "right",
+  align = "start",
+  delay,
+  closeDelay,
+  disabled = false,
+  ...variants
+} = Astro.props;
+const content = {
+  hidden: !open || undefined,
+  side,
+  align,
+  "side-offset": "18",
+  "collision-padding": "16",
+  ...infoCard.data(variants),
+};
 ---
 
-<ui-hover-card default-open={open || undefined} delay={delay} close-delay={closeDelay}>
-  <ui-hover-card-trigger>
-    <slot name="trigger" />
-  </ui-hover-card-trigger>
-  <ui-hover-card-content
-    hidden={!open || undefined}
-    side={side}
-    align={align}
-    side-offset="18"
-    collision-padding="16"
-    {...infoCard.data(variants)}>
-    <ui-hover-card-arrow></ui-hover-card-arrow>
-    <p class="title">{title}</p>
-    <slot />
-  </ui-hover-card-content>
-</ui-hover-card>
+{disabled ? (
+  <ui-tooltip toggleable default-open={open || undefined} delay={delay} close-delay={closeDelay}>
+    <ui-tooltip-trigger>
+      <slot name="trigger" />
+    </ui-tooltip-trigger>
+    <ui-tooltip-content {...content}>
+      <ui-tooltip-arrow />
+      <p class="title">{title}</p>
+      <slot />
+    </ui-tooltip-content>
+  </ui-tooltip>
+) : (
+  <ui-hover-card default-open={open || undefined} delay={delay} close-delay={closeDelay}>
+    <ui-hover-card-trigger>
+      <slot name="trigger" />
+    </ui-hover-card-trigger>
+    <ui-hover-card-content {...content}>
+      <ui-hover-card-arrow />
+      <p class="title">{title}</p>
+      <slot />
+    </ui-hover-card-content>
+  </ui-hover-card>
+)}
 
 <script>
   import "@ui-sdk/web/hover-card";
+  import "@ui-sdk/web/tooltip";
 
   for (const card of document.querySelectorAll<HTMLElement>("ui-hover-card")) {
     card.addEventListener("focusin", (event) => {
@@ -46,7 +72,7 @@ const { title, open = false, side = "right", align = "start", delay, closeDelay,
 
 <style>
   @layer components {
-    ui-hover-card-content {
+    :is(ui-hover-card-content, ui-tooltip-content) {
       --tier: var(--tier-gray);
       display: flex;
       flex-direction: column;
@@ -107,7 +133,7 @@ const { title, open = false, side = "right", align = "start", delay, closeDelay,
       color: var(--gray-98);
       border-bottom: 1px solid var(--gray-34);
     }
-    ui-hover-card-arrow {
+    :is(ui-hover-card-arrow, ui-tooltip-arrow) {
       width: 18px;
       height: 1px;
       background: var(--accent);
