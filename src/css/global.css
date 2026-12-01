@@ -22,6 +22,7 @@
   --gray-81: oklch(0.8118 0.0042 286.31); /* #c1c1c4 */
   --gray-51: oklch(0.5173 0.027 277.51); /* #646778 */
   --gray-50: oklch(0.5039 0.0113 273.21); /* #62646b */
+  --gray-34: oklch(0.3384 0.016 275.6); /* #353740 */
   --gray-30: oklch(0.299 0.0127 279.15); /* #2c2d34 */
   --gray-29: oklch(0.2909 0.0128 279.13); /* #2a2b32 */
   --gray-27: oklch(0.2716 0.0129 285.51); /* #26262d */
@@ -176,7 +177,5 @@
     --reset-button-active-fg-checkmark: #5d694f; /* Picked up green, probably too thin */
 
     --isolation-bg: #000000; /* Used as BG during brightness settings view */
-
-    --separator-bg: #353740;
   }
 }
