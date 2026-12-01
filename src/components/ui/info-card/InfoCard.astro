@@ -33,6 +33,15 @@ const { title, open = false, side = "right", align = "start", delay, closeDelay,
 
 <script>
   import "@ui-sdk/web/hover-card";
+
+  for (const card of document.querySelectorAll<HTMLElement>("ui-hover-card")) {
+    card.addEventListener("focusin", (event) => {
+      if ((event.target as Element).matches(":focus-visible")) card.dataset.modality = "keyboard";
+    });
+    card.addEventListener("pointerenter", () => {
+      card.dataset.modality = "pointer";
+    });
+  }
 </script>
 
 <style>

@@ -30,15 +30,11 @@
     .input {
       display: none;
       flex-shrink: 0;
-      transition: display 0s 200ms allow-discrete;
     }
     [data-input="pointer"] {
       display: inline-flex;
     }
-    :global(ui-hover-card:has(:focus-visible)) {
-      .input {
-        transition-delay: 0s;
-      }
+    :global(ui-hover-card[data-modality="keyboard"]) {
       [data-input="pointer"] {
         display: none;
       }
