@@ -1,6 +1,8 @@
 # The hero nav is a region map with hover cards
 
-The landing page's section links are drawn as regions on a map, in the style of Marathon's map screen: mono labels on dark chips at fixed positions over a dot grid, joined by a dashed route in Marathon green. Each region is a plain link wrapped in a ui-sdk Hover Card. Pausing on a region, or focusing it with the keyboard, locks corner brackets onto it and opens a card positioned by ui-sdk, with a green leader arrow pointing back at the region. Pressing the region follows the link.
+The landing page's section links are drawn as regions on a map, in the style of Marathon's map screen: mono labels on dark chips at fixed positions over a dot grid, joined by a dashed route in the accent color. Each region is a plain link wrapped in an `InfoCard`, the UI component built on ui-sdk's Hover Card. Pausing on a region, or focusing it with the keyboard, locks corner brackets onto it and opens a card positioned by ui-sdk, with an accent leader line pointing back at the region. Pressing the region follows the link, so a tap on a touch screen navigates and never opens the card.
+
+The card's footer names what pressing the region does, with the input to press it: a left-click glyph, or an Enter key while keyboard focus is in the card's root (`:has(:focus-visible)`). The hint is CSS only; the switch back to the mouse glyph waits for the card's exit animation, so a card left behind by Tab doesn't flash the wrong glyph as it fades.
 
 ## Considered Options
 
@@ -10,9 +12,13 @@ The landing page's section links are drawn as regions on a map, in the style of 
 - **A hand-rolled map card**: the same look, with positioning, flipping, delays and dismissal written by hand. Hover Card ships all of it.
 - **Regions as Tabs with a docked panel and an "Establish link" button**: pressing a region only selected it, and the link lived in the panel, so focus had to travel away from the region to navigate. Rejected for that detached focus.
 - **One Deploy button opening a full-screen drop-zone Dialog**: hides every link behind a press, so a visitor can't see the sections at a glance.
+- **A Popover that opens on hover and on press**: every device, touch included, could open the card, but a press could no longer navigate, so the link would move into the card and every visit would take two presses.
+- **One shared card for all regions** (ui-sdk's "One Card for Many Links"): the card would slide between regions without closing, but its content would be filled in script from a payload instead of composed from server-rendered parts.
+- **Reading the input from the card's `openchange` reason**: exact, including touch, but needs a script for what CSS already tells apart on a link.
 
 ## Consequences
 
 - Every region is reachable and pressable as an ordinary link; the card adds nothing the destination page doesn't have, since touch and screen reader users may never open it.
+- A card with real actions of its own, like a weapon card's purchase buttons, can't be an `InfoCard`: it needs a Popover on a button, added when the first such card exists.
 - Region positions are fixed percentages of the map, so narrow or short viewports need their own placement when the page becomes responsive.
 - Card copy names each section by its meaning in `GLOSSARY.md`; **Logs** stays a region while it is reserved, and its card says so.
