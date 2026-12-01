@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-const workCard = (page: Page) => page.getByText("Finished and ongoing projects");
+const workCard = (page: Page) => page.getByText("Finished and ongoing web & gamedev projects.");
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
