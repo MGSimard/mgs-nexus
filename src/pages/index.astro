@@ -8,27 +8,23 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
 <Layout>
   <main>
     <div id="col-left">
-      <video
-        id="backdrop"
-        src="/assets/landing.mp4"
-        poster="/assets/landing.jpg"
-        autoplay
-        muted
-        loop
-        playsinline
-        disablepictureinpicture
-        aria-hidden="true"></video>
-      <h1>MGSIMARD</h1>
+      <img id="backdrop" src="/assets/nexus.webp" alt="" decoding="async" />
+      <div id="backdrop-glow" aria-hidden="true">
+        <div id="backdrop-accent"></div>
+      </div>
+      <h1 class="flicker-in">MGSIMARD</h1>
       <nav>
         <ul>
-          {LINKS.map((link) => (
-            <li>
+          {LINKS.map((link, i) => (
+            <li class="flicker-in" style={`--flicker-delay: ${70 + i * 70}ms`}>
               <a href={link}>{link}</a>
             </li>
           ))}
         </ul>
       </nav>
-      <p id="current">CURR. CO-FOUNDER & DESIGN ENGINEER @ ROGUE.NO</p>
+      <p id="current" class="flicker-in" style="--flicker-delay: 420ms">
+        CURR. CO-FOUNDER & DESIGN ENGINEER @ ROGUE.NO
+      </p>
     </div>
     <div id="col-right">
       <div id="illustration" aria-hidden="true">
@@ -78,16 +74,123 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       justify-content: space-between;
       padding: 1rem;
     }
-    #backdrop {
+    #backdrop,
+    #backdrop-glow {
       position: absolute;
       inset: 0;
       z-index: -1;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: right center;
       pointer-events: none;
       user-select: none;
+    }
+    #backdrop {
+      object-fit: cover;
+      object-position: left center;
+    }
+    #backdrop-glow {
+      filter: drop-shadow(0 0 0.75rem color-mix(in oklch, var(--marathon-green) 40%, transparent));
+      @media (prefers-reduced-motion: no-preference) {
+        animation: glow-flicker 7s linear 1.5s infinite;
+      }
+    }
+    #backdrop-accent {
+      position: absolute;
+      inset: 0;
+      background: var(--marathon-green);
+      mask: url("/assets/nexus-accent.webp") left center / cover no-repeat;
+      animation: accent-ignite 600ms linear 560ms both;
+      @media (prefers-reduced-motion: no-preference) {
+        animation:
+          accent-ignite 600ms linear 560ms both,
+          accent-flicker 11s linear 1.5s infinite;
+      }
+    }
+    @keyframes accent-ignite {
+      0%,
+      14% {
+        opacity: 0;
+      }
+      15%,
+      21% {
+        opacity: 0.6;
+      }
+      22%,
+      44% {
+        opacity: 0;
+      }
+      45%,
+      59% {
+        opacity: 1;
+      }
+      60%,
+      69% {
+        opacity: 0.3;
+      }
+      70%,
+      100% {
+        opacity: 1;
+      }
+    }
+    @keyframes glow-flicker {
+      0%,
+      17.9% {
+        opacity: 1;
+      }
+      18%,
+      18.9% {
+        opacity: 0.5;
+      }
+      19%,
+      19.9% {
+        opacity: 1;
+      }
+      20%,
+      20.9% {
+        opacity: 0.5;
+      }
+      21%,
+      62.9% {
+        opacity: 1;
+      }
+      63%,
+      66.9% {
+        opacity: 0.35;
+      }
+      67%,
+      100% {
+        opacity: 1;
+      }
+    }
+    @keyframes accent-flicker {
+      0%,
+      29.9% {
+        opacity: 1;
+      }
+      30%,
+      30.6% {
+        opacity: 0.6;
+      }
+      30.7%,
+      73.9% {
+        opacity: 1;
+      }
+      74%,
+      74.6% {
+        opacity: 0.45;
+      }
+      74.7%,
+      75.9% {
+        opacity: 1;
+      }
+      76%,
+      76.6% {
+        opacity: 0.7;
+      }
+      76.7%,
+      100% {
+        opacity: 1;
+      }
     }
     h1 {
       font-family: var(--font-display);
@@ -118,7 +221,10 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       }
     }
     #current {
+      width: fit-content;
       font-family: var(--font-mono);
+      color: var(--background);
+      background: var(--accent);
     }
     #col-right {
       display: grid;

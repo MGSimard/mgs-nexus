@@ -103,6 +103,27 @@
   code {
     font-family: var(--font-mono);
   }
+  .flicker-in {
+    animation: flicker-in 260ms linear var(--flicker-delay, 0s) both;
+  }
+  @keyframes flicker-in {
+    0%,
+    24% {
+      opacity: 0;
+    }
+    25%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    74% {
+      opacity: 0.15;
+    }
+    75%,
+    100% {
+      opacity: 1;
+    }
+  }
 }
 
 @layer DESIGN-NOTES {
