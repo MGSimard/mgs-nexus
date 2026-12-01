@@ -1,6 +1,6 @@
 ---
+import HeroNav from "@/components/HeroNav.astro";
 import Layout from "../layouts/Layout.astro";
-const LINKS = ["work", "stack", "intel", "logs", "schema"];
 const FRAMES = [96, 82, 70, 60, 52];
 const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
 ---
@@ -13,15 +13,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         <div id="backdrop-accent"></div>
       </div>
       <h1 class="flicker-in">MGSIMARD</h1>
-      <nav>
-        <ul>
-          {LINKS.map((link, i) => (
-            <li class="flicker-in" style={`--flicker-delay: ${70 + i * 70}ms`}>
-              <a href={link}>{link}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <HeroNav />
       <p id="current" class="flicker-in" style="--flicker-delay: 420ms">
         CURR. CO-FOUNDER & DESIGN ENGINEER @ ROGUE.NO
       </p>
@@ -89,7 +81,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       object-position: left center;
     }
     #backdrop-glow {
-      filter: drop-shadow(0 0 0.75rem color-mix(in oklch, var(--marathon-green) 40%, transparent));
+      filter: drop-shadow(0 0 0.75rem color-mix(in oklch, var(--accent) 40%, transparent));
       @media (prefers-reduced-motion: no-preference) {
         animation: glow-flicker 7s linear 1.5s infinite;
       }
@@ -97,7 +89,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
     #backdrop-accent {
       position: absolute;
       inset: 0;
-      background: var(--marathon-green);
+      background: var(--accent);
       mask: url("/assets/nexus-accent.webp") left center / cover no-repeat;
       animation: accent-ignite 600ms linear 560ms both;
       @media (prefers-reduced-motion: no-preference) {
@@ -198,44 +190,13 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       line-height: 1;
       text-box-trim: trim-both cap alphabetic;
     }
-    nav {
-      font-family: var(--font-heading);
-      font-size: clamp(1rem, 2vw, 2rem);
-      font-weight: 700;
-      color: var(--foreground);
-      li {
-        width: fit-content;
-      }
-      a {
-        position: relative;
-        display: block;
-        padding-block: 0.5rem;
-        @media (prefers-reduced-motion: no-preference) {
-          transition: translate 150ms var(--ease-out-quad);
-        }
-        &::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-        }
-        &:focus-visible {
-          translate: 0.5rem 0;
-        }
-      }
-      @media (hover: hover) and (pointer: fine) {
-        li:hover a {
-          translate: 0.5rem 0;
-          &::before {
-            inset-inline-start: -0.5rem;
-          }
-        }
-      }
-    }
     #current {
       width: fit-content;
       font-family: var(--font-mono);
-      color: var(--background);
-      background: var(--accent);
+      font-size: 0.65rem;
+      line-height: 1.3;
+      letter-spacing: 0.06em;
+      color: oklch(1 0 0 / 0.4);
     }
     #col-right {
       display: grid;

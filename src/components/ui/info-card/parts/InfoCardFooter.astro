@@ -1,0 +1,64 @@
+<footer class="footer">
+  <span class="input" data-input="pointer">
+    <svg viewBox="0 0 12 16" role="img" aria-label="Left click">
+      <path d="M6 1.5h-.5A4 4 0 0 0 1.5 5.5V10a4.5 4.5 0 0 0 9 0V5.5a4 4 0 0 0-4-4H6Z"></path>
+      <path class="button" d="M5.5 1.5A4 4 0 0 0 1.5 5.5V7H5.5Z"></path>
+    </svg>
+  </span>
+  <kbd class="input" data-input="keyboard">
+    Enter
+  </kbd>
+  <span class="action">
+    <slot />
+  </span>
+</footer>
+
+<style>
+  @layer components {
+    .footer {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+      padding: 0.7rem 1rem;
+      font-size: 0.875rem;
+      color: var(--gray-98);
+      background: oklch(0 0 0 / 0.35);
+    }
+    .input {
+      display: none;
+      flex-shrink: 0;
+    }
+    [data-input="pointer"] {
+      display: inline-flex;
+    }
+    :global(ui-hover-card:has(:focus-visible)) {
+      [data-input="pointer"] {
+        display: none;
+      }
+      [data-input="keyboard"] {
+        display: inline-flex;
+      }
+    }
+    svg {
+      width: 0.75rem;
+      height: 1rem;
+      fill: none;
+      stroke: var(--gray-81);
+      stroke-width: 1;
+      .button {
+        fill: var(--accent);
+        stroke: none;
+      }
+    }
+    kbd {
+      padding: 0.05rem 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: 1.4;
+      color: var(--gray-81);
+      border: 1px solid var(--gray-50);
+      border-radius: 0.2rem;
+    }
+  }
+</style>

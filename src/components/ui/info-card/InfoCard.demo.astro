@@ -1,0 +1,43 @@
+---
+import type { ComponentProps } from "astro/types";
+import InfoCard from "./InfoCard.astro";
+import InfoCardBody from "./parts/InfoCardBody.astro";
+import InfoCardFooter from "./parts/InfoCardFooter.astro";
+import InfoCardMeta from "./parts/InfoCardMeta.astro";
+import InfoCardMetaItem from "./parts/InfoCardMetaItem.astro";
+import InfoCardSource from "./parts/InfoCardSource.astro";
+
+type Props = Omit<ComponentProps<typeof InfoCard>, "title" | "side" | "align">;
+
+const props = Astro.props;
+---
+
+<div class="specimen" data-open={props.open ? "" : undefined}>
+  <InfoCard {...props} title="Recon" side="bottom" align="start">
+    <a slot="trigger" href="#recon">
+      Recon
+    </a>
+    <InfoCardMeta>
+      <InfoCardMetaItem label="Role">Intel specialist</InfoCardMetaItem>
+      <InfoCardMetaItem label="Tech">Threat detection</InfoCardMetaItem>
+    </InfoCardMeta>
+    <InfoCardBody>
+      <p>Recons use intel as a weapon.</p>
+      <p>Mark hostiles. Track wounded targets. Deploy a tracker drone to engage threats in unexpected ways.</p>
+    </InfoCardBody>
+    <InfoCardSource>excerpt, threat eval: rcn.fileID38406c_p471</InfoCardSource>
+    <InfoCardFooter>Select Shell</InfoCardFooter>
+  </InfoCard>
+</div>
+
+<style>
+  @layer components {
+    .specimen[data-open] {
+      height: 27rem;
+    }
+    a {
+      font-family: var(--font-mono);
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -1,0 +1,18 @@
+<p class="source">
+  <slot />
+</p>
+
+<style>
+  @layer components {
+    .source {
+      margin-inline: 1rem;
+      color: var(--tier);
+      &::before {
+        content: "[";
+      }
+      &::after {
+        content: "]";
+      }
+    }
+  }
+</style>
