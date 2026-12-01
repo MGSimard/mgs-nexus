@@ -109,37 +109,6 @@ fn plates(p: vec3f) -> vec4f {
   return vec4f(id, f2 - f1);
 }
 
-fn craters(p: vec3f, density: f32) -> f32 {
-  let c = floor(p);
-  var h = 0.0;
-  for (var z = -1; z <= 1; z++) {
-    for (var y = -1; y <= 1; y++) {
-      for (var x = -1; x <= 1; x++) {
-        let cell = c + vec3f(f32(x), f32(y), f32(z));
-        let r = rand3(cell + vec3f(911.0, 313.0, 577.0));
-        if (r.x > density) {
-          continue;
-        }
-        let point = cell + rand3(cell) * 0.7 + 0.15;
-        let shell = length(p);
-        if (abs(length(point) - shell) > 0.35) {
-          continue;
-        }
-        let center = normalize(point) * shell;
-        let radius = mix(0.16, 0.4, r.y * r.y);
-        let d = length(p - center) / radius;
-        if (d > 1.6) {
-          continue;
-        }
-        let bowl = select(0.0, (d * d - 1.0), d < 1.0);
-        let rim = exp(-pow((d - 1.0) / 0.2, 2.0)) * 0.35;
-        h += (bowl + rim) * radius;
-      }
-    }
-  }
-  return h;
-}
-
 const SHARD: f32 = 4.0;
 
 fn feature(cell: vec3f) -> vec3f {
@@ -204,15 +173,7 @@ fn top(pos: vec3f, offset: f32, screen: vec2f) -> vec3f {
   let m = shell(pos);
   let d = orient(n);
   let rim = step(0.01, m);
-  let up = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.95);
-  let t1 = normalize(cross(n, up));
-  let t2 = cross(n, t1);
-  let e = 0.004;
-  let h0 = craters(d * 4.5, 0.6);
-  let h1 = craters(orient(normalize(n + t1 * e)) * 4.5, 0.6);
-  let h2 = craters(orient(normalize(n + t2 * e)) * 4.5, 0.6);
-  let grain = normalize(n + vec3f(fbm(d * 22.0 + 11.0, 3u), fbm(d * 22.0 + 23.0, 3u), 0.0) * 0.12);
-  let rock = normalize(grain - (t1 * (h1 - h0) + t2 * (h2 - h0)) / e * 0.035);
+  let rock = normalize(n + vec3f(fbm(d * 22.0 + 11.0, 3u), fbm(d * 22.0 + 23.0, 3u), 0.0) * 0.12);
   let diffuse = max(dot(rock, l), 0.0);
   let lit = band(diffuse, 3.0);
   var color = mix(RED_DARK, RED, 0.3 + 0.7 * lit) * mix(0.55, 1.0, rim);
@@ -223,7 +184,7 @@ fn top(pos: vec3f, offset: f32, screen: vec2f) -> vec3f {
   let lat = asin(clamp(projected.y, -1.0, 1.0)) / 3.14159265 * params.stripes;
   let band = abs(fract(lat) - 0.5);
   let line = 1.0 - smoothstep(params.stripeWidth - 0.02, params.stripeWidth + 0.02, 0.5 - band);
-  return mix(color, STRIPE * (0.75 + 0.35 * lit), line * 0.9);
+  return mix(color, STRIPE * (0.75 + 0.35 * lit), line * 0.9 * rim);
 }
 
 const STEPS: i32 = 48;
