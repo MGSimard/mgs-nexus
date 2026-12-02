@@ -99,6 +99,16 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
   </ul>
 </nav>
 
+<script>
+  const narrow = matchMedia("(width < 48rem) and (orientation: portrait)");
+  const placeCards = () => {
+    for (const card of document.querySelectorAll("nav :is(ui-hover-card-content, ui-tooltip-content)"))
+      card.setAttribute("side", narrow.matches ? "bottom" : "right");
+  };
+  placeCards();
+  narrow.addEventListener("change", placeCards);
+</script>
+
 <style>
   @layer components {
     nav {
@@ -108,6 +118,9 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       margin-inline: -1rem;
       color: var(--foreground);
       font-family: var(--font-mono);
+      @media (width < 48rem) and (orientation: portrait) {
+        margin-inline: 0;
+      }
     }
     .field {
       position: absolute;
@@ -169,6 +182,14 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
     a {
       position: relative;
       display: block;
+      touch-action: manipulation;
+      @media (width < 48rem) and (orientation: portrait) {
+        &::before {
+          content: "";
+          position: absolute;
+          inset: -0.6rem -0.25rem;
+        }
+      }
       &:focus-visible {
         outline: none;
       }

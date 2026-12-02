@@ -22,5 +22,5 @@ A region whose section isn't built yet is disabled: its `InfoCard` takes `disabl
 
 - Every region is reachable and pressable as an ordinary link; the card adds nothing the destination page doesn't have, since touch and screen reader users may never open it.
 - A card with real actions of its own, like a weapon card's purchase buttons, can't be an `InfoCard`: it needs a Popover on a button, added when the first such card exists.
-- Region positions are fixed percentages of the map, so narrow or short viewports need their own placement when the page becomes responsive.
+- Region positions are fixed percentages of the map, so they are kept at every width; on narrow portrait screens the map is inset and cards open below their region when there is room (ADR-0011).
 - Card copy names each section by its meaning in `GLOSSARY.md`; **Logs** stays a region while it is reserved, and its card says so.
