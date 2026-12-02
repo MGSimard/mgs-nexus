@@ -77,16 +77,40 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  #noise {
+  #noise,
+  #scanlines {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: url("/assets/noise.webp") repeat;
-    opacity: 1;
-    mix-blend-mode: multiply;
     user-select: none;
     -moz-user-select: none;
     z-index: 1000;
+  }
+  #noise,
+  #scanlines {
+    --texel: 1px;
+    @media (resolution >= 1.25dppx) {
+      --texel: 0.8px;
+    }
+    @media (resolution >= 1.5dppx) {
+      --texel: calc(1px / 1.5);
+    }
+    @media (resolution >= 2dppx) {
+      --texel: 0.5px;
+    }
+    @media (resolution >= 3dppx) {
+      --texel: calc(1px / 3);
+    }
+  }
+  #noise {
+    background: url("/assets/grain.webp") repeat;
+    background-size: calc(256 * var(--texel));
+    mix-blend-mode: plus-lighter;
+  }
+  #scanlines {
+    background: url("data:image/webp;base64,UklGRiYAAABXRUJQVlA4TBoAAAAvAAAEAIWCtm0Y/oTb7oZGRP+jGT0u1kvMAw==") repeat;
+    background-size: var(--texel) calc(17 * var(--texel));
+    mix-blend-mode: multiply;
   }
   :focus-visible {
     outline: 1px solid var(--focus-ring);

@@ -35,7 +35,7 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
 <style>
   @layer components {
     :global(:root) {
-      --site-nav-height: 3rem;
+      --site-nav-height: 5.4rem;
       scroll-padding-top: var(--site-nav-height);
     }
     header {
@@ -48,7 +48,7 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
       gap: 1rem;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      background: linear-gradient(var(--background), transparent);
+      background: var(--background);
     }
     .home {
       display: flex;
@@ -61,7 +61,7 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
     }
     ul {
       display: flex;
-      gap: 0.5rem;
+      gap: 1rem;
     }
   }
 </style>
