@@ -199,17 +199,19 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       color: oklch(1 0 0 / 0.4);
     }
     #col-right {
+      --ink: oklch(0.11 0.012 27);
       display: grid;
-      align-items: center;
+      align-items: end;
       container-type: size;
       position: relative;
       font-family: var(--font-heading);
       white-space: nowrap;
-      background: var(--marathon-green);
+      color: var(--ink);
+      background: var(--accent);
       overflow: clip;
       ::selection {
-        color: var(--marathon-green);
-        background: var(--accent);
+        color: var(--accent);
+        background: var(--ink);
       }
     }
     #illustration {
@@ -223,7 +225,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         left: 0;
         width: 12rem;
         height: 8rem;
-        background: repeating-linear-gradient(-45deg, var(--accent) 0 0.5rem, transparent 0.5rem 1rem);
+        background: repeating-linear-gradient(-45deg, var(--ink) 0 0.5rem, transparent 0.5rem 1rem);
         clip-path: polygon(0 0, calc(100% - 1rem) 0, calc(100% - 1rem) 4rem, 100% 4rem, 100% 100%, 0 100%);
       }
       #planet {
@@ -233,6 +235,10 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         width: max(142cqh, 100cqw);
         aspect-ratio: 1;
         translate: 0 -50%;
+        mix-blend-mode: multiply;
+        img {
+          filter: grayscale(1) brightness(1.75) contrast(1.5);
+        }
         & > * {
           position: absolute;
           inset: 0;
@@ -242,7 +248,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         }
         #frames {
           fill: none;
-          stroke: oklch(1 0 0 / 0.5);
+          stroke: color-mix(in oklch, var(--ink) 60%, transparent);
           stroke-width: 0.12;
         }
       }
@@ -259,7 +265,6 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
         }
         time {
           font-size: 3em;
-          font-weight: 900;
           font-variant-numeric: tabular-nums;
           line-height: 0.9;
           text-indent: -0.05em;
@@ -276,8 +281,8 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
           width: fit-content;
         }
         li:last-child {
-          color: var(--marathon-green);
-          background: var(--accent);
+          color: var(--accent);
+          background: var(--ink);
         }
       }
     }
