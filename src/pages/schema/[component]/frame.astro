@@ -35,9 +35,9 @@ const label = (combo: Record<string, string>) => Object.values(combo).join(" · 
         {rows.map((combo) => (
           <tr>
             <th scope="row">{label(combo)}</th>
-            {states.map(([, props]) => (
+            {states.map(([state, props]) => (
               <td>
-                {Demo ? (
+                {!table.shows(combo, state) ? null : Demo ? (
                   <Demo {...combo} {...props} />
                 ) : (
                   <Component {...combo} {...props}>

@@ -6,7 +6,7 @@ type Table<V extends Axes, S extends Record<string, Record<string, unknown>>> = 
   variants: V;
   defaults: Selection<V>;
   states?: S;
-  exclude?: readonly Partial<Selection<V>>[];
+  exclude?: readonly (Partial<Selection<V>> & { state?: keyof S & string })[];
 };
 
 export type Variants<
@@ -18,6 +18,7 @@ export type Variants<
   states: S;
   data(props: Partial<Selection<V>>): Record<`data-${string}`, string>;
   combos(): Selection<V>[];
+  shows(combo: Selection<V>, state: string): boolean;
 };
 
 export type VariantProps<T> =
@@ -31,8 +32,10 @@ export function defineVariants<
 >(table: Table<V, S>): Variants<V, S> {
   const axes = Object.keys(table.variants) as (keyof V & string)[];
   const exclude = table.exclude ?? [];
+  const matches = (row: Selection<V>, rule: Record<string, unknown>) =>
+    Object.entries(rule).every(([axis, value]) => row[axis] === value);
   const excluded = (row: Selection<V>) =>
-    exclude.some((rule) => Object.entries(rule).every(([axis, value]) => row[axis] === value));
+    exclude.some(({ state, ...rule }) => state === undefined && matches(row, rule));
   return {
     variants: table.variants,
     defaults: table.defaults,
@@ -49,6 +52,9 @@ export function defineVariants<
           [{} as Selection<V>]
         )
         .filter((row) => !excluded(row));
+    },
+    shows(combo, state) {
+      return !exclude.some(({ state: excludedState, ...rule }) => excludedState === state && matches(combo, rule));
     },
   };
 }

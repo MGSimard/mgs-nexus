@@ -14,6 +14,14 @@ _Avoid_: main site, hub, portfolio site
 A standalone application served on a subdomain of mgsimard.dev, built and versioned separately from the Nexus.
 _Avoid_: sub-app, side project, satellite
 
+**Map**:
+The landing page's navigation, which draws each section as a region on a map.
+_Avoid_: hero nav, region map, menu
+
+**Header**:
+The bar along the top of every page except the landing page, holding the home link and a tab for each section.
+_Avoid_: navbar, top bar, HUD, SiteNav
+
 ### Sections
 
 **Work**:

@@ -1,4 +1,5 @@
 ---
+import Button from "@/components/ui/button/Button.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { entries } from "@/lib/schema";
 
@@ -7,6 +8,7 @@ const SECTIONS = [
   { base: "/stack", label: "Stack" },
   { base: "/intel", label: "Intel" },
   { base: "/schema", label: "Schema", href: `/schema/${entries[0]!.slug}` },
+  { base: "/logs", label: "Logs" },
 ];
 
 const path = Astro.url.pathname;
@@ -21,9 +23,9 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
     <ul>
       {SECTIONS.map(({ base, label, href = base }) => (
         <li>
-          <a href={href} aria-current={current(base) ? "page" : undefined}>
+          <Button variant="tab" href={href} current={current(base)}>
             {label}
-          </a>
+          </Button>
         </li>
       ))}
     </ul>
@@ -34,36 +36,32 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
   @layer components {
     :global(:root) {
       --site-nav-height: 3rem;
+      scroll-padding-top: var(--site-nav-height);
     }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      border-bottom: 1px solid var(--card-bg);
-      text-transform: uppercase;
+      background: linear-gradient(var(--background), transparent);
     }
     .home {
+      display: flex;
+      align-items: center;
+      width: 10rem;
+      flex-shrink: 0;
       font-weight: 700;
       letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
     ul {
       display: flex;
-      gap: 0.25rem;
-    }
-    nav a {
-      display: block;
-      padding: 0.25rem 0.75rem;
-      font-size: 0.875rem;
-      color: var(--input-bg);
-      &:hover {
-        color: var(--foreground);
-      }
-      &[aria-current="page"] {
-        background: var(--primary-button-bg);
-        color: var(--primary-button-fg);
-      }
+      gap: 0.5rem;
     }
   }
 </style>
