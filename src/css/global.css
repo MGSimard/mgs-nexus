@@ -15,6 +15,7 @@
   --marathon-green: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
   --accent: oklch(0.6447 0.241 27.38);
   --accent-foreground: oklch(0.1881 0.006 285.81); /* #131316 */
+  --tan: oklch(0.6231 0.0673 52.65); /* #a87c61 */
 
   --gray-98: oklch(0.9824 0.0013 286.38); /* #f9f9fa */
   --gray-94: oklch(0.9439 0.004 286.32); /* #ececef */

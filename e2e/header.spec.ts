@@ -14,7 +14,9 @@ test("the landing page has no Header, and other pages have one with the home lin
     await test.step(path, async () => {
       await page.goto(path);
       await expect(header(page).getByRole("link")).toHaveText(TABS);
-      await expect(page.getByRole("banner").getByRole("link", { name: "MGSIMARD" })).toHaveAttribute("href", "/");
+      await expect(
+        page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
+      ).toHaveAttribute("href", "/");
     });
   }
 });

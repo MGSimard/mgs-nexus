@@ -1,6 +1,6 @@
 ---
+import IdentityPill from "@/components/IdentityPill.astro";
 import Button from "@/components/ui/button/Button.astro";
-import { SITE_TITLE } from "@/lib/consts";
 import { entries } from "@/lib/schema";
 
 const SECTIONS = [
@@ -16,9 +16,7 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
 ---
 
 <header>
-  <a href="/" class="home">
-    {SITE_TITLE}
-  </a>
+  <IdentityPill />
   <nav aria-label="Sections">
     <ul>
       {SECTIONS.map(({ base, label, href = base }) => (
@@ -49,15 +47,6 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
       height: var(--site-nav-height);
       padding-inline: 1rem;
       background: var(--background);
-    }
-    .home {
-      display: flex;
-      align-items: center;
-      width: 10rem;
-      flex-shrink: 0;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
     }
     ul {
       display: flex;
