@@ -1,0 +1,179 @@
+---
+import type { VariantProps } from "@/lib/variants";
+import infoCard from "./info-card";
+
+interface Props extends VariantProps<typeof infoCard> {
+  title: string;
+  open?: boolean;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  delay?: number;
+  closeDelay?: number;
+  disabled?: boolean;
+}
+
+const {
+  title,
+  open = false,
+  side = "right",
+  align = "start",
+  delay,
+  closeDelay,
+  disabled = false,
+  ...variants
+} = Astro.props;
+const content = {
+  hidden: !open || undefined,
+  side,
+  align,
+  "side-offset": "18",
+  "collision-padding": "16",
+  ...infoCard.data(variants),
+};
+---
+
+{disabled ? (
+  <ui-tooltip toggleable default-open={open || undefined} delay={delay} close-delay={closeDelay}>
+    <ui-tooltip-trigger>
+      <slot name="trigger" />
+    </ui-tooltip-trigger>
+    <ui-tooltip-content {...content}>
+      <ui-tooltip-arrow />
+      <p class="title">{title}</p>
+      <slot />
+    </ui-tooltip-content>
+  </ui-tooltip>
+) : (
+  <ui-hover-card default-open={open || undefined} delay={delay} close-delay={closeDelay}>
+    <ui-hover-card-trigger>
+      <slot name="trigger" />
+    </ui-hover-card-trigger>
+    <ui-hover-card-content {...content}>
+      <ui-hover-card-arrow />
+      <p class="title">{title}</p>
+      <slot />
+    </ui-hover-card-content>
+  </ui-hover-card>
+)}
+
+<script>
+  import "@ui-sdk/web/hover-card";
+  import "@ui-sdk/web/tooltip";
+
+  for (const card of document.querySelectorAll<HTMLElement>("ui-hover-card")) {
+    card.addEventListener("focusin", (event) => {
+      if ((event.target as Element).matches(":focus-visible")) card.dataset.modality = "keyboard";
+    });
+    card.addEventListener("pointerenter", () => {
+      card.dataset.modality = "pointer";
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    :is(ui-hover-card-content, ui-tooltip-content) {
+      --tier: var(--tier-gray);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 21rem;
+      max-width: calc(100vw - 2rem);
+      padding-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      line-height: 1.45;
+      text-transform: none;
+      color: var(--gray-86);
+      background: color-mix(in oklch, var(--gray-27) 94%, transparent);
+      backdrop-filter: blur(8px);
+      outline: 1px solid var(--gray-29);
+      box-shadow: 0 12px 32px oklch(0 0 0 / 0.45);
+      transform-origin: var(--transform-origin);
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 180ms var(--ease-out-quint),
+          scale 180ms var(--ease-out-quint);
+      }
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.96;
+      }
+      &[data-ending-style] {
+        transition-duration: 120ms;
+        transition-timing-function: ease-in;
+      }
+      &[data-tier="green"] {
+        --tier: var(--tier-green);
+      }
+      &[data-tier="blue"] {
+        --tier: var(--tier-blue);
+      }
+      &[data-tier="purple"] {
+        --tier: var(--tier-purple);
+      }
+      &[data-tier="yellow"] {
+        --tier: var(--tier-yellow);
+      }
+      &[data-tier="red"] {
+        --tier: var(--tier-red);
+      }
+      > :last-child:not(footer) {
+        margin-bottom: 1rem;
+      }
+    }
+    .title {
+      margin-inline: 1rem;
+      padding-bottom: 0.75rem;
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--gray-98);
+      border-bottom: 1px solid var(--gray-34);
+    }
+    :is(ui-hover-card-arrow, ui-tooltip-arrow) {
+      width: 18px;
+      height: 1px;
+      background: var(--accent);
+      &::after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        width: 5px;
+        height: 5px;
+        background: var(--accent);
+      }
+      &[data-side="right"] {
+        left: -18px;
+        &::after {
+          left: -2px;
+        }
+      }
+      &[data-side="left"] {
+        right: -18px;
+        &::after {
+          right: -2px;
+        }
+      }
+      &:is([data-side="top"], [data-side="bottom"]) {
+        width: 1px;
+        height: 18px;
+        &::after {
+          left: -2px;
+        }
+      }
+      &[data-side="bottom"] {
+        top: -18px;
+      }
+      &[data-side="top"] {
+        bottom: -18px;
+        &::after {
+          top: auto;
+          bottom: -2px;
+        }
+      }
+    }
+  }
+</style>

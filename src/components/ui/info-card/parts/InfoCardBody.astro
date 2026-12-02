@@ -1,0 +1,14 @@
+<div class="body">
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9em;
+      margin-inline: 1rem;
+    }
+  }
+</style>

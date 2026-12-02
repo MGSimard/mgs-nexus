@@ -1,25 +1,28 @@
 @layer reset, debug, ui-sdk, base, components;
 
-@layer debug {
+/* @layer debug {
   *,
   *::before,
   *::after {
-    outline: 1px solid rgba(255, 0, 0, 0.2);
+    outline: 1px solid rgba(255, 0, 0, 1);
   }
-}
+} */
 
 :root {
   color-scheme: dark;
 
   --white: #ffffff;
-  --accent: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
+  --marathon-green: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
+  --accent: oklch(0.6447 0.241 27.38);
   --accent-foreground: oklch(0.1881 0.006 285.81); /* #131316 */
 
   --gray-98: oklch(0.9824 0.0013 286.38); /* #f9f9fa */
   --gray-94: oklch(0.9439 0.004 286.32); /* #ececef */
+  --gray-86: oklch(0.862 0.0097 279.2); /* #d0d1d8 */
   --gray-81: oklch(0.8118 0.0042 286.31); /* #c1c1c4 */
   --gray-51: oklch(0.5173 0.027 277.51); /* #646778 */
   --gray-50: oklch(0.5039 0.0113 273.21); /* #62646b */
+  --gray-34: oklch(0.3384 0.016 275.6); /* #353740 */
   --gray-30: oklch(0.299 0.0127 279.15); /* #2c2d34 */
   --gray-29: oklch(0.2909 0.0128 279.13); /* #2a2b32 */
   --gray-27: oklch(0.2716 0.0129 285.51); /* #26262d */
@@ -29,8 +32,10 @@
   --background: var(--gray-19);
   --focus-ring: var(--white);
 
-  --font-test: var(--font-alloy);
-  --font-sans: var(--font-geist), -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-maratype), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-alloy), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-geist-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Monaco, "Courier New", monospace;
 
@@ -56,7 +61,12 @@
 }
 
 @layer base {
+  *::selection {
+    color: var(--accent-foreground);
+    background: var(--accent);
+  }
   html {
+    font-family: var(--font-mono);
     color: var(--foreground);
     text-wrap: pretty;
     background-color: var(--background);
@@ -75,10 +85,11 @@
     inset: 0;
     pointer-events: none;
     background: url("/assets/noise.webp") repeat;
-    opacity: 0;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
     user-select: none;
     -moz-user-select: none;
-    z-index: 1;
+    z-index: 1000;
   }
   :focus-visible {
     outline: 1px solid var(--focus-ring);
@@ -94,6 +105,27 @@
   }
   code {
     font-family: var(--font-mono);
+  }
+  .flicker-in {
+    animation: flicker-in 260ms linear var(--flicker-delay, 0s) both;
+  }
+  @keyframes flicker-in {
+    0%,
+    24% {
+      opacity: 0;
+    }
+    25%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    74% {
+      opacity: 0.15;
+    }
+    75%,
+    100% {
+      opacity: 1;
+    }
   }
 }
 
@@ -145,13 +177,5 @@
     --reset-button-active-fg-checkmark: #5d694f; /* Picked up green, probably too thin */
 
     --isolation-bg: #000000; /* Used as BG during brightness settings view */
-
-    --separator-bg: #353740;
-
-    --popover-heading: var(--gray-98);
-    --popover-body-text: #d0d1d8;
-    --popover-bg: "unknown, uses opacity + backdrop-blur";
-    /* Potentially #212327 at 94% opacity */
-    --popover-border: var(--gray-29);
   }
 }
