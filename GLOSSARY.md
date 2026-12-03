@@ -51,7 +51,7 @@ A design choice fixed when a component is authored, such as its intent or size.
 _Avoid_: Style, flavour, type, mode
 
 **State**:
-An interaction condition a component passes through at runtime, such as disabled, open, checked or invalid.
+An interaction condition a component passes through at runtime, such as current, open, checked or invalid.
 _Avoid_: Status, variant
 
 **Specimen**:

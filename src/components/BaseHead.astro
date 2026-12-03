@@ -3,6 +3,7 @@ import "@/css/reset.css";
 import "@/css/global.css";
 import type { ImageMetadata } from "astro";
 import { SITE_TITLE } from "@/lib/consts";
+import { pagePath } from "@/lib/page-path";
 import { Font } from "astro:assets";
 
 interface Props {
@@ -11,8 +12,7 @@ interface Props {
   image?: ImageMetadata | undefined;
 }
 
-const canonicalPath = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
-const canonicalURL = new URL(canonicalPath, Astro.site);
+const canonicalURL = new URL(pagePath(Astro.url), Astro.site);
 const { title, description, image } = Astro.props;
 const ogImageURL = image ? new URL(image.src, Astro.site) : new URL("/metadata/opengraph-image.png", Astro.site);
 const twitterImageURL = image ? new URL(image.src, Astro.site) : new URL("/metadata/twitter-image.png", Astro.site);

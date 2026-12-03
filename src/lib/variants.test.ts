@@ -36,4 +36,17 @@ describe("defineVariants", () => {
       { tone: "alert", density: "loose" },
     ]);
   });
+
+  test("an exclude rule naming a state hides only that state, and only for the combinations it matches", () => {
+    const badge = defineVariants({
+      variants: { tone: ["plain", "alert"] },
+      defaults: { tone: "plain" },
+      states: { current: { current: true }, open: { open: true } },
+      exclude: [{ tone: "alert", state: "current" }],
+    });
+    expect(badge.combos()).toEqual([{ tone: "plain" }, { tone: "alert" }]);
+    expect(badge.shows({ tone: "alert" }, "current")).toBe(false);
+    expect(badge.shows({ tone: "alert" }, "open")).toBe(true);
+    expect(badge.shows({ tone: "plain" }, "current")).toBe(true);
+  });
 });

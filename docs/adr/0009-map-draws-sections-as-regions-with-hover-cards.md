@@ -1,4 +1,4 @@
-# The hero nav is a region map with hover cards
+# The Map draws sections as regions with hover cards
 
 The landing page's section links are drawn as regions on a map, in the style of Marathon's map screen: mono labels on dark chips at fixed positions over a dot grid, joined by a dashed route in the accent color. Each region is a plain link wrapped in an `InfoCard`, the UI component built on ui-sdk's Hover Card. Pausing on a region, or focusing it with the keyboard, locks corner brackets onto it and opens a card positioned by ui-sdk, with an accent leader line pointing back at the region. Pressing the region follows the link, so a tap on a touch screen navigates and never opens the card.
 

@@ -8,7 +8,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("tabbing to a region opens its card with the Enter hint, and Escape closes it", async ({ page }) => {
+test("focusing a region with the keyboard opens its card with the Enter hint, and Escape closes it", async ({
+  page,
+}) => {
   const schema = nav(page).getByRole("link", { name: "schema" });
   await page.evaluate(() => {
     document.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
