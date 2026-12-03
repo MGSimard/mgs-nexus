@@ -83,10 +83,6 @@ const { sections } = Astro.props;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      transition:
-        background-color 150ms var(--ease-out-quad),
-        color 150ms var(--ease-out-quad);
-      &:active,
       &[aria-expanded="true"] {
         color: var(--gray-19);
         background: var(--gray-94);
@@ -166,9 +162,6 @@ const { sections } = Astro.props;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      &:active {
-        background: var(--gray-30);
-      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           background: var(--gray-30);
@@ -201,12 +194,6 @@ const { sections } = Astro.props;
       display: flex;
       flex-direction: column;
       gap: 0.375rem;
-    }
-    nav :global(a[data-variant="display"]) {
-      touch-action: manipulation;
-      &:active {
-        scale: 0.985;
-      }
     }
     [data-slot="grip"] {
       align-self: center;
