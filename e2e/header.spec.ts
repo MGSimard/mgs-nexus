@@ -47,7 +47,7 @@ test("on a narrow screen the sections move into a menu that marks the current on
   await expect(header(page)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Menu" }).click();
-  const menu = page.getByRole("dialog", { name: "Sections" });
+  const menu = page.getByRole("dialog", { name: "MGSIMARD" });
   await expect(menu.getByRole("link")).toHaveText(TABS);
   await expect(menu.locator('[aria-current="page"]')).toHaveText("Schema");
 

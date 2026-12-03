@@ -21,7 +21,7 @@ The options were built side by side in a throwaway picker inside the real Header
 
 ## Consequences
 
-- Outside the landing page, the site's name appears only in the page title, not in the Header.
+- Outside the landing page, the site's name appears only in the page title and the narrow-screen section menu (ADR-0013), not in the Header bar.
 - "Guest" can suggest a sign-in the site doesn't have.
 - The pill is about 38px tall, the tabs' height, just under the 40px desktop target size.
 - Hover only enhances: on touch screens the pill keeps its resting look and a tap navigates.
