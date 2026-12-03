@@ -18,7 +18,7 @@ Test rules take priority over the `tdd` skill; load `mgs-testing-conventions` be
 
 ## Safari keyboard focus
 
-Safari reaches links with Option+Tab, and plain Tab skips them. This is accepted: links keep their native focus order, with no `tabindex="0"`. Playwright's WebKit on Windows moves focus to links with neither key, so treat that as a test-tool limit and fix the test.
+Safari reaches links with Option+Tab, not Tab. Keep links' native focus order (ADR-0015).
 
 ## Code comments
 
