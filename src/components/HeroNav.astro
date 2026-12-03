@@ -6,7 +6,6 @@ import InfoCardFooter from "@/components/ui/info-card/parts/InfoCardFooter.astro
 const REGIONS = [
   {
     href: "work",
-    disabled: false,
     sector: "SEC.01",
     x: 16,
     y: 14,
@@ -15,7 +14,6 @@ const REGIONS = [
   },
   {
     href: "stack",
-    disabled: true,
     sector: "SEC.02",
     x: 54,
     y: 26,
@@ -24,7 +22,6 @@ const REGIONS = [
   },
   {
     href: "intel",
-    disabled: true,
     sector: "SEC.03",
     x: 30,
     y: 50,
@@ -33,7 +30,6 @@ const REGIONS = [
   },
   {
     href: "logs",
-    disabled: true,
     sector: "SEC.04",
     x: 64,
     y: 62,
@@ -42,7 +38,6 @@ const REGIONS = [
   },
   {
     href: "schema",
-    disabled: false,
     sector: "SEC.05",
     x: 13,
     y: 80,
@@ -74,13 +69,8 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
   <ul>
     {REGIONS.map((r, i) => (
       <li class="flicker-in" style={`--x: ${r.x}%; --y: ${r.y}%; --flicker-delay: ${120 + i * 90}ms`}>
-        <InfoCard title={r.href} tier={r.tier} delay={180} closeDelay={120} disabled={r.disabled}>
-          <a
-            slot="trigger"
-            href={r.disabled ? undefined : r.href}
-            role={r.disabled ? "link" : undefined}
-            tabindex={r.disabled ? 0 : undefined}
-            aria-disabled={r.disabled ? "true" : undefined}>
+        <InfoCard title={r.href} tier={r.tier} delay={180} closeDelay={120}>
+          <a slot="trigger" href={r.href}>
             <span class="region-name">
               {r.href}
               <span class="brackets" aria-hidden="true"></span>
@@ -92,7 +82,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
           <InfoCardBody>
             <p>{r.summary}</p>
           </InfoCardBody>
-          <InfoCardFooter disabled={r.disabled}>Navigate</InfoCardFooter>
+          <InfoCardFooter>Navigate</InfoCardFooter>
         </InfoCard>
       </li>
     ))}
@@ -102,7 +92,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
 <script>
   const narrow = matchMedia("(width < 48rem) and (orientation: portrait)");
   const placeCards = () => {
-    for (const card of document.querySelectorAll("nav :is(ui-hover-card-content, ui-tooltip-content)"))
+    for (const card of document.querySelectorAll("nav ui-hover-card-content"))
       card.setAttribute("side", narrow.matches ? "bottom" : "right");
   };
   placeCards();
@@ -193,12 +183,6 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       &:focus-visible {
         outline: none;
       }
-      &[aria-disabled="true"] {
-        cursor: not-allowed;
-      }
-    }
-    li:not(:has(:global(ui-tooltip-content[data-open]))) a[aria-disabled="true"]:not(:focus-visible) .region-name {
-      color: var(--gray-78);
     }
     .region-name {
       position: relative;
@@ -248,7 +232,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       }
     }
     @media (hover: hover) and (pointer: fine) {
-      li:not(:has(:global(ui-tooltip-content[data-open]))) a:hover:not([data-open]) .brackets {
+      a:hover:not([data-open]) .brackets {
         opacity: 0.5;
         scale: 1.1;
         @media (prefers-reduced-motion: no-preference) {
@@ -258,8 +242,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
         }
       }
     }
-    a:is([data-open], :focus-visible),
-    li:has(:global(ui-tooltip-content[data-open])) a {
+    a:is([data-open], :focus-visible) {
       .region-name {
         color: var(--gray-19);
         background: var(--gray-94);

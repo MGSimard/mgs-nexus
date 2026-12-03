@@ -16,6 +16,10 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 
 Test rules take priority over the `tdd` skill; load `mgs-testing-conventions` before writing, changing, reviewing or pruning a test. See `docs/agents/testing.md`.
 
+## Safari keyboard focus
+
+Safari reaches links with Option+Tab, and plain Tab skips them. This is accepted: links keep their native focus order, with no `tabindex="0"`. Playwright's WebKit on Windows moves focus to links with neither key, so treat that as a test-tool limit and fix the test.
+
 ## Code comments
 
 Code carries no comments. Record a non-obvious decision as an ADR in `docs/adr/`; for a workaround, fix it or file an issue. `pnpm lint` enforces this (ADR-0004).

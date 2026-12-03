@@ -3,23 +3,20 @@ import type { VariantProps } from "@/lib/variants";
 import button from "./button";
 
 interface Props extends VariantProps<typeof button> {
-  disabled?: boolean;
   type?: "button" | "submit" | "reset";
   href?: string;
   current?: boolean;
 }
 
-const { disabled = false, type = "button", href, current = false, ...variants } = Astro.props;
+const { type = "button", href, current = false, ...variants } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
 ---
 
-<ui-button disabled={disabled || undefined} focusable-when-disabled>
+<ui-button>
   <Tag
     type={href === undefined ? type : undefined}
     href={href}
     aria-current={current ? "page" : undefined}
-    aria-disabled={disabled ? "true" : undefined}
-    data-disabled={disabled ? "" : undefined}
     {...button.data(variants)}>
     <slot />
   </Tag>
@@ -38,9 +35,6 @@ const Tag = href === undefined ? "button" : "a";
       white-space: nowrap;
       cursor: pointer;
       border-radius: 0.5rem;
-      &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-        cursor: not-allowed;
-      }
       &[data-variant="display"] {
         min-width: 10rem;
         display: grid;
@@ -69,10 +63,6 @@ const Tag = href === undefined ? "button" : "a";
             background: var(--gray-78);
           }
         }
-        &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-          color: var(--gray-30);
-          background: var(--gray-50);
-        }
       }
       &[data-variant="display"][data-tone="secondary"] {
         color: var(--gray-98);
@@ -84,10 +74,6 @@ const Tag = href === undefined ? "button" : "a";
           &:hover {
             background: var(--gray-34);
           }
-        }
-        &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-          color: cyan;
-          background: red;
         }
       }
       &[data-variant="tab"] {
@@ -123,10 +109,6 @@ const Tag = href === undefined ? "button" : "a";
               background: var(--gray-86);
             }
           }
-        }
-        &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-          color: cyan;
-          background: red;
         }
       }
     }

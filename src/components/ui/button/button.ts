@@ -8,7 +8,6 @@ export default defineVariants({
   },
   defaults: { variant: "display", tone: "primary", align: "end" },
   states: {
-    disabled: { disabled: true },
     current: { current: true },
   },
   exclude: [
