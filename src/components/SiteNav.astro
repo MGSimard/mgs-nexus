@@ -1,5 +1,6 @@
 ---
 import IdentityPill from "@/components/IdentityPill.astro";
+import SectionMenu from "@/components/SectionMenu.astro";
 import Button from "@/components/ui/button/Button.astro";
 import { entries } from "@/lib/schema";
 
@@ -7,27 +8,32 @@ const SECTIONS = [
   { base: "/work", label: "Work" },
   { base: "/stack", label: "Stack" },
   { base: "/intel", label: "Intel" },
-  { base: "/schema", label: "Schema", href: `/schema/${entries[0]!.slug}` },
   { base: "/logs", label: "Logs" },
+  { base: "/schema", label: "Schema", href: `/schema/${entries[0]!.slug}` },
 ];
 
 const path = Astro.url.pathname;
-const current = (base: string) => path === base || path.startsWith(`${base}/`);
+const sections = SECTIONS.map(({ base, label, href = base }) => ({
+  href,
+  label,
+  current: path === base || path.startsWith(`${base}/`),
+}));
 ---
 
 <header>
   <IdentityPill />
   <nav aria-label="Sections">
     <ul>
-      {SECTIONS.map(({ base, label, href = base }) => (
+      {sections.map(({ href, label, current }) => (
         <li>
-          <Button variant="tab" href={href} current={current(base)}>
+          <Button variant="tab" href={href} current={current}>
             {label}
           </Button>
         </li>
       ))}
     </ul>
   </nav>
+  <SectionMenu sections={sections} />
 </header>
 
 <style>
@@ -51,6 +57,11 @@ const current = (base: string) => path === base || path.startsWith(`${base}/`);
     ul {
       display: flex;
       gap: 1rem;
+    }
+    @media (width < 46rem) {
+      nav {
+        display: none;
+      }
     }
   }
 </style>
