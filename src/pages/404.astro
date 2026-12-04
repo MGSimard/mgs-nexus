@@ -1,9 +1,164 @@
 ---
-import PageLayout from "@/layouts/PageLayout.astro";
+import Button from "@/components/ui/button/Button.astro";
+import Layout from "@/layouts/Layout.astro";
 import { SITE_TITLE } from "@/lib/consts";
+const LABEL = "Error code 404 (Not found)";
+const REPEATS = 16;
+const ECHOES = Array.from({ length: REPEATS - 1 }, () => LABEL);
 ---
 
-<PageLayout title={`Page Not Found | ${SITE_TITLE}`}>
-  <h1>Page Not Found</h1>
-  <a href="/">Return Home</a>
-</PageLayout>
+<Layout title={`Page Not Found | ${SITE_TITLE}`}>
+  <main>
+    <div>
+      <div class="tape">
+        <p class="track" style={`--repeats: ${REPEATS}`}>
+          <span>{LABEL}</span>
+          {ECHOES.map((label) => (
+            <span aria-hidden="true">{label}</span>
+          ))}
+        </p>
+      </div>
+      <div id="band">
+        <svg id="stripes" viewBox="0 0 771 364" aria-hidden="true" focusable="false">
+          <path d="M413 0h169L169 364H0ZM771 0v144L521 364H359Z"></path>
+        </svg>
+        <div id="title">
+          <svg id="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M11 .8h2L23.2 10.8V21.6L21.6 23.2H2.4L.8 21.6V10.8Z"></path>
+            <path d="M12 5.8v9.4M12 17v3"></path>
+          </svg>
+          <h1>Signal Lost</h1>
+        </div>
+        <p id="lost-text">This page doesn’t exist, or it has moved.</p>
+        <div id="action">
+          <Button href="/">Return to Map</Button>
+        </div>
+      </div>
+      <div class="tape" aria-hidden="true">
+        <p class="track" style={`--repeats: ${REPEATS}`}>
+          {[LABEL, ...ECHOES].map((label) => (
+            <span>{label}</span>
+          ))}
+        </p>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  @layer components {
+    html {
+      background-color: black;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      flex-grow: 1;
+      display: grid;
+      align-items: center;
+    }
+    main > div {
+      min-width: 0;
+    }
+    .tape {
+      display: flex;
+      align-items: center;
+      height: 2.25rem;
+      overflow: clip;
+      font-family: var(--font-heading);
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      text-transform: uppercase;
+      color: color-mix(in oklab, red 88%, black);
+      background: color-mix(in oklab, red 24%, black);
+      user-select: none;
+      .track {
+        display: flex;
+        flex-shrink: 0;
+        width: max-content;
+        @media (prefers-reduced-motion: no-preference) {
+          animation: ticker 10s linear infinite;
+        }
+      }
+      &:last-child .track {
+        animation-direction: reverse;
+      }
+      span {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        &::after {
+          content: "";
+          width: 0.75rem;
+          height: 0.75rem;
+          margin-inline: 2rem;
+          background:
+            linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+            linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+        }
+      }
+    }
+    @keyframes ticker {
+      to {
+        transform: translateX(calc(-100% / var(--repeats)));
+      }
+    }
+    #band {
+      position: relative;
+      isolation: isolate;
+      min-height: 25.625rem;
+      padding: 3.375rem clamp(1rem, 3.3vw, 4rem) 4.375rem;
+      background: red;
+      overflow: clip;
+    }
+    #stripes {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: -1;
+      height: 100%;
+      fill: black;
+    }
+    #title {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    #alert-icon {
+      flex-shrink: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      fill: none;
+      stroke: var(--white);
+      stroke-width: 1.6;
+      path:last-child {
+        stroke-width: 3;
+      }
+    }
+    h1 {
+      font-family: var(--font-label);
+      font-size: clamp(2rem, 4.2vw, 5rem);
+      font-weight: 400;
+      line-height: 1;
+      text-transform: uppercase;
+      text-box-trim: trim-both;
+      text-box-edge: cap alphabetic;
+    }
+    #lost-text {
+      max-width: 53rem;
+      margin-block: 1.75rem 4.25rem;
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #f5c1c7;
+    }
+    #action {
+      width: 19.75rem;
+      max-width: 100%;
+    }
+  }
+</style>
