@@ -1,4 +1,5 @@
 ---
+import { abilityItem } from "@/lib/ability-icons";
 import { web, game, hero, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
   const out: { name: string; items: Project[] }[] = [];
@@ -38,19 +39,19 @@ const first = game[0]!;
           <section class="sec">
             <h3>{s.name}</h3>
             <ul>
-              {s.items.map((p, i) => (
-                <li class="rise" style={`--d:${Math.min(i, 12)}`}>
+              {s.items.map((p) => (
+                <li>
                   <button
                     type="button"
                     class="shell"
                     aria-pressed={p === first ? "true" : "false"}
+                    data-id={p.id}
                     data-title={p.title}
                     data-hero={hero(p)}
                     data-section={p.section}
                     data-overview={p.overview}
                     data-stack={p.stack.join("|")}
                     data-features={p.features.join("|")}
-                    data-shots={p.gallery.length}
                     data-link={p.link ?? ""}
                     data-repo={p.repo ?? ""}>
                     <img src={p.thumb} alt="" loading="lazy" width="512" height="512" />
@@ -81,18 +82,14 @@ const first = game[0]!;
     <article class="dossier">
       <h1 data-out="title">{first.title}</h1>
       <p class="kicker" data-out="kicker">
-        {first.section}
+        COMBAT SPECIALIST
       </p>
       <p class="overview" data-out="overview">
         {first.overview}
       </p>
-      <ul class="abilities" data-out="features">
-        {first.features.map((f) => (
-          <li>{f}</li>
-        ))}
-      </ul>
+      <ul class="abilities" data-out="features" set:html={first.features.map(abilityItem).join("")} />
       <div class="actions">
-        <a class="primary" href="#">
+        <a class="primary" data-out="dossier" href={`/work/${first.id}`}>
           Open dossier
         </a>
         <a class="secondary" data-out="link" href="#" hidden>
@@ -101,15 +98,14 @@ const first = game[0]!;
         <a class="secondary" data-out="repo" href="#" hidden>
           Source <span aria-hidden="true">↗</span>
         </a>
-        <p class="shots" data-out="shots">
-          {first.gallery.length} captures
-        </p>
       </div>
     </article>
   </div>
 </div>
 
 <script>
+  import { abilityItem } from "@/lib/ability-icons";
+
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
   const select = (b: HTMLButtonElement) => {
@@ -118,26 +114,16 @@ const first = game[0]!;
     const d = b.dataset;
     (out("hero") as HTMLImageElement).src = d.hero!;
     out("title").textContent = d.title!;
+    (out("dossier") as HTMLAnchorElement).href = `/work/${d.id}`;
     out("kicker").textContent = d.section!;
     out("overview").textContent = d.overview!;
-    out("features").innerHTML = d
-      .features!.split("|")
-      .map((f) => `<li>${f}</li>`)
-      .join("");
+    out("features").innerHTML = d.features!.split("|").map(abilityItem).join("");
     const link = out("link") as HTMLAnchorElement;
     const repo = out("repo") as HTMLAnchorElement;
     link.hidden = !d.link;
     link.href = d.link || "#";
     repo.hidden = !d.repo;
     repo.href = d.repo || "#";
-    out("shots").textContent = Number(d.shots) ? `${d.shots} captures` : d.stack!.split("|").join(" · ");
-    root.querySelector(".dossier")!.animate(
-      [
-        { opacity: 0.4, transform: "translateY(4px)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
-    );
   };
   root.addEventListener("click", (e) => {
     const shell = (e.target as HTMLElement).closest<HTMLButtonElement>(".shell");
@@ -188,9 +174,6 @@ const first = game[0]!;
       color: var(--gray-78);
       background: var(--gray-30);
       cursor: pointer;
-      transition:
-        background-color 150ms,
-        color 150ms;
       span {
         font-family: var(--font-mono);
         font-weight: 400;
@@ -256,14 +239,12 @@ const first = game[0]!;
       cursor: pointer;
       outline-offset: 2px;
       img {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
         opacity: 0.75;
         filter: saturate(0.7);
-        transition:
-          opacity 150ms,
-          filter 150ms;
       }
       @media (hover: hover) {
         &:hover img {
@@ -272,25 +253,30 @@ const first = game[0]!;
         }
       }
       &[aria-pressed="true"] {
-        box-shadow: 0 0 0 2px var(--gray-94);
         img {
           opacity: 1;
           filter: none;
         }
         &::before {
-          content: "✓";
+          content: "";
           position: absolute;
-          top: 0.35rem;
-          right: 0.35rem;
+          inset: 0;
           z-index: 1;
-          display: grid;
-          place-items: center;
+          border: 2px solid var(--gray-94);
+          border-radius: inherit;
+          background: linear-gradient(var(--gray-94) 0 0) top right / 1.25rem 1.25rem no-repeat;
+        }
+        &::after {
+          content: "";
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          z-index: 1;
           width: 1.25rem;
           height: 1.25rem;
-          border-radius: 0.2rem;
-          font-size: 0.75rem;
-          color: var(--gray-19);
-          background: var(--gray-94);
+          background: var(--gray-19);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.25 9.75 8.5 13l6.25-6.25' fill='none' stroke='%23000' stroke-width='2.25' stroke-linejoin='miter'/%3E%3C/svg%3E")
+            center / 100% no-repeat;
         }
       }
     }
@@ -359,43 +345,48 @@ const first = game[0]!;
       right: 2rem;
       bottom: 2rem;
       width: min(30rem, calc(100% - 4rem));
-      padding: 1.75rem;
-      border-radius: 0.375rem;
-      background: rgb(19 19 22 / 0.94);
+      padding: 1.375em 1.5rem;
+      border-radius: 0.5rem;
+      background: var(--gray-19);
     }
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(2.25rem, 3.4vw, 3.5rem);
-      font-weight: 500;
-      line-height: 0.95;
+      font-size: clamp(2.25rem, 3.4vw, 2.5rem);
       letter-spacing: -0.03em;
       text-transform: uppercase;
+      line-height: 1;
     }
     .kicker {
-      margin-top: 0.5rem;
-      font-size: 0.9375rem;
+      font-size: 1.125rem;
       text-transform: uppercase;
-      color: var(--gray-78);
+      color: var(--gray-50);
+      margin-bottom: 1rem;
     }
     .overview {
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--gray-34);
-      font-size: 0.9375rem;
-      line-height: 1.55;
       color: var(--gray-86);
+      margin-bottom: 2rem;
     }
     .abilities {
       display: grid;
       grid-template-columns: none;
-      gap: 0.45rem;
-      margin-block: 1.25rem;
-      li {
+      gap: 1rem;
+      color: var(--gray-78);
+      text-transform: uppercase;
+      font-size: 1.125rem;
+      margin-bottom: 1rem;
+      :global(li) {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
-        font-size: 0.9375rem;
-        text-transform: uppercase;
+        gap: 1em;
+      }
+      :global(.ability-icon) {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+      }
+      :global(span.ability-icon) {
+        display: grid;
+        place-items: center;
         &::before {
           content: "";
           width: 1.1rem;
@@ -418,7 +409,6 @@ const first = game[0]!;
       font-weight: 800;
       font-size: 1.125rem;
       text-transform: uppercase;
-      transition: background-color 150ms;
       &[hidden] {
         display: none;
       }
@@ -436,11 +426,6 @@ const first = game[0]!;
       &:hover {
         background: var(--gray-34);
       }
-    }
-    .shots {
-      font-size: 0.75rem;
-      color: var(--gray-50);
-      text-transform: uppercase;
     }
     @media (width < 52rem) {
       .ss {

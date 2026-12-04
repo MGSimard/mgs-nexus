@@ -1,0 +1,554 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { abilityItem } from "@/lib/ability-icons";
+import { SITE_TITLE } from "@/lib/consts";
+import { all, type Project } from "@/lib/work";
+import { writeUp } from "@/lib/write-up";
+
+export const getStaticPaths = () => all.map((p) => ({ params: { id: p.id }, props: { p } }));
+
+const { p } = Astro.props as { p: Project };
+const html = writeUp(p.paragraphs);
+const n = p.gallery.length;
+const ticker = Array.from({ length: 10 }, () => p.title);
+---
+
+<PageLayout title={`${p.title} | Work | ${SITE_TITLE}`}>
+  <main class="dossier-page">
+    <header class="head">
+      <p class="kicker">
+        <span>{p.n}</span>
+        <span>{p.section}</span>
+        <span>{p.discipline === "web" ? "Web development" : "Game development"}</span>
+      </p>
+      <h1>
+        {p.title}
+        {p.wip && <span class="wip">WIP</span>}
+      </h1>
+      <p class="meta">
+        <span>{p.label}</span>
+        <span>{p.stack.join(", ")}</span>
+      </p>
+      <p class="overview">{p.overview}</p>
+      <ul class="abilities" set:html={p.features.map(abilityItem).join("")} />
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+      <div>
+        {ticker.map((t) => (
+          <span>
+            {t} <i>×</i>{" "}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    {n ? (
+      <ui-carousel class="media" aria-label={`${p.title} captures`} default-playing interval="5000" loop>
+        <ui-carousel-viewport class="frame">
+          <ui-carousel-content class="track">
+            {p.gallery.map((src, i) => (
+              <ui-carousel-item class="slide">
+                <img
+                  src={src}
+                  alt={`${p.title}, capture ${i + 1} of ${n}`}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </ui-carousel-item>
+            ))}
+          </ui-carousel-content>
+        </ui-carousel-viewport>
+        <div class="pager">
+          <p class="count">
+            <span data-page>01</span> / {String(n).padStart(2, "0")}
+          </p>
+          <ui-carousel-indicator-group class="dashes" aria-label="Choose a capture">
+            {p.gallery.map((_, i) => (
+              <ui-carousel-indicator>
+                <button type="button" aria-label={`Capture ${i + 1}`}>
+                  <span />
+                </button>
+              </ui-carousel-indicator>
+            ))}
+          </ui-carousel-indicator-group>
+          <ui-carousel-play-toggle>
+            <button type="button" class="step">
+              <span class="when-playing">
+                <span aria-hidden="true">❚❚</span>
+                <span class="sr">Pause slideshow</span>
+              </span>
+              <span class="when-stopped">
+                <span aria-hidden="true">▶</span>
+                <span class="sr">Play slideshow</span>
+              </span>
+            </button>
+          </ui-carousel-play-toggle>
+          <ui-carousel-previous>
+            <button type="button" class="step" aria-label="Previous capture">
+              ←
+            </button>
+          </ui-carousel-previous>
+          <ui-carousel-next>
+            <button type="button" class="step" aria-label="Next capture">
+              →
+            </button>
+          </ui-carousel-next>
+        </div>
+      </ui-carousel>
+    ) : (
+      <div class="media">
+        <div class="frame emblem">
+          <img src={p.thumb} alt={`${p.title} logo`} width="512" height="512" />
+        </div>
+      </div>
+    )}
+
+    {html && <div class="body prose" tabindex="0" role="region" aria-label="Write-up" set:html={html} />}
+
+    <footer class="foot">
+      <div class="plates">
+        {p.link && (
+          <a class="plate primary" href={p.link} target="_blank" rel="noreferrer">
+            Live site <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {p.repo && (
+          <a class="plate" href={p.repo} target="_blank" rel="noreferrer">
+            Source <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <a class:list={["plate", { primary: !p.link }]} href="/work" data-back>
+          Back
+        </a>
+      </div>
+      <p class="hint">
+        <kbd>Esc</kbd> Back
+      </p>
+    </footer>
+  </main>
+</PageLayout>
+
+<script>
+  import "@ui-sdk/web/carousel";
+  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+
+  const back = document.querySelector<HTMLAnchorElement>(".dossier-page [data-back]")!;
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    location.href = back.href;
+  });
+
+  const carousel = document.querySelector<UiCarouselElement>(".dossier-page ui-carousel");
+  const page = document.querySelector<HTMLElement>(".dossier-page [data-page]");
+  carousel?.addEventListener("pagechange", (e) => {
+    page!.textContent = String(e.detail.value).padStart(2, "0");
+  });
+</script>
+
+<style>
+  @layer components {
+    .dossier-page {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) 2.25rem minmax(0, 1.35fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "head tick media"
+        "body tick media"
+        "foot tick media";
+      gap: 1.75rem clamp(1.5rem, 2.5vw, 2.5rem);
+      height: calc(100dvh - var(--site-nav-height));
+      padding: 0 1rem 1rem clamp(1.25rem, 4vw, 4rem);
+    }
+
+    .head {
+      grid-area: head;
+      display: grid;
+      justify-items: start;
+      gap: 0.9rem;
+      padding-top: clamp(1rem, 4vh, 3rem);
+    }
+    .kicker,
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .kicker {
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gray-50);
+    }
+    .meta {
+      font-size: 0.875rem;
+      color: var(--gray-78);
+      span + span::before {
+        content: "/";
+        margin-right: 1.25rem;
+        color: var(--gray-50);
+      }
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4.4vw, 4.5rem);
+      line-height: 1.04;
+      text-transform: uppercase;
+    }
+    .wip {
+      display: inline-block;
+      vertical-align: 0.35em;
+      padding: 0.3em 0.45em 0.2em;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--gray-19);
+      background: var(--marathon-green);
+    }
+    .overview {
+      max-width: 60ch;
+      line-height: 1.55;
+      color: var(--gray-86);
+    }
+    .abilities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.75rem;
+      margin-top: 0.35rem;
+      font-size: 0.9375rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray-78);
+      :global(li) {
+        display: flex;
+        align-items: center;
+        gap: 0.75em;
+      }
+      :global(.ability-icon) {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+      }
+      :global(span.ability-icon) {
+        display: grid;
+        place-items: center;
+        &::before {
+          content: "";
+          width: 1.1rem;
+          height: 1.1rem;
+          border: 1px dashed var(--gray-78);
+          border-radius: 0.15rem;
+        }
+      }
+    }
+
+    .body {
+      grid-area: body;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 1.25rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gray-34) transparent;
+      &:focus-visible {
+        outline-offset: 4px;
+      }
+    }
+    .prose {
+      max-width: 68ch;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--gray-86);
+      > :global(* + *) {
+        margin-top: 1.65em;
+      }
+      :global(h3) {
+        margin-top: 2.5em;
+        font-family: var(--font-heading);
+        font-weight: 800;
+        font-size: 0.9375rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--white);
+      }
+      :global(h3 + p) {
+        margin-top: 0.75em;
+      }
+      :global(em) {
+        font-style: normal;
+        color: var(--white);
+      }
+      :global(a) {
+        color: var(--white);
+        text-decoration: underline;
+        text-decoration-color: var(--gray-50);
+        text-underline-offset: 0.2em;
+        @media (hover: hover) {
+          &:hover {
+            text-decoration-color: var(--white);
+          }
+        }
+      }
+    }
+
+    .foot {
+      grid-area: foot;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .plates {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .plate {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      min-width: min(11rem, 100%);
+      min-height: 4.25rem;
+      padding: 0.875rem 1rem;
+      border-radius: 0.375rem;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.125rem;
+      text-transform: uppercase;
+      color: var(--gray-94);
+      background: var(--gray-30);
+      touch-action: manipulation;
+      @media (hover: hover) {
+        &:hover {
+          background: var(--gray-34);
+        }
+      }
+      &.primary {
+        color: var(--gray-19);
+        background: var(--gray-86);
+        @media (hover: hover) {
+          &:hover {
+            background: var(--gray-94);
+          }
+        }
+      }
+    }
+    .hint {
+      flex: none;
+      font-size: 0.875rem;
+      color: var(--gray-50);
+      kbd {
+        margin-right: 0.5em;
+        padding: 0.15em 0.45em;
+        border: 1px solid var(--gray-34);
+        border-radius: 0.25rem;
+        font-family: inherit;
+        color: var(--gray-78);
+      }
+    }
+
+    .ticker {
+      grid-area: tick;
+      overflow: hidden;
+      border-inline: 1px solid var(--gray-30);
+      pointer-events: none;
+      user-select: none;
+      div {
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        margin: 0 auto;
+        font-size: 0.875rem;
+        line-height: 2.25rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gray-34);
+      }
+      i {
+        font-style: normal;
+        margin: 0 0.75em;
+      }
+    }
+
+    .media {
+      grid-area: media;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.875rem;
+      min-height: 0;
+      padding-top: clamp(1rem, 4vh, 3rem);
+    }
+    .frame {
+      min-height: 0;
+      border-radius: 0.375rem;
+      overflow: hidden;
+      background: #0a0b10;
+      scrollbar-width: none;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        outline: 1px solid rgb(255 255 255 / 0.1);
+        outline-offset: -1px;
+      }
+      &.emblem {
+        display: grid;
+        place-items: center;
+        background:
+          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
+            8rem 8rem,
+          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+            8rem,
+          var(--gray-30);
+        img {
+          width: auto;
+          height: min(62%, 26rem);
+          aspect-ratio: 1;
+          border-radius: 0.25rem;
+        }
+      }
+    }
+    .track {
+      display: flex;
+      height: 100%;
+    }
+    .slide {
+      flex: 0 0 100%;
+      height: 100%;
+    }
+    .pager {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+    .count {
+      font-size: 0.875rem;
+      color: var(--gray-50);
+      font-variant-numeric: tabular-nums;
+      span {
+        color: var(--white);
+      }
+    }
+    .dashes {
+      display: flex;
+      gap: 3px;
+      ui-carousel-indicator {
+        display: contents;
+      }
+      button {
+        position: relative;
+        flex: 1;
+        max-width: 1.5rem;
+        height: 0.5rem;
+        border-radius: 1px;
+        background: var(--gray-34);
+        cursor: pointer;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: -1.125rem 0;
+        }
+        span {
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background: var(--white);
+          transform-origin: left;
+          scale: 0 1;
+        }
+        &[data-selected] {
+          flex: 2.4;
+          max-width: 3rem;
+          span {
+            scale: 1 1;
+          }
+        }
+        &:focus-visible {
+          outline-offset: 3px;
+        }
+      }
+    }
+    .step {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      color: var(--gray-94);
+      background: var(--gray-30);
+      cursor: pointer;
+      touch-action: manipulation;
+      @media (hover: hover) {
+        &:hover {
+          background: var(--gray-34);
+        }
+      }
+    }
+    ui-carousel-play-toggle .step {
+      font-size: 0.6875rem;
+      letter-spacing: -0.05em;
+    }
+    .when-playing,
+    .when-stopped {
+      display: contents;
+    }
+    ui-carousel-play-toggle button:not([data-playing]) .when-playing,
+    ui-carousel-play-toggle button[data-playing] .when-stopped {
+      display: none;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (width < 60rem) {
+      .dossier-page {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        gap: 2rem;
+        padding: 0 1.25rem;
+      }
+      .ticker,
+      .hint,
+      .dashes {
+        display: none;
+      }
+      .head {
+        padding-top: 1rem;
+      }
+      .media {
+        padding-top: 0;
+      }
+      .frame {
+        aspect-ratio: 16 / 9;
+      }
+      .body {
+        overflow: visible;
+        padding-right: 0;
+      }
+      .foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        margin: 0 -1.25rem;
+        padding: 0.75rem 1.25rem 1.25rem;
+        background: var(--gray-19);
+      }
+      .plate {
+        min-height: 3.25rem;
+      }
+    }
+  }
+</style>

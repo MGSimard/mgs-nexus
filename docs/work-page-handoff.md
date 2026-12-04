@@ -46,6 +46,22 @@ Work page, decided from an 8-variant prototype run:
   - **Through** (image blended by luminosity over the gradient plate, colour returns on hover): strips every image's own colour until hover.
   - **Value tag** (solid tier-colour badge top-left, like the game's value tag): not wanted.
 
+## Open dossier (decided from /proto/dossier)
+
+- **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back and Esc return to `/work`. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
+- Left column, from Briefing: kicker (number / section / discipline), Maratype title, a meta line (role / stack), overview, ability icons, then the write-up scrolling inside the column, and plates along the bottom: Live site and Source when the project has them, then Back.
+- A vertical ticker between the columns repeats the title, from Pack. It scrolls slowly and stops under reduced motion.
+- Right column: the Briefing carousel at full height, with no spec rows, since the meta sits on the left. It is ui-sdk's Carousel: it autoplays every 5s while idle, pauses on hover, a hidden tab or out of view, and stops for good once someone pages, uses an indicator or moves focus in. The play toggle restarts it. The selected dash fills as a countdown while it plays. A project with no gallery shows its logo on a gridded plate instead.
+- Rejected:
+  - **Briefing** (fullscreen dialog, spec rows under the gallery): right look, but no URL, and the spec rows repeated the meta and shrank the gallery. Its text column and carousel live on in Dossier.
+  - **Expand** (dossier card grows over the viewer, Brief/Gallery tabs, roster stays live): reading is boxed into the viewer column, a nested scroll on phones, and no URL.
+  - **Page** (Reveal-style article: full-bleed hero, sticky spec column, capture grid): reads well but loses the game-menu feel, and web heroes are still just a logo.
+  - **Pack** (roster column becomes the pack detail, captures as an item grid driving the viewer): its ticker lives on in Dossier, but small item tiles undersell 16:9 captures.
+  - **Transmission** (black CRT takeover, captures on an orbit, write-up as stepped subtitles): memorable, but chopping the write-up into captions makes it impossible to skim.
+  - **Perimeter** (acid-green inverted poster with nested-rectangle zoom): the loudest option, but a light screen on a dark site, and captures only show colour on hover.
+- Motion is stripped for now: the ticker stands still, the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
+- Still to settle when the design is tuned: the 5s interval, whether Esc should leave a real route, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back returns to `/work` with the first project selected, not the one that was open.
+
 ## Content facts (from mgsimard.dev's JS bundles)
 
 - There are 52 entries. Web: Standalone 14, Joint Projects 1, Frontend Mentor 12, freeCodeCamp 12. Game: Unreal Engine 5 1, Halo Infinite 4, Tower Unite 5 (including a "Misc" bucket), Roblox Studio 3.
@@ -57,7 +73,6 @@ Work page, decided from an 8-variant prototype run:
 
 - Web heroes: without a gallery, a web entry's hero falls back to its 512px logo thumbnail, which looks weak at full bleed. Options: real screenshots per web flagship, a treated or blurred thumbnail, or a different hero composition for web.
 - Two tiers? A flagship grid on top, plus an "archive" ledger (Terminal-style) for the Frontend Mentor and freeCodeCamp exercises. The name and the split are both undecided.
-- What "Open dossier" leads to. The current candidate is a per-project page in the Reveal style.
 - Narrow screens: below 52rem the layout stacks with a 4-column grid over a 70dvh viewer. This has not been designed properly.
 - Decorative extras (reticle, crosshair grid, cam label): keep or cut. The roster's micro-text footer is cut.
 - Motion: the dossier flashes in over 220ms on swap, and roster thumbnails rise in on load.
