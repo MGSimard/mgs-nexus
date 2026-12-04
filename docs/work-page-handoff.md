@@ -48,7 +48,7 @@ Work page, decided from an 8-variant prototype run:
 
 ## Open dossier (decided from /proto/dossier)
 
-- **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back and Esc return to `/work`. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
+- **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back returns to `/work`. No Esc shortcut. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
 - Left column, from Briefing: kicker (number / section / discipline), Maratype title, a meta line (role / stack), overview, ability icons, then the write-up scrolling inside the column, and plates along the bottom: Live site and Source when the project has them, then Back.
 - A vertical ticker between the columns repeats the title, from Pack. It scrolls slowly and stops under reduced motion.
 - Right column: the Briefing carousel at full height, with no spec rows, since the meta sits on the left. It is ui-sdk's Carousel: it autoplays every 5s while idle, pauses on hover, a hidden tab or out of view, and stops for good once someone pages, uses an indicator or moves focus in. The play toggle restarts it. The selected dash fills as a countdown while it plays. A project with no gallery shows its logo on a gridded plate instead.
@@ -59,8 +59,8 @@ Work page, decided from an 8-variant prototype run:
   - **Pack** (roster column becomes the pack detail, captures as an item grid driving the viewer): its ticker lives on in Dossier, but small item tiles undersell 16:9 captures.
   - **Transmission** (black CRT takeover, captures on an orbit, write-up as stepped subtitles): memorable, but chopping the write-up into captions makes it impossible to skim.
   - **Perimeter** (acid-green inverted poster with nested-rectangle zoom): the loudest option, but a light screen on a dark site, and captures only show colour on hover.
-- Motion is stripped for now: the ticker stands still, the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
-- Still to settle when the design is tuned: the 5s interval, whether Esc should leave a real route, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back returns to `/work` with the first project selected, not the one that was open.
+- Motion is stripped for now apart from the ticker: the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
+- Still to settle when the design is tuned: the 5s interval, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back returns to `/work` with the first project selected, not the one that was open.
 
 ## Content facts (from mgsimard.dev's JS bundles)
 

@@ -1,4 +1,5 @@
 ---
+import Button from "@/components/ui/button/Button.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
@@ -109,22 +110,23 @@ const ticker = Array.from({ length: 10 }, () => p.title);
     <footer class="foot">
       <div class="plates">
         {p.link && (
-          <a class="plate primary" href={p.link} target="_blank" rel="noreferrer">
-            Live site <span aria-hidden="true">↗</span>
-          </a>
+          <Button href={p.link} target="_blank" rel="noreferrer">
+            <span>
+              Live site <span aria-hidden="true">↗</span>
+            </span>
+          </Button>
         )}
         {p.repo && (
-          <a class="plate" href={p.repo} target="_blank" rel="noreferrer">
-            Source <span aria-hidden="true">↗</span>
-          </a>
+          <Button href={p.repo} target="_blank" rel="noreferrer" tone="secondary">
+            <span>
+              Source <span aria-hidden="true">↗</span>
+            </span>
+          </Button>
         )}
-        <a class:list={["plate", { primary: !p.link }]} href="/work" data-back>
+        <Button href="/work" tone={p.link ? "secondary" : "primary"}>
           Back
-        </a>
+        </Button>
       </div>
-      <p class="hint">
-        <kbd>Esc</kbd> Back
-      </p>
     </footer>
   </main>
 </PageLayout>
@@ -132,12 +134,6 @@ const ticker = Array.from({ length: 10 }, () => p.title);
 <script>
   import "@ui-sdk/web/carousel";
   import type { UiCarouselElement } from "@ui-sdk/web/carousel";
-
-  const back = document.querySelector<HTMLAnchorElement>(".dossier-page [data-back]")!;
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-    location.href = back.href;
-  });
 
   const carousel = document.querySelector<UiCarouselElement>(".dossier-page ui-carousel");
   const page = document.querySelector<HTMLElement>(".dossier-page [data-page]");
@@ -198,6 +194,7 @@ const ticker = Array.from({ length: 10 }, () => p.title);
     }
     .wip {
       display: inline-block;
+      margin-inline-start: 0.4em;
       vertical-align: 0.35em;
       padding: 0.3em 0.45em 0.2em;
       font-family: var(--font-mono);
@@ -306,50 +303,8 @@ const ticker = Array.from({ length: 10 }, () => p.title);
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .plate {
+    .plates :global([data-variant="display"]) {
       flex: 1;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      min-width: min(11rem, 100%);
-      min-height: 4.25rem;
-      padding: 0.875rem 1rem;
-      border-radius: 0.375rem;
-      font-family: var(--font-heading);
-      font-weight: 800;
-      font-size: 1.125rem;
-      text-transform: uppercase;
-      color: var(--gray-94);
-      background: var(--gray-30);
-      touch-action: manipulation;
-      @media (hover: hover) {
-        &:hover {
-          background: var(--gray-34);
-        }
-      }
-      &.primary {
-        color: var(--gray-19);
-        background: var(--gray-86);
-        @media (hover: hover) {
-          &:hover {
-            background: var(--gray-94);
-          }
-        }
-      }
-    }
-    .hint {
-      flex: none;
-      font-size: 0.875rem;
-      color: var(--gray-50);
-      kbd {
-        margin-right: 0.5em;
-        padding: 0.15em 0.45em;
-        border: 1px solid var(--gray-34);
-        border-radius: 0.25rem;
-        font-family: inherit;
-        color: var(--gray-78);
-      }
     }
 
     .ticker {
@@ -367,10 +322,18 @@ const ticker = Array.from({ length: 10 }, () => p.title);
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--gray-34);
+        @media (prefers-reduced-motion: no-preference) {
+          animation: ticker 70s linear infinite;
+        }
       }
       i {
         font-style: normal;
         margin: 0 0.75em;
+      }
+    }
+    @keyframes ticker {
+      to {
+        translate: 0 -50%;
       }
     }
 
@@ -521,7 +484,6 @@ const ticker = Array.from({ length: 10 }, () => p.title);
         padding: 0 1.25rem;
       }
       .ticker,
-      .hint,
       .dashes {
         display: none;
       }
@@ -545,9 +507,6 @@ const ticker = Array.from({ length: 10 }, () => p.title);
         margin: 0 -1.25rem;
         padding: 0.75rem 1.25rem 1.25rem;
         background: var(--gray-19);
-      }
-      .plate {
-        min-height: 3.25rem;
       }
     }
   }

@@ -5,10 +5,12 @@ import button from "./button";
 interface Props extends VariantProps<typeof button> {
   type?: "button" | "submit" | "reset";
   href?: string;
+  target?: string;
+  rel?: string;
   current?: boolean;
 }
 
-const { type = "button", href, current = false, ...variants } = Astro.props;
+const { type = "button", href, target, rel, current = false, ...variants } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
 ---
 
@@ -16,6 +18,8 @@ const Tag = href === undefined ? "button" : "a";
   <Tag
     type={href === undefined ? type : undefined}
     href={href}
+    target={target}
+    rel={rel}
     aria-current={current ? "page" : undefined}
     {...button.data(variants)}>
     <slot />
