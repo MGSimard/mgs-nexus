@@ -1,68 +1,67 @@
 ---
-import { SITE_TITLE } from "@/lib/consts";
+import IdentityPill from "@/components/IdentityPill.astro";
+import SectionMenu from "@/components/SectionMenu.astro";
+import Button from "@/components/ui/button/Button.astro";
+import { pagePath } from "@/lib/page-path";
 import { entries } from "@/lib/schema";
 
 const SECTIONS = [
   { base: "/work", label: "Work" },
   { base: "/stack", label: "Stack" },
   { base: "/intel", label: "Intel" },
+  { base: "/logs", label: "Logs" },
   { base: "/schema", label: "Schema", href: `/schema/${entries[0]!.slug}` },
 ];
 
-const path = Astro.url.pathname;
-const current = (base: string) => path === base || path.startsWith(`${base}/`);
+const path = pagePath(Astro.url);
+const sections = SECTIONS.map(({ base, label, href = base }) => ({
+  href,
+  label,
+  current: path === base || path.startsWith(`${base}/`),
+}));
 ---
 
 <header>
-  <a href="/" class="home">
-    {SITE_TITLE}
-  </a>
+  <IdentityPill />
   <nav aria-label="Sections">
     <ul>
-      {SECTIONS.map(({ base, label, href = base }) => (
+      {sections.map(({ href, label, current }) => (
         <li>
-          <a href={href} aria-current={current(base) ? "page" : undefined}>
+          <Button variant="tab" href={href} current={current}>
             {label}
-          </a>
+          </Button>
         </li>
       ))}
     </ul>
   </nav>
+  <SectionMenu sections={sections} />
 </header>
 
 <style>
   @layer components {
     :global(:root) {
-      --site-nav-height: 3rem;
+      --site-nav-height: 5.4rem;
+      scroll-padding-top: var(--site-nav-height);
     }
     header {
+      position: sticky;
+      top: 0;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      border-bottom: 1px solid var(--card-bg);
-      text-transform: uppercase;
-    }
-    .home {
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      background: var(--background);
     }
     ul {
       display: flex;
-      gap: 0.25rem;
+      gap: 1rem;
     }
-    nav a {
-      display: block;
-      padding: 0.25rem 0.75rem;
-      font-size: 0.875rem;
-      color: var(--input-bg);
-      &:hover {
-        color: var(--foreground);
-      }
-      &[aria-current="page"] {
-        background: var(--primary-button-bg);
-        color: var(--primary-button-fg);
+    @media (width < 46rem) {
+      nav {
+        display: none;
       }
     }
   }

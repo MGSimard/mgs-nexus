@@ -9,19 +9,9 @@ interface Props extends VariantProps<typeof infoCard> {
   align?: "start" | "center" | "end";
   delay?: number;
   closeDelay?: number;
-  disabled?: boolean;
 }
 
-const {
-  title,
-  open = false,
-  side = "right",
-  align = "start",
-  delay,
-  closeDelay,
-  disabled = false,
-  ...variants
-} = Astro.props;
+const { title, open = false, side = "right", align = "start", delay, closeDelay, ...variants } = Astro.props;
 const content = {
   hidden: !open || undefined,
   side,
@@ -32,33 +22,19 @@ const content = {
 };
 ---
 
-{disabled ? (
-  <ui-tooltip toggleable default-open={open || undefined} delay={delay} close-delay={closeDelay}>
-    <ui-tooltip-trigger>
-      <slot name="trigger" />
-    </ui-tooltip-trigger>
-    <ui-tooltip-content {...content}>
-      <ui-tooltip-arrow />
-      <p class="title">{title}</p>
-      <slot />
-    </ui-tooltip-content>
-  </ui-tooltip>
-) : (
-  <ui-hover-card default-open={open || undefined} delay={delay} close-delay={closeDelay}>
-    <ui-hover-card-trigger>
-      <slot name="trigger" />
-    </ui-hover-card-trigger>
-    <ui-hover-card-content {...content}>
-      <ui-hover-card-arrow />
-      <p class="title">{title}</p>
-      <slot />
-    </ui-hover-card-content>
-  </ui-hover-card>
-)}
+<ui-hover-card default-open={open || undefined} delay={delay} close-delay={closeDelay}>
+  <ui-hover-card-trigger>
+    <slot name="trigger" />
+  </ui-hover-card-trigger>
+  <ui-hover-card-content {...content}>
+    <ui-hover-card-arrow />
+    <p class="title">{title}</p>
+    <slot />
+  </ui-hover-card-content>
+</ui-hover-card>
 
 <script>
   import "@ui-sdk/web/hover-card";
-  import "@ui-sdk/web/tooltip";
 
   for (const card of document.querySelectorAll<HTMLElement>("ui-hover-card")) {
     card.addEventListener("focusin", (event) => {
@@ -72,7 +48,7 @@ const content = {
 
 <style>
   @layer components {
-    :is(ui-hover-card-content, ui-tooltip-content) {
+    ui-hover-card-content {
       --tier: var(--tier-gray);
       display: flex;
       flex-direction: column;
@@ -85,9 +61,9 @@ const content = {
       line-height: 1.45;
       text-transform: none;
       color: var(--gray-86);
-      background: color-mix(in oklch, var(--gray-27) 94%, transparent);
+      background: color-mix(in oklch, var(--gray-30) 94%, transparent);
       backdrop-filter: blur(8px);
-      outline: 1px solid var(--gray-29);
+      outline: 1px solid var(--gray-34);
       box-shadow: 0 12px 32px oklch(0 0 0 / 0.45);
       transform-origin: var(--transform-origin);
       @media (prefers-reduced-motion: no-preference) {
@@ -133,7 +109,7 @@ const content = {
       color: var(--gray-98);
       border-bottom: 1px solid var(--gray-34);
     }
-    :is(ui-hover-card-arrow, ui-tooltip-arrow) {
+    ui-hover-card-arrow {
       width: 18px;
       height: 1px;
       background: var(--accent);

@@ -15,17 +15,15 @@
   --marathon-green: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
   --accent: oklch(0.6447 0.241 27.38);
   --accent-foreground: oklch(0.1881 0.006 285.81); /* #131316 */
+  --tan: oklch(0.6231 0.0673 52.65); /* #a87c61 */
 
   --gray-98: oklch(0.9824 0.0013 286.38); /* #f9f9fa */
   --gray-94: oklch(0.9439 0.004 286.32); /* #ececef */
-  --gray-86: oklch(0.862 0.0097 279.2); /* #d0d1d8 */
-  --gray-81: oklch(0.8118 0.0042 286.31); /* #c1c1c4 */
-  --gray-51: oklch(0.5173 0.027 277.51); /* #646778 */
+  --gray-86: oklch(0.8647 0.0041 286.31); /* #d2d2d5 */
+  --gray-78: oklch(0.7777 0.0143 277); /* #b4b6c0 */
   --gray-50: oklch(0.5039 0.0113 273.21); /* #62646b */
   --gray-34: oklch(0.3384 0.016 275.6); /* #353740 */
   --gray-30: oklch(0.299 0.0127 279.15); /* #2c2d34 */
-  --gray-29: oklch(0.2909 0.0128 279.13); /* #2a2b32 */
-  --gray-27: oklch(0.2716 0.0129 285.51); /* #26262d */
   --gray-19: oklch(0.1881 0.006 285.81); /* #131316 */
 
   --foreground: var(--white);
@@ -80,16 +78,40 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  #noise {
+  #noise,
+  #scanlines {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: url("/assets/noise.webp") repeat;
-    opacity: 0.5;
-    mix-blend-mode: overlay;
     user-select: none;
     -moz-user-select: none;
     z-index: 1000;
+  }
+  #noise,
+  #scanlines {
+    --texel: 1px;
+    @media (resolution >= 1.25dppx) {
+      --texel: 0.8px;
+    }
+    @media (resolution >= 1.5dppx) {
+      --texel: calc(1px / 1.5);
+    }
+    @media (resolution >= 2dppx) {
+      --texel: 0.5px;
+    }
+    @media (resolution >= 3dppx) {
+      --texel: calc(1px / 3);
+    }
+  }
+  #noise {
+    background: url("/assets/grain.webp") repeat;
+    background-size: calc(256 * var(--texel));
+    mix-blend-mode: plus-lighter;
+  }
+  #scanlines {
+    background: url("data:image/webp;base64,UklGRiYAAABXRUJQVlA4TBoAAAAvAAAEAIWCtm0Y/oTb7oZGRP+jGT0u1kvMAw==") repeat;
+    background-size: var(--texel) calc(17 * var(--texel));
+    mix-blend-mode: multiply;
   }
   :focus-visible {
     outline: 1px solid var(--focus-ring);
@@ -126,56 +148,5 @@
     100% {
       opacity: 1;
     }
-  }
-}
-
-@layer DESIGN-NOTES {
-  :root {
-    --text-on-marathon-green: var(--gray-19);
-
-    --separator: var(--gray-29); /* Separator under settings */
-    --muted-text-under-settings: #7c8092;
-
-    --pagination-active: var(--gray-98);
-    --pagination-idle: var(--gray-51);
-
-    --scroll-thumb: #353740; /* Also used by scroll-thumb */
-    --scroll-track: #1e1f24;
-
-    --decorative-cross: #353740; /* Also used by scroll-thumb */
-
-    --settings-row-idle-bg: #1e1f24;
-    --settings-row-idle-fg: var(--gray-50);
-    --settings-row-hover-bg: var(--gray-29); /* When hovering row, or its input */
-    --settings-row-hover-fg: var(--gray-50); /* Same as idle */
-
-    --settings-row-input-idle-bg: #b4b6c0;
-    --settings-row-input-hover-bg: var(--gray-50); /* Only when hovering input, not rest of row */
-    --settings-row-input-track-fg: var(--gray-19);
-    --settings-row-input-track-bg: #7c8092;
-    --settings-row-input-thumb: var(--gray-19);
-
-    --settings-row-dropdown-bg: var(--gray-19);
-    --settings-row-dropdown-fg: var(--gray-98);
-    --settings-row-dropdown-kbd-bg: #333333;
-    --settings-row-dropdown-kbd-border: var(--white-1);
-    --settings-row-dropdown-kbd-fg: var(--white-1);
-    --settings-row-dropdown-scrollthumb: #b8b8ba; /* No track */
-    --settings-row-dropdown-border: var(--gray-29);
-    --settings-row-dropdown-separator: #353740;
-    --settings-row-dropdown-itemhover-bg: #353740;
-
-    --settings-row-tab-idle-current-bg: #b4b6c0;
-    --settings-row-tab-idle-notcurrent-bg: #09090b;
-    --settings-row-tab-idle-notcurrent-fg: #7c8092;
-    --settings-row-tab-hover-notcurrent-fg: var(--gray-98);
-
-    --reset-button-idle-bg: #353740; /* Called reset for now, see what button variant it is after */
-    --reset-button-idle-fg: var(--gray-98);
-    --reset-button-hover-bg: var(--gray-29);
-    --reset-button-active-bg: #c0fe04; /* Marathon Green (Appears in fragment grid fill */
-    --reset-button-active-fg-checkmark: #5d694f; /* Picked up green, probably too thin */
-
-    --isolation-bg: #000000; /* Used as BG during brightness settings view */
   }
 }

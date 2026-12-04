@@ -14,6 +14,14 @@ _Avoid_: main site, hub, portfolio site
 A standalone application served on a subdomain of mgsimard.dev, built and versioned separately from the Nexus.
 _Avoid_: sub-app, side project, satellite
 
+**Map**:
+The landing page's navigation, which draws each section as a region on a map.
+_Avoid_: hero nav, region map, menu
+
+**Header**:
+The bar along the top of every page except the landing page, holding the home link and a tab for each section, which move into a menu on narrow screens.
+_Avoid_: navbar, top bar, HUD, SiteNav
+
 ### Sections
 
 **Work**:
@@ -43,7 +51,7 @@ A design choice fixed when a component is authored, such as its intent or size.
 _Avoid_: Style, flavour, type, mode
 
 **State**:
-An interaction condition a component passes through at runtime, such as disabled, open, checked or invalid.
+An interaction condition a component passes through at runtime, such as current, open, checked or invalid.
 _Avoid_: Status, variant
 
 **Specimen**:

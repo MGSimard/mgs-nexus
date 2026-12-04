@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const BASE_URL = "http://localhost:4321";
+const BASE_URL = "http://127.0.0.1:4321";
 const CI = Boolean(process.env["CI"]);
 
 export default defineConfig({
@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
-    command: "pnpm preview",
+    command: "pnpm preview --host 127.0.0.1",
     url: BASE_URL,
     reuseExistingServer: !CI,
   },

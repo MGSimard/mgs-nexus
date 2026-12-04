@@ -16,6 +16,10 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 
 Test rules take priority over the `tdd` skill; load `mgs-testing-conventions` before writing, changing, reviewing or pruning a test. See `docs/agents/testing.md`.
 
+## Safari keyboard focus
+
+Safari reaches links with Option+Tab, not Tab. Keep links' native focus order (ADR-0015).
+
 ## Code comments
 
 Code carries no comments. Record a non-obvious decision as an ADR in `docs/adr/`; for a workaround, fix it or file an issue. `pnpm lint` enforces this (ADR-0004).
@@ -43,7 +47,7 @@ Consult these guides before working on related tasks:
 
 ## ui-sdk
 
-Before using ui-sdk, follow the ui-sdk skill and read `node_modules/@ui-sdk/web/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/web/docs/core.md` by heading, and read `rendering.md` next to it.
+ui-sdk first: before planning, specifying, building or testing any interactive element (a component, nav, tab, link, control or popup), load the ui-sdk skill, read `node_modules/@ui-sdk/web/docs/llms.txt`, then the page of the closest ui-sdk component. Plan, build and test only what that page leaves to us, usually content and styling; its keyboard, focus, ARIA and link behavior are ui-sdk's. To build a new component, also search `node_modules/@ui-sdk/web/docs/core.md` by heading, and read `rendering.md` next to it.
 
 - Register tags by importing a component's entry (e.g. `import "@ui-sdk/web/dialog"`) inside a `<script>` in the Astro component that uses it. The root `@ui-sdk/web` entry registers nothing.
 - The default stylesheet (`@ui-sdk/core/web.css`) is intentionally not used; style components with hand-written CSS via their `data-*` state attributes. Cascade layer order: ADR-0002.

@@ -1,0 +1,105 @@
+<ui-button>
+  <a href="/" class="pill" aria-label="Guest, back to the Map">
+    <span class="id">
+      <span class="word">Guest</span>
+    </span>
+    <span class="sweep" aria-hidden="true">
+      <span class="dest">Map</span>
+      <svg class="map-cell" viewBox="0 0 24 24" focusable="false">
+        <path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+        <circle cx="12" cy="12" r="3.25" fill="currentColor"></circle>
+      </svg>
+    </span>
+  </a>
+</ui-button>
+
+<script>
+  import "@ui-sdk/web/button";
+</script>
+
+<style>
+  @layer components {
+    ui-button {
+      display: block;
+      width: 10rem;
+      flex-shrink: 0;
+    }
+    .pill {
+      --cap: 2.5rem;
+      --seam: 0.1875rem;
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 2.4rem;
+      color: var(--gray-19);
+      border-radius: 999px;
+      touch-action: manipulation;
+    }
+    .id {
+      display: flex;
+      align-items: center;
+      width: calc(100% - var(--cap) - var(--seam));
+      padding-inline: 0.875rem 0.25rem;
+      background: var(--gray-78);
+      border-radius: 999px 0 0 999px;
+    }
+    .word,
+    .dest {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .sweep {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-inline-end: 0.875rem;
+      background: var(--tan);
+      border-radius: 999px;
+      clip-path: inset(0 0 0 calc(100% - var(--cap)) round 0 999px 999px 0);
+      transition: clip-path 260ms var(--ease-out-quint);
+    }
+    .dest {
+      opacity: 0;
+      transform: translateX(0.5rem);
+      transition:
+        opacity 180ms var(--ease-out-quad),
+        transform 260ms var(--ease-out-quint);
+    }
+    .map-cell {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0;
+    }
+    .pill:focus-visible .sweep {
+      clip-path: inset(0 round 999px);
+      .dest {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pill:hover .sweep {
+        clip-path: inset(0 round 999px);
+        .dest {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sweep,
+      .dest {
+        transition: none;
+      }
+    }
+  }
+</style>

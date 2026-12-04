@@ -3,21 +3,23 @@ import type { VariantProps } from "@/lib/variants";
 import button from "./button";
 
 interface Props extends VariantProps<typeof button> {
-  disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  href?: string;
+  current?: boolean;
 }
 
-const { disabled = false, type = "button", ...variants } = Astro.props;
+const { type = "button", href, current = false, ...variants } = Astro.props;
+const Tag = href === undefined ? "button" : "a";
 ---
 
-<ui-button disabled={disabled || undefined} focusable-when-disabled>
-  <button
-    type={type}
-    aria-disabled={disabled ? "true" : undefined}
-    data-disabled={disabled ? "" : undefined}
+<ui-button>
+  <Tag
+    type={href === undefined ? type : undefined}
+    href={href}
+    aria-current={current ? "page" : undefined}
     {...button.data(variants)}>
     <slot />
-  </button>
+  </Tag>
 </ui-button>
 
 <script>
@@ -26,16 +28,13 @@ const { disabled = false, type = "button", ...variants } = Astro.props;
 
 <style>
   @layer components {
-    button {
+    :is(a, button) {
       display: inline-block;
       flex-shrink: 0;
       text-wrap: nowrap;
       white-space: nowrap;
       cursor: pointer;
       border-radius: 0.5rem;
-      &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-        cursor: not-allowed;
-      }
       &[data-variant="display"] {
         min-width: 10rem;
         display: grid;
@@ -57,32 +56,59 @@ const { disabled = false, type = "button", ...variants } = Astro.props;
         color: var(--gray-19);
         background: var(--gray-94);
         &:focus-visible {
-          background: var(--gray-81);
+          background: var(--gray-78);
         }
         @media (hover: hover) and (pointer: fine) {
           &:hover {
-            background: var(--gray-81);
+            background: var(--gray-78);
           }
-        }
-        &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-          color: var(--gray-30);
-          background: var(--gray-50);
         }
       }
       &[data-variant="display"][data-tone="secondary"] {
         color: var(--gray-98);
-        background: var(--gray-29);
+        background: var(--gray-30);
         &:focus-visible {
-          background: var(--gray-27);
+          background: var(--gray-34);
         }
         @media (hover: hover) and (pointer: fine) {
           &:hover {
-            background: var(--gray-27);
+            background: var(--gray-34);
           }
         }
-        &:is(:disabled, [data-disabled], [aria-disabled="true"]) {
-          color: cyan;
-          background: red;
+      }
+      &[data-variant="tab"] {
+        display: grid;
+        place-items: center;
+        height: 2.4rem;
+        padding-inline: 0.75rem;
+        border-radius: 0.25rem;
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--gray-78);
+        background: var(--gray-30);
+        &:focus-visible {
+          color: var(--gray-19);
+          background: var(--gray-78);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--gray-19);
+            background: var(--gray-78);
+          }
+        }
+        &[aria-current="page"] {
+          color: var(--gray-19);
+          background: var(--gray-94);
+          &:focus-visible {
+            background: var(--gray-86);
+          }
+          @media (hover: hover) and (pointer: fine) {
+            &:hover {
+              background: var(--gray-86);
+            }
+          }
         }
       }
     }
