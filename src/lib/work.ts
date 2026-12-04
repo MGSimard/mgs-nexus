@@ -2,16 +2,6 @@ import raw from "./work-projects.json";
 
 const ORIGIN = "https://mgsimard.dev";
 
-export type Tier = "gray" | "green" | "blue" | "purple" | "yellow" | "red";
-export const TIER_NAME: Record<Tier, string> = {
-  gray: "Standard",
-  green: "Enhanced",
-  blue: "Deluxe",
-  purple: "Superior",
-  yellow: "Prestige",
-  red: "Contraband",
-};
-
 export type Project = {
   id: string;
   n: string;
@@ -28,7 +18,6 @@ export type Project = {
   link: string | null;
   repo: string | null;
   wip: boolean;
-  tier: Tier;
 };
 
 const slug = (s: string) =>
@@ -36,19 +25,6 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-
-const tierFor = (discipline: "web" | "game", section: string, i: number, wip: boolean): Tier => {
-  if (wip) return "red";
-  if (discipline === "web") {
-    if (section === "Standalone") return i < 3 ? "yellow" : i < 8 ? "purple" : "blue";
-    if (section === "Joint Projects") return "blue";
-    if (section === "Frontend Mentor") return "green";
-    return "gray";
-  }
-  if (section === "Halo Infinite") return "purple";
-  if (section === "Tower Unite") return i === 0 ? "yellow" : "blue";
-  return "green";
-};
 
 let count = 0;
 type RawGroup = {
@@ -69,7 +45,7 @@ type RawGroup = {
 
 const build = (discipline: "web" | "game", groups: RawGroup[]) =>
   groups.flatMap((g) =>
-    g.projects.map((p, i) => {
+    g.projects.map((p) => {
       const wip = /\(WIP\)/.test(p.title);
       count++;
       return {
@@ -91,7 +67,6 @@ const build = (discipline: "web" | "game", groups: RawGroup[]) =>
         link: p.link,
         repo: p.githubRepo,
         wip,
-        tier: tierFor(discipline, g.section, i, wip),
       } satisfies Project;
     })
   );
