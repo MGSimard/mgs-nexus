@@ -1,7 +1,7 @@
 ---
 title: MGS RECS
 overview: A collection of my personal and favorite recommendations all things web development encompassing the entire creative & technical spectrum.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://mgs-recs.netlify.app/
 source: https://github.com/MGSimard/mgs-recs/

@@ -1,7 +1,7 @@
 ---
 title: Myth War Archive (Legacy)
 overview: The original, legacy version of Myth War Archive.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://mwarchive.vercel.app/
 source: https://github.com/MGSimard/Myth-War-Archive/

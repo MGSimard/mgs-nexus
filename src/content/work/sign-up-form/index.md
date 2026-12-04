@@ -1,7 +1,7 @@
 ---
 title: Sign-Up Form
 overview: "Course project: A video game account sign-up form."
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://mgsimard.github.io/freecodecamp/survey-form/index.html
 source: null

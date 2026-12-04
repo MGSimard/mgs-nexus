@@ -1,7 +1,7 @@
 ---
 title: VertexDB
 overview: Community-powered video game resource directory built on top of the IGDB API.
-abilities: []
+abilities: [Design, Fullstack]
 wip: false
 link: https://vertexdb.vercel.app/
 source: https://github.com/MGSimard/vertexdb/

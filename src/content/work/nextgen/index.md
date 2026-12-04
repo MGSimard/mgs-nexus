@@ -1,7 +1,7 @@
 ---
 title: NextGen
 overview: Deprecated starter template for personal Next.js projects.
-abilities: []
+abilities: [Fullstack]
 wip: false
 link: https://nextgen-template.vercel.app/
 source: https://github.com/MGSimard/nextgen-template/

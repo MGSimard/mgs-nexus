@@ -1,7 +1,7 @@
 ---
 title: Character Page
 overview: A class/character sheet preview for Myth War Online.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://mgsimard.github.io/freecodecamp/tribute-page/index.html
 source: null

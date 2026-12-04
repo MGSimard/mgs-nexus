@@ -1,7 +1,7 @@
 ---
 title: RoK Site Template
 overview: Template for Rise of Kingdoms community sites.
-abilities: []
+abilities: [Design, Fullstack]
 wip: false
 link: https://rok-kdsite.web.app/
 source: https://github.com/MGSimard/RoK-KDSite-Template/

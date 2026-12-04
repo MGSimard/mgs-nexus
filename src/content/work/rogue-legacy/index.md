@@ -1,7 +1,7 @@
 ---
 title: Rogue
 overview: Website built for Rogue Cybersecurity AS.
-abilities: []
+abilities: [Design, Fullstack]
 wip: false
 link: https://rogue.no/
 source: null

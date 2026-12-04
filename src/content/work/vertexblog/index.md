@@ -1,7 +1,7 @@
 ---
 title: VertexBlog
 overview: A multi-user blogging platform based on the Windows 95 user interface.
-abilities: []
+abilities: [Design, Fullstack]
 wip: false
 link: https://vertexblog.vercel.app/
 source: https://github.com/MGSimard/vertexblog/

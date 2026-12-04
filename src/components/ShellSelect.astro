@@ -49,7 +49,7 @@ const first = (tab === "web" ? web : game)[0]!;
         ))}
       </ui-tabs-list>
       {groups.map((g) => (
-        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== tab}>
+        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== tab || undefined}>
           <h2 class="sr">{g.label}</h2>
           {g.sections.map((s) => (
             <section class="sec">

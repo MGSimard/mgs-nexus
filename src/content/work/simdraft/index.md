@@ -1,7 +1,7 @@
 ---
 title: SimDraft
 overview: A League of Legends drafting simulation tool for practice & strategy planning.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://simdraft.pages.dev/
 source: https://github.com/MGSimard/simdraft/

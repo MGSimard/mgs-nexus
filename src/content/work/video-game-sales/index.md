@@ -1,7 +1,7 @@
 ---
 title: Video Game Sales
 overview: "Course project: A video game sales data visualization using D3.js."
-abilities: []
+abilities: [Data Visualization, Frontend]
 wip: false
 link: https://codepen.io/MGSimard/full/OJBLBjd
 source: null

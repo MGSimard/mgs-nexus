@@ -1,7 +1,7 @@
 ---
 title: FAQ Accordion Card
 overview: An FAQ accordion card with a JS-less hover interactions, leverages the HTML details & summary API.
-abilities: []
+abilities: [Frontend]
 wip: false
 link: https://mgsimard.github.io/frontendmentor/faq-accordion-card/index.html
 source: null

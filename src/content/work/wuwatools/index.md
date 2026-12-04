@@ -1,7 +1,7 @@
 ---
 title: WuwaTools
 overview: Toolset for Wuthering Waves, containing a character roster, tier list creator & an interactive world map.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://wuwatools.web.app/
 source: https://github.com/MGSimard/WuwaTools/

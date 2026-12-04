@@ -1,7 +1,7 @@
 ---
 title: Portfolio V4
 overview: The latest (for now) iteration of my personal portfolio website.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: null
 source: null

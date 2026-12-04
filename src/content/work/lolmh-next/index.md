@@ -1,7 +1,7 @@
 ---
 title: LoLMH.Next
 overview: League of Legends summoner profile & match history searching tool.
-abilities: []
+abilities: [Design, Frontend]
 wip: false
 link: https://leaguemh-next.vercel.app/
 source: https://github.com/MGSimard/leaguemh-next/

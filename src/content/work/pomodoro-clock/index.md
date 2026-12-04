@@ -1,7 +1,7 @@
 ---
 title: Pomodoro Clock
 overview: "Course project: A pomodoro clock, allows setting session & break periods."
-abilities: []
+abilities: [Frontend]
 wip: false
 link: https://codepen.io/MGSimard/full/PodgjXd
 source: null
