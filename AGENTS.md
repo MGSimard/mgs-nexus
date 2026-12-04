@@ -20,6 +20,10 @@ Test rules take priority over the `tdd` skill; load `mgs-testing-conventions` be
 
 Safari reaches links with Option+Tab, not Tab. Keep links' native focus order (ADR-0015).
 
+## Design iteration
+
+While the user is iterating on a design, make the edit and hand it back right away. Save every check (tests, lint, types, format, build, break-the-code proofs) for when the user says the design is settled or asks for a check, commit or PR. This takes priority over skills that call for checks or tests after each change.
+
 ## Code comments
 
 Code carries no comments. Record a non-obvious decision as an ADR in `docs/adr/`; for a workaround, fix it or file an issue. `pnpm lint` enforces this (ADR-0004).

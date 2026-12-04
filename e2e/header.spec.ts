@@ -3,38 +3,32 @@ import { expect, test, type Page } from "@playwright/test";
 const sectionNav = (page: Page) => page.getByRole("navigation", { name: "Sections" });
 const TABS = ["Work", "Stack", "Intel", "Logs", "Schema"];
 
-test("the landing page has no Header, and other pages have one with the home link and every section in order", async ({
+test("the landing page and the 404 page have no Header, and other pages have one with the home link and every section in order", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expect(sectionNav(page)).toHaveCount(0);
 
-  for (const path of ["/schema/button", "/404"]) {
-    await test.step(path, async () => {
-      await page.goto(path);
-      await expect(sectionNav(page).getByRole("link")).toHaveText(TABS);
-      await expect(
-        page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
-      ).toHaveAttribute("href", "/");
-    });
-  }
+  await page.goto("/404");
+  await expect(page.getByRole("link", { name: "Return to Map", exact: true })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("banner")).toHaveCount(0);
+
+  await page.goto("/schema/button");
+  await expect(sectionNav(page).getByRole("link")).toHaveText(TABS);
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
+  ).toHaveAttribute("href", "/");
 });
 
 test.describe("the current section's tab is marked as the current page", () => {
   for (const [path, tab] of [
     ["/schema/button", "Schema"],
     ["/schema/info-card", "Schema"],
-    ["/404", undefined],
   ] as const) {
     test(path, async ({ page }) => {
       await page.goto(path);
-      const marked = sectionNav(page).locator('[aria-current="page"]');
-      if (tab === undefined) {
-        await expect(marked).toHaveCount(0);
-      } else {
-        await expect(marked).toHaveText(tab);
-      }
+      await expect(sectionNav(page).locator('[aria-current="page"]')).toHaveText(tab);
     });
   }
 });
