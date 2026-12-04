@@ -108,25 +108,59 @@ const ECHOES = Array.from({ length: REPEATS - 1 }, () => LABEL);
       }
     }
     #band {
+      --stripes-width: calc(25.625rem * 771 / 364);
       position: relative;
       isolation: isolate;
       min-height: 25.625rem;
       padding: 3.375rem clamp(1rem, 3.3vw, 4rem) 4.375rem;
       background: red;
       overflow: clip;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        min-height: 0;
+        padding: 2rem 1rem 6rem;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: auto 0 0;
+          height: 4rem;
+          background: repeating-linear-gradient(138.6deg, red 0 2.5rem, black 0 5rem);
+        }
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        gap: 1.5rem;
+        min-height: 0;
+        padding-block: 1.5rem;
+      }
     }
     #stripes {
       position: absolute;
       top: 0;
-      right: 0;
+      right: min(0px, 100% - 17rem - var(--stripes-width));
       z-index: -1;
       height: 100%;
       fill: black;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        display: none;
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        display: none;
+      }
     }
     #title {
       display: flex;
       align-items: center;
       gap: 1.5rem;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        flex-direction: column;
+        align-items: start;
+        gap: 2rem;
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        grid-column: 1 / -1;
+      }
     }
     #alert-icon {
       flex-shrink: 0;
@@ -147,6 +181,14 @@ const ECHOES = Array.from({ length: REPEATS - 1 }, () => LABEL);
       text-transform: uppercase;
       text-box-trim: trim-both;
       text-box-edge: cap alphabetic;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        width: min-content;
+        font-size: min((100vw - 2rem) / 4.5, 10rem);
+        line-height: 1.02;
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        font-size: min((100vw - 7rem) / 8, 5.5rem);
+      }
     }
     #lost-text {
       max-width: 53rem;
@@ -155,10 +197,23 @@ const ECHOES = Array.from({ length: REPEATS - 1 }, () => LABEL);
       font-weight: 500;
       line-height: 1.4;
       color: #f5c1c7;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        margin-block: 2rem;
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        margin: 0;
+        font-size: 1rem;
+      }
     }
     #action {
       width: 19.75rem;
       max-width: 100%;
+      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+        width: 100%;
+      }
+      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
+        width: 17rem;
+      }
     }
   }
 </style>
