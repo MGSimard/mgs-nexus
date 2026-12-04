@@ -1,0 +1,454 @@
+---
+import { web, game, hero, TIER_NAME } from "@/lib/work";
+const groups = [
+  { key: "web", label: "Web Development", items: web },
+  { key: "game", label: "Game Development", items: game },
+];
+const first = game[0]!;
+---
+
+<div class="ss" data-ss>
+  <aside>
+    <div class="switch" role="group" aria-label="Discipline">
+      {groups.map((g, i) => (
+        <button type="button" data-tab={g.key} aria-pressed={i === 1 ? "true" : "false"}>
+          {g.key === "web" ? "Web" : "Game"}
+          <span>{g.items.length}</span>
+        </button>
+      ))}
+    </div>
+    {groups.map((g) => (
+      <div class="roster" data-roster={g.key} hidden={g.key !== "game"}>
+        <h2>{g.label}</h2>
+        <ul>
+          {g.items.map((p, i) => (
+            <li class="rise" style={`--d:${Math.min(i, 12)}`}>
+              <button
+                type="button"
+                class="shell"
+                aria-pressed={p === first ? "true" : "false"}
+                data-tier={p.tier}
+                data-title={p.title}
+                data-hero={hero(p)}
+                data-section={p.section}
+                data-label={p.label}
+                data-tiername={TIER_NAME[p.tier]}
+                data-overview={p.overview}
+                data-stack={p.stack.join("|")}
+                data-features={p.features.join("|")}
+                data-shots={p.gallery.length}
+                data-link={p.link ?? ""}
+                data-repo={p.repo ?? ""}
+                data-wip={p.wip ? "1" : ""}>
+                <img src={p.thumb} alt="" loading="lazy" width="512" height="512" />
+                <span class="sr">{p.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <p class="micro">
+      ROSTER.SYNC // 52 ENTRIES
+      <br />
+      SYS [INDEX] 0412-7781
+    </p>
+  </aside>
+
+  <div class="viewer">
+    <img class="hero" data-out="hero" src={hero(first)} alt="" />
+    <div class="grid-fx" aria-hidden="true"></div>
+    <span class="reticle" aria-hidden="true"></span>
+    <p class="cam micro" aria-hidden="true">
+      VIEWER ON
+      <br />
+      [CAM 1]
+    </p>
+
+    <article class="dossier">
+      <p class="tier" data-out="tier" data-tier={first.tier}>
+        {TIER_NAME[first.tier]}
+        {first.wip && " · WIP"}
+      </p>
+      <h1 data-out="title">{first.title}</h1>
+      <p class="kicker" data-out="kicker">
+        {first.section} · {first.label}
+      </p>
+      <p class="overview" data-out="overview">
+        {first.overview}
+      </p>
+      <ul class="abilities" data-out="features">
+        {first.features.map((f) => (
+          <li>{f}</li>
+        ))}
+      </ul>
+      <div class="actions">
+        <a class="primary" href="#">
+          Open dossier
+        </a>
+        <a class="secondary" data-out="link" href="#" hidden>
+          Live site <span aria-hidden="true">↗</span>
+        </a>
+        <a class="secondary" data-out="repo" href="#" hidden>
+          Source <span aria-hidden="true">↗</span>
+        </a>
+        <p class="shots" data-out="shots">
+          {first.gallery.length} captures
+        </p>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-ss]")!;
+  const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+  const select = (b: HTMLButtonElement) => {
+    root.querySelectorAll(".shell[aria-pressed='true']").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    const d = b.dataset;
+    (out("hero") as HTMLImageElement).src = d.hero!;
+    out("title").textContent = d.title!;
+    out("kicker").textContent = `${d.section} · ${d.label}`;
+    out("overview").textContent = d.overview!;
+    out("tier").textContent = d.tiername! + (d.wip ? " · WIP" : "");
+    out("tier").dataset.tier = d.tier!;
+    out("features").innerHTML = d
+      .features!.split("|")
+      .map((f) => `<li>${f}</li>`)
+      .join("");
+    const link = out("link") as HTMLAnchorElement;
+    const repo = out("repo") as HTMLAnchorElement;
+    link.hidden = !d.link;
+    link.href = d.link || "#";
+    repo.hidden = !d.repo;
+    repo.href = d.repo || "#";
+    out("shots").textContent = Number(d.shots) ? `${d.shots} captures` : d.stack!.split("|").join(" · ");
+    root.querySelector(".dossier")!.animate(
+      [
+        { opacity: 0.4, transform: "translateY(4px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+    );
+  };
+  root.addEventListener("click", (e) => {
+    const shell = (e.target as HTMLElement).closest<HTMLButtonElement>(".shell");
+    if (shell) return select(shell);
+    const tab = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
+    if (!tab) return;
+    root.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+    root
+      .querySelectorAll<HTMLElement>("[data-roster]")
+      .forEach((r) => (r.hidden = r.dataset.roster !== tab.dataset.tab));
+    const firstShell = root.querySelector<HTMLButtonElement>(`[data-roster="${tab.dataset.tab}"] .shell`);
+    if (firstShell) select(firstShell);
+  });
+</script>
+
+<style>
+  @layer components {
+    .ss {
+      display: grid;
+      grid-template-columns: minmax(18rem, 26rem) 1fr;
+      height: var(--view);
+      padding: 0 1rem 1rem;
+      gap: 1rem;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-height: 0;
+      padding: 1.5rem 0.5rem 0 1.5rem;
+    }
+    .switch {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .switch button {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.375rem;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--gray-78);
+      background: var(--gray-30);
+      cursor: pointer;
+      transition:
+        background-color 150ms,
+        color 150ms;
+      span {
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 0.8125rem;
+        opacity: 0.7;
+      }
+      &[aria-pressed="true"] {
+        color: var(--gray-19);
+        background: var(--gray-94);
+      }
+    }
+    .roster {
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gray-34) transparent;
+      &[hidden] {
+        display: none;
+      }
+    }
+    h2 {
+      margin-bottom: 0.75rem;
+      font-size: 1.125rem;
+      text-transform: uppercase;
+      color: var(--gray-78);
+    }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      padding: 2px;
+    }
+    .shell {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 0.375rem;
+      overflow: hidden;
+      background: var(--gray-30);
+      cursor: pointer;
+      outline-offset: 2px;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.75;
+        filter: saturate(0.7);
+        transition:
+          opacity 150ms,
+          filter 150ms;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 3px;
+        background: var(--tier-c);
+      }
+      @media (hover: hover) {
+        &:hover img {
+          opacity: 1;
+          filter: none;
+        }
+      }
+      &[aria-pressed="true"] {
+        box-shadow: 0 0 0 2px var(--gray-94);
+        img {
+          opacity: 1;
+          filter: none;
+        }
+        &::before {
+          content: "✓";
+          position: absolute;
+          top: 0.35rem;
+          right: 0.35rem;
+          z-index: 1;
+          display: grid;
+          place-items: center;
+          width: 1.25rem;
+          height: 1.25rem;
+          border-radius: 0.2rem;
+          font-size: 0.75rem;
+          color: var(--gray-19);
+          background: var(--gray-94);
+        }
+      }
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .micro {
+      font-size: 0.625rem;
+      line-height: 1.4;
+      color: var(--gray-50);
+      opacity: 0.6;
+      text-transform: uppercase;
+    }
+    .viewer {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 0.25rem;
+      background: #0a0b10;
+    }
+    .hero {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.9) contrast(1.05);
+    }
+    .grid-fx {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 49.5%, rgb(255 255 255 / 0.06) 50%, transparent 50.5%) 0 0 / 10rem 10rem,
+        linear-gradient(transparent 49.5%, rgb(255 255 255 / 0.06) 50%, transparent 50.5%) 0 0 / 10rem 10rem,
+        linear-gradient(90deg, rgb(10 11 16 / 0.55), transparent 40%, rgb(10 11 16 / 0.35));
+      mix-blend-mode: normal;
+    }
+    .reticle {
+      position: absolute;
+      top: 30%;
+      left: 52%;
+      width: 4rem;
+      height: 4rem;
+      border: 1px solid rgb(255 255 255 / 0.5);
+      border-radius: 50%;
+      &::after {
+        content: "+";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: rgb(255 255 255 / 0.7);
+      }
+    }
+    .cam {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1rem;
+    }
+    .dossier {
+      position: absolute;
+      right: 2rem;
+      bottom: 2rem;
+      width: min(30rem, calc(100% - 4rem));
+      padding: 1.75rem;
+      border-radius: 0.375rem;
+      background: rgb(19 19 22 / 0.94);
+    }
+    .tier {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--gray-19);
+      background: var(--tier-c);
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.25rem, 3.4vw, 3.5rem);
+      font-weight: 500;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .kicker {
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+      text-transform: uppercase;
+      color: var(--gray-78);
+    }
+    .overview {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--gray-34);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--gray-86);
+    }
+    .abilities {
+      display: grid;
+      grid-template-columns: none;
+      gap: 0.45rem;
+      margin-block: 1.25rem;
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-size: 0.9375rem;
+        text-transform: uppercase;
+        &::before {
+          content: "";
+          width: 1.1rem;
+          height: 1.1rem;
+          border: 1px dashed var(--gray-78);
+          border-radius: 0.15rem;
+        }
+      }
+    }
+    .actions {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .actions a {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.9rem 1rem;
+      border-radius: 0.375rem;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.125rem;
+      text-transform: uppercase;
+      transition: background-color 150ms;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .primary {
+      color: var(--gray-19);
+      background: var(--gray-94);
+      &:hover {
+        background: var(--white);
+      }
+    }
+    .secondary {
+      color: var(--gray-94);
+      background: var(--gray-30);
+      &:hover {
+        background: var(--gray-34);
+      }
+    }
+    .shots {
+      font-size: 0.75rem;
+      color: var(--gray-50);
+      text-transform: uppercase;
+    }
+    @media (width < 52rem) {
+      .ss {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      aside {
+        padding: 1rem 0 0;
+      }
+      .roster ul {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .viewer {
+        min-height: 70dvh;
+      }
+      .dossier {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        width: auto;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import ShellSelect from "@/components/ShellSelect.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { SITE_TITLE } from "@/lib/consts";
+---
+
+<PageLayout title={`Work | ${SITE_TITLE}`}>
+  <main>
+    <ShellSelect />
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      --view: calc(100dvh - var(--site-nav-height));
+      --tier-c: var(--tier-gray);
+    }
+    main :global([data-tier="green"]) {
+      --tier-c: var(--tier-green);
+    }
+    main :global([data-tier="blue"]) {
+      --tier-c: var(--tier-blue);
+    }
+    main :global([data-tier="purple"]) {
+      --tier-c: var(--tier-purple);
+    }
+    main :global([data-tier="yellow"]) {
+      --tier-c: var(--tier-yellow);
+    }
+    main :global([data-tier="red"]) {
+      --tier-c: var(--tier-red);
+    }
+    main :global([data-tier="gray"]) {
+      --tier-c: var(--tier-gray);
+    }
+    main :global(.rise) {
+      animation: rise 420ms var(--ease-out-quint) both;
+      animation-delay: calc(var(--d, 0) * 40ms);
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
+</style>
