@@ -197,6 +197,9 @@ importers:
       '@astrojs/compiler-rs':
         specifier: ^0.5.3
         version: 0.5.3
+      '@astrojs/markdown-satteri':
+        specifier: 0.4.10
+        version: 0.4.10
       '@astrojs/ts-content-mapper':
         specifier: ^0.2.0
         version: 0.2.0
@@ -227,6 +230,9 @@ importers:
       oxlint:
         specifier: 1.94.0
         version: 1.94.0
+      satteri:
+        specifier: 0.11.7
+        version: 0.11.7
       typescript:
         specifier: ^7.1.0-dev.20261120.1
         version: 7.1.0-dev.20261120.1

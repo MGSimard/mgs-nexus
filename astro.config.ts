@@ -1,5 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { satteri } from "@astrojs/markdown-satteri";
+import { workLinks, workSubset } from "./src/lib/work-markdown.ts";
 
 export default defineConfig({
   site: "https://mgsimard.dev",
@@ -7,6 +9,9 @@ export default defineConfig({
   build: { format: "file" },
   prefetch: true,
   redirects: { "/work": "/work/web" },
+  markdown: {
+    processor: satteri({ mdastPlugins: [workSubset], hastPlugins: [workLinks] }),
+  },
   integrations: [
     sitemap({
       filter: (page) => !/\/schema(\/[^/]+\/frame)?$/.test(new URL(page).pathname),

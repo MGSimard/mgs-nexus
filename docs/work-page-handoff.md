@@ -1,6 +1,6 @@
 # Work page: Shell Select design handoff
 
-Shell Select is promoted to the real routes: `src/pages/work/web.astro` and `src/pages/work/game.astro` render `src/components/ShellSelect.astro` with that tab selected, fed by `src/lib/work.ts` (which normalises `src/lib/work-projects.json`). The prototype harness is gone. Delete this note once the design is settled and its decisions are recorded as ADRs and glossary entries.
+Shell Select is promoted to the real routes: `src/pages/work/web.astro` and `src/pages/work/game.astro` render `src/components/ShellSelect.astro` with that tab selected, fed by `src/lib/work.ts` (which reads the `work` content collection in `src/content/work/`). The prototype harness is gone. Delete this note once the design is settled and its decisions are recorded as ADRs and glossary entries.
 
 ## How to resume
 
@@ -8,9 +8,11 @@ Shell Select is promoted to the real routes: `src/pages/work/web.astro` and `src
 2. Open `http://localhost:4321/work/web`.
 3. Iterate on `src/components/ShellSelect.astro`. Follow AGENTS.md "Design iteration": make the edit, hand it back, run no checks until the user says the design is settled.
 
+A dev server started before `src/content.config.ts` existed has no `work` collection and fails with "platforms.json lists … but … doesn't exist" for every project. Restart it.
+
 Opening prompt for the new session:
 
-> Read `docs/work-page-handoff.md`. We're tuning the Shell Select layout for the Work page. Start the dev server and screenshot `/work/web`, then wait for my tweaks.
+> /grill-with-docs Read `docs/work-page-handoff.md`, especially phase 2 under "Phases still to run", plus GLOSSARY.md's Work terms and ADR-0018 to ADR-0020. Grill me on phase 2, dossier content and presentation (`src/pages/work/[id].astro` and the summary panel in `src/components/ShellSelect.astro`): skip what's already settled, settle the open items, record ADRs and glossary terms, then make the design edits.
 
 ## Decision so far
 
@@ -55,7 +57,7 @@ Work page, decided from an 8-variant prototype run:
 ## Open dossier (decided from /proto/dossier)
 
 - **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back returns to the project's tab, `/work/web` or `/work/game`. No Esc shortcut. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
-- Left column, from Briefing: kicker (number / section / discipline), Maratype title, a meta line (role / stack), overview, ability icons, then the write-up scrolling inside the column, and plates along the bottom: Live site and Source when the project has them, then Back.
+- Left column, from Briefing: kicker (section / discipline), Maratype title, a meta line (role / stack), overview, ability icons, then the write-up scrolling inside the column, and plates along the bottom: Live site and Source when the project has them, then Back.
 - A vertical ticker between the columns repeats the title, from Pack. It scrolls slowly and stops under reduced motion.
 - Right column: the Briefing carousel at full height, with no spec rows, since the meta sits on the left. It is ui-sdk's Carousel: it autoplays every 5s while idle, pauses on hover, a hidden tab or out of view, and stops for good once someone pages, uses an indicator or moves focus in. The play toggle restarts it. The selected dash fills as a countdown while it plays. A project with no gallery shows its logo on a gridded plate instead.
 - Rejected:
@@ -68,12 +70,39 @@ Work page, decided from an 8-variant prototype run:
 - Motion is stripped for now apart from the ticker: the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
 - Still to settle when the design is tuned: the 5s interval, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back lands on the tab's first project, not the one that was open.
 
+## Phases still to run
+
+Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes last, once what each view shows is settled.
+
+1. ~~**Project data format.**~~ Done: a `work` content collection ordered by `src/content/work/platforms.json`, with images in the repo (ADR-0019, ADR-0020). Remake badges are set on the six recreations.
+2. **Dossier content and presentation.** Decide what the dossier shows and how. Settled while grilling phase 1:
+   - The line under the title is Discipline / Platform (e.g. Game Development / Halo Infinite Forge). The kicker is already gone.
+   - Badges (WIP, Remake) sit with the title.
+   - Web projects get real Abilities, each with an icon drawn to ADR-0018. Once they're in, the schema accepts only Ability names that have an icon.
+   - The title (e.g. THY KINGDOM COME) moves from Maratype to the serif font, as in Marathon's pack screens: serif uppercase title, then a chip and a label under it.
+   - Record an ADR that Maratype is reserved for the landing hero's display title, and link it from AGENTS.md so agents stop using it anywhere else.
+   - Order: title with badges, Discipline / Platform, overview, Abilities, write-up. Link buttons show only when the URL is set, never disabled (ADR-0014).
+
+   Still open:
+   - Which Abilities the web projects get, replacing placeholders like "Bleeding Edge Stacks", and their icons.
+   - The link button's label: "Live site" doesn't fit a game release (Steam, Workshop, Waypoint). One generic word, or a label per project?
+   - How badges look: a chip after the title, a label under it, or something else.
+   - Wording: "Game Development" or "Game Dev", and how "Web Development / Standalone" reads.
+   - Whether the summary panel on `/work/web` and `/work/game` mirrors the dossier. It still shows the Platform where the old kicker was.
+   - The 5s carousel interval, 36 indicators on one row, and Back landing on the tab's first project rather than the one that was open.
+
+3. **Polish, view by view:** `/work/web`, then `/work/game`, then the dossier.
+4. **Web and game share one shape.** Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
+5. **ui-sdk pass.** Go through everything built for Work (tabs, roster, viewer, dossier, carousel, buttons) against ui-sdk's components. Update the ui-sdk skill and read the docs first. Use a shipped component where one fits, or build from `@ui-sdk/core` where none does.
+6. **Carousel image fit.** The frame crops captures with `object-fit: cover`. Decide how captures show uncropped, for example a fullscreen viewer using `contain`.
+7. **Mobile.** Make each view responsive, likely with an /emil-prototype run per view.
+
 ## Content facts (from mgsimard.dev's JS bundles)
 
 - There are 52 entries. Web: Standalone 14, Joint Projects 1, Frontend Mentor 12, freeCodeCamp 12. Game: Unreal Engine 5 1, Halo Infinite 4, Tower Unite 5 (including a "Misc" bucket), Roblox Studio 3.
 - Fields: title, thumbnail (512×512 webp), label, carouselImages, overview, features[], stack (comma string), description (paragraphs), link, githubRepo. Titles may carry a "(WIP)" suffix.
 - Web entries have **no gallery images** but mostly have live and repo links. Game entries have **no links** but 5 to 36 gallery images (1920×1080 to 2560×1440).
-- `src/lib/work-projects.json` holds the raw dump, and `src/lib/work.ts` normalises it. Images are hotlinked from `https://mgsimard.dev/assets/...`.
+- The raw dump was migrated into `src/content/work/` and deleted. Images were downloaded from `https://mgsimard.dev/assets/...` into each project's folder.
 
 ## Open questions for the tuning session
 
@@ -85,7 +114,8 @@ Work page, decided from an 8-variant prototype run:
 
 ## Known state
 
-- Never checked visually. Chrome wasn't connected in the first session, so the page has only been confirmed to render with HTTP 200 server-side.
-- The prototype has no ui-sdk components yet. The switch and thumbnails are plain `aria-pressed` buttons. Decide which parts become ui-sdk components or **Schema** entries after the design is locked.
-- Production-readiness is still deferred: images are hotlinked from mgsimard.dev, the component name "ShellSelect" is a design label rather than a glossary term, and no tests, lint or type checks have run.
-- These files are untracked on the `404` branch, next to unrelated uncommitted 404 changes. Move the work to its own branch before going further.
+- The switch and thumbnails are plain `aria-pressed` buttons. Decide which parts become ui-sdk components or **Schema** entries after the design is locked.
+- The component name "ShellSelect" is a design label rather than a glossary term.
+- Phase 1 passed `pnpm check`, all lints, formatting and the unit tests, and `pnpm build` succeeds. A cold build takes about 60s while sharp generates 859 image sizes, and about 10s once they're cached.
+- `e2e/pages.spec.ts`: the axe check fails on every dossier because the decorative title ticker fails colour contrast. It failed the same way before phase 1. The canonical-URL check timed out once on WebKit under the full suite and passes on its own.
+- Work happens on the `work` branch. Phase 1 is uncommitted.

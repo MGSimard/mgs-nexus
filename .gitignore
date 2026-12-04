@@ -20,3 +20,5 @@ pnpm-debug.log*
 .idea/
 
 docs/references/
+
+_inbox/

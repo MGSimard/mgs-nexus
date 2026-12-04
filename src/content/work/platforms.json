@@ -1,0 +1,79 @@
+{
+  "web": [
+    {
+      "name": "Standalone",
+      "projects": [
+        "portfolio-v4",
+        "mgs-recs",
+        "simdraft",
+        "myth-war-archive-v2",
+        "mdpvss",
+        "sonata",
+        "emerald",
+        "nextgen",
+        "vertexblog",
+        "vertexdb",
+        "wuwatools",
+        "lolmh-next",
+        "myth-war-archive-legacy",
+        "rok-site-template"
+      ]
+    },
+    {
+      "name": "Professional",
+      "projects": ["rogue-legacy"]
+    },
+    {
+      "name": "Frontend Mentor",
+      "projects": [
+        "ecommerce-product-page",
+        "age-calculator-app",
+        "newsletter-sign-up-form",
+        "faq-accordion-card",
+        "interactive-rating-component",
+        "interactive-card-details-form",
+        "notifications-page",
+        "results-summary-component",
+        "profile-card-component",
+        "news-homepage",
+        "nft-preview-card-component",
+        "product-preview-card-component"
+      ]
+    },
+    {
+      "name": "freeCodeCamp",
+      "projects": [
+        "pokemon-search-app",
+        "video-game-sales",
+        "cloropleth-map",
+        "heat-map",
+        "javascript-calculator",
+        "markdown-previewer",
+        "random-quote-machine",
+        "pomodoro-clock",
+        "personal-portfolio",
+        "sign-up-form",
+        "documentation-page",
+        "character-page"
+      ]
+    }
+  ],
+  "game": [
+    {
+      "name": "Unreal Engine 5",
+      "projects": ["terminal"]
+    },
+    {
+      "name": "Halo Infinite Forge",
+      "projects": ["deathrun", "lake-hot-pursuit", "overdose", "junk-flea"]
+    },
+    {
+      "name": "Tower Unite",
+      "projects": ["station-58", "lumbridge-castle", "quindecim", "exploded-cinema", "misc"]
+    },
+    {
+      "name": "Roblox Studio",
+      "projects": ["mp-shop", "q3dm17", "thy-kingdom-come"]
+    }
+  ]
+}

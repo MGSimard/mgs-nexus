@@ -1,87 +1,56 @@
-import raw from "./work-projects.json";
+import { getCollection, type CollectionEntry } from "astro:content";
+import { z } from "astro/zod";
+import rawPlatforms from "@/content/work/platforms.json";
 
-const ORIGIN = "https://mgsimard.dev";
+type Discipline = "web" | "game";
 
 export type Project = {
   id: string;
-  n: string;
-  title: string;
-  discipline: "web" | "game";
-  section: string;
-  thumb: string;
-  gallery: string[];
-  overview: string;
-  paragraphs: string[];
-  features: string[];
-  stack: string[];
-  label: string;
-  link: string | null;
-  repo: string | null;
-  wip: boolean;
+  discipline: Discipline;
+  platform: string;
+  entry: CollectionEntry<"work">;
+} & CollectionEntry<"work">["data"];
+
+const platformList = z.array(z.strictObject({ name: z.string().min(1), projects: z.array(z.string().min(1)) }));
+const platformsSchema = z.strictObject({ web: platformList, game: platformList });
+
+const assemble = (platforms: unknown, entries: CollectionEntry<"work">[]) => {
+  const parsed = platformsSchema.parse(platforms);
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const seen = new Map<string, string>();
+  const errors: string[] = [];
+  const build = (discipline: Discipline) =>
+    parsed[discipline].flatMap(({ name, projects }) =>
+      projects.flatMap((id) => {
+        const where = `${discipline} › ${name}`;
+        const before = seen.get(id);
+        if (before) {
+          errors.push(`platforms.json lists "${id}" twice: ${before} and ${where}.`);
+          return [];
+        }
+        seen.set(id, where);
+        const entry = byId.get(id);
+        if (!entry) {
+          errors.push(
+            `platforms.json lists "${id}" under ${where}, but src/content/work/${id}/index.md doesn't exist.`
+          );
+          return [];
+        }
+        return [{ id, discipline, platform: name, entry, ...entry.data } satisfies Project];
+      })
+    );
+  const web = build("web");
+  const game = build("game");
+  for (const id of byId.keys()) {
+    if (!seen.has(id)) errors.push(`src/content/work/${id}/ isn't in platforms.json. Add it under a Platform.`);
+  }
+  if (errors.length) throw new Error(errors.join("\n"));
+  return { web, game };
 };
 
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-let count = 0;
-type RawGroup = {
-  section: string;
-  projects: {
-    title: string;
-    thumbnail: string;
-    label: string;
-    carouselImages: { url: string }[];
-    overview: string;
-    features: string[];
-    stack: string;
-    description?: string;
-    link: string | null;
-    githubRepo: string | null;
-  }[];
-};
-
-const build = (discipline: "web" | "game", groups: RawGroup[]) =>
-  groups.flatMap((g) =>
-    g.projects.map((p) => {
-      const wip = /\(WIP\)/.test(p.title);
-      count++;
-      return {
-        id: slug(p.title.replace(/\s*\(WIP\)/, "")),
-        n: String(count).padStart(3, "0"),
-        title: p.title.replace(/\s*\(WIP\)/, ""),
-        discipline,
-        section: g.section,
-        thumb: ORIGIN + p.thumbnail,
-        gallery: p.carouselImages.map((c) => ORIGIN + c.url),
-        overview: p.overview,
-        paragraphs: (p.description ?? "")
-          .split(/\n\s*\n/)
-          .map((s: string) => s.trim())
-          .filter(Boolean),
-        features: p.features,
-        stack: p.stack.split(/,\s*/),
-        label: p.label,
-        link: p.link,
-        repo: p.githubRepo,
-        wip,
-      } satisfies Project;
-    })
-  );
-
-export const web = build("web", raw.webdev);
-export const game = build("game", raw.gamedev);
+export const { web, game } = assemble(rawPlatforms, await getCollection("work"));
 export const all = [...web, ...game];
 
-export const sections = [
-  ...raw.webdev.map((g) => ({ discipline: "web" as const, name: g.section, count: g.projects.length })),
-  ...raw.gamedev.map((g) => ({ discipline: "game" as const, name: g.section, count: g.projects.length })),
-];
+export const disciplineName = (d: Discipline) => (d === "web" ? "Web Development" : "Game Development");
 
-export const featured = ["station-58", "simdraft", "deathrun", "mgs-recs", "junk-flea", "sonata"].map((id) =>
-  all.find((p) => p.id === id)!
-);
-
-export const hero = (p: Project) => p.gallery[0] ?? p.thumb;
+export const hero = (p: Project) => p.gallery[0] ?? p.thumbnail;

@@ -1,13 +1,14 @@
 ---
+import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
 import { abilityItem } from "@/lib/ability-icons";
-import { web, game, hero, type Project } from "@/lib/work";
+import { web, game, hero, disciplineName, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
   const out: { name: string; items: Project[] }[] = [];
   for (const p of items) {
     const last = out.at(-1);
-    if (last?.name === p.section) last.items.push(p);
-    else out.push({ name: p.section, items: [p] });
+    if (last?.name === p.platform) last.items.push(p);
+    else out.push({ name: p.platform, items: [p] });
   }
   return out;
 };
@@ -17,9 +18,14 @@ const empties = (n: number) => {
   return Array.from({ length: Math.max(p3, p4) }, (_, k) => ({ p3: k < p3, p4: k < p4 }));
 };
 const groups = [
-  { key: "web", label: "Web Development", items: web, sections: sectionsOf(web) },
-  { key: "game", label: "Game Development", items: game, sections: sectionsOf(game) },
+  { key: "web", label: disciplineName("web"), items: web, sections: sectionsOf(web) },
+  { key: "game", label: disciplineName("game"), items: game, sections: sectionsOf(game) },
 ];
+const heroSrc = new Map(
+  await Promise.all(
+    [...web, ...game].map(async (p) => [p.id, (await getImage({ src: hero(p), width: 1920 })).src] as const)
+  )
+);
 interface Props {
   tab: "web" | "game";
 }
@@ -55,14 +61,13 @@ const first = (tab === "web" ? web : game)[0]!;
                       aria-pressed={p === first ? "true" : "false"}
                       data-id={p.id}
                       data-title={p.title}
-                      data-hero={hero(p)}
-                      data-section={p.section}
+                      data-hero={heroSrc.get(p.id)}
+                      data-platform={p.platform}
                       data-overview={p.overview}
-                      data-stack={p.stack.join("|")}
-                      data-features={p.features.join("|")}
+                      data-abilities={p.abilities.join("|")}
                       data-link={p.link ?? ""}
-                      data-repo={p.repo ?? ""}>
-                      <img src={p.thumb} alt="" loading="lazy" width="512" height="512" />
+                      data-source={p.source ?? ""}>
+                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
                       <span class="sr">{p.title}</span>
                     </button>
                   </li>
@@ -79,7 +84,7 @@ const first = (tab === "web" ? web : game)[0]!;
   </aside>
 
   <div class="viewer">
-    <img class="hero" data-out="hero" src={hero(first)} alt="" />
+    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" />
 
     <article class="dossier">
       <h1 data-out="title">{first.title}</h1>
@@ -89,7 +94,7 @@ const first = (tab === "web" ? web : game)[0]!;
       <p class="overview" data-out="overview">
         {first.overview}
       </p>
-      <ul class="abilities" data-out="features" set:html={first.features.map(abilityItem).join("")} />
+      <ul class="abilities" data-out="abilities" set:html={first.abilities.map(abilityItem).join("")} />
       <div class="actions">
         <Button href={`/work/${first.id}`} align="center">
           Open dossier
@@ -97,7 +102,7 @@ const first = (tab === "web" ? web : game)[0]!;
         <a class="secondary" data-out="link" href="#" hidden>
           Live site <span aria-hidden="true">↗</span>
         </a>
-        <a class="secondary" data-out="repo" href="#" hidden>
+        <a class="secondary" data-out="source" href="#" hidden>
           Source <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -118,15 +123,15 @@ const first = (tab === "web" ? web : game)[0]!;
     (out("hero") as HTMLImageElement).src = d.hero!;
     out("title").textContent = d.title!;
     root.querySelector<HTMLAnchorElement>(".actions ui-button a")!.href = `/work/${d.id}`;
-    out("kicker").textContent = d.section!;
+    out("kicker").textContent = d.platform!;
     out("overview").textContent = d.overview!;
-    out("features").innerHTML = d.features!.split("|").map(abilityItem).join("");
+    out("abilities").innerHTML = d.abilities!.split("|").filter(Boolean).map(abilityItem).join("");
     const link = out("link") as HTMLAnchorElement;
-    const repo = out("repo") as HTMLAnchorElement;
+    const source = out("source") as HTMLAnchorElement;
     link.hidden = !d.link;
     link.href = d.link || "#";
-    repo.hidden = !d.repo;
-    repo.href = d.repo || "#";
+    source.hidden = !d.source;
+    source.href = d.source || "#";
   };
   root.addEventListener("click", (e) => {
     const shell = (e.target as HTMLElement).closest<HTMLButtonElement>(".shell");

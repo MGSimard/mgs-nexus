@@ -15,6 +15,7 @@
     "lint": "node scripts/lint-comments.ts",
     "lint:tests": "oxlint",
     "lint:docs": "node scripts/lint-doc-paths.ts",
+    "images": "node scripts/images.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/compiler-rs": "^0.5.3",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/ts-content-mapper": "^0.2.0",
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
@@ -40,6 +42,7 @@
     "lint-staged": "^17.6.1",
     "oxfmt": "^0.79.0",
     "oxlint": "1.94.0",
+    "satteri": "0.11.7",
     "typescript": "^7.1.0-dev.20261120.1",
     "vgpu": "^0.6.0",
     "vitest": "^5.1.1"

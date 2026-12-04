@@ -1,15 +1,18 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { Image } from "astro:assets";
+import { render } from "astro:content";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
-import { all, type Project } from "@/lib/work";
-import { writeUp } from "@/lib/write-up";
+import { all, disciplineName, type Project } from "@/lib/work";
 
 export const getStaticPaths = () => all.map((p) => ({ params: { id: p.id }, props: { p } }));
 
 const { p } = Astro.props as { p: Project };
-const html = writeUp(p.paragraphs);
+const { Content } = await render(p.entry);
+const hasBody = p.entry.body?.trim();
+const captureWidths = (w: number) => [960, 1600, 2560].filter((x) => x < w).concat(w);
 const n = p.gallery.length;
 const ticker = Array.from({ length: 10 }, () => p.title);
 ---
@@ -17,21 +20,18 @@ const ticker = Array.from({ length: 10 }, () => p.title);
 <PageLayout title={`${p.title} | Work | ${SITE_TITLE}`}>
   <main class="dossier-page">
     <header class="head">
-      <p class="kicker">
-        <span>{p.n}</span>
-        <span>{p.section}</span>
-        <span>{p.discipline === "web" ? "Web development" : "Game development"}</span>
-      </p>
       <h1>
         {p.title}
-        {p.wip && <span class="wip">WIP</span>}
+        {p.badges.map((b) => (
+          <span class="badge">{b}</span>
+        ))}
       </h1>
       <p class="meta">
-        <span>{p.label}</span>
-        <span>{p.stack.join(", ")}</span>
+        <span>{disciplineName(p.discipline)}</span>
+        <span>{p.platform}</span>
       </p>
       <p class="overview">{p.overview}</p>
-      <ul class="abilities" set:html={p.features.map(abilityItem).join("")} />
+      <ul class="abilities" set:html={p.abilities.map(abilityItem).join("")} />
     </header>
 
     <div class="ticker" aria-hidden="true">
@@ -50,11 +50,12 @@ const ticker = Array.from({ length: 10 }, () => p.title);
           <ui-carousel-content class="track">
             {p.gallery.map((src, i) => (
               <ui-carousel-item class="slide">
-                <img
+                <Image
                   src={src}
                   alt={`${p.title}, capture ${i + 1} of ${n}`}
+                  widths={captureWidths(src.width)}
+                  sizes="60vw"
                   loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
                 />
               </ui-carousel-item>
             ))}
@@ -100,12 +101,16 @@ const ticker = Array.from({ length: 10 }, () => p.title);
     ) : (
       <div class="media">
         <div class="frame emblem">
-          <img src={p.thumb} alt={`${p.title} logo`} width="512" height="512" />
+          <Image src={p.thumbnail} alt={`${p.title} logo`} width={512} height={512} />
         </div>
       </div>
     )}
 
-    {html && <div class="body prose" tabindex="0" role="region" aria-label="Write-up" set:html={html} />}
+    {hasBody && (
+      <div class="body prose" tabindex="0" role="region" aria-label="Write-up">
+        <Content />
+      </div>
+    )}
 
     <footer class="foot">
       <div class="plates">
@@ -116,8 +121,8 @@ const ticker = Array.from({ length: 10 }, () => p.title);
             </span>
           </Button>
         )}
-        {p.repo && (
-          <Button href={p.repo} target="_blank" rel="noreferrer" tone="secondary">
+        {p.source && (
+          <Button href={p.source} target="_blank" rel="noreferrer" tone="secondary">
             <span>
               Source <span aria-hidden="true">↗</span>
             </span>
@@ -164,20 +169,11 @@ const ticker = Array.from({ length: 10 }, () => p.title);
       gap: 0.9rem;
       padding-top: clamp(1rem, 4vh, 3rem);
     }
-    .kicker,
     .meta {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 1.25rem;
       font-variant-numeric: tabular-nums;
-    }
-    .kicker {
-      font-size: 0.8125rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--gray-50);
-    }
-    .meta {
       font-size: 0.875rem;
       color: var(--gray-78);
       span + span::before {
@@ -192,7 +188,7 @@ const ticker = Array.from({ length: 10 }, () => p.title);
       line-height: 1.04;
       text-transform: uppercase;
     }
-    .wip {
+    .badge {
       display: inline-block;
       margin-inline-start: 0.4em;
       vertical-align: 0.35em;
@@ -201,6 +197,7 @@ const ticker = Array.from({ length: 10 }, () => p.title);
       font-size: 0.8125rem;
       line-height: 1;
       letter-spacing: 0.04em;
+      text-transform: uppercase;
       color: var(--gray-19);
       background: var(--marathon-green);
     }
