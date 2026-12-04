@@ -77,7 +77,7 @@ A skill a project put to use, such as Level Design or Scripting, shown on the pr
 _Avoid_: feature, tag, skill
 
 **WIP**:
-A project still being worked on, marked across the background of its **Dossier** and summary.
+A project still being worked on, marked across the background of its **Dossier**.
 _Avoid_: badge, draft, unfinished
 
 **Dossier**:

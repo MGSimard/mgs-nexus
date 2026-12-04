@@ -1,7 +1,6 @@
 ---
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
-import WipMark from "@/components/WipMark.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { web, game, hero, disciplineName, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
@@ -24,7 +23,9 @@ const groups = [
 ];
 const heroSrc = new Map(
   await Promise.all(
-    [...web, ...game].map(async (p) => [p.id, (await getImage({ src: hero(p), width: 1920 })).src] as const)
+    [...web, ...game].map(
+      async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const
+    )
   )
 );
 interface Props {
@@ -35,7 +36,6 @@ const first = (tab === "web" ? web : game)[0]!;
 ---
 
 <div class="ss" data-ss>
-  <WipMark hidden={!first.wip} />
   <aside>
     <ui-tabs value={tab}>
       <ui-tabs-list class="switch" aria-label="Discipline">
@@ -64,8 +64,8 @@ const first = (tab === "web" ? web : game)[0]!;
                       data-id={p.id}
                       data-title={p.title}
                       data-hero={heroSrc.get(p.id)}
+                      data-emblem={p.gallery.length ? "" : "true"}
                       data-platform={p.platform}
-                      data-wip={p.wip ? "true" : ""}
                       data-overview={p.overview}
                       data-abilities={p.abilities.join("|")}
                       data-link={p.link ?? ""}
@@ -86,17 +86,13 @@ const first = (tab === "web" ? web : game)[0]!;
     </ui-tabs>
   </aside>
 
-  <div class="viewer">
+  <div class="viewer" data-emblem={first.gallery.length ? undefined : ""}>
     <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" />
 
     <article class="dossier">
       <div class="titling">
         <h1>
           <span data-out="title">{first.title}</span>
-          <span class="sr" data-out="wip" hidden={!first.wip}>
-            {" "}
-            (work in progress)
-          </span>
         </h1>
         <p class="meta">
           <span class="discipline">{disciplineName(tab)}</span>
@@ -152,9 +148,8 @@ const first = (tab === "web" ? web : game)[0]!;
     b.setAttribute("aria-pressed", "true");
     const d = b.dataset;
     (out("hero") as HTMLImageElement).src = d.hero!;
+    root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
     out("title").textContent = d.title!;
-    out("wip").hidden = !d.wip;
-    root.querySelector<HTMLElement>("[data-wip-mark]")!.hidden = !d.wip;
     root.querySelector<HTMLAnchorElement>(".actions ui-button a")!.href = `/work/${d.id}`;
     out("platform").textContent = d.platform!;
     out("overview").textContent = d.overview!;
@@ -253,12 +248,12 @@ const first = (tab === "web" ? web : game)[0]!;
     }
     h3 {
       margin-bottom: 0.6rem;
-      font-family: var(--font-heading);
-      font-weight: 800;
-      font-size: 0.8125rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--gray-78);
+      color: var(--gray-56);
     }
     ul {
       display: grid;
@@ -271,12 +266,14 @@ const first = (tab === "web" ? web : game)[0]!;
       aspect-ratio: 1;
       border: 1px solid var(--gray-30);
       border-radius: 0.375rem;
-      background: linear-gradient(
-        to bottom right,
-        transparent calc(50% - 0.5px),
-        var(--gray-30) 50%,
-        transparent calc(50% + 0.5px)
-      );
+      background:
+        linear-gradient(
+          to bottom right,
+          transparent calc(50% - 0.5px),
+          var(--gray-30) 50%,
+          transparent calc(50% + 0.5px)
+        ),
+        var(--background);
       &.p3 {
         display: block;
       }
@@ -296,20 +293,8 @@ const first = (tab === "web" ? web : game)[0]!;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 0.75;
-        filter: saturate(0.7);
-      }
-      @media (hover: hover) {
-        &:hover img {
-          opacity: 1;
-          filter: none;
-        }
       }
       &[aria-pressed="true"] {
-        img {
-          opacity: 1;
-          filter: none;
-        }
         &::before {
           content: "";
           position: absolute;
@@ -347,8 +332,26 @@ const first = (tab === "web" ? web : game)[0]!;
       position: relative;
       min-height: 0;
       overflow: hidden;
-      border-radius: 0.25rem;
       background: #0a0b10;
+      &[data-emblem] {
+        background:
+          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
+            8rem 8rem,
+          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+            8rem,
+          var(--gray-30);
+        .hero {
+          inset: 0;
+          margin: auto;
+          width: auto;
+          height: min(62%, 26rem);
+          aspect-ratio: 1;
+          border-radius: 0.25rem;
+          outline: 1px solid rgb(255 255 255 / 0.1);
+          outline-offset: -1px;
+          filter: none;
+        }
+      }
     }
     .hero {
       position: absolute;

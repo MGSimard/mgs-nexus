@@ -35,7 +35,7 @@ Work page, decided from an 8-variant prototype run:
 
 ## Roster grouping (decided from /proto/work-grouping)
 
-- **Chosen: Armory.** Each discipline's roster is split into its sections, in data order. Each section gets a heading in the heading font (uppercase, 0.06em tracking), with no count beside it. A short last row is filled with empty slots: a 1px `--gray-30` border and one diagonal line, as on Marathon's Armory and Shell Select screens. The number of empty slots follows the column count, 3 on wide screens and 4 below 52rem. The discipline name stays as a visually hidden `h2`.
+- **Chosen: Armory.** Each discipline's roster is split into its sections, in data order. Each section gets a heading in Geist Mono at 600, 1rem (uppercase, 0.06em tracking, `--gray-56`), with no count beside it. A short last row is filled with empty slots: a 1px `--gray-30` border and one diagonal line over the site background, so the WIP watermark doesn't show through, as on Marathon's Armory and Shell Select screens. The number of empty slots follows the column count, 3 on wide screens and 4 below 52rem. The discipline name stays as a visually hidden `h2`.
 - Order: by section (type), then the curated JSON order within each section. Not by rarity, and not by date, since the data has no dates.
 - Rejected:
   - **Current** (one flat grid): grouping invisible, and the last row ends on an orphan thumbnail.
@@ -77,7 +77,7 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
 1. ~~**Project data format.**~~ Done: a `work` content collection ordered by `src/content/work/platforms.json`, with images in the repo (ADR-0019, ADR-0020).
 2. ~~**Dossier content and presentation.**~~ Done:
    - Title in the serif (Maratype is only for the MGSIMARD wordmark, ADR-0021). Under it, Discipline / Platform: "Game Development / Halo Infinite Forge". Then overview, Abilities and write-up.
-   - Badges are gone. A project is WIP or not (`wip: true`), shown as a static watermark of "WIP" rows across the page background (ADR-0023), with a visually hidden "(work in progress)" in the title. Remake is no longer marked: the write-up discloses it. Tune the watermark in phase 4, maybe with /emil-prototype; it must never move.
+   - Badges are gone. A project is WIP or not (`wip: true`), shown as a static watermark of "WIP" rows across the dossier's background (ADR-0023), with a visually hidden "(work in progress)" in the title. Remake is no longer marked: the write-up discloses it. Tuned in phase 4; it must never move.
    - Standalone is renamed **Personal**. "Solo" was rejected because a solo project can still be paid work.
    - Abilities are a closed set, and the schema accepts only names with an icon: Level Design, Environmental Art, Scripting, 3D Modeling, Design, Frontend, Fullstack, Data Visualization (added in phase 3). Graphic Design was folded into Design, which covers UI and assets alike. Fullstack includes Frontend, so a project lists one or the other. Every web project's Abilities are blank until phase 3, and an empty list renders nothing.
    - The link button reads "Launch ↗" for every project. Source stays.
@@ -86,13 +86,17 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
    - The carousel keeps its 5s interval and one row of dashes. Revisit in phase 3 if it reads badly.
 
 3. ~~**Fill in web Abilities.**~~ Done: every web project has its Abilities, and Data Visualization was added for the three D3 projects. Originally: go project by project through the 39 web projects with the owner, picking from Design, Frontend and Fullstack, or adding a new Ability with its icon first. The old feature lists ("Tier List Creator", "Interactive World Map") were dropped from the data; work them into each write-up as needed. Their text is in git history before this change.
-4. **Polish, view by view:** `/work/web`, then `/work/game`, then the dossier.
+4. ~~**Polish, view by view:**~~ Done: `/work/web`, then `/work/game`, then the dossier.
+   - `/work/web` settled. A project with no gallery shows its thumbnail centred on the dossier's gridded plate instead of stretched full bleed; the summary panel may cover it. Roster thumbnails are no longer dimmed: only the border and check tab mark the selection. The summary panel and roster scrolling stay as they were. Contrast failures (section headings, Discipline / Platform line, tab counts, footer) are accepted for now.
+   - `/work/game` settled. The tab pages no longer show the WIP watermark or the hidden "(work in progress)"; only the dossier does (ADR-0023). The viewer has square corners on both tabs. Terminal's first capture was cropped by 4px to drop the Unreal editor's yellow selection border.
+   - Dossier settled. Back is always the secondary plate; Launch is the only primary. The WIP watermark was tuned with an /emil-prototype run on a live dossier: Rows kept at 4.6vmax, −30°, no row gap, 2% fill and 3% outline; Stamp and Ledger rejected (ADR-0023). Checks after phase 4: format, all lints, types, 94 unit tests and the build pass. axe finds only colour contrast on Work pages (ticker, meta line, tab counts, pager count, footer), accepted for now. The canonical-URL e2e test timed out once on Firefox under the full suite and passes on its own.
 5. **Icon-only buttons.** Design a button that holds only an icon, then use it for the carousel's play/pause, previous and next controls (`.step` in `src/pages/work/[id].astro`, currently glyphs on gray squares). It needs an accessible name, a 44px hit area, and one look shared across the site, shown as a Specimen in Schema.
 6. **Pagination meter.** Design the carousel's page counter and dash meter ("01 / 13" plus one dash per capture, with the current one long and white) as its own component. Settle how it handles 36 pages, whether the selected dash counts down while playing, and whether it lives in Schema.
 7. **Web and game share one shape.** Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
 8. **ui-sdk pass.** Go through everything built for Work (tabs, roster, viewer, dossier, carousel, buttons) against ui-sdk's components. Update the ui-sdk skill and read the docs first. Use a shipped component where one fits, or build from `@ui-sdk/core` where none does.
 9. **Carousel image fit.** The frame crops captures with `object-fit: cover`. Decide how captures show uncropped, for example a fullscreen viewer using `contain`.
 10. **Mobile.** Make each view responsive, likely with an /emil-prototype run per view.
+11. **Write-ups.** Last, after mobile, the owner cleans up the write-ups: work in the old feature lists where useful (text in `ce537cd`, the `abilities` field), and say MP Shop and Quindecim are recreations. Leave the write-ups alone until then.
 
 ## Content facts (from mgsimard.dev's JS bundles)
 
@@ -103,7 +107,7 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
 
 ## Open questions for the tuning session
 
-- Web heroes: without a gallery, a web entry's hero falls back to its 512px logo thumbnail, which looks weak at full bleed. Options: real screenshots per web flagship, a treated or blurred thumbnail, or a different hero composition for web.
+- Web heroes: until phase 7 brings captures, a web entry's hero is its thumbnail on the gridded plate.
 - Two tiers? A flagship grid on top, plus an "archive" ledger (Terminal-style) for the Frontend Mentor and freeCodeCamp exercises. The name and the split are both undecided.
 - Narrow screens: below 52rem the layout stacks with a 4-column grid over a 70dvh viewer. This has not been designed properly.
 - Decorative extras are cut: the reticle, the cam label, the dark fade and the grid over the hero. The grid went because in the references that styling is baked into the game's images, not drawn over them. The roster's micro-text footer is cut.
