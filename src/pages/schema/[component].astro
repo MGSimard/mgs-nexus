@@ -30,7 +30,7 @@ const HANDLES = [
 ---
 
 <PageLayout title={`${entry.name} | Schema | ${SITE_TITLE}`}>
-  <div class="schema">
+  <main class="schema">
     <nav class="sidebar" aria-label="Components">
       <ul>
         {entries.map(({ slug, name }) => (
@@ -120,7 +120,7 @@ const HANDLES = [
         </schema-stage-surface>
       </schema-stage>
     </section>
-  </div>
+  </main>
 </PageLayout>
 
 <script>
@@ -196,7 +196,7 @@ const HANDLES = [
     .schema {
       display: grid;
       grid-template-columns: 12rem minmax(0, 1fr);
-      height: calc(100dvh - var(--site-nav-height));
+      height: var(--main-height);
     }
 
     .sidebar {

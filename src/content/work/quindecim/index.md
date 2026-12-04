@@ -1,8 +1,8 @@
 ---
 title: Quindecim
 overview: 'Quindecim is a re-creation of an establishment seen within an anime titled "Death Parade" and its Pilot episode, "Death Billiards".'
-abilities: [Environmental Art, 3D Modeling, Graphic Design]
-badges: [remake]
+abilities: [Environmental Art, 3D Modeling, Design]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

@@ -1,0 +1,61 @@
+---
+interface Props {
+  hidden?: boolean;
+}
+
+const { hidden = false } = Astro.props;
+const rows = Array.from({ length: 24 }, (_, i) => (i * 7) % 5);
+---
+
+<div class="wip-mark" aria-hidden="true" hidden={hidden} data-wip-mark>
+  <div class="field">
+    {rows.map((x) => (
+      <span style={`--x: ${x}`} />
+    ))}
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .wip-mark {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .field {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      justify-items: center;
+      translate: -50% -50%;
+      rotate: -30deg;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 7vmax;
+      gap: 0.08em;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    span {
+      translate: calc(var(--x) * -0.55em) 0;
+      &::before {
+        content: "WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP";
+      }
+      &:nth-child(odd) {
+        color: rgb(255 255 255 / 0.025);
+      }
+      &:nth-child(even) {
+        color: transparent;
+        -webkit-text-stroke: max(1px, 0.07vmax) rgb(255 255 255 / 0.05);
+      }
+    }
+  }
+</style>

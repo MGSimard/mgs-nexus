@@ -1,8 +1,8 @@
 ---
 title: Rogue
 overview: Website built for Rogue Cybersecurity AS.
-abilities: [Landing Pages, Wordpress & Divi CMS, SEO, CDN, etc.]
-badges: []
+abilities: []
+wip: false
 link: https://rogue.no/
 source: null
 thumbnail: ./thumbnail.webp

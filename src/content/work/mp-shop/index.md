@@ -1,8 +1,8 @@
 ---
 title: "mp_shop"
 overview: 'Circa 2020. A classic re-creation of one of Soldier of Fortune II: Double Helix''s (2002) most iconic maps known as "mp_shop".'
-abilities: [Level Design, Environmental Art, Graphic Design]
-badges: [remake]
+abilities: [Level Design, Environmental Art, Design]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

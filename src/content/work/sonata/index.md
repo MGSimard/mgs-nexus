@@ -1,8 +1,8 @@
 ---
 title: Sonata
 overview: A dynamic virtual piano web app built with Tone.js.
-abilities: [Interactive Virtual Piano, Transposition Controls, 3D-like interface]
-badges: []
+abilities: []
+wip: false
 link: https://sonata.pages.dev/
 source: https://github.com/MGSimard/sonata/
 thumbnail: ./thumbnail.webp

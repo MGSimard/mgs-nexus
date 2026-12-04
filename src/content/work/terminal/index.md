@@ -2,7 +2,7 @@
 title: Terminal
 overview: Project to learn UE5, aiming for all geometry to be built completely in-engine without utilizing outside software like Blender.
 abilities: [Level Design]
-badges: [wip]
+wip: true
 link: null
 source: null
 thumbnail: ./thumbnail.webp

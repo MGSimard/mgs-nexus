@@ -1,5 +1,6 @@
 ---
 import type { ComponentProps } from "astro/types";
+import SiteFooter from "@/components/SiteFooter.astro";
 import SiteNav from "@/components/SiteNav.astro";
 import Layout from "./Layout.astro";
 
@@ -11,4 +12,5 @@ type Props = ComponentProps<typeof Layout>;
   <SiteNav slot="header" />
   <slot />
   <slot name="footer" slot="footer" />
+  <SiteFooter slot="footer" />
 </Layout>

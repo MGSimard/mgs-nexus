@@ -1,8 +1,8 @@
 ---
 title: Portfolio V4
 overview: The latest (for now) iteration of my personal portfolio website.
-abilities: [Web Development, Game Development, Cyberpunk 2077 UI]
-badges: []
+abilities: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

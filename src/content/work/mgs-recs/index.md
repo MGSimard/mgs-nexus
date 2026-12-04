@@ -1,8 +1,8 @@
 ---
 title: MGS RECS
 overview: A collection of my personal and favorite recommendations all things web development encompassing the entire creative & technical spectrum.
-abilities: [In-Depth Recommendations, Bleeding Edge Stacks, Helpful Guidance]
-badges: []
+abilities: []
+wip: false
 link: https://mgs-recs.netlify.app/
 source: https://github.com/MGSimard/mgs-recs/
 thumbnail: ./thumbnail.webp

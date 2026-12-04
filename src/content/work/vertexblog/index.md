@@ -1,8 +1,8 @@
 ---
 title: VertexBlog
 overview: A multi-user blogging platform based on the Windows 95 user interface.
-abilities: [Multi-User Blogging Environment, Windows 95 User Interface, Virtualized Listing]
-badges: []
+abilities: []
+wip: false
 link: https://vertexblog.vercel.app/
 source: https://github.com/MGSimard/vertexblog/
 thumbnail: ./thumbnail.webp

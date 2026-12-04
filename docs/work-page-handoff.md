@@ -10,9 +10,9 @@ Shell Select is promoted to the real routes: `src/pages/work/web.astro` and `src
 
 A dev server started before `src/content.config.ts` existed has no `work` collection and fails with "platforms.json lists … but … doesn't exist" for every project. Restart it.
 
-Opening prompt for the new session:
+Opening prompt for the next session:
 
-> /grill-with-docs Read `docs/work-page-handoff.md`, especially phase 2 under "Phases still to run", plus GLOSSARY.md's Work terms and ADR-0018 to ADR-0020. Grill me on phase 2, dossier content and presentation (`src/pages/work/[id].astro` and the summary panel in `src/components/ShellSelect.astro`): skip what's already settled, settle the open items, record ADRs and glossary terms, then make the design edits.
+> Read `docs/work-page-handoff.md`, GLOSSARY.md's Work terms and ADR-0018 to ADR-0023. Run phase 3: go through the 39 web projects one at a time with me, show each one's title, overview and old feature list (from git history, commit `ce537cd`), and let me pick its Abilities from Design, Frontend and Fullstack, or add a new Ability with its icon drawn to ADR-0018 first.
 
 ## Decision so far
 
@@ -68,34 +68,31 @@ Work page, decided from an 8-variant prototype run:
   - **Transmission** (black CRT takeover, captures on an orbit, write-up as stepped subtitles): memorable, but chopping the write-up into captions makes it impossible to skim.
   - **Perimeter** (acid-green inverted poster with nested-rectangle zoom): the loudest option, but a light screen on a dark site, and captures only show colour on hover.
 - Motion is stripped for now apart from the ticker: the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
-- Still to settle when the design is tuned: the 5s interval, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back lands on the tab's first project, not the one that was open.
+- Still to settle when the design is tuned: a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide).
 
 ## Phases still to run
 
 Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes last, once what each view shows is settled.
 
-1. ~~**Project data format.**~~ Done: a `work` content collection ordered by `src/content/work/platforms.json`, with images in the repo (ADR-0019, ADR-0020). Remake badges are set on the six recreations.
-2. **Dossier content and presentation.** Decide what the dossier shows and how. Settled while grilling phase 1:
-   - The line under the title is Discipline / Platform (e.g. Game Development / Halo Infinite Forge). The kicker is already gone.
-   - Badges (WIP, Remake) sit with the title.
-   - Web projects get real Abilities, each with an icon drawn to ADR-0018. Once they're in, the schema accepts only Ability names that have an icon.
-   - The title (e.g. THY KINGDOM COME) moves from Maratype to the serif font, as in Marathon's pack screens: serif uppercase title, then a chip and a label under it.
-   - Record an ADR that Maratype is reserved for the landing hero's display title, and link it from AGENTS.md so agents stop using it anywhere else.
-   - Order: title with badges, Discipline / Platform, overview, Abilities, write-up. Link buttons show only when the URL is set, never disabled (ADR-0014).
+1. ~~**Project data format.**~~ Done: a `work` content collection ordered by `src/content/work/platforms.json`, with images in the repo (ADR-0019, ADR-0020).
+2. ~~**Dossier content and presentation.**~~ Done:
+   - Title in the serif (Maratype is only for the MGSIMARD wordmark, ADR-0021). Under it, Discipline / Platform: "Game Development / Halo Infinite Forge". Then overview, Abilities and write-up.
+   - Badges are gone. A project is WIP or not (`wip: true`), shown as a static watermark of "WIP" rows across the page background (ADR-0023), with a visually hidden "(work in progress)" in the title. Remake is no longer marked: the write-up discloses it. Tune the watermark in phase 4, maybe with /emil-prototype; it must never move.
+   - Standalone is renamed **Personal**. "Solo" was rejected because a solo project can still be paid work.
+   - Abilities are a closed set, and the schema accepts only names with an icon: Level Design, Environmental Art, Scripting, 3D Modeling, Design, Frontend, Fullstack. Graphic Design was folded into Design, which covers UI and assets alike. Fullstack includes Frontend, so a project lists one or the other. Every web project's Abilities are blank until phase 3, and an empty list renders nothing.
+   - The link button reads "Launch ↗" for every project. Source stays.
+   - The summary panel on the tab pages mirrors the dossier head, minus the write-up and gallery.
+   - The selected project lives in the URL hash, and Back returns to it (ADR-0022).
+   - The carousel keeps its 5s interval and one row of dashes. Revisit in phase 3 if it reads badly.
 
-   Still open:
-   - Which Abilities the web projects get, replacing placeholders like "Bleeding Edge Stacks", and their icons.
-   - The link button's label: "Live site" doesn't fit a game release (Steam, Workshop, Waypoint). One generic word, or a label per project?
-   - How badges look: a chip after the title, a label under it, or something else.
-   - Wording: "Game Development" or "Game Dev", and how "Web Development / Standalone" reads.
-   - Whether the summary panel on `/work/web` and `/work/game` mirrors the dossier. It still shows the Platform where the old kicker was.
-   - The 5s carousel interval, 36 indicators on one row, and Back landing on the tab's first project rather than the one that was open.
-
-3. **Polish, view by view:** `/work/web`, then `/work/game`, then the dossier.
-4. **Web and game share one shape.** Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
-5. **ui-sdk pass.** Go through everything built for Work (tabs, roster, viewer, dossier, carousel, buttons) against ui-sdk's components. Update the ui-sdk skill and read the docs first. Use a shipped component where one fits, or build from `@ui-sdk/core` where none does.
-6. **Carousel image fit.** The frame crops captures with `object-fit: cover`. Decide how captures show uncropped, for example a fullscreen viewer using `contain`.
-7. **Mobile.** Make each view responsive, likely with an /emil-prototype run per view.
+3. **Fill in web Abilities.** Go project by project through the 39 web projects with the owner, picking from Design, Frontend and Fullstack, or adding a new Ability with its icon first. The old feature lists ("Tier List Creator", "Interactive World Map") were dropped from the data; work them into each write-up as needed. Their text is in git history before this change.
+4. **Polish, view by view:** `/work/web`, then `/work/game`, then the dossier.
+5. **Icon-only buttons.** Design a button that holds only an icon, then use it for the carousel's play/pause, previous and next controls (`.step` in `src/pages/work/[id].astro`, currently glyphs on gray squares). It needs an accessible name, a 44px hit area, and one look shared across the site, shown as a Specimen in Schema.
+6. **Pagination meter.** Design the carousel's page counter and dash meter ("01 / 13" plus one dash per capture, with the current one long and white) as its own component. Settle how it handles 36 pages, whether the selected dash counts down while playing, and whether it lives in Schema.
+7. **Web and game share one shape.** Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
+8. **ui-sdk pass.** Go through everything built for Work (tabs, roster, viewer, dossier, carousel, buttons) against ui-sdk's components. Update the ui-sdk skill and read the docs first. Use a shipped component where one fits, or build from `@ui-sdk/core` where none does.
+9. **Carousel image fit.** The frame crops captures with `object-fit: cover`. Decide how captures show uncropped, for example a fullscreen viewer using `contain`.
+10. **Mobile.** Make each view responsive, likely with an /emil-prototype run per view.
 
 ## Content facts (from mgsimard.dev's JS bundles)
 
@@ -118,4 +115,8 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
 - The component name "ShellSelect" is a design label rather than a glossary term.
 - Phase 1 passed `pnpm check`, all lints, formatting and the unit tests, and `pnpm build` succeeds. A cold build takes about 60s while sharp generates 859 image sizes, and about 10s once they're cached.
 - `e2e/pages.spec.ts`: the axe check fails on every dossier because the decorative title ticker fails colour contrast. It failed the same way before phase 1. The canonical-URL check timed out once on WebKit under the full suite and passes on its own.
-- Work happens on the `work` branch. Phase 1 is uncommitted.
+- Work happens on the `work` branch. Phases 1 and 2 are committed and pushed. Phase 2 passed only the pre-commit hook (format, comment lint, doc paths, types, unit tests); `pnpm lint:tests`, `pnpm test:e2e` and `pnpm build` haven't run on it. Run them when the owner says the design is settled. `e2e` tests may still expect "Live site", "Standalone", badges or the old title markup. New behavior likely needs e2e tests: the hash selection and Back (ADR-0022), the head guard, the WIP watermark and its hidden "(work in progress)", and Launch showing only with a link.
+- The dossier's title ticker still fails axe colour contrast. Drawing its text as generated content, like the WIP watermark (ADR-0023), would fix it.
+- MP Shop's and Quindecim's write-ups don't yet say they're recreations; the other four former Remakes seem to.
+- A placeholder footer (`src/components/SiteFooter.astro`) sits on every page with the Header. `main` grows to fill the space, so every page using `PageLayout` puts its content in one `main`. Full-height views use `--main-height`.
+- Issue #17: a reusable scroll container on ui-sdk Scroll Area, parked until the scrollbar work.

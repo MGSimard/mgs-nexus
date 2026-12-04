@@ -1,8 +1,8 @@
 ---
 title: Myth War Archive v2
 overview: Community resource hub for the old Myth War games.
-abilities: [Game History, World & Lore, Guides, Assets, Tools & Resources]
-badges: []
+abilities: []
+wip: false
 link: https://mwarchive.pages.dev/
 source: https://github.com/MGSimard/myth-war-archive-v2/
 thumbnail: ./thumbnail.webp

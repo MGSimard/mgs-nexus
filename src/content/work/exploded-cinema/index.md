@@ -2,7 +2,7 @@
 title: Exploded Cinema
 overview: 'Inspired by the "Exploded Cinema" at the Wushang Zhongyan Mall in Wuhan, China.'
 abilities: [Level Design, Environmental Art, 3D Modeling]
-badges: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

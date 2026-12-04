@@ -2,7 +2,7 @@
 title: Lumbridge Castle
 overview: Faithful, nearly perfect re-creation of Oldschool Runescape's Lumbridge Castle made within the Tower Unite Condo Creator.
 abilities: [Level Design, Environmental Art]
-badges: [remake]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

@@ -1,8 +1,8 @@
 ---
 title: Emerald
 overview: Emerald is a local-first application for tracking & managing the capture progress of wanted NPCs in Dofus.
-abilities: [Progress Tracking, Local-First, English & French]
-badges: []
+abilities: []
+wip: false
 link: https://emerald-app.pages.dev/
 source: https://github.com/MGSimard/emerald/
 thumbnail: ./thumbnail.webp

@@ -1,8 +1,8 @@
 ---
 title: Javascript Calculator
 overview: "Course project: A calculator built with React, allowing for basic arithmetic operations."
-abilities: [Calculator]
-badges: []
+abilities: []
+wip: false
 link: https://codepen.io/MGSimard/full/ExeMZbN
 source: null
 thumbnail: ./thumbnail.webp

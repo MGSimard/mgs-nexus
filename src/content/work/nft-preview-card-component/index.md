@@ -1,8 +1,8 @@
 ---
 title: NFT Preview Card Component
 overview: A NFT preview card component with a basic hover effect.
-abilities: [NFT Preview Card]
-badges: []
+abilities: []
+wip: false
 link: https://mgsimard.github.io/frontendmentor/nft-preview-card-component/index.html
 source: null
 thumbnail: ./thumbnail.webp

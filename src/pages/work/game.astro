@@ -5,6 +5,9 @@ import { SITE_TITLE } from "@/lib/consts";
 ---
 
 <PageLayout title={`Game | Work | ${SITE_TITLE}`}>
+  <script is:inline slot="head">
+    if (location.hash.length > 1) document.documentElement.dataset.pick = "";
+  </script>
   <main>
     <ShellSelect tab="game" />
   </main>

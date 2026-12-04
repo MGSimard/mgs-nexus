@@ -2,7 +2,7 @@
 title: Q3DM17
 overview: A remake of the original Q3DM17 map from Quake III Arena.
 abilities: [Level Design, Environmental Art]
-badges: [remake]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

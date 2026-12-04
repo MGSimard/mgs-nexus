@@ -2,7 +2,7 @@
 title: Station 58
 overview: Station 58 is a puzzle/escape room level created in Tower Unite's Condo Editor.
 abilities: [Level Design, Environmental Art, Scripting]
-badges: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

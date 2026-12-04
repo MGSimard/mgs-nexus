@@ -2,7 +2,7 @@
 title: Lake Hot Pursuit
 overview: Hot Pursuit map - main road around the lake with subroutes in the center connecting various islets and shores. Unfortunately no terrain tool in Forge, so all built from individual Halo assets, terrain and rock pieces.
 abilities: [Level Design, Environmental Art, Scripting]
-badges: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

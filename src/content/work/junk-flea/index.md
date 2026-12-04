@@ -2,7 +2,7 @@
 title: Junk Flea
 overview: 'Similarly to the previous project, "Overdose", Junk Flea was also a recreation of a map originating from Combat Arms.'
 abilities: [Level Design, Environmental Art, Scripting]
-badges: [remake]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

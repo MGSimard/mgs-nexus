@@ -1,8 +1,8 @@
 ---
 title: Notifications Page
 overview: A notifications page with a dynamic notification badge.
-abilities: [Notification Page, Notification Count Badge]
-badges: []
+abilities: []
+wip: false
 link: https://mgsimard.github.io/frontendmentor/notifications-page/index.html
 source: null
 thumbnail: ./thumbnail.webp

@@ -1,8 +1,8 @@
 ---
 title: NextGen
 overview: Deprecated starter template for personal Next.js projects.
-abilities: [Fullstack Next.js Development, Better Auth, PostgreSQL & Drizzle ORM]
-badges: []
+abilities: []
+wip: false
 link: https://nextgen-template.vercel.app/
 source: https://github.com/MGSimard/nextgen-template/
 thumbnail: ./thumbnail.webp

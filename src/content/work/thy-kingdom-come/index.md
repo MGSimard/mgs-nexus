@@ -2,7 +2,7 @@
 title: Thy Kingdom Come
 overview: 'Based on a subsection of the "Thy Kingdom Come" level in Mirror''s Edge Catalyst.'
 abilities: [Level Design, Environmental Art]
-badges: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

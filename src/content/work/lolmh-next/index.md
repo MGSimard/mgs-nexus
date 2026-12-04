@@ -1,8 +1,8 @@
 ---
 title: LoLMH.Next
 overview: League of Legends summoner profile & match history searching tool.
-abilities: [Match History Fetching, Dynamic CDN Asset Fetching, LoL Branding Guidelines]
-badges: []
+abilities: []
+wip: false
 link: https://leaguemh-next.vercel.app/
 source: https://github.com/MGSimard/leaguemh-next/
 thumbnail: ./thumbnail.webp

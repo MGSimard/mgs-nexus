@@ -2,7 +2,7 @@
 title: DEATHRUN
 overview: This project is currently a work in progress. In the same fashion as the rest of my creations, it aims to modernize and introduce classic game modes into Halo. In this case, deathrun.
 abilities: [Level Design, Environmental Art, Scripting]
-badges: [wip]
+wip: true
 link: null
 source: null
 thumbnail: ./thumbnail.webp

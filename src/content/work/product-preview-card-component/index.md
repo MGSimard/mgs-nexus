@@ -1,8 +1,8 @@
 ---
 title: Product Preview Card Component
 overview: Designer product preview card component.
-abilities: [Product Preview Card]
-badges: []
+abilities: []
+wip: false
 link: https://mgsimard.github.io/frontendmentor/product-preview-card-component/index.html
 source: null
 thumbnail: ./thumbnail.webp

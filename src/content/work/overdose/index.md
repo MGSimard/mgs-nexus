@@ -2,7 +2,7 @@
 title: Overdose
 overview: 'Overdose is a recreation of Combat Arms'' original map "Overdose", along with its core game mode "Quarantine".'
 abilities: [Level Design, Environmental Art, Scripting]
-badges: [remake]
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp

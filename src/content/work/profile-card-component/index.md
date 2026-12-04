@@ -1,8 +1,8 @@
 ---
 title: Profile Card Component
 overview: Generic profile card component.
-abilities: [Profile Card Component]
-badges: []
+abilities: []
+wip: false
 link: https://mgsimard.github.io/frontendmentor/profile-card-component/index.html
 source: null
 thumbnail: ./thumbnail.webp

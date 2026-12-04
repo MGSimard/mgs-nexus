@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
+import WipMark from "@/components/WipMark.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { web, game, hero, disciplineName, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
@@ -34,6 +35,7 @@ const first = (tab === "web" ? web : game)[0]!;
 ---
 
 <div class="ss" data-ss>
+  <WipMark hidden={!first.wip} />
   <aside>
     <ui-tabs value={tab}>
       <ui-tabs-list class="switch" aria-label="Discipline">
@@ -63,6 +65,7 @@ const first = (tab === "web" ? web : game)[0]!;
                       data-title={p.title}
                       data-hero={heroSrc.get(p.id)}
                       data-platform={p.platform}
+                      data-wip={p.wip ? "true" : ""}
                       data-overview={p.overview}
                       data-abilities={p.abilities.join("|")}
                       data-link={p.link ?? ""}
@@ -87,22 +90,50 @@ const first = (tab === "web" ? web : game)[0]!;
     <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" />
 
     <article class="dossier">
-      <h1 data-out="title">{first.title}</h1>
-      <p class="kicker" data-out="kicker">
-        COMBAT SPECIALIST
-      </p>
+      <div class="titling">
+        <h1>
+          <span data-out="title">{first.title}</span>
+          <span class="sr" data-out="wip" hidden={!first.wip}>
+            {" "}
+            (work in progress)
+          </span>
+        </h1>
+        <p class="meta">
+          <span class="discipline">{disciplineName(tab)}</span>
+          <span class="platform" data-out="platform">
+            {first.platform}
+          </span>
+        </p>
+      </div>
       <p class="overview" data-out="overview">
         {first.overview}
       </p>
-      <ul class="abilities" data-out="abilities" set:html={first.abilities.map(abilityItem).join("")} />
+      <ul
+        class="abilities"
+        data-out="abilities"
+        hidden={first.abilities.length === 0}
+        set:html={first.abilities.map(abilityItem).join("")}
+      />
       <div class="actions">
         <Button href={`/work/${first.id}`} align="center">
           Open dossier
         </Button>
-        <a class="secondary" data-out="link" href="#" hidden>
-          Live site <span aria-hidden="true">↗</span>
+        <a
+          class="secondary"
+          data-out="link"
+          href={first.link ?? "#"}
+          target="_blank"
+          rel="noreferrer"
+          hidden={!first.link}>
+          Launch <span aria-hidden="true">↗</span>
         </a>
-        <a class="secondary" data-out="source" href="#" hidden>
+        <a
+          class="secondary"
+          data-out="source"
+          href={first.source ?? "#"}
+          target="_blank"
+          rel="noreferrer"
+          hidden={!first.source}>
           Source <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -112,31 +143,49 @@ const first = (tab === "web" ? web : game)[0]!;
 
 <script>
   import "@ui-sdk/web/tabs";
-  import { abilityItem } from "@/lib/ability-icons";
+  import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
-  const select = (b: HTMLButtonElement) => {
+  const select = (b: HTMLButtonElement, write: boolean) => {
     root.querySelectorAll(".shell[aria-pressed='true']").forEach((x) => x.setAttribute("aria-pressed", "false"));
     b.setAttribute("aria-pressed", "true");
     const d = b.dataset;
     (out("hero") as HTMLImageElement).src = d.hero!;
     out("title").textContent = d.title!;
+    out("wip").hidden = !d.wip;
+    root.querySelector<HTMLElement>("[data-wip-mark]")!.hidden = !d.wip;
     root.querySelector<HTMLAnchorElement>(".actions ui-button a")!.href = `/work/${d.id}`;
-    out("kicker").textContent = d.platform!;
+    out("platform").textContent = d.platform!;
     out("overview").textContent = d.overview!;
-    out("abilities").innerHTML = d.abilities!.split("|").filter(Boolean).map(abilityItem).join("");
+    const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
+    out("abilities").hidden = abilities.length === 0;
+    out("abilities").innerHTML = abilities.map(abilityItem).join("");
     const link = out("link") as HTMLAnchorElement;
     const source = out("source") as HTMLAnchorElement;
     link.hidden = !d.link;
     link.href = d.link || "#";
     source.hidden = !d.source;
     source.href = d.source || "#";
+    if (write) history.replaceState(null, "", `#${d.id}`);
   };
   root.addEventListener("click", (e) => {
     const shell = (e.target as HTMLElement).closest<HTMLButtonElement>(".shell");
-    if (shell) select(shell);
+    if (shell) select(shell, true);
   });
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const shell = id
+      ? root.querySelector<HTMLButtonElement>(`ui-tabs-panel:not([hidden]) .shell[data-id="${CSS.escape(id)}"]`)
+      : null;
+    if (shell) {
+      select(shell, false);
+      shell.scrollIntoView({ block: "nearest" });
+    }
+    document.documentElement.removeAttribute("data-pick");
+  };
+  fromHash();
+  addEventListener("hashchange", fromHash);
 </script>
 
 <style>
@@ -144,7 +193,7 @@ const first = (tab === "web" ? web : game)[0]!;
     .ss {
       display: grid;
       grid-template-columns: minmax(18rem, 26rem) 1fr;
-      height: calc(100dvh - var(--site-nav-height));
+      height: var(--main-height);
       padding: 0 1rem 1rem;
       gap: 1rem;
     }
@@ -291,6 +340,9 @@ const first = (tab === "web" ? web : game)[0]!;
       overflow: hidden;
       clip-path: inset(50%);
     }
+    :global(:root[data-pick]) .viewer {
+      visibility: hidden;
+    }
     .viewer {
       position: relative;
       min-height: 0;
@@ -322,11 +374,23 @@ const first = (tab === "web" ? web : game)[0]!;
       text-transform: uppercase;
       line-height: 1;
     }
-    .kicker {
-      font-size: 1.125rem;
+    .titling {
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.6rem;
+      font-size: 1rem;
       text-transform: uppercase;
       color: var(--gray-50);
-      margin-bottom: 1rem;
+      .platform::before {
+        content: "/";
+        margin-right: 0.6rem;
+      }
     }
     .overview {
       color: var(--gray-86);
@@ -340,6 +404,9 @@ const first = (tab === "web" ? web : game)[0]!;
       text-transform: uppercase;
       font-size: 1.125rem;
       margin-bottom: 1rem;
+      &[hidden] {
+        display: none;
+      }
       :global(li) {
         display: flex;
         align-items: center;
@@ -349,17 +416,6 @@ const first = (tab === "web" ? web : game)[0]!;
         flex: none;
         width: 2rem;
         height: 2rem;
-      }
-      :global(span.ability-icon) {
-        display: grid;
-        place-items: center;
-        &::before {
-          content: "";
-          width: 1.1rem;
-          height: 1.1rem;
-          border: 1px dashed var(--gray-78);
-          border-radius: 0.15rem;
-        }
       }
     }
     .actions {

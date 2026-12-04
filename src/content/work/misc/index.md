@@ -2,7 +2,7 @@
 title: Misc
 overview: Miscellaneous projects created within Tower Unite.
 abilities: [Level Design, Environmental Art]
-badges: []
+wip: false
 link: null
 source: null
 thumbnail: ./thumbnail.webp
