@@ -19,3 +19,4 @@ The label's place was chosen from a throwaway picker, then the picker was delete
 ## Consequences
 
 - The only way onward from the page is the button to the **Map**.
+- The tape strips' dim red on dark red is below WCAG AA contrast by design, so the accessibility check skips them. Screen readers hear the error code from the top strip.
