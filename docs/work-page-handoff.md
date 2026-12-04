@@ -1,16 +1,16 @@
 # Work page: Shell Select design handoff
 
-Shell Select is promoted to the real route: `src/pages/work/index.astro` renders `src/components/ShellSelect.astro`, fed by `src/lib/work.ts` (which normalises `src/lib/work-projects.json`). The prototype harness is gone. Delete this note once the design is settled and its decisions are recorded as ADRs and glossary entries.
+Shell Select is promoted to the real routes: `src/pages/work/web.astro` and `src/pages/work/game.astro` render `src/components/ShellSelect.astro` with that tab selected, fed by `src/lib/work.ts` (which normalises `src/lib/work-projects.json`). The prototype harness is gone. Delete this note once the design is settled and its decisions are recorded as ADRs and glossary entries.
 
 ## How to resume
 
 1. Start the dev server: `astro dev --background`.
-2. Open `http://localhost:4321/work`.
+2. Open `http://localhost:4321/work/web`.
 3. Iterate on `src/components/ShellSelect.astro`. Follow AGENTS.md "Design iteration": make the edit, hand it back, run no checks until the user says the design is settled.
 
 Opening prompt for the new session:
 
-> Read `docs/work-page-handoff.md`. We're tuning the Shell Select layout for the Work page. Start the dev server and screenshot `/work`, then wait for my tweaks.
+> Read `docs/work-page-handoff.md`. We're tuning the Shell Select layout for the Work page. Start the dev server and screenshot `/work/web`, then wait for my tweaks.
 
 ## Decision so far
 
@@ -24,6 +24,12 @@ Work page, decided from an 8-variant prototype run:
   - **Reveal** (one project per screen): too long as a listing. Kept as the candidate template for a single project page.
   - **Terminal** (dense green ledger): too little imagery for the main view. Kept as the candidate treatment for a lower "archive" tier of minor projects.
   - **Vault** (rarity-tier inventory with hover cards): key details only appear on hover, so it fails on touch screens.
+
+## Tab URLs
+
+- The Web and Game tabs are routes: `/work/web` and `/work/game`, each built with its tab selected. They are ui-sdk Tabs with links, following ui-sdk's "Route Tabs" guidance, so switching tabs navigates and a tab can be linked.
+- `/work` has no page. It redirects to `/work/web`: a 301 from `public/_redirects` on Cloudflare Workers, and Astro's `redirects` config for the dev server and as a meta-refresh fallback. The site nav's Work link points straight at `/work/web`.
+- Chosen for symmetry: both tabs carry their name in the URL. Rejected: `/work` as Web with only `/work/game` (asymmetric); `?tab=` or `#game` (a static page can't read them when it's built, so the page would load on Web and then switch); top-level `/webdev` and `/gamedev` (splits Work into two sections and leaves the nav's Work link without a home).
 
 ## Roster grouping (decided from /proto/work-grouping)
 
@@ -48,7 +54,7 @@ Work page, decided from an 8-variant prototype run:
 
 ## Open dossier (decided from /proto/dossier)
 
-- **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back returns to `/work`. No Esc shortcut. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
+- **Chosen: Dossier**, a page per project at `/work/<id>` (`src/pages/work/[id].astro`). "Open dossier" links there; Back returns to the project's tab, `/work/web` or `/work/game`. No Esc shortcut. A page over a fullscreen dialog because it gets a URL, so a project can be linked and shared.
 - Left column, from Briefing: kicker (number / section / discipline), Maratype title, a meta line (role / stack), overview, ability icons, then the write-up scrolling inside the column, and plates along the bottom: Live site and Source when the project has them, then Back.
 - A vertical ticker between the columns repeats the title, from Pack. It scrolls slowly and stops under reduced motion.
 - Right column: the Briefing carousel at full height, with no spec rows, since the meta sits on the left. It is ui-sdk's Carousel: it autoplays every 5s while idle, pauses on hover, a hidden tab or out of view, and stops for good once someone pages, uses an indicator or moves focus in. The play toggle restarts it. The selected dash fills as a countdown while it plays. A project with no gallery shows its logo on a gridded plate instead.
@@ -60,7 +66,7 @@ Work page, decided from an 8-variant prototype run:
   - **Transmission** (black CRT takeover, captures on an orbit, write-up as stepped subtitles): memorable, but chopping the write-up into captions makes it impossible to skim.
   - **Perimeter** (acid-green inverted poster with nested-rectangle zoom): the loudest option, but a light screen on a dark site, and captures only show colour on hover.
 - Motion is stripped for now apart from the ticker: the selected dash is solid instead of a countdown, and there is no page entrance or hover/press transition. Add it back in a dedicated motion pass.
-- Still to settle when the design is tuned: the 5s interval, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back returns to `/work` with the first project selected, not the one that was open.
+- Still to settle when the design is tuned: the 5s interval, 36 indicators on one row, and a view transition morphing the Work hero into the dossier (needs `@view-transition` site-wide). Back lands on the tab's first project, not the one that was open.
 
 ## Content facts (from mgsimard.dev's JS bundles)
 

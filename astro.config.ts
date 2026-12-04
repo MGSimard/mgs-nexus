@@ -6,6 +6,7 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   prefetch: true,
+  redirects: { "/work": "/work/web" },
   integrations: [
     sitemap({
       filter: (page) => !/\/schema(\/[^/]+\/frame)?$/.test(new URL(page).pathname),

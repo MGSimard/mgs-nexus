@@ -5,7 +5,7 @@ import SiteNav from "./SiteNav.astro";
 const container = await AstroContainer.create();
 
 test.each([
-  ["/work.html", ["/work", "/work"]],
+  ["/work/game.html", ["/work/web", "/work/web"]],
   ["/logs.html", ["/logs", "/logs"]],
   ["/outside-sections.html", []],
 ])("at the built path %s, the current links, tab then menu, are %j", async (path, expected) => {

@@ -4,16 +4,8 @@ import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 ---
 
-<PageLayout title={`Work | ${SITE_TITLE}`}>
+<PageLayout title={`Web | Work | ${SITE_TITLE}`}>
   <main>
-    <ShellSelect />
+    <ShellSelect tab="web" />
   </main>
 </PageLayout>
-
-<style>
-  @layer components {
-    main {
-      --view: calc(100dvh - var(--site-nav-height));
-    }
-  }
-</style>

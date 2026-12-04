@@ -123,7 +123,7 @@ const ticker = Array.from({ length: 10 }, () => p.title);
             </span>
           </Button>
         )}
-        <Button href="/work" tone={p.link ? "secondary" : "primary"}>
+        <Button href={`/work/${p.discipline}`} tone={p.link ? "secondary" : "primary"}>
           Back
         </Button>
       </div>
@@ -323,7 +323,7 @@ const ticker = Array.from({ length: 10 }, () => p.title);
         text-transform: uppercase;
         color: var(--gray-34);
         @media (prefers-reduced-motion: no-preference) {
-          animation: ticker 70s linear infinite;
+          animation: ticker 70s linear infinite reverse;
         }
       }
       i {

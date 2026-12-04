@@ -20,54 +20,62 @@ const groups = [
   { key: "web", label: "Web Development", items: web, sections: sectionsOf(web) },
   { key: "game", label: "Game Development", items: game, sections: sectionsOf(game) },
 ];
-const first = game[0]!;
+interface Props {
+  tab: "web" | "game";
+}
+const { tab } = Astro.props;
+const first = (tab === "web" ? web : game)[0]!;
 ---
 
 <div class="ss" data-ss>
   <aside>
-    <div class="switch" role="group" aria-label="Discipline">
-      {groups.map((g, i) => (
-        <button type="button" data-tab={g.key} aria-pressed={i === 1 ? "true" : "false"}>
-          {g.key === "web" ? "Web" : "Game"}
-          <span>{g.items.length}</span>
-        </button>
-      ))}
-    </div>
-    {groups.map((g) => (
-      <div class="roster" data-roster={g.key} hidden={g.key !== "game"}>
-        <h2 class="sr">{g.label}</h2>
-        {g.sections.map((s) => (
-          <section class="sec">
-            <h3>{s.name}</h3>
-            <ul>
-              {s.items.map((p) => (
-                <li>
-                  <button
-                    type="button"
-                    class="shell"
-                    aria-pressed={p === first ? "true" : "false"}
-                    data-id={p.id}
-                    data-title={p.title}
-                    data-hero={hero(p)}
-                    data-section={p.section}
-                    data-overview={p.overview}
-                    data-stack={p.stack.join("|")}
-                    data-features={p.features.join("|")}
-                    data-link={p.link ?? ""}
-                    data-repo={p.repo ?? ""}>
-                    <img src={p.thumb} alt="" loading="lazy" width="512" height="512" />
-                    <span class="sr">{p.title}</span>
-                  </button>
-                </li>
-              ))}
-              {empties(s.items.length).map((e) => (
-                <li class:list={["empty", { p3: e.p3, p4: e.p4 }]} aria-hidden="true" />
-              ))}
-            </ul>
-          </section>
+    <ui-tabs value={tab}>
+      <ui-tabs-list class="switch" aria-label="Discipline">
+        {groups.map((g) => (
+          <ui-tabs-tab value={g.key}>
+            <a href={`/work/${g.key}`}>
+              {g.key === "web" ? "Web" : "Game"}
+              <span>{g.items.length}</span>
+            </a>
+          </ui-tabs-tab>
         ))}
-      </div>
-    ))}
+      </ui-tabs-list>
+      {groups.map((g) => (
+        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== tab}>
+          <h2 class="sr">{g.label}</h2>
+          {g.sections.map((s) => (
+            <section class="sec">
+              <h3>{s.name}</h3>
+              <ul>
+                {s.items.map((p) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="shell"
+                      aria-pressed={p === first ? "true" : "false"}
+                      data-id={p.id}
+                      data-title={p.title}
+                      data-hero={hero(p)}
+                      data-section={p.section}
+                      data-overview={p.overview}
+                      data-stack={p.stack.join("|")}
+                      data-features={p.features.join("|")}
+                      data-link={p.link ?? ""}
+                      data-repo={p.repo ?? ""}>
+                      <img src={p.thumb} alt="" loading="lazy" width="512" height="512" />
+                      <span class="sr">{p.title}</span>
+                    </button>
+                  </li>
+                ))}
+                {empties(s.items.length).map((e) => (
+                  <li class:list={["empty", { p3: e.p3, p4: e.p4 }]} aria-hidden="true" />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </ui-tabs-panel>
+      ))}
+    </ui-tabs>
   </aside>
 
   <div class="viewer">
@@ -98,6 +106,7 @@ const first = game[0]!;
 </div>
 
 <script>
+  import "@ui-sdk/web/tabs";
   import { abilityItem } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
@@ -121,15 +130,7 @@ const first = game[0]!;
   };
   root.addEventListener("click", (e) => {
     const shell = (e.target as HTMLElement).closest<HTMLButtonElement>(".shell");
-    if (shell) return select(shell);
-    const tab = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
-    if (!tab) return;
-    root.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
-    root
-      .querySelectorAll<HTMLElement>("[data-roster]")
-      .forEach((r) => (r.hidden = r.dataset.roster !== tab.dataset.tab));
-    const firstShell = root.querySelector<HTMLButtonElement>(`[data-roster="${tab.dataset.tab}"] .shell`);
-    if (firstShell) select(firstShell);
+    if (shell) select(shell);
   });
 </script>
 
@@ -138,7 +139,7 @@ const first = game[0]!;
     .ss {
       display: grid;
       grid-template-columns: minmax(18rem, 26rem) 1fr;
-      height: var(--view);
+      height: calc(100dvh - var(--site-nav-height));
       padding: 0 1rem 1rem;
       gap: 1rem;
     }
@@ -153,7 +154,11 @@ const first = game[0]!;
       display: flex;
       gap: 0.5rem;
     }
-    .switch button {
+    ui-tabs,
+    ui-tabs-tab {
+      display: contents;
+    }
+    .switch a {
       flex: 1;
       display: flex;
       justify-content: space-between;
@@ -174,7 +179,7 @@ const first = game[0]!;
         font-size: 0.8125rem;
         opacity: 0.7;
       }
-      &[aria-pressed="true"] {
+      &[data-selected] {
         color: var(--gray-19);
         background: var(--gray-94);
       }
