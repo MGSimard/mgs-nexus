@@ -74,7 +74,7 @@ Work page, decided from an 8-variant prototype run:
 - Web heroes: without a gallery, a web entry's hero falls back to its 512px logo thumbnail, which looks weak at full bleed. Options: real screenshots per web flagship, a treated or blurred thumbnail, or a different hero composition for web.
 - Two tiers? A flagship grid on top, plus an "archive" ledger (Terminal-style) for the Frontend Mentor and freeCodeCamp exercises. The name and the split are both undecided.
 - Narrow screens: below 52rem the layout stacks with a 4-column grid over a 70dvh viewer. This has not been designed properly.
-- Decorative extras (reticle, crosshair grid, cam label): keep or cut. The roster's micro-text footer is cut.
+- Decorative extras are cut: the reticle, the cam label, the dark fade and the grid over the hero. The grid went because in the references that styling is baked into the game's images, not drawn over them. The roster's micro-text footer is cut.
 - Motion: the dossier flashes in over 220ms on swap, and roster thumbnails rise in on load.
 
 ## Known state

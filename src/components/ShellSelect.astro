@@ -1,4 +1,5 @@
 ---
+import Button from "@/components/ui/button/Button.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { web, game, hero, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
@@ -71,13 +72,6 @@ const first = game[0]!;
 
   <div class="viewer">
     <img class="hero" data-out="hero" src={hero(first)} alt="" />
-    <div class="grid-fx" aria-hidden="true"></div>
-    <span class="reticle" aria-hidden="true"></span>
-    <p class="cam micro" aria-hidden="true">
-      VIEWER ON
-      <br />
-      [CAM 1]
-    </p>
 
     <article class="dossier">
       <h1 data-out="title">{first.title}</h1>
@@ -89,9 +83,9 @@ const first = game[0]!;
       </p>
       <ul class="abilities" data-out="features" set:html={first.features.map(abilityItem).join("")} />
       <div class="actions">
-        <a class="primary" data-out="dossier" href={`/work/${first.id}`}>
+        <Button href={`/work/${first.id}`} align="center">
           Open dossier
-        </a>
+        </Button>
         <a class="secondary" data-out="link" href="#" hidden>
           Live site <span aria-hidden="true">↗</span>
         </a>
@@ -114,7 +108,7 @@ const first = game[0]!;
     const d = b.dataset;
     (out("hero") as HTMLImageElement).src = d.hero!;
     out("title").textContent = d.title!;
-    (out("dossier") as HTMLAnchorElement).href = `/work/${d.id}`;
+    root.querySelector<HTMLAnchorElement>(".actions ui-button a")!.href = `/work/${d.id}`;
     out("kicker").textContent = d.section!;
     out("overview").textContent = d.overview!;
     out("features").innerHTML = d.features!.split("|").map(abilityItem).join("");
@@ -287,13 +281,6 @@ const first = game[0]!;
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .micro {
-      font-size: 0.625rem;
-      line-height: 1.4;
-      color: var(--gray-50);
-      opacity: 0.6;
-      text-transform: uppercase;
-    }
     .viewer {
       position: relative;
       min-height: 0;
@@ -308,37 +295,6 @@ const first = game[0]!;
       height: 100%;
       object-fit: cover;
       filter: saturate(0.9) contrast(1.05);
-    }
-    .grid-fx {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(90deg, transparent 49.5%, rgb(255 255 255 / 0.06) 50%, transparent 50.5%) 0 0 / 10rem 10rem,
-        linear-gradient(transparent 49.5%, rgb(255 255 255 / 0.06) 50%, transparent 50.5%) 0 0 / 10rem 10rem,
-        linear-gradient(90deg, rgb(10 11 16 / 0.55), transparent 40%, rgb(10 11 16 / 0.35));
-      mix-blend-mode: normal;
-    }
-    .reticle {
-      position: absolute;
-      top: 30%;
-      left: 52%;
-      width: 4rem;
-      height: 4rem;
-      border: 1px solid rgb(255 255 255 / 0.5);
-      border-radius: 50%;
-      &::after {
-        content: "+";
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        color: rgb(255 255 255 / 0.7);
-      }
-    }
-    .cam {
-      position: absolute;
-      right: 1.5rem;
-      bottom: 1rem;
     }
     .dossier {
       position: absolute;
@@ -411,13 +367,6 @@ const first = game[0]!;
       text-transform: uppercase;
       &[hidden] {
         display: none;
-      }
-    }
-    .primary {
-      color: var(--gray-19);
-      background: var(--gray-94);
-      &:hover {
-        background: var(--white);
       }
     }
     .secondary {
