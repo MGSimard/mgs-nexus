@@ -12,12 +12,12 @@ const VARIANT_MARKS = [
   /aria-label="Write-up"/,
   /<ul class="abilities"/,
 ];
-const MAIN = /<main[^>]*>/;
+const TEMPLATE = /<main[^>]*?(data-astro-cid-\w+)/;
 
 const sampleKey = async (request: APIRequestContext, url: string) => {
   const html = await (await request.get(new URL(url).pathname)).text();
   const marks = VARIANT_MARKS.map((mark) => (mark.test(html) ? "1" : "0")).join("");
-  return [routeShape(url), html.match(MAIN)?.[0], marks].join(" ");
+  return [routeShape(url), html.match(TEMPLATE)?.[1], marks].join(" ");
 };
 
 test("each route shape's canonical URL is the URL the sitemap lists for it", async ({ page, request }) => {
