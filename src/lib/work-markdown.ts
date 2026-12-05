@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { HastPluginEntry, MdastPluginEntry, PluginFactoryContext } from "satteri";
+import type { HastPluginEntry, MdastPluginEntry, MdastPluginInstance, PluginFactoryContext } from "satteri";
 
 const inWork = (ctx: PluginFactoryContext) =>
   ctx.fileURL !== undefined &&
@@ -21,6 +21,14 @@ const banned = {
 } as const;
 
 type Located = { position?: { start: { line: number } } | undefined };
+type Link = Parameters<NonNullable<MdastPluginInstance["link"]>>[0];
+
+const textOf = (node: object): string =>
+  "value" in node && typeof node.value === "string"
+    ? node.value
+    : "children" in node && Array.isArray(node.children)
+      ? node.children.map(textOf).join("")
+      : "";
 
 export const workSubset: MdastPluginEntry = (ctx) => {
   if (!inWork(ctx)) return null;
@@ -36,6 +44,9 @@ export const workSubset: MdastPluginEntry = (ctx) => {
     ...Object.fromEntries(Object.entries(banned).map(([type, what]) => [type, fail(what)])),
     heading(node: Located & { depth: number }) {
       if (node.depth !== 3) fail("headings other than ###")(node);
+    },
+    link(node: Link) {
+      if (textOf(node).trim() === "") fail("links without text")(node);
     },
   };
 };

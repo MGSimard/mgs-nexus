@@ -19,4 +19,4 @@ Every other screen keeps the split, including a phone held sideways, unchanged e
 - An open info card can overlap the spine.
 - A phone held sideways scrolls a little and keeps the smaller region hit areas.
 - A narrow desktop window that is wider than it is tall also gets the split.
-- The current-role line stays at 40% white outside the spine layout by choice, below the 4.5:1 contrast minimum, so `e2e/pages.spec.ts` leaves it out of the accessibility scan. In the spine layout it is brighter.
+- The current-role line stays at 40% white outside the spine layout by choice, below the 4.5:1 contrast minimum. The accessibility scan leaves contrast to design review (ADR-0026) and checks it under every other rule. In the spine layout it is brighter.

@@ -12,3 +12,10 @@ export const sitemapURLs = async (request: APIRequestContext): Promise<string[]>
   const pages = await Promise.all(sitemaps.map((sitemap) => locs(request, new URL(sitemap).pathname)));
   return pages.flat();
 };
+
+export const routeShape = (url: string): string => new URL(url).pathname.replace(/[^/]+$/, "*");
+
+export const firstOfEach = async <T>(items: T[], key: (item: T) => string | Promise<string>): Promise<T[]> => {
+  const keys = await Promise.all(items.map(key));
+  return items.filter((_, i) => keys.indexOf(keys[i]!) === i);
+};
