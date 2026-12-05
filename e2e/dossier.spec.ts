@@ -12,8 +12,9 @@ test("the play toggle is named for what pressing it does", async ({ page }) => {
 test("Next and Previous page through the captures", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/work/deathrun");
+  const capture = (n: number) => page.getByRole("tab", { name: `Capture ${n}`, exact: true });
   await page.getByRole("button", { name: "Next capture", exact: true }).click();
-  await expect(page.getByText(/^02 \/ \d+$/)).toBeVisible();
+  await expect(capture(2)).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Previous capture", exact: true }).click();
-  await expect(page.getByText(/^01 \/ \d+$/)).toBeVisible();
+  await expect(capture(1)).toHaveAttribute("aria-selected", "true");
 });

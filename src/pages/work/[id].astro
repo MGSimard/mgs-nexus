@@ -65,9 +65,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           </ui-carousel-content>
         </ui-carousel-viewport>
         <div class="pager">
-          <p class="count">
-            <span data-page>01</span> / {String(n).padStart(2, "0")}
-          </p>
           <ui-carousel-indicator-group class="dashes" aria-label="Choose a capture">
             {p.gallery.map((_, i) => (
               <ui-carousel-indicator>
@@ -143,13 +140,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
 
 <script>
   import "@ui-sdk/web/carousel";
-  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
-
-  const carousel = document.querySelector<UiCarouselElement>(".dossier-page ui-carousel");
-  const page = document.querySelector<HTMLElement>(".dossier-page [data-page]");
-  carousel?.addEventListener("pagechange", (e) => {
-    page!.textContent = String(e.detail.value).padStart(2, "0");
-  });
 </script>
 
 <style>
@@ -369,54 +359,47 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     }
     .pager {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 0.5rem 1rem;
     }
-    .count {
-      font-size: 0.875rem;
-      color: var(--gray-50);
-      font-variant-numeric: tabular-nums;
-      span {
-        color: var(--white);
-      }
-    }
     .dashes {
+      --dash: 1.5rem;
+      --dash-selected: 3.75rem;
+      --dash-height: 0.625rem;
+      --dash-gap: 4px;
+      --dash-radius: 2px;
       display: flex;
-      gap: 3px;
+      align-self: stretch;
+      min-width: 0;
+      margin-left: calc(1rem - var(--dash-gap) / 2);
       ui-carousel-indicator {
         display: contents;
       }
       button {
-        position: relative;
-        flex: 1;
-        max-width: 1.5rem;
-        height: 0.5rem;
-        border-radius: 1px;
-        background: var(--gray-34);
+        flex: 0 1 calc(var(--dash) + var(--dash-gap));
+        display: grid;
+        align-items: center;
+        min-width: 0;
+        padding: 0 calc(var(--dash-gap) / 2);
         cursor: pointer;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: -1.125rem 0;
-        }
         span {
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          background: var(--white);
-          transform-origin: left;
-          scale: 0 1;
+          height: var(--dash-height);
+          border-radius: var(--dash-radius);
+          background: var(--gray-50);
         }
         &[data-selected] {
-          flex: 2.4;
-          max-width: 3rem;
+          flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
           span {
-            scale: 1 1;
+            background: var(--gray-98);
           }
         }
         &:focus-visible {
-          outline-offset: 3px;
+          outline: none;
+          span {
+            outline: 1px solid var(--focus-ring);
+            outline-offset: 2px;
+          }
         }
       }
     }

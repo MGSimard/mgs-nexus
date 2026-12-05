@@ -233,6 +233,14 @@ const first = (tab === "web" ? web : game)[0]!;
         background: var(--gray-94);
       }
     }
+    ui-tabs-tab:first-of-type a {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    ui-tabs-tab:last-of-type a {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
     .roster {
       min-height: 0;
       overflow-y: auto;
