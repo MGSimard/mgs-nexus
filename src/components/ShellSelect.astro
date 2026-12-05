@@ -303,6 +303,8 @@ const first = (tab === "web" ? web : game)[0]!;
       background: var(--gray-30);
       cursor: pointer;
       outline-offset: 2px;
+      -webkit-user-select: none;
+      user-select: none;
       img {
         display: block;
         width: 100%;
@@ -375,6 +377,8 @@ const first = (tab === "web" ? web : game)[0]!;
       height: 100%;
       object-fit: cover;
       filter: saturate(0.9) contrast(1.05);
+      -webkit-user-select: none;
+      user-select: none;
     }
     .dossier {
       position: absolute;
