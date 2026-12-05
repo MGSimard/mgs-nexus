@@ -16,6 +16,7 @@
     "lint:tests": "oxlint",
     "lint:docs": "node scripts/lint-doc-paths.ts",
     "images": "node scripts/images.ts",
+    "capture": "node scripts/capture.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:e2e": "playwright test",

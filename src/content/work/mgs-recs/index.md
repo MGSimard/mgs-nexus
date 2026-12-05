@@ -6,7 +6,9 @@ wip: false
 link: https://mgs-recs.netlify.app/
 source: https://github.com/MGSimard/mgs-recs/
 thumbnail: ./thumbnail.webp
-gallery: []
+gallery:
+  - ./mgs-recs_1.webp
+  - ./mgs-recs_2.webp
 ---
 
 From the creative & design process to the more technical aspects of web development, MGS RECS is a compilation of tooling I've personally used and recommend for different stages of development, skill & use cases.

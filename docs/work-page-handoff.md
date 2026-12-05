@@ -12,7 +12,7 @@ A dev server started before `src/content.config.ts` existed has no `work` collec
 
 Opening prompt for the next session:
 
-> Read `docs/work-page-handoff.md`, GLOSSARY.md's Work terms and ADR-0018 to ADR-0023. Run phase 3: go through the 39 web projects one at a time with me, show each one's title, overview and old feature list (from git history, commit `ce537cd`), and let me pick its Abilities from Design, Frontend and Fullstack, or add a new Ability with its icon drawn to ADR-0018 first.
+> Read `docs/work-page-handoff.md`, GLOSSARY.md's Work terms and ADR-0001 and ADR-0024. Run phase 8, the ui-sdk pass: load the ui-sdk skill, read its docs, then grill me before changing anything. Start the dev server with `astro dev --background` and follow AGENTS.md "Design iteration".
 
 ## Decision so far
 
@@ -100,7 +100,14 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
    - The Web and Game tabs on `/work/<tab>` square off the corners where they meet.
    - Rejected: a sliding strip of fixed-width dashes moved by `--carousel-progress`, and capping the dashes above a count, both in favour of the reference's shrink-to-fit.
    - Checks after phase 6: format, all lints, types, 94 unit tests and the build pass. `e2e/dossier.spec.ts` now checks the selected indicator in place of the count, and fails when Next is unwired. The axe test still fails only on the accepted contrast issues (footer first). The canonical-URL test now times out on Firefox and WebKit even when run alone: it visits all 61 pages in one 30s test and runs out at `/work/station-58`.
-7. **Web and game share one shape.** Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
+7. ~~**Web and game share one shape.**~~ Done. Web projects get a multi-image gallery like game projects, with higher-resolution captures replacing the 512px logo as their hero.
+   - Decided: captures are shot from the live site (or a local dev server when its API is dead) in a Chrome window the owner frames in F11 at native 2560×1440, then written straight to `src/content/work/<id>/<id>_<n>.webp` (quality 90, long side capped at 2560) and appended to `gallery:`. No `_inbox/` step. `pnpm capture open <url>` starts that window (installed Chrome, throwaway profile, extensions off, background throttling off); `pnpm capture shoot <id>` takes the visible tab through the debugging port with raw CDP, not Playwright, whose emulation forced light mode. Recorded in ADR-0020.
+   - Decided: the owner picks which projects get captures and how many. Roster thumbnails stay as logos. The gridded logo plate stays for any project with an empty gallery. A project with one capture shows it with no dashes, controls or autoplay.
+   - Done: captures for all 14 Personal projects (portfolio-v4 5, mgs-recs 2, simdraft 1, myth-war-archive-v2 4, mdpvss 3, sonata 1, emerald 2, nextgen 2, vertexblog 2, vertexdb 3, wuwatools 4, lolmh-next 2, myth-war-archive-legacy 4, rok-site-template 1). portfolio-v4 was shot from mgsimard.dev before the Nexus replaces it; its link stays `null`.
+   - Skipped: rogue-legacy (the live rogue.no is a different version; covered later with its write-up). The 24 Frontend Mentor and freeCodeCamp exercises stay on the logo plate for now.
+   - Decided: every capture stays as the owner shot it, including `mdpvss_3`, `emerald_2` (French), `vertexdb_3` (light), `vertexdb_1` (loading screen, also the tab hero) and `portfolio-v4_5` (light). Don't propose reshooting, dropping or reordering them.
+   - Code: the tab hero already uses the first capture when there is one (`hero()` in `src/lib/work.ts`, 1920 wide in `ShellSelect.astro`). The dossier in `src/pages/work/[id].astro` branches on the capture count: `n > 1` keeps the carousel, `n === 1` (simdraft, sonata, rok-site-template) renders the capture in a plain `.media > .frame`, and `n === 0` keeps the logo plate.
+   - Checks after phase 7: format, all lints, types, 94 unit tests and the build pass. `e2e/dossier.spec.ts` checks that a one-capture dossier (simdraft) shows the capture with no slideshow controls; it fails when that project falls back to the carousel. `scripts/capture.ts` has no test, since it drives a live Chrome window. The axe test still fails only on the accepted footer contrast, and the canonical-URL test still times out on Firefox.
 8. **ui-sdk pass.** Go through everything built for Work (tabs, roster, viewer, dossier, carousel, buttons) against ui-sdk's components. Update the ui-sdk skill and read the docs first. Use a shipped component where one fits, or build from `@ui-sdk/core` where none does.
 9. **Carousel image fit.** The frame crops captures with `object-fit: cover`. Decide how captures show uncropped, for example a fullscreen viewer using `contain`.
 10. **Mobile.** Make each view responsive, likely with an /emil-prototype run per view.

@@ -6,7 +6,8 @@ wip: false
 link: https://sonata.pages.dev/
 source: https://github.com/MGSimard/sonata/
 thumbnail: ./thumbnail.webp
-gallery: []
+gallery:
+  - ./sonata_1.webp
 ---
 
 Sonata is a simple, elegant, and accessible piano app built on top of Tone.js. The user interface, like the piano itself, was written manually in pure vanilla CSS & JavaScript. The piano supports transposition to allow playing a wide range of different music, as well as volume controls & dynamic key playing and note history visuals.

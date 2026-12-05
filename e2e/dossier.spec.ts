@@ -18,3 +18,9 @@ test("Next and Previous page through the captures", async ({ page }) => {
   await page.getByRole("button", { name: "Previous capture", exact: true }).click();
   await expect(capture(1)).toHaveAttribute("aria-selected", "true");
 });
+
+test("a project with one capture shows it without slideshow controls", async ({ page }) => {
+  await page.goto("/work/simdraft");
+  await expect(page.getByRole("img", { name: "SimDraft capture", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /slideshow|capture/i })).toHaveCount(0);
+});

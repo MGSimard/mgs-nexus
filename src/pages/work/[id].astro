@@ -16,6 +16,7 @@ const { Content } = await render(p.entry);
 const hasBody = p.entry.body?.trim();
 const captureWidths = (w: number) => [960, 1600, 2560].filter((x) => x < w).concat(w);
 const n = p.gallery.length;
+const single = n === 1 ? p.gallery[0] : undefined;
 const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) }, () => p.title);
 ---
 
@@ -47,7 +48,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       </div>
     </div>
 
-    {n ? (
+    {n > 1 ? (
       <ui-carousel class="media" aria-label={`${p.title} captures`} default-playing interval="5000" loop>
         <ui-carousel-viewport class="frame">
           <ui-carousel-content class="track">
@@ -100,6 +101,18 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           </div>
         </div>
       </ui-carousel>
+    ) : single ? (
+      <div class="media">
+        <div class="frame">
+          <Image
+            src={single}
+            alt={`${p.title} capture`}
+            widths={captureWidths(single.width)}
+            sizes="60vw"
+            loading="eager"
+          />
+        </div>
+      </div>
     ) : (
       <div class="media">
         <div class="frame emblem">
