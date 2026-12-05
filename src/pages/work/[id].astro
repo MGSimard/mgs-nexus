@@ -56,7 +56,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
               <ui-carousel-item class="slide">
                 <Image
                   src={src}
-                  alt={`${p.title}, capture ${i + 1} of ${n}`}
+                  alt={`${p.title} capture`}
                   widths={captureWidths(src.width)}
                   sizes="60vw"
                   loading={i === 0 ? "eager" : "lazy"}
@@ -388,6 +388,12 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       margin-left: calc(1rem - var(--dash-gap) / 2);
       ui-carousel-indicator {
         display: contents;
+      }
+      &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
+        flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
+        span {
+          background: var(--gray-98);
+        }
       }
       button {
         flex: 0 1 calc(var(--dash) + var(--dash-gap));
