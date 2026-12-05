@@ -1,0 +1,515 @@
+---
+import { Image, getImage } from "astro:assets";
+import Button from "@/components/ui/button/Button.astro";
+import { abilityItem } from "@/lib/ability-icons";
+import { web, game, hero, disciplineName, type Project } from "@/lib/work";
+const sectionsOf = (items: Project[]) => {
+  const out: { name: string; items: Project[] }[] = [];
+  for (const p of items) {
+    const last = out.at(-1);
+    if (last?.name === p.platform) last.items.push(p);
+    else out.push({ name: p.platform, items: [p] });
+  }
+  return out;
+};
+const empties = (n: number) => {
+  const p3 = (3 - (n % 3)) % 3;
+  const p4 = (4 - (n % 4)) % 4;
+  return Array.from({ length: Math.max(p3, p4) }, (_, k) => ({ p3: k < p3, p4: k < p4 }));
+};
+const groups = [
+  { key: "web", label: disciplineName("web"), items: web, sections: sectionsOf(web) },
+  { key: "game", label: disciplineName("game"), items: game, sections: sectionsOf(game) },
+];
+const heroSrc = new Map(
+  await Promise.all(
+    [...web, ...game].map(
+      async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const
+    )
+  )
+);
+const blurSrc = new Map(
+  await Promise.all(
+    [...web, ...game].map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
+  )
+);
+interface Props {
+  tab: "web" | "game";
+}
+const { tab } = Astro.props;
+const first = (tab === "web" ? web : game)[0]!;
+---
+
+<div class="ss" data-ss>
+  <aside>
+    <ui-tabs value={tab}>
+      <ui-tabs-list class="switch" aria-label="Discipline">
+        {groups.map((g) => (
+          <ui-tabs-tab value={g.key}>
+            <a href={`/work/${g.key}`}>
+              {g.key === "web" ? "Web" : "Game"}
+              <span>
+                {g.items.length}
+                <span class="sr"> projects</span>
+              </span>
+            </a>
+          </ui-tabs-tab>
+        ))}
+      </ui-tabs-list>
+      {groups.map((g) => (
+        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== tab || undefined}>
+          <h2 class="sr" id={`roster-${g.key}`}>
+            {g.label}
+          </h2>
+          <ui-listbox
+            orientation="horizontal"
+            aria-labelledby={`roster-${g.key}`}
+            default-value={g.key === tab ? first.id : g.items[0]!.id}>
+            {g.sections.map((s) => (
+              <ui-listbox-group class="sec">
+                <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
+                {s.items.map((p) => (
+                  <ui-listbox-item
+                    class="shell"
+                    value={p.id}
+                    label={p.title}
+                    data-title={p.title}
+                    data-hero={heroSrc.get(p.id)}
+                    data-blur={blurSrc.get(p.id)}
+                    data-emblem={p.gallery.length ? "" : "true"}
+                    data-platform={p.platform}
+                    data-overview={p.overview}
+                    data-abilities={p.abilities.join("|")}
+                    data-link={p.link ?? ""}
+                    data-source={p.source ?? ""}>
+                    <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                    <span class="sr">{p.title}</span>
+                  </ui-listbox-item>
+                ))}
+                {empties(s.items.length).map((e) => (
+                  <div class:list={["empty", { p3: e.p3, p4: e.p4 }]} aria-hidden="true" />
+                ))}
+              </ui-listbox-group>
+            ))}
+          </ui-listbox>
+        </ui-tabs-panel>
+      ))}
+    </ui-tabs>
+  </aside>
+
+  <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
+    <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
+    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+
+    <article class="dossier">
+      <div class="titling">
+        <h1>
+          <span data-out="title">{first.title}</span>
+        </h1>
+        <p class="meta">
+          <span class="discipline">{disciplineName(tab)}</span>
+          <span class="platform" data-out="platform">
+            {first.platform}
+          </span>
+        </p>
+      </div>
+      <p class="overview" data-out="overview">
+        {first.overview}
+      </p>
+      <ul
+        class="abilities"
+        data-out="abilities"
+        hidden={first.abilities.length === 0}
+        set:html={first.abilities.map(abilityItem).join("")}
+      />
+      <div class="actions">
+        <Button href={`/work/${first.id}`} align="center">
+          Open dossier
+        </Button>
+        <div data-out="link" hidden={!first.link}>
+          <Button href={first.link ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+            <span>
+              Launch <span aria-hidden="true">↗</span>
+            </span>
+          </Button>
+        </div>
+        <div data-out="source" hidden={!first.source}>
+          <Button href={first.source ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+            <span>
+              Source <span aria-hidden="true">↗</span>
+            </span>
+          </Button>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+  import "@ui-sdk/web/tabs";
+  import "@ui-sdk/web/listbox";
+  import { abilityItem, type Ability } from "@/lib/ability-icons";
+
+  const root = document.querySelector<HTMLElement>("[data-ss]")!;
+  const listbox = root.querySelector<HTMLElement & { value: string | null }>("ui-tabs-panel:not([hidden]) ui-listbox")!;
+  const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+  const settle = () => {
+    const viewer = root.querySelector<HTMLElement>(".viewer")!;
+    const heroImg = out("hero") as HTMLImageElement;
+    const src = heroImg.getAttribute("src");
+    viewer.toggleAttribute("data-loading", !heroImg.complete);
+    heroImg
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        if (heroImg.getAttribute("src") === src) viewer.removeAttribute("data-loading");
+      });
+  };
+  const shellOf = (id: string) => listbox.querySelector<HTMLElement>(`.shell[value="${CSS.escape(id)}"]`);
+  const show = (id: string, write: boolean) => {
+    const d = shellOf(id)?.dataset;
+    if (!d) return;
+    (out("blur") as HTMLImageElement).src = d.blur!;
+    (out("hero") as HTMLImageElement).src = d.hero!;
+    root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
+    settle();
+    out("title").textContent = d.title!;
+    root.querySelector<HTMLAnchorElement>(".actions > ui-button > a")!.href = `/work/${id}`;
+    out("platform").textContent = d.platform!;
+    out("overview").textContent = d.overview!;
+    const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
+    out("abilities").hidden = abilities.length === 0;
+    out("abilities").innerHTML = abilities.map(abilityItem).join("");
+    out("link").hidden = !d.link;
+    out("link").querySelector("a")!.href = d.link || "#";
+    out("source").hidden = !d.source;
+    out("source").querySelector("a")!.href = d.source || "#";
+    if (write) history.replaceState(null, "", `#${id}`);
+  };
+  listbox.addEventListener("valuechange", (e) => {
+    const id = (e as CustomEvent<{ value: string | null }>).detail.value;
+    if (id) show(id, true);
+  });
+  listbox.addEventListener("keydown", (e) => {
+    const shell = (e.target as HTMLElement).closest<HTMLElement>(".shell");
+    if (e.key === "Enter" && shell && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      location.assign(`/work/${shell.getAttribute("value")}`);
+    }
+  });
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const shell = id ? shellOf(id) : null;
+    if (shell) {
+      listbox.value = id;
+      show(id, false);
+      shell.scrollIntoView({ block: "nearest" });
+    }
+    document.documentElement.removeAttribute("data-pick");
+  };
+  settle();
+  fromHash();
+  addEventListener("hashchange", fromHash);
+  const warm = () => {
+    for (const shell of listbox.querySelectorAll<HTMLElement>(".shell")) new Image().src = shell.dataset.blur!;
+  };
+  if (document.readyState === "complete") warm();
+  else addEventListener("load", warm, { once: true });
+</script>
+
+<style>
+  @layer components {
+    .ss {
+      display: grid;
+      grid-template-columns: minmax(18rem, 26rem) 1fr;
+      height: var(--main-height);
+      padding: 0 1rem 1rem;
+      gap: 1rem;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-height: 0;
+      padding: 0 0.5rem 0 0;
+    }
+    .switch {
+      display: flex;
+      gap: 0.5rem;
+    }
+    ui-tabs,
+    ui-tabs-tab {
+      display: contents;
+    }
+    .switch a {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.375rem;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--gray-78);
+      background: var(--gray-30);
+      cursor: pointer;
+      span {
+        font-family: var(--font-mono);
+        font-weight: 400;
+        font-size: 0.8125rem;
+        opacity: 0.7;
+      }
+      &[data-selected] {
+        color: var(--gray-19);
+        background: var(--gray-94);
+      }
+    }
+    ui-tabs-tab:first-of-type a {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    ui-tabs-tab:last-of-type a {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .roster {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gray-34) transparent;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .sec + .sec {
+      margin-top: 1.5rem;
+    }
+    ui-listbox-group-label {
+      grid-column: 1 / -1;
+      margin-bottom: 0.1rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gray-56);
+    }
+    .sec {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      padding: 2px;
+    }
+    .empty {
+      display: none;
+      aspect-ratio: 1;
+      border: 1px solid var(--gray-30);
+      border-radius: 0.375rem;
+      background:
+        linear-gradient(
+          to bottom right,
+          transparent calc(50% - 0.5px),
+          var(--gray-30) 50%,
+          transparent calc(50% + 0.5px)
+        ),
+        var(--background);
+      &.p3 {
+        display: block;
+      }
+    }
+    .shell {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 0.375rem;
+      overflow: hidden;
+      background: var(--gray-30);
+      cursor: pointer;
+      outline-offset: 2px;
+      -webkit-user-select: none;
+      user-select: none;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      &[data-selected] {
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          border: 2px solid var(--gray-94);
+          border-radius: inherit;
+          background: linear-gradient(var(--gray-94) 0 0) top right / 1.25rem 1.25rem no-repeat;
+        }
+        &::after {
+          content: "";
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          z-index: 1;
+          width: 1.25rem;
+          height: 1.25rem;
+          background: var(--gray-19);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.25 9.75 8.5 13l6.25-6.25' fill='none' stroke='%23000' stroke-width='2.25' stroke-linejoin='miter'/%3E%3C/svg%3E")
+            center / 100% no-repeat;
+        }
+      }
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    :global(:root[data-pick]) .viewer {
+      visibility: hidden;
+    }
+    .viewer {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background: #0a0b10;
+      &[data-emblem] {
+        background:
+          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
+            8rem 8rem,
+          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+            8rem,
+          var(--gray-30);
+        .hero {
+          inset: 0;
+          margin: auto;
+          width: auto;
+          height: min(62%, 26rem);
+          aspect-ratio: 1;
+          border-radius: 0.25rem;
+          outline: 1px solid rgb(255 255 255 / 0.1);
+          outline-offset: -1px;
+          filter: none;
+        }
+      }
+    }
+    .hero {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.9) contrast(1.05);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .blur {
+      filter: blur(1rem);
+      scale: 1.1;
+    }
+    .viewer[data-emblem] .blur {
+      filter: blur(1rem);
+      scale: none;
+      clip-path: inset(0 round 0.25rem);
+    }
+    .viewer[data-loading] .hero:not(.blur),
+    .viewer:not([data-loading]) .blur {
+      visibility: hidden;
+    }
+    .dossier {
+      position: absolute;
+      right: 2rem;
+      bottom: 2rem;
+      width: min(30rem, calc(100% - 4rem));
+      padding: 1.375em 1.5rem;
+      border-radius: 0.5rem;
+      background: var(--gray-19);
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.25rem, 3.4vw, 2.5rem);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .titling {
+      display: grid;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.6rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      color: var(--gray-50);
+      .platform::before {
+        content: "/";
+        margin-right: 0.6rem;
+      }
+    }
+    .overview {
+      color: var(--gray-86);
+      margin-bottom: 2rem;
+    }
+    .abilities {
+      display: grid;
+      grid-template-columns: none;
+      gap: 1rem;
+      color: var(--gray-78);
+      text-transform: uppercase;
+      font-size: 1.125rem;
+      margin-bottom: 1rem;
+      &[hidden] {
+        display: none;
+      }
+      :global(li) {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+      }
+      :global(.ability-icon) {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+      }
+    }
+    .actions {
+      display: grid;
+      gap: 0.5rem;
+    }
+    @media (width < 52rem) {
+      .ss {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      aside {
+        padding: 1rem 0 0;
+      }
+      .sec {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .empty.p3 {
+        display: none;
+      }
+      .empty.p4 {
+        display: block;
+      }
+      .viewer {
+        min-height: 70dvh;
+      }
+      .dossier {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        width: auto;
+      }
+    }
+  }
+</style>

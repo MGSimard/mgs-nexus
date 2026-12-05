@@ -62,6 +62,28 @@ _Avoid_: Story, example, preview, demo
 An animated backdrop of glyphs set on a fixed grid, where the glyph shown in each cell follows a slowly flowing pattern, like the blobs in a lava lamp.
 _Avoid_: glyph field, noise background, hero background
 
+### Work
+
+**Discipline**:
+One of the two kinds of project in **Work**: Web or Game. Each has its own tab.
+_Avoid_: section, type, Webdev, Gamedev
+
+**Platform**:
+The group a project sits in within its **Discipline**: usually the engine, game or challenge site it was built on, such as Halo Infinite Forge or Frontend Mentor. Web projects built on none are grouped as Personal, or as Professional when they were done in a professional role, for a client, an employer or a company MGSimard co-founded.
+_Avoid_: section, category, Joint Projects, Standalone, Solo
+
+**Ability**:
+A skill a project put to use, such as Level Design or Scripting, shown on the project with its own icon.
+_Avoid_: feature, tag, skill
+
+**WIP**:
+A project still being worked on, marked across the background of its **Dossier**.
+_Avoid_: badge, draft, unfinished
+
+**Dossier**:
+The page for a single Work project, at its own URL, holding its write-up and gallery. When a project rebuilds a place that already exists, such as a map from a game, a film or a show, its write-up says so; nothing else marks it.
+_Avoid_: detail page, project page, case study
+
 ### Content
 
 **Log** _(reserved, not yet built)_:
