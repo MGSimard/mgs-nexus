@@ -12,7 +12,7 @@ A dev server started before `src/content.config.ts` existed has no `work` collec
 
 Opening prompt for the next session:
 
-> Read `docs/work-page-handoff.md`, GLOSSARY.md's Work terms and ADR-0001 and ADR-0024. Run phase 8, the ui-sdk pass: load the ui-sdk skill, read its docs, then grill me before changing anything. Start the dev server with `astro dev --background` and follow AGENTS.md "Design iteration".
+> Read `docs/work-page-handoff.md`, GLOSSARY.md's Work terms, ADR-0014, ADR-0020 and ADR-0024. Run phase 9, carousel image fit: grill me before changing anything, then prototype the options on a live dossier with /emil-prototype. If a viewer or dialog is in play, load the ui-sdk skill and read its page first. Start the dev server with `astro dev --background` and follow AGENTS.md "Design iteration".
 
 ## Decision so far
 
