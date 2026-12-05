@@ -66,7 +66,7 @@ Native browser UI (Safari's own tooltip on truncated text, autofill, scrollbars)
 
 ## 11. Accessibility
 
-`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks on every page in the sitemap and on the 404 page. A new page is covered by being in the sitemap. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
+`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks, except colour contrast, which is a design call checked by eye, on the 404 page and on a sample of the sitemap: the first page of each route shape, template and variant a template renders differently (for a Dossier: its captures and viewer, WIP mark, Launch, Source, write-up and Abilities). The sample is read from the sitemap and the built pages, so a new page or route is covered by being in the sitemap; a template that gains a variant adds it to the spec's variant reading in the same change. Content that differs per entry, such as a write-up's links and headings, is checked when the site builds. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
 
 ## 12. Pruning is part of the work
 
