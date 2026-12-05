@@ -54,12 +54,14 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           <ui-carousel-content class="track">
             {p.gallery.map((src, i) => (
               <ui-carousel-item class="slide">
+                <Image src={src} alt="" width={480} class="blur" loading={i === 0 ? "eager" : "lazy"} />
                 <Image
                   src={src}
                   alt={`${p.title} capture`}
                   widths={captureWidths(src.width)}
                   sizes="60vw"
                   loading={i === 0 ? "eager" : "lazy"}
+                  class="shot"
                 />
               </ui-carousel-item>
             ))}
@@ -98,19 +100,36 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
                 <Fragment set:html={uiIcon("next")} />
               </Button>
             </ui-carousel-next>
+            <ui-dialog-trigger for="viewer">
+              <Button variant="icon" bare label="View full size">
+                <Fragment set:html={uiIcon("expand")} />
+              </Button>
+            </ui-dialog-trigger>
           </div>
         </div>
       </ui-carousel>
     ) : single ? (
       <div class="media">
         <div class="frame">
+          <Image src={single} alt="" width={480} class="blur" loading="eager" />
           <Image
             src={single}
             alt={`${p.title} capture`}
             widths={captureWidths(single.width)}
             sizes="60vw"
             loading="eager"
+            class="shot"
           />
+        </div>
+        <div class="pager">
+          <span />
+          <div class="controls">
+            <ui-dialog-trigger for="viewer">
+              <Button variant="icon" bare label="View full size">
+                <Fragment set:html={uiIcon("expand")} />
+              </Button>
+            </ui-dialog-trigger>
+          </div>
         </div>
       </div>
     ) : (
@@ -119,6 +138,90 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           <Image src={p.thumbnail} alt={`${p.title} logo`} width={512} height={512} />
         </div>
       </div>
+    )}
+
+    {n > 0 && (
+      <ui-dialog id="viewer">
+        <ui-dialog-backdrop class="viewer-backdrop" hidden />
+        <ui-dialog-content
+          class="viewer"
+          hidden
+          initial-focus={n > 1 ? "#viewer-frame" : undefined}
+          final-focus={`ui-dialog-trigger[for="viewer"] button`}>
+          <ui-dialog-title class="sr">{p.title} captures</ui-dialog-title>
+          {n > 1 ? (
+            <template id="viewer-gallery">
+              <ui-carousel class="viewer-body" aria-label={`${p.title} captures, full size`} loop>
+                <ui-carousel-viewport class="viewer-frame" id="viewer-frame">
+                  <ui-carousel-content class="track">
+                    {p.gallery.map((src) => (
+                      <ui-carousel-item class="viewer-slide">
+                        <Image
+                          src={src}
+                          alt={`${p.title} capture`}
+                          widths={captureWidths(src.width)}
+                          sizes="100vw"
+                          loading="lazy"
+                        />
+                      </ui-carousel-item>
+                    ))}
+                  </ui-carousel-content>
+                </ui-carousel-viewport>
+                <div class="pager">
+                  <ui-carousel-indicator-group class="dashes" aria-label="Choose a capture">
+                    {p.gallery.map((_, i) => (
+                      <ui-carousel-indicator>
+                        <button type="button" aria-label={`Capture ${i + 1}`}>
+                          <span />
+                        </button>
+                      </ui-carousel-indicator>
+                    ))}
+                  </ui-carousel-indicator-group>
+                  <div class="controls">
+                    <ui-carousel-previous>
+                      <Button variant="icon" bare label="Previous capture">
+                        <Fragment set:html={uiIcon("previous")} />
+                      </Button>
+                    </ui-carousel-previous>
+                    <ui-carousel-next>
+                      <Button variant="icon" bare label="Next capture">
+                        <Fragment set:html={uiIcon("next")} />
+                      </Button>
+                    </ui-carousel-next>
+                    <ui-dialog-close>
+                      <Button variant="icon" bare label="Close">
+                        <Fragment set:html={uiIcon("close")} />
+                      </Button>
+                    </ui-dialog-close>
+                  </div>
+                </div>
+              </ui-carousel>
+            </template>
+          ) : (
+            <div class="viewer-body">
+              <div class="viewer-frame viewer-slide">
+                <Image
+                  src={p.gallery[0]!}
+                  alt={`${p.title} capture`}
+                  widths={captureWidths(p.gallery[0]!.width)}
+                  sizes="100vw"
+                  loading="lazy"
+                />
+              </div>
+              <div class="pager">
+                <span />
+                <div class="controls">
+                  <ui-dialog-close>
+                    <Button variant="icon" bare label="Close">
+                      <Fragment set:html={uiIcon("close")} />
+                    </Button>
+                  </ui-dialog-close>
+                </div>
+              </div>
+            </div>
+          )}
+        </ui-dialog-content>
+      </ui-dialog>
     )}
 
     {hasBody && (
@@ -153,6 +256,31 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
 
 <script>
   import "@ui-sdk/web/carousel";
+  import "@ui-sdk/web/dialog";
+
+  type Carousel = HTMLElement & { api: { getPage(): number; setPage(page: number): boolean; pause(): boolean } };
+  type Dialog = HTMLElement & { api: { open(): Promise<unknown> } };
+
+  const viewer = document.querySelector<Dialog>("#viewer");
+  const dossier = document.querySelector<Carousel>("ui-carousel.media");
+  const gallery = document.querySelector<HTMLTemplateElement>("#viewer-gallery");
+
+  viewer?.addEventListener("openchange", (event) => {
+    if (!viewer) return;
+    const open = (event as CustomEvent<{ value: boolean }>).detail.value;
+    const current = viewer.querySelector<Carousel>("ui-carousel");
+    if (open) {
+      dossier?.api.pause();
+      if (!dossier || !gallery) return;
+      const fresh = gallery.content.firstElementChild!.cloneNode(true) as Carousel;
+      fresh.setAttribute("default-page", String(dossier.api.getPage()));
+      if (current) current.replaceWith(fresh);
+      else gallery.after(fresh);
+    } else if (dossier && current) {
+      dossier.api.setPage(current.api.getPage());
+    }
+  });
+  document.querySelector(".media .frame:not(.emblem)")?.addEventListener("click", () => viewer?.api.open());
 </script>
 
 <style>
@@ -337,13 +465,36 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       overflow: hidden;
       background: #0a0b10;
       scrollbar-width: none;
+      &:not(.emblem) {
+        cursor: zoom-in;
+      }
       img {
         display: block;
+      }
+      &:not(:has(.slide)),
+      .slide {
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .shot {
+        position: relative;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        outline: 1px solid rgb(255 255 255 / 0.1);
+        outline-offset: -1px;
+      }
+      .blur {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        outline: 1px solid rgb(255 255 255 / 0.1);
-        outline-offset: -1px;
+        filter: blur(40px) brightness(0.45) saturate(1.2);
+        scale: 1.2;
       }
       &.emblem {
         display: grid;
@@ -428,6 +579,50 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       display: flex;
       gap: 0.5rem;
     }
+
+    .viewer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgb(from var(--gray-19) r g b / 0.96);
+    }
+    .viewer {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      padding: 2rem 2rem 1.25rem;
+    }
+    .viewer-body {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.875rem;
+      min-height: 0;
+    }
+    .viewer-frame {
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-width: none;
+      &:focus-visible {
+        outline: 1px solid var(--focus-ring);
+        outline-offset: 4px;
+      }
+    }
+    .viewer-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      -webkit-user-select: none;
+      user-select: none;
+      img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        outline: 1px solid rgb(255 255 255 / 0.1);
+        outline-offset: -1px;
+      }
+    }
     ui-carousel-play-toggle :global(button:not([data-playing])) .when-playing,
     ui-carousel-play-toggle :global(button[data-playing]) .when-stopped {
       visibility: hidden;
@@ -450,7 +645,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         padding: 0 1.25rem;
       }
       .ticker,
-      .dashes {
+      .media .dashes {
         display: none;
       }
       .head {

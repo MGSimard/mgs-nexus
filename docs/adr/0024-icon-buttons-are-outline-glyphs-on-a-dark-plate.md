@@ -2,7 +2,7 @@
 
 A button that holds only an icon is Button's `icon` Variant. Its plate copies the icon buttons in Marathon's bottom bar: 3.5rem × 2.125rem (close to the bar's 1.6:1 shape), a 0.25rem radius, an icon in `--gray-78` on `--gray-24`, flipping to `--gray-19` on `--gray-69` on hover and focus. The hit area is the plate itself, with no invisible extension, as on the site's other buttons. It has one tone and no current State.
 
-Its glyphs live in `src/lib/ui-icons.ts`. They are hollow outlines on a 16-unit grid, sized `1em` so they follow the surrounding font size, which the `icon` Variant sets to 1.25rem (20px): 1-unit strokes (1.25px at that size), round joins, no fills, coloured by `currentColor`, after the Vault sidebar's icons. Previous and Next are outlined block arrows. Play is an outlined triangle and Pause two hollow bars.
+Its glyphs live in `src/lib/ui-icons.ts`. They are hollow outlines on a 16-unit grid, sized `1em` so they follow the surrounding font size, which the `icon` Variant sets to 1.25rem (20px): 1-unit strokes (1.25px at that size), round joins, no fills, coloured by `currentColor`, after the Vault sidebar's icons. Previous and Next are outlined block arrows. Play is an outlined triangle and Pause two hollow bars. Expand, which opens the Dossier's full-size viewer, is four outlined corner blocks, and Close an outlined X.
 
 The name is required: `label` becomes the button's `aria-label`. A button whose name changes with its state, like the carousel's play toggle, leaves `label` out. It stacks one icon per state in the same grid cell, each with its own visually hidden text, and hides the inactive one with `visibility: hidden`, which also drops it from the accessible name.
 
