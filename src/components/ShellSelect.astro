@@ -99,7 +99,7 @@ const first = (tab === "web" ? web : game)[0]!;
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
     <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
-    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" />
+    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
 
     <article class="dossier">
       <div class="titling">
@@ -408,11 +408,11 @@ const first = (tab === "web" ? web : game)[0]!;
       user-select: none;
     }
     .blur {
-      filter: blur(1.5rem);
+      filter: blur(1rem);
       scale: 1.1;
     }
     .viewer[data-emblem] .blur {
-      filter: blur(1.5rem);
+      filter: blur(1rem);
       scale: none;
       clip-path: inset(0 round 0.25rem);
     }

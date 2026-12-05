@@ -134,6 +134,7 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
 - Narrow screens: below 52rem the layout stacks with a 4-column grid over a 70dvh viewer. This has not been designed properly.
 - Decorative extras are cut: the reticle, the cam label, the dark fade and the grid over the hero. The grid went because in the references that styling is baked into the game's images, not drawn over them. The roster's micro-text footer is cut.
 - Motion: the dossier flashes in over 220ms on swap, and roster thumbnails rise in on load.
+- Motion: on the tab pages, fade the hero in over its blurred copy once it has decoded: `opacity` 0 to 1 over about 200ms `ease-out`, with the blurred copy kept until the fade ends so the plate doesn't show through. Hiding the old hero stays instant, a cached hero swaps with no fade (arrowing through the roster mustn't animate), and reduced motion gets none.
 
 ## Known state
 
