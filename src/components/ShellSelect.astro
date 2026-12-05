@@ -28,6 +28,11 @@ const heroSrc = new Map(
     )
   )
 );
+const blurSrc = new Map(
+  await Promise.all(
+    [...web, ...game].map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
+  )
+);
 interface Props {
   tab: "web" | "game";
 }
@@ -70,6 +75,7 @@ const first = (tab === "web" ? web : game)[0]!;
                     label={p.title}
                     data-title={p.title}
                     data-hero={heroSrc.get(p.id)}
+                    data-blur={blurSrc.get(p.id)}
                     data-emblem={p.gallery.length ? "" : "true"}
                     data-platform={p.platform}
                     data-overview={p.overview}
@@ -91,7 +97,8 @@ const first = (tab === "web" ? web : game)[0]!;
     </ui-tabs>
   </aside>
 
-  <div class="viewer" data-emblem={first.gallery.length ? undefined : ""}>
+  <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
+    <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
     <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" />
 
     <article class="dossier">
@@ -146,12 +153,26 @@ const first = (tab === "web" ? web : game)[0]!;
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
   const listbox = root.querySelector<HTMLElement & { value: string | null }>("ui-tabs-panel:not([hidden]) ui-listbox")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+  const settle = () => {
+    const viewer = root.querySelector<HTMLElement>(".viewer")!;
+    const heroImg = out("hero") as HTMLImageElement;
+    const src = heroImg.getAttribute("src");
+    viewer.toggleAttribute("data-loading", !heroImg.complete);
+    heroImg
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        if (heroImg.getAttribute("src") === src) viewer.removeAttribute("data-loading");
+      });
+  };
   const shellOf = (id: string) => listbox.querySelector<HTMLElement>(`.shell[value="${CSS.escape(id)}"]`);
   const show = (id: string, write: boolean) => {
     const d = shellOf(id)?.dataset;
     if (!d) return;
+    (out("blur") as HTMLImageElement).src = d.blur!;
     (out("hero") as HTMLImageElement).src = d.hero!;
     root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
+    settle();
     out("title").textContent = d.title!;
     root.querySelector<HTMLAnchorElement>(".actions > ui-button > a")!.href = `/work/${id}`;
     out("platform").textContent = d.platform!;
@@ -185,8 +206,14 @@ const first = (tab === "web" ? web : game)[0]!;
     }
     document.documentElement.removeAttribute("data-pick");
   };
+  settle();
   fromHash();
   addEventListener("hashchange", fromHash);
+  const warm = () => {
+    for (const shell of listbox.querySelectorAll<HTMLElement>(".shell")) new Image().src = shell.dataset.blur!;
+  };
+  if (document.readyState === "complete") warm();
+  else addEventListener("load", warm, { once: true });
 </script>
 
 <style>
@@ -379,6 +406,19 @@ const first = (tab === "web" ? web : game)[0]!;
       filter: saturate(0.9) contrast(1.05);
       -webkit-user-select: none;
       user-select: none;
+    }
+    .blur {
+      filter: blur(1.5rem);
+      scale: 1.1;
+    }
+    .viewer[data-emblem] .blur {
+      filter: blur(1.5rem);
+      scale: none;
+      clip-path: inset(0 round 0.25rem);
+    }
+    .viewer[data-loading] .hero:not(.blur),
+    .viewer:not([data-loading]) .blur {
+      visibility: hidden;
     }
     .dossier {
       position: absolute;
