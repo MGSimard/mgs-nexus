@@ -8,23 +8,27 @@ interface Props extends VariantProps<typeof button> {
   target?: string;
   rel?: string;
   current?: boolean;
+  label?: string;
+  bare?: boolean;
 }
 
-const { type = "button", href, target, rel, current = false, ...variants } = Astro.props;
+const { type = "button", href, target, rel, current = false, label, bare = false, ...variants } = Astro.props;
 const Tag = href === undefined ? "button" : "a";
+const Wrap = bare ? Fragment : "ui-button";
 ---
 
-<ui-button>
+<Wrap>
   <Tag
     type={href === undefined ? type : undefined}
     href={href}
     target={target}
     rel={rel}
     aria-current={current ? "page" : undefined}
+    aria-label={label}
     {...button.data(variants)}>
     <slot />
   </Tag>
-</ui-button>
+</Wrap>
 
 <script>
   import "@ui-sdk/web/button";
@@ -77,6 +81,33 @@ const Tag = href === undefined ? "button" : "a";
         @media (hover: hover) and (pointer: fine) {
           &:hover {
             background: var(--gray-34);
+          }
+        }
+      }
+      &[data-variant="icon"] {
+        display: grid;
+        place-items: center;
+        width: 3.5rem;
+        height: 2.125rem;
+        border-radius: 0.25rem;
+        font-size: 1.25rem;
+        color: var(--gray-78);
+        background: var(--gray-24);
+        touch-action: manipulation;
+        & > :global(*) {
+          grid-area: 1 / 1;
+        }
+        & :global(svg) {
+          display: block;
+        }
+        &:focus-visible {
+          color: var(--gray-19);
+          background: var(--gray-69);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--gray-19);
+            background: var(--gray-69);
           }
         }
       }

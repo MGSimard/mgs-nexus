@@ -58,4 +58,5 @@ Consult these guides before working on related tasks:
 ui-sdk first: before planning, specifying, building or testing any interactive element (a component, nav, tab, link, control or popup), load the ui-sdk skill, read `node_modules/@ui-sdk/web/docs/llms.txt`, then the page of the closest ui-sdk component. Plan, build and test only what that page leaves to us, usually content and styling; its keyboard, focus, ARIA and link behavior are ui-sdk's. To build a new component, also search `node_modules/@ui-sdk/web/docs/core.md` by heading, and read `rendering.md` next to it.
 
 - Register tags by importing a component's entry (e.g. `import "@ui-sdk/web/dialog"`) inside a `<script>` in the Astro component that uses it. The root `@ui-sdk/web` entry registers nothing.
+- Inside a ui-sdk part that wraps its own `<button>` (a trigger, Close, Carousel's Previous, Next and Play Toggle), render `<Button bare>`, so each element is bound by one part (ADR-0024).
 - The default stylesheet (`@ui-sdk/core/web.css`) is intentionally not used; style components with hand-written CSS via their `data-*` state attributes. Cascade layer order: ADR-0002.

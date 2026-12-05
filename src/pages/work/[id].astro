@@ -6,6 +6,7 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
+import { uiIcon } from "@/lib/ui-icons";
 import { all, disciplineName, type Project } from "@/lib/work";
 
 export const getStaticPaths = () => all.map((p) => ({ params: { id: p.id }, props: { p } }));
@@ -76,28 +77,30 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
               </ui-carousel-indicator>
             ))}
           </ui-carousel-indicator-group>
-          <ui-carousel-play-toggle>
-            <button type="button" class="step">
-              <span class="when-playing">
-                <span aria-hidden="true">❚❚</span>
-                <span class="sr">Pause slideshow</span>
-              </span>
-              <span class="when-stopped">
-                <span aria-hidden="true">▶</span>
-                <span class="sr">Play slideshow</span>
-              </span>
-            </button>
-          </ui-carousel-play-toggle>
-          <ui-carousel-previous>
-            <button type="button" class="step" aria-label="Previous capture">
-              ←
-            </button>
-          </ui-carousel-previous>
-          <ui-carousel-next>
-            <button type="button" class="step" aria-label="Next capture">
-              →
-            </button>
-          </ui-carousel-next>
+          <div class="controls">
+            <ui-carousel-play-toggle>
+              <Button variant="icon" bare>
+                <span class="when-playing">
+                  <Fragment set:html={uiIcon("pause")} />
+                  <span class="sr">Pause slideshow</span>
+                </span>
+                <span class="when-stopped">
+                  <Fragment set:html={uiIcon("play")} />
+                  <span class="sr">Play slideshow</span>
+                </span>
+              </Button>
+            </ui-carousel-play-toggle>
+            <ui-carousel-previous>
+              <Button variant="icon" bare label="Previous capture">
+                <Fragment set:html={uiIcon("previous")} />
+              </Button>
+            </ui-carousel-previous>
+            <ui-carousel-next>
+              <Button variant="icon" bare label="Next capture">
+                <Fragment set:html={uiIcon("next")} />
+              </Button>
+            </ui-carousel-next>
+          </div>
         </div>
       </ui-carousel>
     ) : (
@@ -366,7 +369,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     }
     .pager {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       gap: 0.5rem 1rem;
     }
@@ -417,34 +420,13 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         }
       }
     }
-    .step {
-      display: grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 0.375rem;
-      font-size: 0.875rem;
-      color: var(--gray-94);
-      background: var(--gray-30);
-      cursor: pointer;
-      touch-action: manipulation;
-      @media (hover: hover) {
-        &:hover {
-          background: var(--gray-34);
-        }
-      }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
     }
-    ui-carousel-play-toggle .step {
-      font-size: 0.6875rem;
-      letter-spacing: -0.05em;
-    }
-    .when-playing,
-    .when-stopped {
-      display: contents;
-    }
-    ui-carousel-play-toggle button:not([data-playing]) .when-playing,
-    ui-carousel-play-toggle button[data-playing] .when-stopped {
-      display: none;
+    ui-carousel-play-toggle :global(button:not([data-playing])) .when-playing,
+    ui-carousel-play-toggle :global(button[data-playing]) .when-stopped {
+      visibility: hidden;
     }
     .sr {
       position: absolute;

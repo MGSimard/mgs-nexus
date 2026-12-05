@@ -1,0 +1,19 @@
+import { expect, test } from "@playwright/test";
+
+test("the play toggle is named for what pressing it does", async ({ page }) => {
+  await page.goto("/work/deathrun");
+  const pause = page.getByRole("button", { name: "Pause slideshow", exact: true });
+  await expect(pause).toBeVisible();
+  await pause.click();
+  await expect(page.getByRole("button", { name: "Play slideshow", exact: true })).toBeVisible();
+  await expect(pause).toHaveCount(0);
+});
+
+test("Next and Previous page through the captures", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work/deathrun");
+  await page.getByRole("button", { name: "Next capture", exact: true }).click();
+  await expect(page.getByText(/^02 \/ \d+$/)).toBeVisible();
+  await page.getByRole("button", { name: "Previous capture", exact: true }).click();
+  await expect(page.getByText(/^01 \/ \d+$/)).toBeVisible();
+});
