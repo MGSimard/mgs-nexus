@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
-import sharp from "sharp";
+import { toWebp } from "./webp.ts";
 
 const port = 9333;
 const work = join(import.meta.dirname, "..", "src", "content", "work");
@@ -114,10 +114,7 @@ const shoot = async (id: string) => {
   cdp.close();
   const png = Buffer.from(data, "base64");
   const file = nextName(id);
-  const { width, height } = await sharp(png)
-    .resize({ width: 2560, height: 2560, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 90, effort: 6 })
-    .toFile(join(work, id, file));
+  const { width, height } = await toWebp(png).toFile(join(work, id, file));
   addToGallery(id, file);
   console.log(`${target.url} → src/content/work/${id}/${file} (${width}×${height})`);
 };

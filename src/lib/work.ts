@@ -2,7 +2,12 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { z } from "astro/zod";
 import rawPlatforms from "@/content/work/platforms.json";
 
-type Discipline = "web" | "game";
+export type Discipline = "web" | "game";
+
+export const disciplines = {
+  web: { name: "Web Development", short: "Web", launch: "Launch site" },
+  game: { name: "Game Development", short: "Game", launch: "Launch game" },
+} as const satisfies Record<Discipline, { name: string; short: string; launch: string }>;
 
 export type Project = {
   id: string;
@@ -50,7 +55,5 @@ const assemble = (platforms: unknown, entries: CollectionEntry<"work">[]) => {
 
 export const { web, game } = assemble(rawPlatforms, await getCollection("work"));
 export const all = [...web, ...game];
-
-export const disciplineName = (d: Discipline) => (d === "web" ? "Web Development" : "Game Development");
 
 export const hero = (p: Project) => p.gallery[0] ?? p.thumbnail;

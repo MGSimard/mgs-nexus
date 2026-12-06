@@ -3,7 +3,7 @@ import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
-import { web, game, hero, disciplineName, type Project } from "@/lib/work";
+import { all, web, game, hero, disciplines, type Discipline, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
   const out: { name: string; items: Project[] }[] = [];
   for (const p of items) {
@@ -13,42 +13,43 @@ const sectionsOf = (items: Project[]) => {
   }
   return out;
 };
-const empties = (n: number) => {
-  const p3 = (3 - (n % 3)) % 3;
-  const p4 = (4 - (n % 4)) % 4;
-  return Array.from({ length: Math.max(p3, p4) }, (_, k) => ({ p3: k < p3, p4: k < p4 }));
+const emptySlots = (n: number) => {
+  const in3 = (3 - (n % 3)) % 3;
+  const in4 = (4 - (n % 4)) % 4;
+  return Array.from({ length: Math.max(in3, in4) }, (_, k) => ({ in3: k < in3, in4: k < in4 }));
 };
-const groups = [
-  { key: "web", label: disciplineName("web"), items: web, sections: sectionsOf(web) },
-  { key: "game", label: disciplineName("game"), items: game, sections: sectionsOf(game) },
-];
+const projectsOf = { web, game };
+const groups = (["web", "game"] as const).map((key) => ({
+  key,
+  ...disciplines[key],
+  items: projectsOf[key],
+  sections: sectionsOf(projectsOf[key]),
+}));
 const heroSrc = new Map(
   await Promise.all(
-    [...web, ...game].map(
-      async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const
-    )
+    all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const)
   )
 );
 const blurSrc = new Map(
   await Promise.all(
-    [...web, ...game].map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
+    all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
   )
 );
 interface Props {
-  tab: "web" | "game";
+  discipline: Discipline;
 }
-const { tab } = Astro.props;
-const first = (tab === "web" ? web : game)[0]!;
+const { discipline } = Astro.props;
+const first = projectsOf[discipline][0]!;
 ---
 
 <div class="ss" data-ss>
   <aside>
-    <ui-tabs value={tab}>
+    <ui-tabs value={discipline}>
       <ui-tabs-list class="switch" aria-label="Discipline">
         {groups.map((g) => (
           <ui-tabs-tab value={g.key}>
             <a href={`/work/${g.key}`}>
-              {g.key === "web" ? "Web" : "Game"}
+              {g.short}
               <span>
                 {g.items.length}
                 <span class="sr"> projects</span>
@@ -58,14 +59,14 @@ const first = (tab === "web" ? web : game)[0]!;
         ))}
       </ui-tabs-list>
       {groups.map((g) => (
-        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== tab || undefined}>
+        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== discipline || undefined}>
           <h2 class="sr" id={`roster-${g.key}`}>
-            {g.label}
+            {g.name}
           </h2>
           <ui-listbox
             orientation="horizontal"
             aria-labelledby={`roster-${g.key}`}
-            default-value={g.key === tab ? first.id : g.items[0]!.id}>
+            default-value={g.key === discipline ? first.id : g.items[0]!.id}>
             {g.sections.map((s) => (
               <ui-listbox-group class="sec">
                 <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
@@ -87,8 +88,8 @@ const first = (tab === "web" ? web : game)[0]!;
                     <span class="sr">{p.title}</span>
                   </ui-listbox-item>
                 ))}
-                {empties(s.items.length).map((e) => (
-                  <div class:list={["empty", { p3: e.p3, p4: e.p4 }]} aria-hidden="true" />
+                {emptySlots(s.items.length).map((e) => (
+                  <div class:list={["empty", { in3: e.in3, in4: e.in4 }]} aria-hidden="true" />
                 ))}
               </ui-listbox-group>
             ))}
@@ -102,13 +103,13 @@ const first = (tab === "web" ? web : game)[0]!;
     <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
     <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
 
-    <article class="dossier">
+    <article class="panel">
       <div class="titling">
         <h1>
           <span data-out="title">{first.title}</span>
         </h1>
         <p class="meta">
-          <span class="discipline">{disciplineName(tab)}</span>
+          <span class="discipline">{disciplines[discipline].name}</span>
           <span class="platform" data-out="platform">
             {first.platform}
           </span>
@@ -353,7 +354,7 @@ const first = (tab === "web" ? web : game)[0]!;
           transparent calc(50% + 0.5px)
         ),
         var(--background);
-      &.p3 {
+      &.in3 {
         display: block;
       }
     }
@@ -413,7 +414,7 @@ const first = (tab === "web" ? web : game)[0]!;
       position: relative;
       min-height: 0;
       overflow: hidden;
-      background: #0a0b10;
+      background: var(--gray-15);
       &[data-emblem] {
         background:
           linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
@@ -457,7 +458,7 @@ const first = (tab === "web" ? web : game)[0]!;
     .viewer:not([data-loading]) .blur {
       visibility: hidden;
     }
-    .dossier {
+    .panel {
       position: absolute;
       right: 2rem;
       bottom: 2rem;
@@ -532,10 +533,10 @@ const first = (tab === "web" ? web : game)[0]!;
       .sec {
         grid-template-columns: repeat(4, 1fr);
       }
-      .empty.p3 {
+      .empty.in3 {
         display: none;
       }
-      .empty.p4 {
+      .empty.in4 {
         display: block;
       }
       .ss > .viewer {
@@ -580,7 +581,7 @@ const first = (tab === "web" ? web : game)[0]!;
         height: 44.25cqi;
         margin: 0 auto;
       }
-      .dossier {
+      .panel {
         position: static;
         width: auto;
         padding: 1.25rem 1.25rem 1.5rem;
