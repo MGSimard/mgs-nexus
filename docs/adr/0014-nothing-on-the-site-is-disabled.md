@@ -1,6 +1,6 @@
 # Nothing on the site is disabled
 
-Button no longer takes `disabled`, and Schema no longer shows it. No page used it, the sections are for reading and browsing, and two of its three looks were red and cyan placeholders.
+Button no longer takes `disabled`. No page used it, the sections are for reading and browsing, and two of its three looks were red and cyan placeholders.
 
 The **Map**'s unbuilt regions were disabled too, through `InfoCard` and `HeroNav`. They are now ordinary links (ADR-0009), so `InfoCard` loses its `disabled` prop and Tooltip, and its footer loses the "Disabled" text.
 
@@ -20,7 +20,6 @@ For a Button, ui-sdk does this:
 - Put `disabled` and `focusable-when-disabled` on `<ui-button>`. ui-sdk sets `aria-disabled` and blocks presses.
 - Button also rendered `aria-disabled="true"` and `data-disabled` on the inner element itself, so the markup was right before the script ran. It never used native `disabled`.
 - Style `:is(:disabled, [data-disabled], [aria-disabled="true"])`, with `cursor: not-allowed`.
-- Add `disabled: { disabled: true }` to `states` in `src/components/ui/button/button.ts`, and Schema shows it again.
 - Only the primary display look was designed: `--gray-30` text on `--gray-50`. Sample the others in-game.
 
 ui-sdk's docs say a disabled link leaves the Tab order. Check a Button with `href` before relying on this for links.
@@ -47,4 +46,3 @@ Commit `9752632` is the last one with the working version and its tests (`InfoCa
 ## Consequences
 
 - A control that can't be used is hidden, or it works and explains the problem when pressed.
-- Schema's Button table shows only the rest and current States.

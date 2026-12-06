@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const sectionNav = (page: Page) => page.getByRole("navigation", { name: "Sections" });
-const TABS = ["Work", "Stack", "Intel", "Logs", "Schema"];
+const TABS = ["Work", "Stack", "Intel", "Logs"];
 
 test("the landing page and the 404 page have no Header, and other pages have one with the home link and every section in order", async ({
   page,
@@ -14,7 +14,7 @@ test("the landing page and the 404 page have no Header, and other pages have one
   await expect(page.getByRole("link", { name: "Return to Map", exact: true })).toHaveAttribute("href", "/");
   await expect(page.getByRole("banner")).toHaveCount(0);
 
-  await page.goto("/schema/button");
+  await page.goto("/work/web");
   await expect(sectionNav(page).getByRole("link")).toHaveText(TABS);
   await expect(
     page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
@@ -23,8 +23,8 @@ test("the landing page and the 404 page have no Header, and other pages have one
 
 test.describe("the current section's tab is marked as the current page", () => {
   for (const [path, tab] of [
-    ["/schema/button", "Schema"],
-    ["/schema/info-card", "Schema"],
+    ["/work/web", "Work"],
+    ["/work/deathrun", "Work"],
   ] as const) {
     test(path, async ({ page }) => {
       await page.goto(path);
@@ -37,13 +37,13 @@ test("on a narrow screen the sections move into a menu that marks the current on
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/schema/button");
+  await page.goto("/work/web");
   await expect(sectionNav(page)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Menu" }).click();
   const menu = page.getByRole("dialog", { name: "MGSIMARD" });
   await expect(menu.getByRole("link")).toHaveText(TABS);
-  await expect(menu.locator('[aria-current="page"]')).toHaveText("Schema");
+  await expect(menu.locator('[aria-current="page"]')).toHaveText("Work");
 
   await page.setViewportSize({ width: 1200, height: 740 });
   await expect(menu).toHaveCount(0);

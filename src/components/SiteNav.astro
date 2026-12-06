@@ -3,14 +3,12 @@ import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
 import Button from "@/components/ui/button/Button.astro";
 import { pagePath } from "@/lib/page-path";
-import { entries } from "@/lib/schema";
 
 const SECTIONS = [
   { base: "/work", label: "Work", href: "/work/web" },
   { base: "/stack", label: "Stack" },
   { base: "/intel", label: "Intel" },
   { base: "/logs", label: "Logs" },
-  { base: "/schema", label: "Schema", href: `/schema/${entries[0]!.slug}` },
 ];
 
 const path = pagePath(Astro.url);
