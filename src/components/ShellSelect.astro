@@ -257,11 +257,14 @@ const first = projectsOf[discipline][0]!;
 </script>
 
 <style>
+  @view-transition {
+    navigation: auto;
+  }
   @layer components {
     .ss {
       display: grid;
       grid-template-columns: minmax(18rem, 26rem) 1fr;
-      height: var(--main-height);
+      height: 100dvh;
       padding: 0 1rem 1rem;
       gap: 1rem;
     }
@@ -270,7 +273,7 @@ const first = projectsOf[discipline][0]!;
       flex-direction: column;
       gap: 1rem;
       min-height: 0;
-      padding: 0 0.5rem 0 0;
+      padding: var(--site-nav-height) 0.5rem 0 0;
     }
     .switch {
       display: flex;
@@ -528,7 +531,7 @@ const first = projectsOf[discipline][0]!;
         height: auto;
       }
       aside {
-        padding: 1rem 0 0;
+        padding: calc(var(--site-nav-height) + 1rem) 0 0;
       }
       .sec {
         grid-template-columns: repeat(4, 1fr);
