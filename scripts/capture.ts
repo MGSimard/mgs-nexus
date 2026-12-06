@@ -7,7 +7,7 @@ import sharp from "sharp";
 
 const port = 9333;
 const work = join(import.meta.dirname, "..", "src", "content", "work");
-const hideScrollbar = "html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}";
+const hideScrollbar = `(() => { const s = document.createElement("style"); s.id = "mgs-capture"; s.textContent = "html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}"; document.head.append(s); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); })()`;
 
 const installedChrome = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -38,9 +38,11 @@ const open = (url: string) => {
 };
 
 const nextName = (id: string) => {
+  const prefix = `${id}_`;
   const taken = readdirSync(join(work, id))
-    .map((f) => new RegExp(`^${id}_(\\d+)\\.webp$`).exec(f)?.[1])
-    .filter((n) => n !== undefined)
+    .filter((f) => f.startsWith(prefix) && f.endsWith(".webp"))
+    .map((f) => f.slice(prefix.length, -".webp".length))
+    .filter((n) => /^\d+$/.test(n))
     .map(Number);
   return `${id}_${Math.max(0, ...taken) + 1}.webp`;
 };
@@ -70,8 +72,11 @@ const connect = async (url: string) => {
   const waiting = new Map<number, (message: { result?: unknown; error?: { message: string } }) => void>();
   ws.addEventListener("message", (event) => {
     const message = JSON.parse(String(event.data));
-    waiting.get(message.id)?.(message);
+    if (typeof message.id !== "number") return;
+    const settle = waiting.get(message.id);
+    if (typeof settle !== "function") return;
     waiting.delete(message.id);
+    settle(message);
   });
   const send = (method: string, params: object = {}) =>
     new Promise<unknown>((resolve, reject) => {
@@ -89,6 +94,7 @@ const connect = async (url: string) => {
 };
 
 const shoot = async (id: string) => {
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`"${id}" isn't a work id.`);
   if (!existsSync(join(work, id, "index.md"))) throw new Error(`src/content/work/${id}/index.md doesn't exist.`);
   const targets: Target[] = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   let page: { target: Target; cdp: Cdp } | undefined;
@@ -102,9 +108,7 @@ const shoot = async (id: string) => {
   }
   if (!page) throw new Error("No visible tab in the capture window. Run: pnpm capture open <url>");
   const { cdp, target } = page;
-  await cdp.evaluate(
-    `(() => { const s = document.createElement("style"); s.id = "mgs-capture"; s.textContent = ${JSON.stringify(hideScrollbar)}; document.head.append(s); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); })()`
-  );
+  await cdp.evaluate(hideScrollbar);
   const { data } = (await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true })) as { data: string };
   await cdp.evaluate(`document.getElementById("mgs-capture")?.remove()`);
   cdp.close();
