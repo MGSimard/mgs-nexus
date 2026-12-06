@@ -24,6 +24,10 @@ Safari reaches links with Option+Tab, not Tab. Keep links' native focus order (A
 
 While the user is iterating on a design, make the edit and hand it back right away. Save every check (tests, lint, types, format, build, break-the-code proofs) for when the user says the design is settled or asks for a check, commit or PR. This takes priority over skills that call for checks or tests after each change.
 
+## Maratype
+
+Maratype (`--font-display`) is only for the MGSIMARD wordmark: the landing hero and the Header's narrow-screen menu title. Never use it anywhere else (ADR-0021).
+
 ## Code comments
 
 Code carries no comments. Record a non-obvious decision as an ADR in `docs/adr/`; for a workaround, fix it or file an issue. `pnpm lint` enforces this (ADR-0004).
@@ -54,4 +58,5 @@ Consult these guides before working on related tasks:
 ui-sdk first: before planning, specifying, building or testing any interactive element (a component, nav, tab, link, control or popup), load the ui-sdk skill, read `node_modules/@ui-sdk/web/docs/llms.txt`, then the page of the closest ui-sdk component. Plan, build and test only what that page leaves to us, usually content and styling; its keyboard, focus, ARIA and link behavior are ui-sdk's. To build a new component, also search `node_modules/@ui-sdk/web/docs/core.md` by heading, and read `rendering.md` next to it.
 
 - Register tags by importing a component's entry (e.g. `import "@ui-sdk/web/dialog"`) inside a `<script>` in the Astro component that uses it. The root `@ui-sdk/web` entry registers nothing.
+- Inside a ui-sdk part that wraps its own `<button>` (a trigger, Close, Carousel's Previous, Next and Play Toggle), render `<Button bare>`, so each element is bound by one part (ADR-0024).
 - The default stylesheet (`@ui-sdk/core/web.css`) is intentionally not used; style components with hand-written CSS via their `data-*` state attributes. Cascade layer order: ADR-0002.
