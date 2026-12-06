@@ -1,0 +1,93 @@
+---
+import { uiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  href: string;
+  target?: string;
+  rel?: string;
+  tone?: "primary" | "secondary";
+}
+
+const { href, target, rel, tone = "primary" } = Astro.props;
+---
+
+<a href={href} target={target} rel={rel} data-tone={tone}>
+  <span data-label>
+    <slot />
+  </span>
+  {tone === "primary" && (
+    <span data-icon>
+      <Fragment set:html={uiIcon("chevron")} />
+    </span>
+  )}
+</a>
+
+<style>
+  @layer components {
+    a {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      flex-shrink: 0;
+      height: 3.25rem;
+      width: 100%;
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      text-align: start;
+      white-space: nowrap;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition:
+        background-color 120ms var(--ease-out-quad),
+        color 120ms var(--ease-out-quad),
+        border-color 120ms var(--ease-out-quad);
+      &[data-tone="primary"] {
+        color: var(--accent-foreground);
+        font-weight: 800;
+        background: var(--accent);
+      }
+      &[data-tone="secondary"] {
+        color: var(--foreground);
+        font-weight: 500;
+        background: var(--background);
+        border: 1px solid var(--border);
+      }
+      &:focus-visible {
+        color: var(--background);
+        background: var(--foreground);
+        border-color: var(--foreground);
+        outline: 1px solid var(--foreground);
+        outline-offset: 3px;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--background);
+          background: var(--foreground);
+          border-color: var(--foreground);
+        }
+      }
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+        border-color: var(--foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+    [data-label] {
+      align-self: center;
+      padding-inline: 1rem;
+      & :global(.ui-icon) {
+        display: inline-block;
+        vertical-align: -0.125em;
+      }
+    }
+    [data-icon] {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      aspect-ratio: 1;
+      border-inline-start: 1px solid currentColor;
+    }
+  }
+</style>

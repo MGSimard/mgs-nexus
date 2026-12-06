@@ -55,6 +55,9 @@ const Wrap = bare ? Fragment : "ui-button";
         font-size: 1.4rem;
         font-weight: 700;
         text-transform: uppercase;
+        & :global(.ui-icon) {
+          vertical-align: -0.125em;
+        }
         &[data-align="center"] {
           place-content: center start;
         }

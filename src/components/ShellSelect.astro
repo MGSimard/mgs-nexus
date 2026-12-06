@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
+import ProgressLink from "@/components/ProgressLink.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
@@ -128,22 +129,20 @@ const first = projectsOf[discipline][0]!;
         set:html={first.abilities.map(abilityItem).join("")}
       />
       <div class="actions">
-        <Button href={`/work/${first.id}`} align="center">
-          Open dossier
-        </Button>
+        <ProgressLink href={`/work/${first.id}`}>Open dossier</ProgressLink>
         <div data-out="link" hidden={!first.link}>
-          <Button href={first.link ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+          <ProgressLink href={first.link ?? "#"} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Launch <span aria-hidden="true">↗</span>
+              Launch <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         </div>
         <div data-out="source" hidden={!first.source}>
-          <Button href={first.source ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+          <ProgressLink href={first.source ?? "#"} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Source <span aria-hidden="true">↗</span>
+              Source <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         </div>
       </div>
     </article>
@@ -198,7 +197,7 @@ const first = projectsOf[discipline][0]!;
     settle();
     out("title").textContent = d.title!;
     out("sheet-title").textContent = d.title!;
-    root.querySelector<HTMLAnchorElement>(".actions > ui-button > a")!.href = `/work/${id}`;
+    root.querySelector<HTMLAnchorElement>(".actions > a")!.href = `/work/${id}`;
     out("platform").textContent = d.platform!;
     out("overview").textContent = d.overview!;
     const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
@@ -465,8 +464,8 @@ const first = projectsOf[discipline][0]!;
       bottom: 2rem;
       width: min(30rem, calc(100% - 4rem));
       padding: 1.375em 1.5rem;
-      border-radius: 0.5rem;
-      background: var(--gray-19);
+      background: var(--background);
+      border: 1px solid var(--border);
     }
     h1 {
       font-family: var(--font-serif);

@@ -238,14 +238,14 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         {p.link && (
           <Button href={p.link} target="_blank" rel="noreferrer">
             <span>
-              Launch <span aria-hidden="true">↗</span>
+              Launch <Fragment set:html={uiIcon("external")} />
             </span>
           </Button>
         )}
         {p.source && (
           <Button href={p.source} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Source <span aria-hidden="true">↗</span>
+              Source <Fragment set:html={uiIcon("external")} />
             </span>
           </Button>
         )}
