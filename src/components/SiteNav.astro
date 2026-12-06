@@ -1,7 +1,6 @@
 ---
 import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
-import Button from "@/components/ui/button/Button.astro";
 import { pagePath } from "@/lib/page-path";
 
 const SECTIONS = [
@@ -25,9 +24,9 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
     <ul>
       {sections.map(({ href, label, current }) => (
         <li>
-          <Button variant="tab" href={href} current={current}>
+          <a href={href} aria-current={current ? "page" : undefined}>
             {label}
-          </Button>
+          </a>
         </li>
       ))}
     </ul>
@@ -42,20 +41,48 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
       scroll-padding-top: var(--site-nav-height);
     }
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 1;
+      inset-inline: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      width: 100%;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      background: var(--background);
+      font-family: var(--font-heading);
+      font-weight: 600;
+      text-transform: uppercase;
+      z-index: 1;
     }
     ul {
       display: flex;
       gap: 1rem;
+    }
+    a {
+      display: grid;
+      place-items: center;
+      height: 2.4rem;
+      padding-inline: 0.75rem;
+      color: var(--foreground-ghosted);
+      text-wrap: nowrap;
+      &:focus-visible {
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+        }
+      }
+      &[aria-current="page"] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+        &:focus-visible {
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+          }
+        }
+      }
     }
     @media (width < 46rem) {
       nav {

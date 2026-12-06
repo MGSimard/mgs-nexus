@@ -15,6 +15,7 @@
 
   --foreground: oklch(0.8828 0.0027 286.34); /* #d8d8da */ /* PoI Marker */
   --foreground-muted: oklch(0.7765 0.0047 214.33); /* b3b7b8 */
+  --foreground-ghosted: oklch(from var(--foreground-muted) l c h / 0.7);
   --background: oklch(0.1881 0.006 285.81); /* #131316 */
 
   --border: oklch(0.3791 0 0); /* #424242 */ /* Borders, Placeholder [/] */
@@ -22,7 +23,7 @@
   --accent: oklch(0.5494 0.202 26.17); /* #cd2529 */
   --accent-foreground: var(--background);
 
-  --main-height: calc(100dvh - var(--site-nav-height) - var(--site-footer-height));
+  --main-height: calc(100dvh - var(--site-nav-height));
 
   --font-display: var(--font-maratype), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;

@@ -109,40 +109,6 @@ const Wrap = bare ? Fragment : "ui-button";
           }
         }
       }
-      &[data-variant="tab"] {
-        display: grid;
-        place-items: center;
-        height: 2.4rem;
-        padding-inline: 0.75rem;
-        font-family: var(--font-heading);
-        font-size: 1rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: var(--gray-78);
-        background: var(--gray-30);
-        &:focus-visible {
-          color: var(--gray-19);
-          background: var(--gray-78);
-        }
-        @media (hover: hover) and (pointer: fine) {
-          &:hover {
-            color: var(--gray-19);
-            background: var(--gray-78);
-          }
-        }
-        &[aria-current="page"] {
-          color: var(--gray-19);
-          background: var(--gray-94);
-          &:focus-visible {
-            background: var(--gray-86);
-          }
-          @media (hover: hover) and (pointer: fine) {
-            &:hover {
-              background: var(--gray-86);
-            }
-          }
-        }
-      }
     }
   }
 </style>
