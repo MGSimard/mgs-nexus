@@ -1,5 +1,6 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
+import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import WipMark from "@/components/WipMark.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { Image } from "astro:assets";
@@ -225,9 +226,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     )}
 
     {hasBody && (
-      <div class="body prose" tabindex="0" role="region" aria-label="Write-up">
-        <Content />
-      </div>
+      <ScrollArea class="body">
+        <div class="prose" tabindex="0" role="region" aria-label="Write-up">
+          <Content />
+        </div>
+      </ScrollArea>
     )}
 
     <footer class="foot">
@@ -395,15 +398,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
 
     .body {
       grid-area: body;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding-right: 1.25rem;
-      scrollbar-width: thin;
-      scrollbar-color: var(--gray-34) transparent;
-      &:focus-visible {
-        outline-offset: 4px;
-      }
     }
     .prose {
       max-width: 68ch;
@@ -707,10 +701,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       }
       .frame {
         aspect-ratio: 16 / 9;
-      }
-      .body {
-        overflow: visible;
-        padding-right: 0;
       }
       .foot {
         position: sticky;
