@@ -4,41 +4,29 @@
   *,
   *::before,
   *::after {
-    outline: 1px solid rgba(255, 0, 0, 1);
+    outline: 1px solid rgba(0, 225, 255, 0.2);
   }
 } */
 
 :root {
   color-scheme: dark;
 
-  --white: #ffffff;
-  --marathon-green: oklch(0.9209 0.2325 125.54); /* #c0fe04 Marathon Green */
-  --accent: oklch(0.6447 0.241 27.38);
-  --accent-foreground: oklch(0.1881 0.006 285.81); /* #131316 */
-  --tan: oklch(0.6231 0.0673 52.65); /* #a87c61 */
+  --ash: oklch(0.65 0 0); /* #8f8f8f */ /* Scroll thumb */
 
-  --gray-98: oklch(0.9824 0.0013 286.38); /* #f9f9fa */
-  --gray-94: oklch(0.9439 0.004 286.32); /* #ececef */
-  --gray-86: oklch(0.8647 0.0041 286.31); /* #d2d2d5 */
-  --gray-78: oklch(0.7777 0.0143 277); /* #b4b6c0 */
-  --gray-69: oklch(0.6915 0.0207 276.2); /* #989ba9 */
-  --gray-56: oklch(0.5646 0.0251 274.45); /* #717585 */
-  --gray-50: oklch(0.5039 0.0113 273.21); /* #62646b */
-  --gray-34: oklch(0.3384 0.016 275.6); /* #353740 */
-  --gray-30: oklch(0.299 0.0127 279.15); /* #2c2d34 */
-  --gray-24: oklch(0.2404 0.0096 276.67); /* #1e1f24 */
-  --gray-19: oklch(0.1881 0.006 285.81); /* #131316 */
-  --gray-17: oklch(0.1692 0.0085 274.36); /* #0e0f13 */
-  --gray-15: oklch(0.1509 0.0109 276.17); /* #0a0b10 */
+  --foreground: oklch(0.8828 0.0027 286.34); /* #d8d8da */ /* PoI Marker */
+  --foreground-muted: oklch(0.7765 0.0047 214.33); /* b3b7b8 */
+  --background: oklch(0.1881 0.006 285.81); /* #131316 */
 
-  --foreground: var(--white);
-  --background: var(--gray-19);
-  --focus-ring: var(--white);
+  --border: oklch(0.3791 0 0); /* #424242 */ /* Borders, Placeholder [/] */
+
+  --accent: oklch(0.5494 0.202 26.17); /* #cd2529 */
+  --accent-foreground: var(--background);
+
   --main-height: calc(100dvh - var(--site-nav-height) - var(--site-footer-height));
 
   --font-display: var(--font-maratype), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-alloy), ui-sans-serif, system-ui, sans-serif;
-  --font-label: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-alloy: var(--font-alloy), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-geist-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Monaco, "Courier New", monospace;
