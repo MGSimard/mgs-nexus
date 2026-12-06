@@ -1,6 +1,7 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import ProgressLink from "@/components/ProgressLink.astro";
 import WipMark from "@/components/WipMark.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { Image } from "astro:assets";
@@ -236,22 +237,22 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     <footer class="foot">
       <div class="plates">
         {p.link && (
-          <Button href={p.link} target="_blank" rel="noreferrer">
+          <ProgressLink href={p.link} target="_blank" rel="noreferrer" tone="secondary">
             <span>
               Launch <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         )}
         {p.source && (
-          <Button href={p.source} target="_blank" rel="noreferrer" tone="secondary">
+          <ProgressLink href={p.source} target="_blank" rel="noreferrer" tone="secondary">
             <span>
               Source <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         )}
-        <Button href={`/work/${p.discipline}#${p.id}`} tone="secondary">
+        <ProgressLink href={`/work/${p.discipline}#${p.id}`} tone="secondary">
           Back
-        </Button>
+        </ProgressLink>
       </div>
       <div class="bar">
         <Button variant="icon" href={`/work/${p.discipline}#${p.id}`} label="Back">
@@ -365,7 +366,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       gap: 0.35rem 0.6rem;
       font-size: 1rem;
       text-transform: uppercase;
-      color: var(--gray-50);
+      color: var(--foreground-ghosted);
       span + span::before {
         content: "/";
         margin-right: 0.6rem;
@@ -374,7 +375,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .overview {
       max-width: 60ch;
       line-height: 1.55;
-      color: var(--gray-86);
+      color: var(--foreground-muted);
     }
     .abilities {
       display: flex;
@@ -384,7 +385,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       font-size: 0.9375rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--gray-78);
+      color: var(--foreground-muted);
       :global(li) {
         display: flex;
         align-items: center;
@@ -450,8 +451,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .plates :global([data-variant="display"]) {
-      flex: 1;
+    .plates > :global(a) {
+      flex: 1 1 0;
     }
     .bar {
       display: none;
