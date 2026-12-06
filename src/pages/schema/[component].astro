@@ -1,4 +1,5 @@
 ---
+import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { entries, type Entry } from "@/lib/schema";
@@ -31,17 +32,19 @@ const HANDLES = [
 
 <PageLayout title={`${entry.name} | Schema | ${SITE_TITLE}`}>
   <main class="schema">
-    <nav class="sidebar" aria-label="Components">
-      <ul>
-        {entries.map(({ slug, name }) => (
-          <li>
-            <a href={`/schema/${slug}`} aria-current={slug === entry.slug ? "page" : undefined}>
-              {name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ScrollArea class="sidebar">
+      <nav aria-label="Components">
+        <ul>
+          {entries.map(({ slug, name }) => (
+            <li>
+              <a href={`/schema/${slug}`} aria-current={slug === entry.slug ? "page" : undefined}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </ScrollArea>
 
     <section class="workspace" aria-labelledby="component-name">
       <header>
@@ -200,9 +203,11 @@ const HANDLES = [
     }
 
     .sidebar {
-      overflow-y: auto;
-      padding: 1rem 0.5rem;
+      --scroll-gutter: 1rem;
       border-right: 1px solid var(--card-bg);
+      nav {
+        padding: 1rem 0.5rem;
+      }
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       a {

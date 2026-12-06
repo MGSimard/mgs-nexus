@@ -1,5 +1,6 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
+import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 
 interface Props {
   sections: { href: string; label: string; current: boolean }[];
@@ -32,17 +33,19 @@ const { sections } = Astro.props;
         </button>
       </ui-drawer-close>
     </div>
-    <nav aria-label="Sections">
-      <ul>
-        {sections.map(({ href, label, current }) => (
-          <li>
-            <Button variant="display" tone={current ? "primary" : "secondary"} href={href} current={current}>
-              {label}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ScrollArea class="list">
+      <nav aria-label="Sections">
+        <ul>
+          {sections.map(({ href, label, current }) => (
+            <li>
+              <Button variant="display" tone={current ? "primary" : "secondary"} href={href} current={current}>
+                {label}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </ScrollArea>
     <div data-slot="grip" aria-hidden="true"></div>
   </ui-drawer-content>
 </ui-drawer>
@@ -182,12 +185,12 @@ const { sections } = Astro.props;
         display: none;
       }
     }
-    nav {
-      min-height: 0;
+    .list {
+      --scroll-gutter: 1rem;
       flex: 0 1 auto;
-      overflow-y: auto;
-      overscroll-behavior: contain;
       margin: -0.25rem;
+    }
+    nav {
       padding: 0.25rem;
     }
     ul {

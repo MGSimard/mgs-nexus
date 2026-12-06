@@ -1,0 +1,83 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"div">, "label"> {
+  label?: string;
+}
+
+const { label, ...attrs } = Astro.props;
+---
+
+<ui-scroll-area {...attrs} type="auto">
+  <ui-scroll-area-viewport role={label ? "region" : undefined} aria-label={label}>
+    <ui-scroll-area-content>
+      <slot />
+    </ui-scroll-area-content>
+  </ui-scroll-area-viewport>
+  <div data-slot="top-fade"></div>
+  <div data-slot="bottom-fade"></div>
+  <ui-scroll-area-scrollbar orientation="vertical">
+    <ui-scroll-area-thumb />
+  </ui-scroll-area-scrollbar>
+</ui-scroll-area>
+
+<script>
+  import "@ui-sdk/web/scroll-area";
+</script>
+
+<style>
+  @layer components {
+    ui-scroll-area {
+      --scroll-fade: var(--background);
+      --scroll-gutter: 1.75rem;
+      position: relative;
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      min-height: 0;
+    }
+    ui-scroll-area-viewport {
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      &:focus-visible {
+        outline: 1px solid var(--focus-ring);
+        outline-offset: -1px;
+      }
+    }
+    ui-scroll-area-content {
+      display: block;
+    }
+    ui-scroll-area[data-overflow-y] ui-scroll-area-content {
+      padding-inline-end: var(--scroll-gutter);
+    }
+    ui-scroll-area-scrollbar {
+      width: 0.75rem;
+      background: var(--gray-24);
+      opacity: 0;
+      &[data-visible] {
+        opacity: 1;
+      }
+    }
+    ui-scroll-area-thumb {
+      background: var(--gray-34);
+    }
+    [data-slot="top-fade"],
+    [data-slot="bottom-fade"] {
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: none;
+    }
+    [data-slot="top-fade"] {
+      --scroll-area-overflow-y-start: inherit;
+      top: 0;
+      height: min(2rem, var(--scroll-area-overflow-y-start));
+      background: linear-gradient(var(--scroll-fade), transparent);
+    }
+    [data-slot="bottom-fade"] {
+      --scroll-area-overflow-y-end: inherit;
+      bottom: 0;
+      height: min(2rem, var(--scroll-area-overflow-y-end));
+      background: linear-gradient(transparent, var(--scroll-fade));
+    }
+  }
+</style>

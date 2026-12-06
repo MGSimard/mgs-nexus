@@ -1,0 +1,45 @@
+---
+import type { ComponentProps } from "astro/types";
+import ScrollArea from "./ScrollArea.astro";
+
+type Props = Omit<ComponentProps<typeof ScrollArea>, "label" | "class">;
+
+const entries = [
+  "Uplink established. Runner signal confirmed on Tau Ceti IV.",
+  "Shell recalibration complete. Neural sync at nominal levels.",
+  "Contract posted: retrieve the data core from the cryo archive.",
+  "Hostile UESC patrol sighted near the eastern relay.",
+  "Exfil window opens in four minutes. Hold the landing zone.",
+  "Loadout updated. Two salvage modules added to the backpack.",
+  "Signal lost. Rerouting through the orbital relay.",
+  "Vault access granted. Faction standing increased.",
+  "Storm front approaching the perimeter. Visibility dropping.",
+  "Extraction confirmed. Payload secured.",
+];
+---
+
+<ScrollArea {...Astro.props} label="Activity log" class="specimen">
+  {entries.map((entry) => (
+    <p>{entry}</p>
+  ))}
+</ScrollArea>
+
+<style>
+  @layer components {
+    .specimen {
+      width: 18rem;
+      height: 14rem;
+      border: 1px solid var(--gray-30);
+    }
+    p {
+      padding: 0.625rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--gray-78);
+      & + p {
+        border-top: 1px solid var(--gray-24);
+      }
+    }
+  }
+</style>

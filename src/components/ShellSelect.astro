@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
+import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
 import { all, web, game, hero, disciplines, type Discipline, type Project } from "@/lib/work";
@@ -63,37 +64,39 @@ const first = projectsOf[discipline][0]!;
           <h2 class="sr" id={`roster-${g.key}`}>
             {g.name}
           </h2>
-          <ui-listbox
-            orientation="horizontal"
-            aria-labelledby={`roster-${g.key}`}
-            default-value={g.key === discipline ? first.id : g.items[0]!.id}>
-            {g.sections.map((s) => (
-              <ui-listbox-group class="sec">
-                <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
-                {s.items.map((p) => (
-                  <ui-listbox-item
-                    class="shell"
-                    value={p.id}
-                    label={p.title}
-                    data-title={p.title}
-                    data-hero={heroSrc.get(p.id)}
-                    data-blur={blurSrc.get(p.id)}
-                    data-emblem={p.gallery.length ? "" : "true"}
-                    data-platform={p.platform}
-                    data-overview={p.overview}
-                    data-abilities={p.abilities.join("|")}
-                    data-link={p.link ?? ""}
-                    data-source={p.source ?? ""}>
-                    <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
-                    <span class="sr">{p.title}</span>
-                  </ui-listbox-item>
-                ))}
-                {emptySlots(s.items.length).map((e) => (
-                  <div class:list={["empty", { in3: e.in3, in4: e.in4 }]} aria-hidden="true" />
-                ))}
-              </ui-listbox-group>
-            ))}
-          </ui-listbox>
+          <ScrollArea>
+            <ui-listbox
+              orientation="horizontal"
+              aria-labelledby={`roster-${g.key}`}
+              default-value={g.key === discipline ? first.id : g.items[0]!.id}>
+              {g.sections.map((s) => (
+                <ui-listbox-group class="sec">
+                  <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
+                  {s.items.map((p) => (
+                    <ui-listbox-item
+                      class="shell"
+                      value={p.id}
+                      label={p.title}
+                      data-title={p.title}
+                      data-hero={heroSrc.get(p.id)}
+                      data-blur={blurSrc.get(p.id)}
+                      data-emblem={p.gallery.length ? "" : "true"}
+                      data-platform={p.platform}
+                      data-overview={p.overview}
+                      data-abilities={p.abilities.join("|")}
+                      data-link={p.link ?? ""}
+                      data-source={p.source ?? ""}>
+                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                      <span class="sr">{p.title}</span>
+                    </ui-listbox-item>
+                  ))}
+                  {emptySlots(s.items.length).map((e) => (
+                    <div class:list={["empty", { in3: e.in3, in4: e.in4 }]} aria-hidden="true" />
+                  ))}
+                </ui-listbox-group>
+              ))}
+            </ui-listbox>
+          </ScrollArea>
         </ui-tabs-panel>
       ))}
     </ui-tabs>
@@ -313,11 +316,9 @@ const first = projectsOf[discipline][0]!;
       border-bottom-left-radius: 0;
     }
     .roster {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
       min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: var(--gray-34) transparent;
       &[hidden] {
         display: none;
       }
