@@ -14,11 +14,11 @@ const writeUp = async (source: string) =>
 test.each([
   ["a link with no text", "See [](https://example.com).", "write-up line 1: links without text aren't allowed"],
   ["a link with only spaces", "See [ ](https://example.com).", "write-up line 1: links without text aren't allowed"],
-  ["a heading other than ###", "Intro\n\n## Story", "write-up line 3: headings other than ### aren't allowed"],
+  ["a heading other than ##", "Intro\n\n### Story", "write-up line 3: headings other than ## aren't allowed"],
 ])("a write-up with %s fails the build", async (_, source, message) => {
   await expect(writeUp(source)).rejects.toThrow(message);
 });
 
-test("a write-up with ### headings and named links builds", async () => {
-  await expect(writeUp("### Story\n\nSee [the trailer](https://example.com).")).resolves.toBeDefined();
+test("a write-up with ## headings and named links builds", async () => {
+  await expect(writeUp("## Story\n\nSee [the trailer](https://example.com).")).resolves.toBeDefined();
 });

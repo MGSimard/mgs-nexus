@@ -30,7 +30,7 @@ gallery:
 
 A recreation of Combat Arms' [original map](https://combatarms.fandom.com/wiki/Overdose) using Halo Infinite's UGC tool, _"Forge"_. The level was entirely built using primitive shapes & Halo Infinite's stock assets over the course of a month (~300 hours). References for the project were numerous different Youtube videos showcasing gameplay of the map.
 
-### Gameplay
+## Gameplay
 
 Supported by the scripts shown in the gallery, the basis of this map + game mode combo is for the survivors to outlive the infected. They can accomplish this objective either by surviving until the round's end, or by exterminating all of the infected. The infected are chosen at random at the start of every round, and those Alpha infected eventually turn after a short grace period. Unlike Vanilla Halo infection where infection forces a respawn, I've scripted a system which dynamically infects players where they stand to simulate Combat Arms' Quarantine mode. This instills paranoia and lack of trust in each player during pre-round, while also groups to split evenly throughout the map until the infected are turned.
 

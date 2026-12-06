@@ -6,7 +6,7 @@ The canonical URL comes from `pagePath` in `BaseHead`, and `BaseHead.test.ts` co
 
 Accessibility differs by template, and between branches of one template. One route shape can hold several templates (`/work/web` and the Dossiers), so the axe key adds the Astro scope id (`data-astro-cid-*`) on the page's `<main>`, which names the template that styles it. It also adds the template's variant: the spec fetches each sitemap page over HTTP (no browser) and records which of a short list of marks the page shows. For a Dossier these are a carousel ("Capture 1"), a viewer ("View full size"), the hidden "(work in progress)" in the title, Launch, Source, the write-up region and the Ability list. axe then runs on the first page of each (route shape, scope id, marks) key, plus the 404 page. Picking from the built pages, not from a hand list, means content edits reshuffle the sample but never break it. A variant no page has yet isn't shipped, so it isn't checked until a page has it.
 
-Content that differs per entry is checked when the site builds: `workSubset` in `src/lib/work-markdown.ts` rejects a write-up with a heading other than `###` or a link with no text.
+Content that differs per entry is checked when the site builds: `workSubset` in `src/lib/work-markdown.ts` rejects a write-up with a heading other than `##` or a link with no text.
 
 ## Considered Options
 

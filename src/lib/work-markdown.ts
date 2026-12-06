@@ -46,7 +46,7 @@ export const workSubset: MdastPluginEntry = (ctx) => {
     options: { position: true },
     ...Object.fromEntries(Object.entries(banned).map(([type, what]) => [type, fail(what)])),
     heading(node: Located & { depth: number }) {
-      if (node.depth !== 3) fail("headings other than ###")(node);
+      if (node.depth !== 2) fail("headings other than ##")(node);
     },
     link(node: Link) {
       if (textOf(node).trim() === "") fail("links without text")(node);

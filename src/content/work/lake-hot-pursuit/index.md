@@ -35,7 +35,7 @@ Lake Hot Pursuit is based on a mix between the original Need for Speed Hot Pursu
 
 The map received 300 bookmarks and 500 plays at a 4.7 rating within the first week of beta testing - as of 2025, it stands at over 52,000 play count, 4,700 bookmarks and 4.5/5* rating over 339 votes. The development process was publicly documented within the Forgehub Discord's WIP section. From April 2024 onwards, the map was "unlocked" for other users to fork, study, and iterate upon for their own versions. Across all its variations it garnered over 100,000 plays, solidifying itself as one of the most popular custom maps & modes in Halo Infinite's lifetime.
 
-### Gameplay
+## Gameplay
 
 The objective is for cops to chase, and ultimately catch, robbers in order to arrest them. Doing so can be accomplished by either running them off the road into the lake, boxing them in and hijacking them to arrest them, or leaving them stranded to the 10 second death timer. Robbers who are arrested change sides - otherwise must survive for a set amount of time.
 
@@ -43,6 +43,6 @@ The main differing factor between what I would consider to be the most feature-c
 
 I ensured advantages on both sides depending on which part of the terrain they drive on, whether it be the tight spaces favouring the robbers' mongooses or the cops' superior top speed on straight lines. The map has multiple intersecting sections which reward skilled navigation.
 
-### Scripting
+## Scripting
 
 After a few different scripting and game mode iterations, a heavy modification of the new infection game mode was opted for. Multiple scripts were set up in order achieve the very specific vision I had for the Hot Pursuit game mode. Round grace giving a small time cushion for robbers to get ready and depart, forcing players to remain in vehicles, allowing cops to arrest robbers through manual hijacking over their vehicles, player traits etc.
