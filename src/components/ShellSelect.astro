@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
 import { abilityItem } from "@/lib/ability-icons";
+import { uiIcon } from "@/lib/ui-icons";
 import { web, game, hero, disciplineName, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
   const out: { name: string; items: Project[] }[] = [];
@@ -143,11 +144,29 @@ const first = (tab === "web" ? web : game)[0]!;
       </div>
     </article>
   </div>
+
+  <ui-dialog class="summary" presentation="sheet">
+    <ui-dialog-backdrop class="sheet-backdrop" hidden />
+    <ui-dialog-content class="sheet" hidden>
+      <ui-dialog-title class="sr" data-out="sheet-title">
+        {first.title}
+      </ui-dialog-title>
+      <div class="grip" aria-hidden="true"></div>
+      <div class="close">
+        <ui-dialog-close>
+          <Button variant="icon" bare label="Close">
+            <Fragment set:html={uiIcon("close")} />
+          </Button>
+        </ui-dialog-close>
+      </div>
+    </ui-dialog-content>
+  </ui-dialog>
 </div>
 
 <script>
   import "@ui-sdk/web/tabs";
   import "@ui-sdk/web/listbox";
+  import "@ui-sdk/web/dialog";
   import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
@@ -174,6 +193,7 @@ const first = (tab === "web" ? web : game)[0]!;
     root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
     settle();
     out("title").textContent = d.title!;
+    out("sheet-title").textContent = d.title!;
     root.querySelector<HTMLAnchorElement>(".actions > ui-button > a")!.href = `/work/${id}`;
     out("platform").textContent = d.platform!;
     out("overview").textContent = d.overview!;
@@ -206,6 +226,23 @@ const first = (tab === "web" ? web : game)[0]!;
     }
     document.documentElement.removeAttribute("data-pick");
   };
+  const sheet = root.querySelector<HTMLElement & { api: { open(): Promise<unknown>; close(): boolean } }>(
+    "ui-dialog.summary"
+  )!;
+  const viewer = root.querySelector<HTMLElement>(".viewer")!;
+  const narrow = matchMedia("(width < 52rem)");
+  const place = () => {
+    if (narrow.matches) sheet.querySelector("ui-dialog-content")!.append(viewer);
+    else {
+      sheet.api.close();
+      root.querySelector("aside")!.after(viewer);
+    }
+  };
+  place();
+  narrow.addEventListener("change", place);
+  listbox.addEventListener("click", (e) => {
+    if (narrow.matches && (e.target as HTMLElement).closest(".shell")) sheet.api.open();
+  });
   settle();
   fromHash();
   addEventListener("hashchange", fromHash);
@@ -501,15 +538,76 @@ const first = (tab === "web" ? web : game)[0]!;
       .empty.p4 {
         display: block;
       }
+      .ss > .viewer {
+        display: none;
+      }
+      .shell {
+        touch-action: manipulation;
+      }
+    }
+    .summary {
+      display: contents;
+    }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: oklch(0 0 0 / 0.6);
+    }
+    .sheet {
+      display: grid;
+      width: 100%;
+      max-height: 88dvh;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      border-top: 1px solid var(--gray-30);
+      border-radius: 0.75rem 0.75rem 0 0;
+      background: var(--gray-19);
       .viewer {
-        min-height: 70dvh;
+        display: block;
+        overflow: visible;
+        padding-top: 56.25%;
+        container-type: inline-size;
+      }
+      .viewer .hero {
+        inset: 0 0 auto;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      .viewer[data-emblem] .hero {
+        inset: 6cqi 0 auto;
+        width: 44.25cqi;
+        height: 44.25cqi;
+        margin: 0 auto;
       }
       .dossier {
-        left: 1rem;
-        right: 1rem;
-        bottom: 1rem;
+        position: static;
         width: auto;
+        padding: 1.25rem 1.25rem 1.5rem;
+        border-radius: 0;
       }
+    }
+    .sheet-backdrop[hidden],
+    .sheet[hidden] {
+      display: none;
+    }
+    .grip {
+      position: absolute;
+      top: 0.5rem;
+      left: 50%;
+      z-index: 2;
+      width: 2.5rem;
+      height: 0.25rem;
+      translate: -50% 0;
+      border-radius: 999px;
+      background: var(--gray-78);
+      pointer-events: none;
+    }
+    .close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 2;
     }
   }
 </style>

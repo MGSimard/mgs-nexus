@@ -44,6 +44,46 @@ test("the viewer opens on the dossier's capture and hands back the one last view
   await expect(expand).toBeFocused();
 });
 
+test("on a phone, Back, Source and Launch stay in reach at the bottom of the dossier", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/work/mgs-recs");
+  const back = page.getByRole("link", { name: "Back", exact: true });
+  const source = page.getByRole("link", { name: "Source on GitHub", exact: true });
+  const launch = page.getByRole("link", { name: "Launch site", exact: true });
+  for (const link of [back, source, launch]) await expect(link).toBeInViewport({ ratio: 1 });
+  await expect(back).toHaveAttribute("href", "/work/web#mgs-recs");
+  await expect(source).toHaveAttribute("href", "https://github.com/MGSimard/mgs-recs/");
+  await expect(launch).toHaveAttribute("href", "https://mgs-recs.netlify.app/");
+});
+
+test("on a phone, a tap on either side of the viewer's capture pages through it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/work/deathrun");
+  await page.getByRole("button", { name: "View full size", exact: true }).click();
+  const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
+  const capture = (n: number) => viewer.getByRole("tab", { name: `Capture ${n}`, exact: true });
+  const shot = viewer.getByRole("img", { name: "DEATHRUN capture", exact: true });
+  const tap = async (across: number) => {
+    const box = (await shot.boundingBox())!;
+    await shot.click({ position: { x: box.width * across, y: box.height / 2 } });
+  };
+  await expect(viewer.getByRole("button", { name: /Previous capture|Next capture/ })).toHaveCount(0);
+  await tap(0.9);
+  await expect(capture(2)).toHaveAttribute("aria-selected", "true");
+  await tap(0.5);
+  await tap(0.1);
+  await expect(capture(1)).toHaveAttribute("aria-selected", "true");
+});
+
+test("in a short window the viewer shows the whole capture", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.goto("/work/deathrun");
+  await page.getByRole("button", { name: "View full size", exact: true }).click();
+  const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
+  await expect(viewer.getByRole("img", { name: "DEATHRUN capture", exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test("clicking a capture opens the viewer and stops the slideshow", async ({ page }) => {
   await page.goto("/work/deathrun");
   await page.getByRole("img", { name: "DEATHRUN capture", exact: true }).first().click();
