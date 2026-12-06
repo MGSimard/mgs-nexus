@@ -60,6 +60,17 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
       display: flex;
       gap: 1rem;
     }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    li + li::before {
+      content: "";
+      width: 1px;
+      height: 0.75em;
+      background: var(--border);
+    }
     a {
       display: grid;
       place-items: center;
@@ -68,20 +79,16 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
       color: var(--foreground-ghosted);
       text-wrap: nowrap;
       &:focus-visible {
+        color: var(--foreground);
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
+          color: var(--foreground);
         }
       }
       &[aria-current="page"] {
         color: var(--accent-foreground);
         background: var(--accent);
-        &:focus-visible {
-        }
-        @media (hover: hover) and (pointer: fine) {
-          &:hover {
-          }
-        }
       }
     }
     @media (width < 46rem) {
