@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { extname, join, parse } from "node:path";
-import sharp from "sharp";
+import { toWebp } from "./webp.ts";
 
 const inbox = join(import.meta.dirname, "..", "_inbox");
 const out = join(inbox, "out");
@@ -32,10 +32,7 @@ if (import.meta.main) {
     const src = join(inbox, file);
     const dest = join(out, outputName(file));
     if (mtime(dest) > mtime(src)) continue;
-    await sharp(src, { animated: true })
-      .resize({ width: 2560, height: 2560, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 90, effort: 6 })
-      .toFile(dest);
+    await toWebp(src).toFile(dest);
     made++;
     console.log(`${file} → out/${outputName(file)}`);
   }

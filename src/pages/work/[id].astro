@@ -7,7 +7,7 @@ import { render } from "astro:content";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
 import { uiIcon } from "@/lib/ui-icons";
-import { all, disciplineName, type Project } from "@/lib/work";
+import { all, disciplines, type Project } from "@/lib/work";
 
 export const getStaticPaths = () => all.map((p) => ({ params: { id: p.id }, props: { p } }));
 
@@ -30,7 +30,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           {p.wip && <span class="sr"> (work in progress)</span>}
         </h1>
         <p class="meta">
-          <span>{disciplineName(p.discipline)}</span>
+          <span>{disciplines[p.discipline].name}</span>
           <span>{p.platform}</span>
         </p>
       </div>
@@ -267,8 +267,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
                 href={p.link}
                 target="_blank"
                 rel="noreferrer"
-                label={p.discipline === "web" ? "Launch site" : "Launch game"}>
-                <Fragment set:html={uiIcon(p.discipline === "web" ? "web" : "game")} />
+                label={disciplines[p.discipline].launch}>
+                <Fragment set:html={uiIcon(p.discipline)} />
               </Button>
             )}
           </div>
@@ -504,7 +504,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .frame {
       min-height: 0;
       overflow: hidden;
-      background: #0a0b10;
+      background: var(--gray-15);
       scrollbar-width: none;
       &:not(.emblem) {
         cursor: zoom-in;
@@ -719,7 +719,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         display: block;
         margin: 0 -1.25rem;
         border-top: 1px solid var(--gray-30);
-        background: #0e0f13;
+        background: var(--gray-17);
       }
       .plates {
         display: none;

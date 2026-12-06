@@ -8,6 +8,9 @@ const inWork = (ctx: PluginFactoryContext) =>
 const banned = {
   image: "images",
   imageReference: "images",
+  linkReference: "reference links",
+  definition: "reference links",
+  break: "hard line breaks",
   html: "raw HTML",
   code: "code blocks",
   inlineCode: "inline code",
