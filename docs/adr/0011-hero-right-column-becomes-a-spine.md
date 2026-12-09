@@ -1,8 +1,8 @@
 # The hero's right column becomes a spine on narrow upright screens
 
-On portrait screens below 48rem (`(width < 48rem) and (orientation: portrait)`) the landing page keeps its two columns, and the red column shrinks to a 4.5rem strip, sticky and one small viewport tall. The year and roles run up it bottom to top, with the year at the foot, the roles at the head, and a small planet between them. The region map keeps its positions but loses its full-bleed margin, so "schema" stays clear of the screen edge. The wordmark scales with the screen width, and region links get a larger hit area.
+On portrait screens below 48rem (`(width < 48rem) and (orientation: portrait)`) the landing page keeps its two columns, and the red column shrinks to a 4.5rem strip, sticky and one small viewport tall. The year and roles run up it bottom to top, with the year at the foot, the roles at the head, and a small planet between them. The region map keeps its positions but loses its full-bleed margin, so the regions stay clear of the screen edge. The wordmark scales with the screen width, and region links get a larger hit area.
 
-Info cards ask ui-sdk for `side="bottom"` there instead of `right`, since a phone has no room beside a region. Everything else about placement is ui-sdk's: it flips a card to the other side when there isn't room and shifts it to stay on screen, so Schema's card, near the foot of the map, opens above.
+Info cards ask ui-sdk for `side="bottom"` there instead of `right`, since a phone has no room beside a region. Everything else about placement is ui-sdk's: it flips a card to the other side when there isn't room and shifts it to stay on screen.
 
 Every other screen keeps the split, including a phone held sideways, unchanged except that the year scales with its column: `min(2.75rem, (100cqw - 2rem) / 9.9)`, where 9.9 is the width of "2026" in ems of `#type` plus a margin. It used to overflow from about 900px down.
 

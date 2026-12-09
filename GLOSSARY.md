@@ -36,10 +36,6 @@ _Avoid_: Loadout, Recs, Recommendations, Uses
 The section collecting external material saved for reference, such as articles, tweets, tools, UI libraries and design references. It is the only place saved material lives.
 _Avoid_: Library, Utility, Bookmarks, References, Notes, Field Notes
 
-**Schema**:
-The public section where the Nexus design system and UI library components are viewed and explored.
-_Avoid_: Storybook, Playground, Design Space, Components
-
 **Logs** _(reserved, not yet built)_:
 The section that will publish **Logs**.
 _Avoid_: Blog, Transmissions
@@ -53,10 +49,6 @@ _Avoid_: Style, flavour, type, mode
 **State**:
 An interaction condition a component passes through at runtime, such as current, open, checked or invalid.
 _Avoid_: Status, variant
-
-**Specimen**:
-One rendering of a component in **Schema**, showing a single combination of **Variants** in a single **State**.
-_Avoid_: Story, example, preview, demo
 
 **GlyphLava**:
 An animated backdrop of glyphs set on a fixed grid, where the glyph shown in each cell follows a slowly flowing pattern, like the blobs in a lava lamp.

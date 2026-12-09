@@ -12,11 +12,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({ mdastPlugins: [workSubset], hastPlugins: [workLinks] }),
   },
-  integrations: [
-    sitemap({
-      filter: (page) => !/\/schema(\/[^/]+\/frame)?$/.test(new URL(page).pathname),
-    }),
-  ],
+  integrations: [sitemap()],
   vite: {
     plugins: [],
   },

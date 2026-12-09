@@ -25,4 +25,3 @@ Chosen from an /emil-prototype run on the dossier's carousel.
 - A new icon is drawn to the same grid and stroke and added to `ui-icons.ts` before a button can use it.
 - An icon's size never comes from fixed pixel `width` and `height` on the `<svg>`. It is `1em`, and a different size is a `font-size` on the parent.
 - Ability icons (ADR-0018) stay hairline at 32px. The two sets differ on purpose: one labels content, the other is a control.
-- Schema shows the `icon` Variant through `Button.demo.astro`, with the Next glyph.

@@ -5,7 +5,4 @@ export default defineVariants({
     tier: ["gray", "green", "blue", "purple", "yellow", "red"],
   },
   defaults: { tier: "gray" },
-  states: {
-    open: { open: true },
-  },
 });
