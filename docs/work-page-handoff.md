@@ -165,5 +165,5 @@ Each one is guaranteed to happen. Sharpen them by grilling first. Mobile comes l
 - `e2e/pages.spec.ts`: axe no longer checks colour contrast (ADR-0026), so the ticker, footer and tab counts no longer fail it. Before phase 10, the canonical-URL check timed out on Firefox and WebKit, since it visits every page in one test; it now samples pages by route shape and template variant (ADR-0025).
 - Work happens on the `work` branch (PR #16). Phases 1 to 10 are committed and pushed; each phase lists its checks above. Still without an e2e test: Back returning to the selected project (ADR-0022), the WIP watermark and its hidden "(work in progress)", and Launch showing only with a link.
 - MP Shop's and Quindecim's write-ups don't yet say they're recreations; the other four former Remakes seem to.
-- A placeholder footer (`src/components/SiteFooter.astro`) sits on every page with the Header. `main` grows to fill the space, so every page using `PageLayout` puts its content in one `main`. Full-height views use `--main-height`.
+- `main` grows to fill the space, so every page using `PageLayout` puts its content in one `main`. Full-height views use `--main-height`.
 - Issue #17: a reusable scroll container on ui-sdk Scroll Area, parked until the scrollbar work.

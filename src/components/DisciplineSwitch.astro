@@ -1,0 +1,83 @@
+---
+import { web, game, disciplines, type Discipline } from "@/lib/work";
+
+interface Props {
+  current: Discipline;
+}
+const { current } = Astro.props;
+const counts = { web: web.length, game: game.length };
+const keys = ["web", "game"] as const;
+---
+
+<nav aria-label="Discipline">
+  <ul>
+    {keys.map((key) => (
+      <li>
+        <a href={`/work/${key}`} aria-current={key === current ? "page" : undefined}>
+          {disciplines[key].short}
+          <span>
+            {counts[key]}
+            <span class="sr"> projects</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    ul {
+      display: flex;
+      gap: 0.5rem;
+    }
+    li {
+      display: contents;
+    }
+    a {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+      height: 3.25rem;
+      padding-inline: 1rem;
+      color: var(--foreground-ghosted);
+      text-wrap: nowrap;
+      font-family: var(--font-heading);
+      font-weight: 500;
+      text-transform: uppercase;
+      background: var(--background);
+      span {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+        font-size: 0.75em;
+      }
+      &:not([aria-current="page"]) {
+        border: var(--edge);
+        &:focus-visible {
+          color: var(--foreground);
+          border-color: var(--foreground);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--foreground);
+            border-color: var(--foreground);
+          }
+        }
+      }
+      &[aria-current="page"] {
+        font-weight: 800;
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

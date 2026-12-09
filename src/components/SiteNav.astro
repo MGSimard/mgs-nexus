@@ -1,37 +1,33 @@
 ---
 import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
-import Button from "@/components/ui/button/Button.astro";
 import { pagePath } from "@/lib/page-path";
+import { all, web, hero } from "@/lib/work";
 
 const SECTIONS = [
-  { base: "/work", label: "Work", href: "/work/web" },
-  { base: "/stack", label: "Stack" },
-  { base: "/intel", label: "Intel" },
-  { base: "/logs", label: "Logs" },
+  {
+    base: "/work",
+    label: "Work",
+    href: "/work/web",
+    summary: "Finished and ongoing web and gamedev projects.",
+    meta: `${all.length} projects`,
+    image: web[0] && hero(web[0]),
+  },
+  { base: "/stack", label: "Stack", summary: "The tools, services and agent tooling currently in active use." },
+  { base: "/intel", label: "Intel", summary: "External material saved for reference." },
+  { base: "/logs", label: "Logs", summary: "Archived long-form entries." },
 ];
 
 const path = pagePath(Astro.url);
-const sections = SECTIONS.map(({ base, label, href = base }) => ({
+const sections = SECTIONS.map(({ base, href = base, ...section }) => ({
+  ...section,
   href,
-  label,
   current: path === base || path.startsWith(`${base}/`),
 }));
 ---
 
 <header>
   <IdentityPill />
-  <nav aria-label="Sections">
-    <ul>
-      {sections.map(({ href, label, current }) => (
-        <li>
-          <Button variant="tab" href={href} current={current}>
-            {label}
-          </Button>
-        </li>
-      ))}
-    </ul>
-  </nav>
   <SectionMenu sections={sections} />
 </header>
 
@@ -42,25 +38,17 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
       scroll-padding-top: var(--site-nav-height);
     }
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      z-index: 1;
+      inset-inline: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      width: 100%;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      background: var(--background);
-    }
-    ul {
-      display: flex;
-      gap: 1rem;
-    }
-    @media (width < 46rem) {
-      nav {
-        display: none;
-      }
+      z-index: 1;
     }
   }
 </style>

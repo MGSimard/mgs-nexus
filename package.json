@@ -20,7 +20,8 @@
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "refs": "node scripts/ref-sheets.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

@@ -1,6 +1,8 @@
 ---
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
+import DisciplineSwitch from "@/components/DisciplineSwitch.astro";
+import ProgressLink from "@/components/ProgressLink.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
@@ -20,12 +22,6 @@ const emptySlots = (n: number) => {
   return Array.from({ length: Math.max(in3, in4) }, (_, k) => ({ in3: k < in3, in4: k < in4 }));
 };
 const projectsOf = { web, game };
-const groups = (["web", "game"] as const).map((key) => ({
-  key,
-  ...disciplines[key],
-  items: projectsOf[key],
-  sections: sectionsOf(projectsOf[key]),
-}));
 const heroSrc = new Map(
   await Promise.all(
     all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const)
@@ -40,71 +36,57 @@ interface Props {
   discipline: Discipline;
 }
 const { discipline } = Astro.props;
-const first = projectsOf[discipline][0]!;
+const items = projectsOf[discipline];
+const sections = sectionsOf(items);
+const first = items[0]!;
 ---
 
 <div class="ss" data-ss>
   <aside>
-    <ui-tabs value={discipline}>
-      <ui-tabs-list class="switch" aria-label="Discipline">
-        {groups.map((g) => (
-          <ui-tabs-tab value={g.key}>
-            <a href={`/work/${g.key}`}>
-              {g.short}
-              <span>
-                {g.items.length}
-                <span class="sr"> projects</span>
-              </span>
-            </a>
-          </ui-tabs-tab>
-        ))}
-      </ui-tabs-list>
-      {groups.map((g) => (
-        <ui-tabs-panel class="roster" value={g.key} hidden={g.key !== discipline || undefined}>
-          <h2 class="sr" id={`roster-${g.key}`}>
-            {g.name}
-          </h2>
-          <ScrollArea>
-            <ui-listbox
-              orientation="horizontal"
-              aria-labelledby={`roster-${g.key}`}
-              default-value={g.key === discipline ? first.id : g.items[0]!.id}>
-              {g.sections.map((s) => (
-                <ui-listbox-group class="sec">
-                  <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
-                  {s.items.map((p) => (
-                    <ui-listbox-item
-                      class="shell"
-                      value={p.id}
-                      label={p.title}
-                      data-title={p.title}
-                      data-hero={heroSrc.get(p.id)}
-                      data-blur={blurSrc.get(p.id)}
-                      data-emblem={p.gallery.length ? "" : "true"}
-                      data-platform={p.platform}
-                      data-overview={p.overview}
-                      data-abilities={p.abilities.join("|")}
-                      data-link={p.link ?? ""}
-                      data-source={p.source ?? ""}>
-                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
-                      <span class="sr">{p.title}</span>
-                    </ui-listbox-item>
-                  ))}
-                  {emptySlots(s.items.length).map((e) => (
-                    <div class:list={["empty", { in3: e.in3, in4: e.in4 }]} aria-hidden="true" />
-                  ))}
-                </ui-listbox-group>
+    <DisciplineSwitch current={discipline} />
+    <div class="roster">
+      <h2 class="sr" id="roster">
+        {disciplines[discipline].name}
+      </h2>
+      <ScrollArea>
+        <ui-listbox orientation="horizontal" aria-labelledby="roster" default-value={first.id}>
+          {sections.map((s) => (
+            <ui-listbox-group class="sec">
+              <ui-listbox-group-label>{s.name}</ui-listbox-group-label>
+              {s.items.map((p) => (
+                <ui-listbox-item
+                  class="shell"
+                  value={p.id}
+                  label={p.title}
+                  data-title={p.title}
+                  data-hero={heroSrc.get(p.id)}
+                  data-blur={blurSrc.get(p.id)}
+                  data-emblem={p.gallery.length ? "" : "true"}
+                  data-platform={p.platform}
+                  data-overview={p.overview}
+                  data-abilities={p.abilities.join("|")}
+                  data-link={p.link ?? ""}
+                  data-source={p.source ?? ""}>
+                  <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                  <span class="sr">{p.title}</span>
+                </ui-listbox-item>
               ))}
-            </ui-listbox>
-          </ScrollArea>
-        </ui-tabs-panel>
-      ))}
-    </ui-tabs>
+              {emptySlots(s.items.length).map((e) => (
+                <div class:list={["empty", { in3: e.in3, in4: e.in4 }]} aria-hidden="true" />
+              ))}
+            </ui-listbox-group>
+          ))}
+        </ui-listbox>
+      </ScrollArea>
+    </div>
   </aside>
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
-    <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
-    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+    <div class="stage">
+      <img class="backdrop" data-out="backdrop" src={blurSrc.get(first.id)} alt="" />
+      <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
+      <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+    </div>
 
     <article class="panel">
       <div class="titling">
@@ -128,22 +110,20 @@ const first = projectsOf[discipline][0]!;
         set:html={first.abilities.map(abilityItem).join("")}
       />
       <div class="actions">
-        <Button href={`/work/${first.id}`} align="center">
-          Open dossier
-        </Button>
+        <ProgressLink href={`/work/${first.id}`}>Open dossier</ProgressLink>
         <div data-out="link" hidden={!first.link}>
-          <Button href={first.link ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+          <ProgressLink href={first.link ?? "#"} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Launch <span aria-hidden="true">↗</span>
+              Launch <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         </div>
         <div data-out="source" hidden={!first.source}>
-          <Button href={first.source ?? "#"} target="_blank" rel="noreferrer" tone="secondary" align="center">
+          <ProgressLink href={first.source ?? "#"} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Source <span aria-hidden="true">↗</span>
+              Source <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         </div>
       </div>
     </article>
@@ -168,13 +148,12 @@ const first = projectsOf[discipline][0]!;
 </div>
 
 <script>
-  import "@ui-sdk/web/tabs";
   import "@ui-sdk/web/listbox";
   import "@ui-sdk/web/dialog";
   import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
-  const listbox = root.querySelector<HTMLElement & { value: string | null }>("ui-tabs-panel:not([hidden]) ui-listbox")!;
+  const listbox = root.querySelector<HTMLElement & { value: string | null }>("ui-listbox")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
   const settle = () => {
     const viewer = root.querySelector<HTMLElement>(".viewer")!;
@@ -193,12 +172,13 @@ const first = projectsOf[discipline][0]!;
     const d = shellOf(id)?.dataset;
     if (!d) return;
     (out("blur") as HTMLImageElement).src = d.blur!;
+    (out("backdrop") as HTMLImageElement).src = d.blur!;
     (out("hero") as HTMLImageElement).src = d.hero!;
     root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
     settle();
     out("title").textContent = d.title!;
     out("sheet-title").textContent = d.title!;
-    root.querySelector<HTMLAnchorElement>(".actions > ui-button > a")!.href = `/work/${id}`;
+    root.querySelector<HTMLAnchorElement>(".actions > a")!.href = `/work/${id}`;
     out("platform").textContent = d.platform!;
     out("overview").textContent = d.overview!;
     const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
@@ -258,12 +238,15 @@ const first = projectsOf[discipline][0]!;
 </script>
 
 <style>
+  @view-transition {
+    navigation: auto;
+  }
   @layer components {
     .ss {
       display: grid;
       grid-template-columns: minmax(18rem, 26rem) 1fr;
-      height: var(--main-height);
-      padding: 0 1rem 1rem;
+      height: 100dvh;
+      padding: 1rem;
       gap: 1rem;
     }
     aside {
@@ -271,57 +254,12 @@ const first = projectsOf[discipline][0]!;
       flex-direction: column;
       gap: 1rem;
       min-height: 0;
-      padding: 0 0.5rem 0 0;
-    }
-    .switch {
-      display: flex;
-      gap: 0.5rem;
-    }
-    ui-tabs,
-    ui-tabs-tab {
-      display: contents;
-    }
-    .switch a {
-      flex: 1;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding: 0.7rem 0.9rem;
-      border-radius: 0.375rem;
-      font-family: var(--font-heading);
-      font-weight: 800;
-      font-size: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      color: var(--gray-78);
-      background: var(--gray-30);
-      cursor: pointer;
-      span {
-        font-family: var(--font-mono);
-        font-weight: 400;
-        font-size: 0.8125rem;
-        opacity: 0.7;
-      }
-      &[data-selected] {
-        color: var(--gray-19);
-        background: var(--gray-94);
-      }
-    }
-    ui-tabs-tab:first-of-type a {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-    ui-tabs-tab:last-of-type a {
-      border-top-left-radius: 0;
-      border-bottom-left-radius: 0;
+      padding: calc(var(--site-nav-height) - 1rem) 0.5rem 0 0;
     }
     .roster {
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       min-height: 0;
-      &[hidden] {
-        display: none;
-      }
     }
     .sec + .sec {
       margin-top: 1.5rem;
@@ -334,7 +272,7 @@ const first = projectsOf[discipline][0]!;
       font-size: 1rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--gray-56);
+      color: var(--foreground-ghosted);
     }
     .sec {
       display: grid;
@@ -345,13 +283,13 @@ const first = projectsOf[discipline][0]!;
     .empty {
       display: none;
       aspect-ratio: 1;
-      border: 1px solid var(--gray-30);
-      border-radius: 0.375rem;
+      border: 1px solid var(--border);
+      border-radius: 0.125rem;
       background:
         linear-gradient(
           to bottom right,
           transparent calc(50% - 0.5px),
-          var(--gray-30) 50%,
+          var(--border) 50%,
           transparent calc(50% + 0.5px)
         ),
         var(--background);
@@ -364,11 +302,11 @@ const first = projectsOf[discipline][0]!;
       display: block;
       width: 100%;
       aspect-ratio: 1;
-      border-radius: 0.375rem;
+      border-radius: 0.125rem;
+      border: var(--edge);
       overflow: hidden;
-      background: var(--gray-30);
+      background: var(--background);
       cursor: pointer;
-      outline-offset: 2px;
       -webkit-user-select: none;
       user-select: none;
       img {
@@ -376,27 +314,38 @@ const first = projectsOf[discipline][0]!;
         width: 100%;
         height: 100%;
         object-fit: cover;
+        filter: grayscale(1);
+      }
+      &:focus-visible img {
+        filter: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover img {
+          filter: none;
+        }
       }
       &[data-selected] {
-        &::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          border: 2px solid var(--gray-94);
-          border-radius: inherit;
-          background: linear-gradient(var(--gray-94) 0 0) top right / 1.25rem 1.25rem no-repeat;
+        background: var(--accent);
+        img {
+          filter: grayscale(1) contrast(1.15) brightness(1.1);
+          mix-blend-mode: multiply;
         }
+        &::before,
         &::after {
           content: "";
           position: absolute;
-          top: 2px;
-          right: 2px;
+          top: 0;
+          right: 0;
           z-index: 1;
           width: 1.25rem;
           height: 1.25rem;
-          background: var(--gray-19);
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.25 9.75 8.5 13l6.25-6.25' fill='none' stroke='%23000' stroke-width='2.25' stroke-linejoin='miter'/%3E%3C/svg%3E")
+        }
+        &::before {
+          background: var(--background);
+        }
+        &::after {
+          background: var(--foreground);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.25 9.75 8.5 13l6.25-6.25' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='miter'/%3E%3C/svg%3E")
             center / 100% no-repeat;
         }
       }
@@ -415,26 +364,43 @@ const first = projectsOf[discipline][0]!;
       position: relative;
       min-height: 0;
       overflow: hidden;
-      background: var(--gray-15);
+      background: var(--background);
       &[data-emblem] {
-        background:
-          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
-            8rem 8rem,
-          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
-            8rem,
-          var(--gray-30);
+        isolation: isolate;
+        .stage::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          background:
+            linear-gradient(90deg, transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0
+              0 / 8rem 8rem,
+            linear-gradient(transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+              8rem;
+        }
+        .backdrop {
+          visibility: visible;
+        }
+        .panel {
+          z-index: 3;
+        }
         .hero {
+          z-index: 2;
           inset: 0;
           margin: auto;
           width: auto;
           height: min(62%, 26rem);
           aspect-ratio: 1;
-          border-radius: 0.25rem;
           outline: 1px solid rgb(255 255 255 / 0.1);
           outline-offset: -1px;
           filter: none;
         }
       }
+    }
+    .stage {
+      position: absolute;
+      inset: 0;
     }
     .hero {
       position: absolute;
@@ -449,6 +415,18 @@ const first = projectsOf[discipline][0]!;
     .blur {
       filter: blur(1rem);
       scale: 1.1;
+    }
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(40px) brightness(0.45) saturate(1.2);
+      scale: 1.2;
+      visibility: hidden;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .viewer[data-emblem] .blur {
       filter: blur(1rem);
@@ -465,8 +443,8 @@ const first = projectsOf[discipline][0]!;
       bottom: 2rem;
       width: min(30rem, calc(100% - 4rem));
       padding: 1.375em 1.5rem;
-      border-radius: 0.5rem;
-      background: var(--gray-19);
+      background: var(--background);
+      border: 1px solid var(--border);
     }
     h1 {
       font-family: var(--font-serif);
@@ -487,21 +465,21 @@ const first = projectsOf[discipline][0]!;
       gap: 0.35rem 0.6rem;
       font-size: 1rem;
       text-transform: uppercase;
-      color: var(--gray-50);
+      color: var(--foreground-ghosted);
       .platform::before {
         content: "/";
         margin-right: 0.6rem;
       }
     }
     .overview {
-      color: var(--gray-86);
+      color: var(--foreground-muted);
       margin-bottom: 2rem;
     }
     .abilities {
       display: grid;
       grid-template-columns: none;
       gap: 1rem;
-      color: var(--gray-78);
+      color: var(--foreground-muted);
       text-transform: uppercase;
       font-size: 1.125rem;
       margin-bottom: 1rem;
@@ -529,7 +507,7 @@ const first = projectsOf[discipline][0]!;
         height: auto;
       }
       aside {
-        padding: 1rem 0 0;
+        padding: calc(var(--site-nav-height) + 1rem) 0 0;
       }
       .sec {
         grid-template-columns: repeat(4, 1fr);
@@ -562,25 +540,17 @@ const first = projectsOf[discipline][0]!;
       overflow: hidden auto;
       overscroll-behavior: contain;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      border-top: 1px solid var(--gray-30);
+      border-top: 1px solid var(--border);
       border-radius: 0.75rem 0.75rem 0 0;
-      background: var(--gray-19);
+      background: var(--background);
       .viewer {
         display: block;
         overflow: visible;
-        padding-top: 56.25%;
-        container-type: inline-size;
       }
-      .viewer .hero {
-        inset: 0 0 auto;
-        height: auto;
+      .stage {
+        position: relative;
+        overflow: hidden;
         aspect-ratio: 16 / 9;
-      }
-      .viewer[data-emblem] .hero {
-        inset: 6cqi 0 auto;
-        width: 44.25cqi;
-        height: 44.25cqi;
-        margin: 0 auto;
       }
       .panel {
         position: static;
@@ -602,7 +572,7 @@ const first = projectsOf[discipline][0]!;
       height: 0.25rem;
       translate: -50% 0;
       border-radius: 999px;
-      background: var(--gray-78);
+      background: var(--border);
       pointer-events: none;
     }
     .close {

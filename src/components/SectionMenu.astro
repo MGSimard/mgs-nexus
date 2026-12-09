@@ -1,17 +1,24 @@
 ---
-import Button from "@/components/ui/button/Button.astro";
-import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 
 interface Props {
-  sections: { href: string; label: string; current: boolean }[];
+  sections: {
+    href: string;
+    label: string;
+    current: boolean;
+    summary: string;
+    meta?: string;
+    image?: ImageMetadata | undefined;
+  }[];
 }
 
 const { sections } = Astro.props;
 ---
 
-<ui-drawer side="top" data-section-menu>
-  <ui-drawer-trigger>
-    <button type="button" class="menu-button">
+<ui-dialog data-section-menu>
+  <ui-dialog-trigger>
+    <button type="button" class="trigger">
       Menu
       <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <rect x="1" y="1" width="5" height="5"></rect>
@@ -20,131 +27,280 @@ const { sections } = Astro.props;
         <rect x="10" y="10" width="5" height="5"></rect>
       </svg>
     </button>
-  </ui-drawer-trigger>
-  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
-  <ui-drawer-content hidden>
-    <span class="corner tl" aria-hidden="true"></span>
-    <span class="corner tr" aria-hidden="true"></span>
+  </ui-dialog-trigger>
+  <ui-dialog-content initial-focus="[aria-current='page']" hidden>
     <div class="head">
-      <ui-drawer-title>MGSIMARD</ui-drawer-title>
-      <ui-drawer-close>
+      <ui-dialog-title>MGSIMARD</ui-dialog-title>
+      <ui-dialog-close>
         <button type="button" class="close">
           <kbd aria-hidden="true">Esc</kbd>Close
         </button>
-      </ui-drawer-close>
+      </ui-dialog-close>
     </div>
-    <ScrollArea class="list">
-      <nav aria-label="Sections">
-        <ul>
-          {sections.map(({ href, label, current }) => (
-            <li>
-              <Button variant="display" tone={current ? "primary" : "secondary"} href={href} current={current}>
-                {label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </ScrollArea>
-    <div data-slot="grip" aria-hidden="true"></div>
-  </ui-drawer-content>
-</ui-drawer>
+    <nav aria-label="Sections">
+      <ul>
+        {sections.map((s, i) => (
+          <li style={`--i: ${i}`}>
+            <a href={s.href} aria-current={s.current ? "page" : undefined}>
+              <span class="slot" aria-hidden="true">
+                {!s.current && s.image && <Image src={s.image} alt="" width={720} densities={[1, 2]} loading="lazy" />}
+              </span>
+              <span class="text">
+                <span class="name">{s.label}</span>
+                <span class="summary">{s.summary}</span>
+              </span>
+              <span class="bar" aria-hidden="true">
+                <span>{s.current ? s.label : (s.meta ?? "Nothing filed")}</span>
+                {s.current && <span>Return to page</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </ui-dialog-content>
+</ui-dialog>
 
 <script>
-  import "@ui-sdk/web/drawer";
+  import "@ui-sdk/web/dialog";
 
-  const wide = window.matchMedia("(width >= 46rem)");
-  wide.addEventListener("change", () => {
-    if (!wide.matches) return;
-    for (const drawer of document.querySelectorAll("ui-drawer[data-section-menu]")) {
-      (drawer as HTMLElement & { open: boolean }).open = false;
-    }
-  });
+  const root = document.documentElement;
+  const stage = document.querySelector<HTMLElement>("[data-page-stage]");
+  const scroller = document.querySelector<HTMLElement>("[data-page-scroll]");
+  const menu = document.querySelector<HTMLElement & { open: boolean }>("ui-dialog[data-section-menu]");
+
+  if (stage && scroller && menu) {
+    let y = 0;
+    const tiles = [...menu.querySelectorAll<HTMLElement>("li")];
+
+    const grid = () => {
+      const width = root.clientWidth;
+      const narrow = width < 736;
+      const cell = narrow ? 32 : 48;
+      const cols = Math.floor(width / cell);
+      const rows = Math.floor(innerHeight / cell);
+      const ic = cols - 2;
+      const ir = rows - 3;
+      root.style.setProperty("--cell", `${cell}px`);
+      root.style.setProperty("--grid-x", `${(width - cols * cell) / 2}px`);
+      root.style.setProperty("--grid-y", `${(innerHeight - rows * cell) / 2}px`);
+      root.style.setProperty("--grid-cols", String(ic));
+      root.style.setProperty("--grid-rows", String(ir));
+      if (narrow) {
+        const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+        tiles.forEach((li, i) => {
+          const span = i === tiles.length - 1 ? ir - i * (h + 1) : h;
+          li.style.gridArea = `${i * (h + 1) + 1} / 1 / span ${span} / span ${ic}`;
+        });
+        return;
+      }
+      const c1 = Math.floor((ic - 1) / 2);
+      const r1 = Math.floor((ir - 1) / 2);
+      tiles.forEach((li, i) => {
+        const [cs, cn] = i % 2 ? [c1 + 2, ic - c1 - 1] : [1, c1];
+        const [rs, rn] = i < 2 ? [1, r1] : [r1 + 2, ir - r1 - 1];
+        li.style.gridArea = `${rs} / ${cs} / span ${rn} / span ${cn}`;
+      });
+    };
+
+    const release = () => {
+      if (menu.open || !stage.hasAttribute("data-held")) return;
+      stage.removeAttribute("data-held");
+      scroller.removeAttribute("data-scrolls");
+      scrollTo({ top: y, behavior: "instant" });
+    };
+
+    const slot = () => {
+      const art = menu.querySelector<HTMLElement>("a[aria-current='page'] .slot");
+      if (!art) return;
+      const r = art.getBoundingClientRect();
+      const s = Math.max(r.width / innerWidth, r.height / innerHeight);
+      stage.style.setProperty("--slot-scale", String(s));
+      stage.style.setProperty("--slot-x", `${r.left + (r.width - s * innerWidth) / 2}px`);
+      stage.style.setProperty("--slot-y", `${r.top + (r.height - s * innerHeight) / 2}px`);
+      stage.style.setProperty("--slot-clip-x", `${(innerWidth - r.width / s) / 2}px`);
+      stage.style.setProperty("--slot-clip-y", `${(innerHeight - r.height / s) / 2}px`);
+      stage.setAttribute("data-slotted", "");
+    };
+
+    grid();
+
+    menu.addEventListener("openchange", (event) => {
+      if (!(event as CustomEvent<{ value: boolean }>).detail.value) return;
+      grid();
+      requestAnimationFrame(() => requestAnimationFrame(slot));
+      if (stage.hasAttribute("data-held")) return;
+      y = scrollY;
+      scroller.toggleAttribute("data-scrolls", document.documentElement.scrollHeight > innerHeight);
+      stage.setAttribute("data-held", "");
+      scroller.scrollTop = y;
+    });
+
+    addEventListener("resize", () => {
+      grid();
+      if (menu.open) slot();
+    });
+
+    menu.addEventListener("click", (event) => {
+      if (!(event.target as HTMLElement).closest("a[aria-current='page']")) return;
+      event.preventDefault();
+      menu.querySelector<HTMLElement>(".head .close")!.click();
+    });
+
+    menu.addEventListener("openchangecomplete", (event) => {
+      if ((event as CustomEvent<{ value: boolean }>).detail.value) return;
+      Promise.all(stage.getAnimations().map((a) => a.finished)).then(release, () => {});
+    });
+  }
 </script>
 
 <style>
   @layer components {
-    ui-drawer {
-      display: none;
-      @media (width < 46rem) {
-        display: block;
+    :global([data-page-stage]) {
+      position: relative;
+      isolation: isolate;
+      background: var(--background);
+      transform-origin: 0 0;
+      transition:
+        transform 340ms var(--ease-out-quart),
+        clip-path 340ms var(--ease-out-quart);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        background: oklch(0 0 0 / 0.4);
+        opacity: 0;
+        transition: opacity 340ms var(--ease-out-quart);
       }
     }
-    .menu-button {
+    :global([data-page-stage][data-held]) {
+      position: fixed;
+      inset: 0;
+      clip-path: inset(0);
+    }
+    :global([data-held] > [data-page-scroll]) {
+      height: 100%;
+      overflow: hidden;
+    }
+    :global([data-held] > [data-page-scroll][data-scrolls]) {
+      overflow-y: scroll;
+    }
+    :global(html:has([data-section-menu] > ui-dialog-content[data-open])) {
+      --grid-line: color-mix(in oklch, var(--background), white 9%);
+      background-color: var(--background);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+      background-position: var(--grid-x) var(--grid-y);
+    }
+    :global(html:has([data-section-menu] > ui-dialog-content[data-open]) [data-page-stage]) {
+      transition-duration: 560ms;
+      transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+      &::after {
+        opacity: 1;
+        transition-duration: 560ms;
+      }
+    }
+    :global(html:has([data-section-menu] > ui-dialog-content[data-open]) [data-page-stage][data-slotted]) {
+      transform: translate(var(--slot-x), var(--slot-y)) scale(var(--slot-scale));
+      clip-path: inset(var(--slot-clip-y) var(--slot-clip-x));
+    }
+    :global(
+      html:has([data-section-menu] > ui-dialog-content[data-open]):not(:has([data-section-menu] [aria-current="page"]))
+        [data-page-stage]
+    ) {
+      transform: translate(3vw, 3dvh) scale(0.94);
+      &::after {
+        background: oklch(0 0 0 / 0.72);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      :global(html:has([data-section-menu] a[aria-current="page"]:hover) [data-page-stage]::after) {
+        opacity: 0.15;
+      }
+    }
+
+    .trigger {
       display: flex;
       align-items: center;
       gap: 0.625rem;
       height: 2.4rem;
-      padding-inline: 0.75rem;
-      border-radius: 0.25rem;
+      padding-inline: 1rem;
       font-family: var(--font-heading);
       font-size: 1rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: var(--gray-78);
-      background: var(--gray-30);
+      color: var(--foreground);
+      background: var(--background);
+      border: var(--edge);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      &[aria-expanded="true"] {
-        color: var(--gray-19);
-        background: var(--gray-94);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          color: var(--gray-19);
-          background: var(--gray-78);
-        }
-      }
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
       svg {
         width: 0.75rem;
         height: 0.75rem;
         fill: currentColor;
       }
+      &[aria-expanded="true"],
+      &:focus-visible {
+        color: var(--accent-foreground);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--accent-foreground);
+          background: var(--accent);
+          border-color: var(--accent);
+        }
+      }
     }
-    ui-drawer-backdrop {
+
+    ui-dialog-content {
+      --panel: color-mix(in oklch, var(--background), white 4%);
+      --bar: color-mix(in oklch, var(--background), white 9%);
       position: fixed;
       inset: 0;
-      background: oklch(0 0 0 / 0.6);
-    }
-    ui-drawer-content {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
       width: 100%;
-      max-height: 100dvh;
-      padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 0.75rem;
-      background: var(--background);
-      border-bottom: 1px solid var(--gray-30);
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      color: var(--foreground);
+      background: transparent;
+      font-family: var(--font-mono);
+      transition: opacity 200ms ease-in;
       &[hidden] {
         display: none;
       }
-    }
-    .corner {
-      position: absolute;
-      width: 1.5rem;
-      height: 1.5rem;
-      pointer-events: none;
-      background:
-        linear-gradient(var(--gray-34), var(--gray-34)) center / 1px 100% no-repeat,
-        linear-gradient(var(--gray-34), var(--gray-34)) center / 100% 1px no-repeat;
-      &.tl {
-        top: 0.25rem;
-        left: 0.25rem;
+      &[data-ending-style] {
+        opacity: 0;
       }
-      &.tr {
-        top: 0.25rem;
-        right: 0.25rem;
+      &::backdrop {
+        background: transparent;
       }
     }
     .head {
+      position: absolute;
+      top: var(--grid-y);
+      left: calc(var(--grid-x) + var(--cell));
+      right: calc(var(--grid-x) + var(--cell));
+      height: calc(var(--cell) * 2);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 3.4rem;
     }
-    ui-drawer-title {
+    ui-dialog-title {
       font-family: var(--font-display);
       font-size: 2rem;
       line-height: 1;
@@ -160,14 +316,15 @@ const { sections } = Astro.props;
       font-family: var(--font-mono);
       font-size: 1rem;
       font-weight: 600;
-      color: var(--gray-94);
-      border-radius: 0.25rem;
+      text-transform: uppercase;
+      color: var(--foreground);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
+      transition: background-color 150ms ease-out;
       @media (hover: hover) and (pointer: fine) {
         &:hover {
-          background: var(--gray-30);
+          background: var(--bar);
         }
       }
     }
@@ -180,30 +337,154 @@ const { sections } = Astro.props;
       font-size: 0.625rem;
       font-weight: 600;
       border: 1px solid currentColor;
-      border-radius: 0.2rem;
       @media (pointer: coarse) {
         display: none;
       }
     }
-    .list {
-      --scroll-gutter: 1rem;
-      flex: 0 1 auto;
-      margin: -0.25rem;
-    }
+
     nav {
-      padding: 0.25rem;
+      position: absolute;
+      top: calc(var(--grid-y) + var(--cell) * 2);
+      left: calc(var(--grid-x) + var(--cell));
+      width: calc(var(--grid-cols) * var(--cell));
+      height: calc(var(--grid-rows) * var(--cell));
     }
     ul {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-cols), var(--cell));
+      grid-template-rows: repeat(var(--grid-rows), var(--cell));
+      height: 100%;
     }
-    [data-slot="grip"] {
-      align-self: center;
-      width: 2.5rem;
-      height: 0.25rem;
-      border-radius: 999px;
-      background: var(--gray-34);
+    li {
+      min-width: 0;
+      min-height: 0;
+      margin: 1px 0 0 1px;
+      clip-path: inset(0);
+      transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1) calc(100ms + var(--i) * 60ms);
+    }
+    ui-dialog-content[data-starting-style] li:not(:has(> [aria-current="page"])) {
+      clip-path: inset(0 100% 0 0);
+    }
+    a {
+      position: relative;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) var(--cell);
+      height: 100%;
+      overflow: hidden;
+      color: var(--foreground);
+      background: var(--panel);
+      touch-action: manipulation;
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out;
+      &[aria-current="page"] {
+        background: transparent;
+        cursor: zoom-in;
+        .text {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .bar {
+          color: var(--accent-foreground);
+          background: var(--accent);
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:not([aria-current="page"]):hover {
+          color: var(--background);
+          background: var(--foreground);
+          .summary {
+            color: color-mix(in oklch, var(--background) 72%, transparent);
+          }
+          .bar {
+            color: var(--foreground);
+            background: var(--background);
+          }
+          .slot :global(img) {
+            opacity: 0.5;
+          }
+        }
+      }
+    }
+    .slot {
+      position: absolute;
+      inset: 0 0 var(--cell);
+      :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1) contrast(1.1);
+        opacity: 0.22;
+        transition: opacity 150ms ease-out;
+      }
+    }
+    .text {
+      position: relative;
+      display: grid;
+      align-content: start;
+      padding: calc(var(--cell) - 1px) var(--cell) 0 calc(var(--cell) - 1px);
+    }
+    .name {
+      font-family: var(--font-heading);
+      font-size: calc(var(--cell) * 0.8);
+      font-weight: 800;
+      line-height: var(--cell);
+      text-transform: uppercase;
+    }
+    .summary {
+      max-width: 34ch;
+      font-size: 0.8125rem;
+      line-height: calc(var(--cell) / 2);
+      color: var(--foreground-ghosted);
+      transition: color 150ms ease-out;
+    }
+    .bar {
+      position: relative;
+      grid-row: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: calc(var(--cell) - 1px) var(--cell);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--foreground-ghosted);
+      background: var(--bar);
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out;
+    }
+
+    @media (width < 46rem) {
+      ui-dialog-title {
+        font-size: 1.5rem;
+      }
+      .name {
+        font-size: 1.25rem;
+      }
+      .summary {
+        display: none;
+      }
+      .bar {
+        font-size: 0.6875rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :global([data-page-stage]),
+      :global([data-page-stage]::after),
+      ui-dialog-content,
+      li,
+      a,
+      .summary,
+      .bar,
+      .slot :global(img) {
+        transition: none !important;
+      }
     }
   }
 </style>

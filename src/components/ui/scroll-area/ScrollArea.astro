@@ -38,28 +38,35 @@ const { label, ...attrs } = Astro.props;
     ui-scroll-area-viewport {
       min-height: 0;
       overflow: auto;
-      overscroll-behavior: contain;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
       &:focus-visible {
-        outline: 1px solid var(--focus-ring);
+        outline: var(--focus-outline);
         outline-offset: -1px;
       }
     }
     ui-scroll-area-content {
       display: block;
     }
+    ui-scroll-area:is([data-overflow-y], [data-overflow-x]) ui-scroll-area-viewport {
+      overscroll-behavior: contain;
+    }
     ui-scroll-area[data-overflow-y] ui-scroll-area-content {
       padding-inline-end: var(--scroll-gutter);
     }
     ui-scroll-area-scrollbar {
-      width: 0.75rem;
-      background: var(--gray-24);
+      width: 0.5rem;
+      background: var(--background);
+      border: 1px solid var(--border);
       opacity: 0;
       &[data-visible] {
         opacity: 1;
       }
     }
     ui-scroll-area-thumb {
-      background: var(--gray-34);
+      background: var(--foreground-ghosted);
     }
     [data-slot="top-fade"],
     [data-slot="bottom-fade"] {

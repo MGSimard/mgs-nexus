@@ -1,6 +1,7 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import ProgressLink from "@/components/ProgressLink.astro";
 import WipMark from "@/components/WipMark.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { Image } from "astro:assets";
@@ -136,7 +137,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     ) : (
       <div class="media">
         <div class="frame emblem">
-          <Image src={p.thumbnail} alt={`${p.title} logo`} width={512} height={512} />
+          <Image src={p.thumbnail} alt="" width={480} class="blur" loading="eager" />
+          <Image src={p.thumbnail} alt={`${p.title} logo`} width={512} height={512} class="mark" />
         </div>
       </div>
     )}
@@ -236,22 +238,22 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     <footer class="foot">
       <div class="plates">
         {p.link && (
-          <Button href={p.link} target="_blank" rel="noreferrer">
+          <ProgressLink href={p.link} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Launch <span aria-hidden="true">↗</span>
+              Launch <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         )}
         {p.source && (
-          <Button href={p.source} target="_blank" rel="noreferrer" tone="secondary">
+          <ProgressLink href={p.source} target="_blank" rel="noreferrer" tone="secondary">
             <span>
-              Source <span aria-hidden="true">↗</span>
+              Source <Fragment set:html={uiIcon("external")} />
             </span>
-          </Button>
+          </ProgressLink>
         )}
-        <Button href={`/work/${p.discipline}#${p.id}`} tone="secondary">
+        <ProgressLink href={`/work/${p.discipline}#${p.id}`} tone="secondary">
           Back
-        </Button>
+        </ProgressLink>
       </div>
       <div class="bar">
         <Button variant="icon" href={`/work/${p.discipline}#${p.id}`} label="Back">
@@ -336,6 +338,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         "foot . tick media";
       row-gap: 1.75rem;
       height: var(--main-height);
+      margin-top: var(--site-nav-height);
       padding: 0 1rem 1rem clamp(1.25rem, 4vw, 4rem);
     }
 
@@ -364,7 +367,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       gap: 0.35rem 0.6rem;
       font-size: 1rem;
       text-transform: uppercase;
-      color: var(--gray-50);
+      color: var(--foreground-ghosted);
       span + span::before {
         content: "/";
         margin-right: 0.6rem;
@@ -373,7 +376,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .overview {
       max-width: 60ch;
       line-height: 1.55;
-      color: var(--gray-86);
+      color: var(--foreground-muted);
     }
     .abilities {
       display: flex;
@@ -383,7 +386,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       font-size: 0.9375rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--gray-78);
+      color: var(--foreground-muted);
       :global(li) {
         display: flex;
         align-items: center;
@@ -403,7 +406,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       max-width: 68ch;
       font-size: 0.9375rem;
       line-height: 1.65;
-      color: var(--gray-86);
+      color: var(--foreground-muted);
       > :global(* + *) {
         margin-top: 1.65em;
       }
@@ -414,23 +417,23 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         font-size: 0.9375rem;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--white);
+        color: var(--foreground);
       }
       :global(h2 + p) {
         margin-top: 0.75em;
       }
       :global(em) {
         font-style: normal;
-        color: var(--white);
+        color: var(--foreground);
       }
       :global(a) {
-        color: var(--white);
+        color: var(--foreground);
         text-decoration: underline;
-        text-decoration-color: var(--gray-50);
+        text-decoration-color: var(--foreground-ghosted);
         text-underline-offset: 0.2em;
-        @media (hover: hover) {
+        @media (hover: hover) and (pointer: fine) {
           &:hover {
-            text-decoration-color: var(--white);
+            text-decoration-color: var(--foreground);
           }
         }
       }
@@ -449,8 +452,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .plates :global([data-variant="display"]) {
-      flex: 1;
+    .plates > :global(a) {
+      flex: 1 1 0;
     }
     .bar {
       display: none;
@@ -460,7 +463,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       grid-area: tick;
       margin-bottom: -1rem;
       overflow: hidden;
-      border-right: 1px solid var(--gray-30);
+      border-right: 1px solid var(--border);
       pointer-events: none;
       user-select: none;
       div {
@@ -471,7 +474,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         line-height: 2.25rem;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--gray-34);
+        color: var(--border);
         @media (prefers-reduced-motion: no-preference) {
           animation: ticker 70s linear infinite reverse;
         }
@@ -498,7 +501,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .frame {
       min-height: 0;
       overflow: hidden;
-      background: var(--gray-15);
+      background: var(--background);
       scrollbar-width: none;
       &:not(.emblem) {
         cursor: zoom-in;
@@ -532,19 +535,28 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         scale: 1.2;
       }
       &.emblem {
-        display: grid;
-        place-items: center;
-        background:
-          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
-            8rem 8rem,
-          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
-            8rem,
-          var(--gray-30);
-        img {
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background:
+            linear-gradient(90deg, transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0
+              0 / 8rem 8rem,
+            linear-gradient(transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+              8rem;
+          pointer-events: none;
+        }
+        .mark {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          margin: auto;
           width: auto;
           height: min(62%, 26rem);
           aspect-ratio: 1;
           border-radius: 0.25rem;
+          outline: 1px solid rgb(255 255 255 / 0.1);
+          outline-offset: -1px;
         }
       }
     }
@@ -580,7 +592,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
         flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
         span {
-          background: var(--gray-98);
+          background: var(--foreground);
         }
       }
       button {
@@ -593,19 +605,19 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         span {
           height: var(--dash-height);
           border-radius: var(--dash-radius);
-          background: var(--gray-50);
+          background: var(--foreground-ghosted);
         }
         &[data-selected] {
           flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
           span {
-            background: var(--gray-98);
+            background: var(--foreground);
           }
         }
         &:focus-visible {
           outline: none;
           span {
-            outline: 1px solid var(--focus-ring);
-            outline-offset: 2px;
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
           }
         }
       }
@@ -618,7 +630,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .viewer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgb(from var(--gray-19) r g b / 0.96);
+      background: rgb(from var(--background) r g b / 0.96);
     }
     .viewer {
       position: fixed;
@@ -636,10 +648,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       min-height: 0;
       overflow: hidden;
       scrollbar-width: none;
-      &:focus-visible {
-        outline: 1px solid var(--focus-ring);
-        outline-offset: 4px;
-      }
     }
     .viewer-slide {
       flex: 0 0 100%;
@@ -708,8 +716,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         z-index: 1;
         display: block;
         margin: 0 -1.25rem;
-        border-top: 1px solid var(--gray-30);
-        background: var(--gray-17);
+        border-top: 1px solid var(--border);
+        background: var(--background);
       }
       .plates {
         display: none;
@@ -725,19 +733,9 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         gap: 0.5rem;
       }
       .bar :global([data-variant="icon"]) {
-        position: relative;
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: calc((2.125rem - 2.75rem) / 2) 0;
-        }
-        &:active {
-          color: var(--gray-19);
-          background: var(--gray-69);
-        }
       }
 
       .viewer {
@@ -784,15 +782,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: calc((2.125rem - 2.75rem) / 2) 0;
-        }
-        &:active {
-          color: var(--gray-19);
-          background: var(--gray-69);
-        }
       }
     }
   }
