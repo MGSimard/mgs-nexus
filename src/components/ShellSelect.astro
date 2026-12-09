@@ -82,6 +82,7 @@ const first = items[0]!;
   </aside>
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
+    <img class="backdrop" data-out="backdrop" src={blurSrc.get(first.id)} alt="" />
     <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
     <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
 
@@ -169,6 +170,7 @@ const first = items[0]!;
     const d = shellOf(id)?.dataset;
     if (!d) return;
     (out("blur") as HTMLImageElement).src = d.blur!;
+    (out("backdrop") as HTMLImageElement).src = d.blur!;
     (out("hero") as HTMLImageElement).src = d.hero!;
     root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
     settle();
@@ -362,12 +364,27 @@ const first = items[0]!;
       overflow: hidden;
       background: var(--background);
       &[data-emblem] {
-        background:
-          linear-gradient(90deg, transparent calc(50% - 0.5px), yellow 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
-            8rem,
-          linear-gradient(transparent calc(50% - 0.5px), cyan 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem 8rem,
-          black;
+        isolation: isolate;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          pointer-events: none;
+          background:
+            linear-gradient(90deg, transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0
+              0 / 8rem 8rem,
+            linear-gradient(transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+              8rem;
+        }
+        .backdrop {
+          visibility: visible;
+        }
+        .panel {
+          z-index: 3;
+        }
         .hero {
+          z-index: 2;
           inset: 0;
           margin: auto;
           width: auto;
@@ -392,6 +409,18 @@ const first = items[0]!;
     .blur {
       filter: blur(1rem);
       scale: 1.1;
+    }
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(40px) brightness(0.45) saturate(1.2);
+      scale: 1.2;
+      visibility: hidden;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .viewer[data-emblem] .blur {
       filter: blur(1rem);
@@ -518,6 +547,15 @@ const first = items[0]!;
         inset: 0 0 auto;
         height: auto;
         aspect-ratio: 16 / 9;
+      }
+      .viewer[data-emblem]::before,
+      .viewer .backdrop {
+        inset: 0 0 auto;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      .viewer .backdrop {
+        scale: none;
       }
       .viewer[data-emblem] .hero {
         inset: 6cqi 0 auto;
