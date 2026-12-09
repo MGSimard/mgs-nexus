@@ -82,9 +82,11 @@ const first = items[0]!;
   </aside>
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
-    <img class="backdrop" data-out="backdrop" src={blurSrc.get(first.id)} alt="" />
-    <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
-    <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+    <div class="stage">
+      <img class="backdrop" data-out="backdrop" src={blurSrc.get(first.id)} alt="" />
+      <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
+      <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+    </div>
 
     <article class="panel">
       <div class="titling">
@@ -365,7 +367,7 @@ const first = items[0]!;
       background: var(--background);
       &[data-emblem] {
         isolation: isolate;
-        &::before {
+        .stage::before {
           content: "";
           position: absolute;
           inset: 0;
@@ -395,6 +397,10 @@ const first = items[0]!;
           filter: none;
         }
       }
+    }
+    .stage {
+      position: absolute;
+      inset: 0;
     }
     .hero {
       position: absolute;
@@ -540,28 +546,11 @@ const first = items[0]!;
       .viewer {
         display: block;
         overflow: visible;
-        padding-top: 56.25%;
-        container-type: inline-size;
       }
-      .viewer .hero {
-        inset: 0 0 auto;
-        height: auto;
+      .stage {
+        position: relative;
+        overflow: hidden;
         aspect-ratio: 16 / 9;
-      }
-      .viewer[data-emblem]::before,
-      .viewer .backdrop {
-        inset: 0 0 auto;
-        height: auto;
-        aspect-ratio: 16 / 9;
-      }
-      .viewer .backdrop {
-        scale: none;
-      }
-      .viewer[data-emblem] .hero {
-        inset: 6cqi 0 auto;
-        width: 44.25cqi;
-        height: 44.25cqi;
-        margin: 0 auto;
       }
       .panel {
         position: static;

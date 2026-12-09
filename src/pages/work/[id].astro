@@ -547,8 +547,10 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           pointer-events: none;
         }
         .mark {
-          position: relative;
+          position: absolute;
+          inset: 0;
           z-index: 1;
+          margin: auto;
           width: auto;
           height: min(62%, 26rem);
           aspect-ratio: 1;

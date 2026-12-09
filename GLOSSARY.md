@@ -19,7 +19,7 @@ The landing page's navigation, which draws each section as a region on a map.
 _Avoid_: hero nav, region map, menu
 
 **Header**:
-The bar along the top of every page except the landing page and the 404 page, holding the home link and the Menu, which zooms the page out into a live feed beside a tile for each section (ADR-0028).
+The bar along the top of every page except the landing page and the 404 page, holding the home link and the Menu, which shows a tile for each section and zooms the page into its own tile (ADR-0028).
 _Avoid_: navbar, top bar, HUD, SiteNav
 
 ### Sections

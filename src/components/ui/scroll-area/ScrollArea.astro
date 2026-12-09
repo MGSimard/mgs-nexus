@@ -38,7 +38,6 @@ const { label, ...attrs } = Astro.props;
     ui-scroll-area-viewport {
       min-height: 0;
       overflow: auto;
-      overscroll-behavior: contain;
       &:focus-visible {
         outline: var(--focus-outline);
         outline-offset: -1px;
@@ -46,6 +45,9 @@ const { label, ...attrs } = Astro.props;
     }
     ui-scroll-area-content {
       display: block;
+    }
+    ui-scroll-area:is([data-overflow-y], [data-overflow-x]) ui-scroll-area-viewport {
+      overscroll-behavior: contain;
     }
     ui-scroll-area[data-overflow-y] ui-scroll-area-content {
       padding-inline-end: var(--scroll-gutter);
