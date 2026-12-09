@@ -174,7 +174,7 @@ const here = sections.find((s) => s.current);
       text-transform: uppercase;
       color: var(--foreground);
       background: var(--background);
-      border: 1px solid var(--border);
+      border: var(--edge);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
@@ -309,7 +309,7 @@ const here = sections.find((s) => s.current);
       padding: 1.25rem 1.25rem 0;
       overflow: hidden;
       background: var(--panel);
-      border: 1px solid var(--line);
+      border: var(--edge);
       touch-action: manipulation;
       transition:
         background-color 150ms ease-out,
@@ -325,7 +325,6 @@ const here = sections.find((s) => s.current);
         }
       }
       &:focus-visible {
-        outline-offset: 2px;
         background: var(--background);
       }
       @media (hover: hover) and (pointer: fine) {
@@ -428,11 +427,12 @@ const here = sections.find((s) => s.current);
       width: 30vw;
       height: 30dvh;
       cursor: zoom-in;
-      outline: 1px solid var(--border);
+      outline: var(--edge);
       outline-offset: 0;
       transition: outline-color 150ms ease-out;
       &:focus-visible {
-        outline-color: var(--accent);
+        outline: var(--focus-outline);
+        outline-offset: var(--focus-offset);
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {

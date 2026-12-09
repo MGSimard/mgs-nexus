@@ -606,8 +606,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         &:focus-visible {
           outline: none;
           span {
-            outline: 1px solid var(--focus-ring);
-            outline-offset: 2px;
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
           }
         }
       }
@@ -638,10 +638,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       min-height: 0;
       overflow: hidden;
       scrollbar-width: none;
-      &:focus-visible {
-        outline: 1px solid var(--focus-ring);
-        outline-offset: 4px;
-      }
     }
     .viewer-slide {
       flex: 0 0 100%;

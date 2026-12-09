@@ -49,14 +49,12 @@ const { href, target, rel, tone = "primary" } = Astro.props;
         color: var(--foreground);
         font-weight: 500;
         background: var(--background);
-        border: 1px solid var(--border);
+        border: var(--edge);
       }
       &:focus-visible {
         color: var(--background);
         background: var(--foreground);
         border-color: var(--foreground);
-        outline: 1px solid var(--foreground);
-        outline-offset: 3px;
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {

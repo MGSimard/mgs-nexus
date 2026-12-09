@@ -18,6 +18,9 @@
 
   --border: oklch(0.3791 0 0); /* #424242 */ /* Borders, Placeholder [/] */
   --focus-ring: var(--foreground);
+  --focus-outline: 1px solid var(--focus-ring);
+  --focus-offset: 2px;
+  --edge: 1px solid var(--border);
 
   --accent: oklch(0.5494 0.202 26.17); /* #cd2529 */
   --accent-foreground: var(--background);
@@ -108,8 +111,8 @@
     mix-blend-mode: multiply;
   }
   :focus-visible {
-    outline: 1px solid var(--focus-ring);
-    outline-offset: 2px;
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
   }
   h1,
   h2,
