@@ -1,3 +1,7 @@
+---
+status: superseded in part by ADR-0029 (glyph style, plate and hit area); the `label` and `bare` rules stand
+---
+
 # Icon buttons are outline glyphs on a dark plate
 
 A button that holds only an icon is Button's `icon` Variant. Its plate copies the icon buttons in Marathon's bottom bar: 3.5rem × 2.125rem (close to the bar's 1.6:1 shape), a 0.25rem radius, an icon in `--gray-78` on `--gray-24`, flipping to `--gray-19` on `--gray-69` on hover and focus. The hit area is the plate itself, with no invisible extension, as on the site's other buttons. It has one tone and no current State.

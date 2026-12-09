@@ -201,7 +201,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
     .brackets {
       --b: 3px;
       --l: 0.75rem;
-      --c: var(--white);
+      --c: var(--foreground);
       position: absolute;
       inset: -8px;
       pointer-events: none;
@@ -224,20 +224,20 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       }
     }
     @media (hover: hover) and (pointer: fine) {
-      a:hover:not([data-open]) .brackets {
-        opacity: 0.5;
-        scale: 1.1;
+      a:hover .brackets {
+        opacity: 1;
+        scale: 1;
         @media (prefers-reduced-motion: no-preference) {
           transition:
-            opacity 150ms var(--ease-out-quint),
-            scale 150ms var(--ease-out-quint);
+            opacity 180ms var(--ease-out-quint),
+            scale 220ms var(--ease-out-quint);
         }
       }
     }
     a:is([data-open], :focus-visible) {
       .region-name {
-        color: var(--gray-19);
-        background: var(--gray-94);
+        color: var(--background);
+        background: var(--foreground);
       }
       .brackets {
         opacity: 1;

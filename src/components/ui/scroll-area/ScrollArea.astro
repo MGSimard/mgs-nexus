@@ -51,15 +51,16 @@ const { label, ...attrs } = Astro.props;
       padding-inline-end: var(--scroll-gutter);
     }
     ui-scroll-area-scrollbar {
-      width: 0.75rem;
-      background: var(--gray-24);
+      width: 0.5rem;
+      background: var(--background);
+      border: 1px solid var(--border);
       opacity: 0;
       &[data-visible] {
         opacity: 1;
       }
     }
     ui-scroll-area-thumb {
-      background: var(--gray-34);
+      background: var(--foreground-ghosted);
     }
     [data-slot="top-fade"],
     [data-slot="bottom-fade"] {

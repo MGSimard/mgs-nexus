@@ -8,6 +8,10 @@ type Props = ComponentProps<typeof Layout>;
 
 <Layout {...Astro.props}>
   <slot name="head" slot="head" />
-  <SiteNav slot="header" />
-  <slot />
+  <div data-page-stage>
+    <div data-page-scroll>
+      <SiteNav />
+      <slot />
+    </div>
+  </div>
 </Layout>

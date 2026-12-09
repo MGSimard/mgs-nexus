@@ -11,14 +11,13 @@
 :root {
   color-scheme: dark;
 
-  --ash: oklch(0.65 0 0); /* #8f8f8f */ /* Scroll thumb */
-
   --foreground: oklch(0.8828 0.0027 286.34); /* #d8d8da */ /* PoI Marker */
   --foreground-muted: oklch(0.7765 0.0047 214.33); /* b3b7b8 */
   --foreground-ghosted: oklch(from var(--foreground-muted) l c h / 0.7);
   --background: oklch(0.1881 0.006 285.81); /* #131316 */
 
   --border: oklch(0.3791 0 0); /* #424242 */ /* Borders, Placeholder [/] */
+  --focus-ring: var(--foreground);
 
   --accent: oklch(0.5494 0.202 26.17); /* #cd2529 */
   --accent-foreground: var(--background);

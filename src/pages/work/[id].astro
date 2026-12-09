@@ -405,7 +405,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       max-width: 68ch;
       font-size: 0.9375rem;
       line-height: 1.65;
-      color: var(--gray-86);
+      color: var(--foreground-muted);
       > :global(* + *) {
         margin-top: 1.65em;
       }
@@ -416,23 +416,23 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         font-size: 0.9375rem;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--white);
+        color: var(--foreground);
       }
       :global(h2 + p) {
         margin-top: 0.75em;
       }
       :global(em) {
         font-style: normal;
-        color: var(--white);
+        color: var(--foreground);
       }
       :global(a) {
-        color: var(--white);
+        color: var(--foreground);
         text-decoration: underline;
-        text-decoration-color: var(--gray-50);
+        text-decoration-color: var(--foreground-ghosted);
         text-underline-offset: 0.2em;
-        @media (hover: hover) {
+        @media (hover: hover) and (pointer: fine) {
           &:hover {
-            text-decoration-color: var(--white);
+            text-decoration-color: var(--foreground);
           }
         }
       }
@@ -462,7 +462,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       grid-area: tick;
       margin-bottom: -1rem;
       overflow: hidden;
-      border-right: 1px solid var(--gray-30);
+      border-right: 1px solid var(--border);
       pointer-events: none;
       user-select: none;
       div {
@@ -473,7 +473,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         line-height: 2.25rem;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--gray-34);
+        color: var(--border);
         @media (prefers-reduced-motion: no-preference) {
           animation: ticker 70s linear infinite reverse;
         }
@@ -500,7 +500,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .frame {
       min-height: 0;
       overflow: hidden;
-      background: var(--gray-15);
+      background: var(--background);
       scrollbar-width: none;
       &:not(.emblem) {
         cursor: zoom-in;
@@ -537,11 +537,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         display: grid;
         place-items: center;
         background:
-          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 /
+          linear-gradient(90deg, transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0 0 /
             8rem 8rem,
-          linear-gradient(transparent calc(50% - 0.5px), var(--gray-34) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
+          linear-gradient(transparent calc(50% - 0.5px), var(--border) 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
             8rem,
-          var(--gray-30);
+          var(--background);
         img {
           width: auto;
           height: min(62%, 26rem);
@@ -582,7 +582,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
         flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
         span {
-          background: var(--gray-98);
+          background: var(--foreground);
         }
       }
       button {
@@ -595,12 +595,12 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         span {
           height: var(--dash-height);
           border-radius: var(--dash-radius);
-          background: var(--gray-50);
+          background: var(--foreground-ghosted);
         }
         &[data-selected] {
           flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
           span {
-            background: var(--gray-98);
+            background: var(--foreground);
           }
         }
         &:focus-visible {
@@ -620,7 +620,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .viewer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgb(from var(--gray-19) r g b / 0.96);
+      background: rgb(from var(--background) r g b / 0.96);
     }
     .viewer {
       position: fixed;
@@ -710,8 +710,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         z-index: 1;
         display: block;
         margin: 0 -1.25rem;
-        border-top: 1px solid var(--gray-30);
-        background: var(--gray-17);
+        border-top: 1px solid var(--border);
+        background: var(--background);
       }
       .plates {
         display: none;
@@ -727,19 +727,9 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         gap: 0.5rem;
       }
       .bar :global([data-variant="icon"]) {
-        position: relative;
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: calc((2.125rem - 2.75rem) / 2) 0;
-        }
-        &:active {
-          color: var(--gray-19);
-          background: var(--gray-69);
-        }
       }
 
       .viewer {
@@ -786,15 +776,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: calc((2.125rem - 2.75rem) / 2) 0;
-        }
-        &:active {
-          color: var(--gray-19);
-          background: var(--gray-69);
-        }
       }
     }
   }

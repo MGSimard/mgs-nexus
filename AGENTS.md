@@ -26,7 +26,7 @@ While the user is iterating on a design, make the edit and hand it back right aw
 
 ## Maratype
 
-Maratype (`--font-display`) is only for the MGSIMARD wordmark: the landing hero and the Header's narrow-screen menu title. Never use it anywhere else (ADR-0021).
+Maratype (`--font-display`) is only for the MGSIMARD wordmark: the landing hero and the Header's Menu title. Never use it anywhere else (ADR-0021).
 
 ## Code comments
 

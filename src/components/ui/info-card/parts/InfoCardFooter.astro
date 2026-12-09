@@ -24,7 +24,7 @@
       margin-top: 0.25rem;
       padding: 0.7rem 1rem;
       font-size: 0.875rem;
-      color: var(--gray-98);
+      color: var(--foreground);
       background: oklch(0 0 0 / 0.35);
     }
     .input {
@@ -46,14 +46,14 @@
       width: 0.875rem;
       height: 1.25rem;
       fill: none;
-      stroke: var(--gray-78);
+      stroke: var(--foreground-muted);
       stroke-width: 1;
       .button {
         fill: var(--accent);
         stroke: none;
       }
       .wheel {
-        fill: var(--gray-30);
+        fill: var(--border);
       }
     }
     kbd {
@@ -61,8 +61,8 @@
       font-family: var(--font-mono);
       font-size: 0.6875rem;
       line-height: 1.4;
-      color: var(--gray-78);
-      border: 1px solid var(--gray-50);
+      color: var(--foreground-muted);
+      border: 1px solid currentColor;
       border-radius: 0.2rem;
     }
   }

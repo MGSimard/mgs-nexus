@@ -1,53 +1,53 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const sectionNav = (page: Page) => page.getByRole("navigation", { name: "Sections" });
+const menu = (page: Page) => page.getByRole("dialog", { name: "MGSIMARD" });
 const TABS = ["Work", "Stack", "Intel", "Logs"];
 
-test("the landing page and the 404 page have no Header, and other pages have one with the home link and every section in order", async ({
+test("the landing page and the 404 page have no Header, and other pages have one with the home link", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-  await expect(sectionNav(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
 
   await page.goto("/404");
   await expect(page.getByRole("link", { name: "Return to Map", exact: true })).toHaveAttribute("href", "/");
   await expect(page.getByRole("banner")).toHaveCount(0);
 
   await page.goto("/work/web");
-  await expect(sectionNav(page).getByRole("link")).toHaveText(TABS);
   await expect(
     page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
   ).toHaveAttribute("href", "/");
 });
 
-test.describe("the current section's tab is marked as the current page", () => {
-  for (const [path, tab] of [
-    ["/work/web", "Work"],
-    ["/work/deathrun", "Work"],
-  ] as const) {
-    test(path, async ({ page }) => {
-      await page.goto(path);
-      await expect(sectionNav(page).locator('[aria-current="page"]')).toHaveText(tab);
-    });
-  }
-});
+for (const width of [1200, 360]) {
+  test(`at ${width}px the Menu opens every section in order and marks the current one`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/work/web");
+    await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
 
-test("on a narrow screen the sections move into a menu that marks the current one and closes when the screen widens", async ({
+    await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+    const sections = menu(page).getByRole("navigation", { name: "Sections" });
+    await expect(sections.getByRole("link")).toContainText(TABS);
+    await expect(sections.locator('[aria-current="page"]')).toContainText("Work");
+  });
+}
+
+test("closing the Menu on a scrolled Dossier puts focus back on Menu and keeps the page where it was", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/work/web");
-  await expect(sectionNav(page)).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Menu" }).click();
-  const menu = page.getByRole("dialog", { name: "MGSIMARD" });
-  await expect(menu.getByRole("link")).toHaveText(TABS);
-  await expect(menu.locator('[aria-current="page"]')).toHaveText("Work");
-
   await page.setViewportSize({ width: 1200, height: 740 });
-  await expect(menu).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
-  await page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true }).click();
-  await expect(page).toHaveURL("/");
+  await page.goto("/work/deathrun");
+  await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
+  const scrolled = await page.evaluate(() => scrollY);
+  expect(scrolled).toBeGreaterThan(0);
+
+  const trigger = page.getByRole("banner").getByRole("button", { name: "Menu" });
+  await trigger.click();
+  await expect(menu(page).locator('[aria-current="page"]')).toContainText("Work");
+
+  await page.keyboard.press("Escape");
+  await expect(menu(page)).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(scrolled);
 });

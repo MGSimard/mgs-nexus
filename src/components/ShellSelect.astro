@@ -268,7 +268,7 @@ const first = items[0]!;
       font-size: 1rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--gray-56);
+      color: var(--foreground-ghosted);
     }
     .sec {
       display: grid;
@@ -301,7 +301,7 @@ const first = items[0]!;
       border-radius: 0.125rem;
       border: 1px solid var(--border);
       overflow: hidden;
-      background: var(--gray-30);
+      background: var(--background);
       cursor: pointer;
       outline-offset: 2px;
       -webkit-user-select: none;
@@ -361,7 +361,7 @@ const first = items[0]!;
       position: relative;
       min-height: 0;
       overflow: hidden;
-      background: var(--gray-15);
+      background: var(--background);
       &[data-emblem] {
         background:
           linear-gradient(90deg, transparent calc(50% - 0.5px), yellow 50%, transparent calc(50% + 0.5px)) 0 0 / 8rem
@@ -506,9 +506,9 @@ const first = items[0]!;
       overflow: hidden auto;
       overscroll-behavior: contain;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      border-top: 1px solid var(--gray-30);
+      border-top: 1px solid var(--border);
       border-radius: 0.75rem 0.75rem 0 0;
-      background: var(--gray-19);
+      background: var(--background);
       .viewer {
         display: block;
         overflow: visible;
@@ -546,7 +546,7 @@ const first = items[0]!;
       height: 0.25rem;
       translate: -50% 0;
       border-radius: 999px;
-      background: var(--gray-78);
+      background: var(--border);
       pointer-events: none;
     }
     .close {

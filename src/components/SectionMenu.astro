@@ -1,17 +1,25 @@
 ---
-import Button from "@/components/ui/button/Button.astro";
-import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 
 interface Props {
-  sections: { href: string; label: string; current: boolean }[];
+  sections: {
+    href: string;
+    label: string;
+    current: boolean;
+    summary: string;
+    meta?: string;
+    image?: ImageMetadata | undefined;
+  }[];
 }
 
-const { sections } = Astro.props;
+const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${String(i + 1).padStart(2, "0")}` }));
+const here = sections.find((s) => s.current);
 ---
 
-<ui-drawer side="top" data-section-menu>
-  <ui-drawer-trigger>
-    <button type="button" class="menu-button">
+<ui-dialog data-section-menu>
+  <ui-dialog-trigger>
+    <button type="button" class="trigger">
       Menu
       <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <rect x="1" y="1" width="5" height="5"></rect>
@@ -20,131 +28,216 @@ const { sections } = Astro.props;
         <rect x="10" y="10" width="5" height="5"></rect>
       </svg>
     </button>
-  </ui-drawer-trigger>
-  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
-  <ui-drawer-content hidden>
-    <span class="corner tl" aria-hidden="true"></span>
-    <span class="corner tr" aria-hidden="true"></span>
+  </ui-dialog-trigger>
+  <ui-dialog-content initial-focus="[aria-current='page']" hidden>
     <div class="head">
-      <ui-drawer-title>MGSIMARD</ui-drawer-title>
-      <ui-drawer-close>
+      <ui-dialog-title>MGSIMARD</ui-dialog-title>
+      <ui-dialog-close>
         <button type="button" class="close">
           <kbd aria-hidden="true">Esc</kbd>Close
         </button>
-      </ui-drawer-close>
+      </ui-dialog-close>
     </div>
-    <ScrollArea class="list">
-      <nav aria-label="Sections">
-        <ul>
-          {sections.map(({ href, label, current }) => (
-            <li>
-              <Button variant="display" tone={current ? "primary" : "secondary"} href={href} current={current}>
-                {label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </ScrollArea>
-    <div data-slot="grip" aria-hidden="true"></div>
-  </ui-drawer-content>
-</ui-drawer>
+    <nav aria-label="Sections">
+      <ul>
+        {sections.map((s, i) => (
+          <li style={`--i: ${i}`}>
+            <a href={s.href} aria-current={s.current ? "page" : undefined}>
+              <span class="row" aria-hidden="true">
+                <span>{s.sector}</span>
+                {s.meta && <span>{s.meta}</span>}
+              </span>
+              <span class="art" aria-hidden="true">
+                {s.image ? (
+                  <Image src={s.image} alt="" width={720} densities={[1, 2]} loading="lazy" />
+                ) : (
+                  <span class="no-signal">No signal</span>
+                )}
+              </span>
+              <span class="label">{s.label}</span>
+              <span class="summary">{s.summary}</span>
+              <span class="bar" aria-hidden="true">
+                {s.current ? "Current sector" : "Enter sector"}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ui-dialog-close>
+      <button type="button" class="feed" aria-label="Back to page"></button>
+    </ui-dialog-close>
+    <div class="caption" aria-hidden="true">
+      <p class="live">
+        <i></i>Live feed
+      </p>
+      <p>{here ? `${here.sector} / ${here.label}` : "Off sector"}</p>
+      {here?.meta && <p class="dim">{here.meta}</p>}
+    </div>
+  </ui-dialog-content>
+</ui-dialog>
 
 <script>
-  import "@ui-sdk/web/drawer";
+  import "@ui-sdk/web/dialog";
 
-  const wide = window.matchMedia("(width >= 46rem)");
-  wide.addEventListener("change", () => {
-    if (!wide.matches) return;
-    for (const drawer of document.querySelectorAll("ui-drawer[data-section-menu]")) {
-      (drawer as HTMLElement & { open: boolean }).open = false;
-    }
-  });
+  const stage = document.querySelector<HTMLElement>("[data-page-stage]");
+  const scroller = document.querySelector<HTMLElement>("[data-page-scroll]");
+  const menu = document.querySelector<HTMLElement & { open: boolean }>("ui-dialog[data-section-menu]");
+
+  if (stage && scroller && menu) {
+    let y = 0;
+
+    const release = () => {
+      if (menu.open || !stage.hasAttribute("data-held")) return;
+      stage.removeAttribute("data-held");
+      scroller.removeAttribute("data-scrolls");
+      scrollTo({ top: y, behavior: "instant" });
+    };
+
+    menu.addEventListener("openchange", (event) => {
+      if (!(event as CustomEvent<{ value: boolean }>).detail.value || stage.hasAttribute("data-held")) return;
+      y = scrollY;
+      scroller.toggleAttribute("data-scrolls", document.documentElement.scrollHeight > innerHeight);
+      stage.setAttribute("data-held", "");
+      scroller.scrollTop = y;
+    });
+
+    menu.addEventListener("openchangecomplete", (event) => {
+      if ((event as CustomEvent<{ value: boolean }>).detail.value) return;
+      Promise.all(stage.getAnimations().map((a) => a.finished)).then(release, () => {});
+    });
+  }
 </script>
 
 <style>
   @layer components {
-    ui-drawer {
-      display: none;
-      @media (width < 46rem) {
-        display: block;
+    :global([data-page-stage]) {
+      position: relative;
+      isolation: isolate;
+      background: var(--background);
+      transform-origin: 100% 0;
+      transition: transform 340ms var(--ease-out-quart);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        background: oklch(0 0 0 / 0.4);
+        opacity: 0;
+        transition: opacity 340ms var(--ease-out-quart);
       }
     }
-    .menu-button {
+    :global([data-page-stage][data-held]) {
+      position: fixed;
+      inset: 0;
+    }
+    :global([data-held] > [data-page-scroll]) {
+      height: 100%;
+      overflow: hidden;
+    }
+    :global([data-held] > [data-page-scroll][data-scrolls]) {
+      overflow-y: scroll;
+    }
+    :global(html:has([data-section-menu] > ui-dialog-content[data-open])) {
+      background-image:
+        linear-gradient(oklch(0.3 0.012 280) 1px, transparent 1px),
+        linear-gradient(90deg, oklch(0.3 0.012 280) 1px, transparent 1px);
+      background-size: 3rem 3rem;
+      background-position: center;
+    }
+    :global(html:has([data-section-menu] > ui-dialog-content[data-open]) [data-page-stage]) {
+      transform: translate(-1.5rem, 5rem) scale(0.3);
+      transition-duration: 560ms;
+      transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+      @media (width < 46rem) {
+        transform: translate(-1rem, 4.5rem) scale(0.4);
+      }
+      &::after {
+        opacity: 1;
+        transition-duration: 560ms;
+      }
+    }
+    :global(html:has([data-section-menu] .feed:hover) [data-page-stage]::after) {
+      opacity: 0.15;
+    }
+
+    .trigger {
       display: flex;
       align-items: center;
       gap: 0.625rem;
       height: 2.4rem;
-      padding-inline: 0.75rem;
-      border-radius: 0.25rem;
+      padding-inline: 1rem;
       font-family: var(--font-heading);
       font-size: 1rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: var(--gray-78);
-      background: var(--gray-30);
+      color: var(--foreground);
+      background: var(--background);
+      border: 1px solid var(--border);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      &[aria-expanded="true"] {
-        color: var(--gray-19);
-        background: var(--gray-94);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          color: var(--gray-19);
-          background: var(--gray-78);
-        }
-      }
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
       svg {
         width: 0.75rem;
         height: 0.75rem;
         fill: currentColor;
       }
+      &[aria-expanded="true"],
+      &:focus-visible {
+        color: var(--accent-foreground);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--accent-foreground);
+          background: var(--accent);
+          border-color: var(--accent);
+        }
+      }
     }
-    ui-drawer-backdrop {
+
+    ui-dialog-content {
+      --panel: oklch(0.15 0.008 280);
+      --line: oklch(0.3 0.012 280);
       position: fixed;
       inset: 0;
-      background: oklch(0 0 0 / 0.6);
-    }
-    ui-drawer-content {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
       width: 100%;
-      max-height: 100dvh;
-      padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 0.75rem;
-      background: var(--background);
-      border-bottom: 1px solid var(--gray-30);
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      color: var(--foreground);
+      background: transparent;
+      font-family: var(--font-mono);
+      transition: opacity 200ms ease-in;
       &[hidden] {
         display: none;
       }
-    }
-    .corner {
-      position: absolute;
-      width: 1.5rem;
-      height: 1.5rem;
-      pointer-events: none;
-      background:
-        linear-gradient(var(--gray-34), var(--gray-34)) center / 1px 100% no-repeat,
-        linear-gradient(var(--gray-34), var(--gray-34)) center / 100% 1px no-repeat;
-      &.tl {
-        top: 0.25rem;
-        left: 0.25rem;
+      &[data-ending-style] {
+        opacity: 0;
       }
-      &.tr {
-        top: 0.25rem;
-        right: 0.25rem;
+      &::backdrop {
+        background: transparent;
       }
     }
     .head {
+      position: absolute;
+      inset: 0 1.5rem auto;
+      height: 5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 3.4rem;
     }
-    ui-drawer-title {
+    ui-dialog-title {
       font-family: var(--font-display);
       font-size: 2rem;
       line-height: 1;
@@ -160,14 +253,15 @@ const { sections } = Astro.props;
       font-family: var(--font-mono);
       font-size: 1rem;
       font-weight: 600;
-      color: var(--gray-94);
-      border-radius: 0.25rem;
+      text-transform: uppercase;
+      color: var(--foreground);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
+      transition: background-color 150ms ease-out;
       @media (hover: hover) and (pointer: fine) {
         &:hover {
-          background: var(--gray-30);
+          background: var(--line);
         }
       }
     }
@@ -180,30 +274,260 @@ const { sections } = Astro.props;
       font-size: 0.625rem;
       font-weight: 600;
       border: 1px solid currentColor;
-      border-radius: 0.2rem;
       @media (pointer: coarse) {
         display: none;
       }
     }
-    .list {
-      --scroll-gutter: 1rem;
-      flex: 0 1 auto;
-      margin: -0.25rem;
-    }
+
     nav {
-      padding: 0.25rem;
+      position: absolute;
+      top: 5rem;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      right: calc(30vw + 3rem);
     }
     ul {
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
+      display: grid;
+      grid-template: 1fr 1fr / 1fr 1fr;
+      gap: 0.5rem;
+      height: 100%;
     }
-    [data-slot="grip"] {
-      align-self: center;
-      width: 2.5rem;
-      height: 0.25rem;
-      border-radius: 999px;
-      background: var(--gray-34);
+    li {
+      min-height: 0;
+      clip-path: inset(0);
+      transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1) calc(100ms + var(--i) * 60ms);
+    }
+    ui-dialog-content[data-starting-style] li {
+      clip-path: inset(0 100% 0 0);
+    }
+    a {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 0.75rem;
+      height: 100%;
+      padding: 1.25rem 1.25rem 0;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      touch-action: manipulation;
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+      &[aria-current="page"] {
+        border-color: var(--accent);
+        .bar {
+          color: var(--accent-foreground);
+          background: var(--accent);
+        }
+        .art :global(img) {
+          opacity: 0.55;
+        }
+      }
+      &:focus-visible {
+        outline-offset: 2px;
+        background: var(--background);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: var(--background);
+          border-color: var(--border);
+          .bar {
+            color: var(--background);
+            background: var(--foreground);
+          }
+          .art :global(img) {
+            opacity: 0.7;
+          }
+        }
+        &[aria-current="page"]:hover {
+          border-color: var(--accent);
+          .bar {
+            background: var(--accent);
+          }
+        }
+      }
+    }
+    .row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--foreground-ghosted);
+    }
+    .art {
+      position: absolute;
+      inset: 0 0 2rem;
+      :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1) contrast(1.1);
+        opacity: 0.35;
+        transition: opacity 150ms ease-out;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, var(--panel) 15%, transparent 70%);
+      }
+    }
+    .no-signal {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--foreground-ghosted);
+      background:
+        linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px)),
+        repeating-linear-gradient(to bottom, transparent 0 3px, oklch(1 0 0 / 0.025) 3px 4px);
+    }
+    .label {
+      position: relative;
+      align-self: end;
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .summary {
+      position: relative;
+      max-width: 30ch;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--foreground-ghosted);
+    }
+    .bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 2rem;
+      margin-inline: -1.25rem;
+      padding-inline: 1.25rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--foreground-ghosted);
+      background: var(--line);
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out;
+    }
+
+    .feed {
+      position: absolute;
+      top: 5rem;
+      right: 1.5rem;
+      width: 30vw;
+      height: 30dvh;
+      cursor: zoom-in;
+      outline: 1px solid var(--border);
+      outline-offset: 0;
+      transition: outline-color 150ms ease-out;
+      &:focus-visible {
+        outline-color: var(--accent);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          outline-color: var(--accent);
+        }
+      }
+    }
+    .caption {
+      position: absolute;
+      top: calc(5rem + 30dvh + 1rem);
+      right: 1.5rem;
+      width: 30vw;
+      display: grid;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      .dim {
+        color: var(--foreground-ghosted);
+      }
+    }
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent);
+      i {
+        width: 0.5rem;
+        height: 0.5rem;
+        background: var(--accent);
+        animation: blink 1.2s steps(1) infinite;
+      }
+    }
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @media (width < 46rem) {
+      .head {
+        inset: 0 1rem auto;
+        height: 4.5rem;
+      }
+      ui-dialog-title {
+        font-size: 1.5rem;
+      }
+      .feed {
+        top: 4.5rem;
+        right: 1rem;
+        width: 40vw;
+        height: 40dvh;
+      }
+      .caption {
+        top: 4.5rem;
+        right: auto;
+        left: 1rem;
+        width: auto;
+      }
+      nav {
+        top: calc(4.5rem + 40dvh + 1rem);
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+      }
+      a {
+        padding: 0.75rem 0.75rem 0;
+        gap: 0.5rem;
+      }
+      .label {
+        font-size: 1.5rem;
+      }
+      .summary {
+        display: none;
+      }
+      .bar {
+        margin-inline: -0.75rem;
+        padding-inline: 0.75rem;
+        font-size: 0.6875rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :global([data-page-stage]),
+      :global([data-page-stage]::after),
+      ui-dialog-content,
+      li,
+      a,
+      .bar,
+      .art :global(img) {
+        transition: none !important;
+      }
+      .live i {
+        animation: none;
+      }
     }
   }
 </style>

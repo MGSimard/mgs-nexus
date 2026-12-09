@@ -63,37 +63,44 @@ const Wrap = bare ? Fragment : "ui-button";
         }
       }
       &[data-variant="display"][data-tone="primary"] {
-        color: var(--gray-19);
-        background: var(--gray-94);
-        &:focus-visible {
-          background: var(--gray-78);
-        }
-        @media (hover: hover) and (pointer: fine) {
-          &:hover {
-            background: var(--gray-78);
-          }
-        }
+        color: var(--accent-foreground);
+        background: var(--accent);
       }
-      &[data-variant="display"][data-tone="secondary"] {
-        color: var(--gray-98);
-        background: var(--gray-30);
-        &:focus-visible {
-          background: var(--gray-34);
+      &[data-variant="display"][data-tone="secondary"],
+      &[data-variant="icon"] {
+        color: var(--foreground);
+        background: var(--background);
+        border: 1px solid var(--border);
+      }
+      &:is([data-variant="display"], [data-variant="icon"]) {
+        transition:
+          background-color 120ms var(--ease-out-quad),
+          color 120ms var(--ease-out-quad),
+          border-color 120ms var(--ease-out-quad);
+        &:focus-visible,
+        &:active {
+          color: var(--background);
+          background: var(--foreground);
+          border-color: var(--foreground);
         }
         @media (hover: hover) and (pointer: fine) {
           &:hover {
-            background: var(--gray-34);
+            color: var(--background);
+            background: var(--foreground);
+            border-color: var(--foreground);
           }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
         }
       }
       &[data-variant="icon"] {
+        position: relative;
         display: grid;
         place-items: center;
-        width: 3.5rem;
+        width: 2.125rem;
         height: 2.125rem;
         font-size: 1.25rem;
-        color: var(--gray-78);
-        background: var(--gray-24);
         touch-action: manipulation;
         & > :global(*) {
           grid-area: 1 / 1;
@@ -101,15 +108,10 @@ const Wrap = bare ? Fragment : "ui-button";
         & :global(svg) {
           display: block;
         }
-        &:focus-visible {
-          color: var(--gray-19);
-          background: var(--gray-69);
-        }
-        @media (hover: hover) and (pointer: fine) {
-          &:hover {
-            color: var(--gray-19);
-            background: var(--gray-69);
-          }
+        &::before {
+          content: "";
+          position: absolute;
+          inset: calc((100% - 2.75rem) / 2);
         }
       }
     }

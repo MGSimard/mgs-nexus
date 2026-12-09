@@ -2,35 +2,32 @@
 import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
 import { pagePath } from "@/lib/page-path";
+import { all, web, hero } from "@/lib/work";
 
 const SECTIONS = [
-  { base: "/work", label: "Work", href: "/work/web" },
-  { base: "/stack", label: "Stack" },
-  { base: "/intel", label: "Intel" },
-  { base: "/logs", label: "Logs" },
+  {
+    base: "/work",
+    label: "Work",
+    href: "/work/web",
+    summary: "Finished and ongoing web and gamedev projects.",
+    meta: `${all.length} projects`,
+    image: web[0] && hero(web[0]),
+  },
+  { base: "/stack", label: "Stack", summary: "The tools, services and agent tooling currently in active use." },
+  { base: "/intel", label: "Intel", summary: "External material saved for reference." },
+  { base: "/logs", label: "Logs", summary: "Archived long-form entries." },
 ];
 
 const path = pagePath(Astro.url);
-const sections = SECTIONS.map(({ base, label, href = base }) => ({
+const sections = SECTIONS.map(({ base, href = base, ...section }) => ({
+  ...section,
   href,
-  label,
   current: path === base || path.startsWith(`${base}/`),
 }));
 ---
 
 <header>
   <IdentityPill />
-  <nav aria-label="Sections">
-    <ul>
-      {sections.map(({ href, label, current }) => (
-        <li>
-          <a href={href} aria-current={current ? "page" : undefined}>
-            {label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
   <SectionMenu sections={sections} />
 </header>
 
@@ -51,50 +48,7 @@ const sections = SECTIONS.map(({ base, label, href = base }) => ({
       width: 100%;
       height: var(--site-nav-height);
       padding-inline: 1rem;
-      font-family: var(--font-heading);
-      font-weight: 600;
-      text-transform: uppercase;
       z-index: 1;
-    }
-    ul {
-      display: flex;
-      gap: 1rem;
-    }
-    li {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    li + li::before {
-      content: "";
-      width: 1px;
-      height: 0.75em;
-      background: var(--border);
-    }
-    a {
-      display: grid;
-      place-items: center;
-      height: 2.4rem;
-      padding-inline: 0.75rem;
-      color: var(--foreground-ghosted);
-      text-wrap: nowrap;
-      &:focus-visible {
-        color: var(--foreground);
-      }
-      @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          color: var(--foreground);
-        }
-      }
-      &[aria-current="page"] {
-        color: var(--accent-foreground);
-        background: var(--accent);
-      }
-    }
-    @media (width < 46rem) {
-      nav {
-        display: none;
-      }
     }
   }
 </style>
