@@ -1,3 +1,7 @@
+---
+status: superseded in part by ADR-0033 (tile layout, grid, tile contents and the `No signal` placeholder); the zoom, the hold and the wipe stand
+---
+
 # The Header's menu zooms the page into its own tile
 
 The Header holds the home link and a Menu button, at every width; it no longer shows a tab per section. The Menu is a ui-sdk Dialog. Opening it fills the screen with a 2×2 grid of section tiles and shrinks the whole page into the current section's tile, where it keeps running, scaled to cover the tile and cropped to it. Each tile shows its sector code, name, summary and a status bar, red on the current section. The other sections print a greyscale crop of their page's art behind their tile: Work uses the latest web project's hero. A section with nothing to show yet reads `No signal`. Pressing the current tile, Escape or Close zooms the page back; the current tile stays a link to its page, so it still opens in a new tab. A page outside every section would sink back dimmed behind the grid instead, though today every page with the Header belongs to one.

@@ -13,7 +13,7 @@ interface Props {
   }[];
 }
 
-const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${String(i + 1).padStart(2, "0")}` }));
+const { sections } = Astro.props;
 ---
 
 <ui-dialog data-section-menu>
@@ -42,21 +42,16 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
         {sections.map((s, i) => (
           <li style={`--i: ${i}`}>
             <a href={s.href} aria-current={s.current ? "page" : undefined}>
-              <span class="row" aria-hidden="true">
-                <span>{s.sector}</span>
-                {s.meta && <span>{s.meta}</span>}
+              <span class="slot" aria-hidden="true">
+                {!s.current && s.image && <Image src={s.image} alt="" width={720} densities={[1, 2]} loading="lazy" />}
               </span>
-              <span class="art" aria-hidden="true">
-                {s.current ? null : s.image ? (
-                  <Image src={s.image} alt="" width={720} densities={[1, 2]} loading="lazy" />
-                ) : (
-                  <span class="no-signal">No signal</span>
-                )}
+              <span class="text">
+                <span class="name">{s.label}</span>
+                <span class="summary">{s.summary}</span>
               </span>
-              <span class="label">{s.label}</span>
-              <span class="summary">{s.summary}</span>
               <span class="bar" aria-hidden="true">
-                {s.current ? "Current sector" : "Enter sector"}
+                <span>{s.current ? s.label : (s.meta ?? "Nothing filed")}</span>
+                {s.current && <span>Return to page</span>}
               </span>
             </a>
           </li>
@@ -69,12 +64,44 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
 <script>
   import "@ui-sdk/web/dialog";
 
+  const root = document.documentElement;
   const stage = document.querySelector<HTMLElement>("[data-page-stage]");
   const scroller = document.querySelector<HTMLElement>("[data-page-scroll]");
   const menu = document.querySelector<HTMLElement & { open: boolean }>("ui-dialog[data-section-menu]");
 
   if (stage && scroller && menu) {
     let y = 0;
+    const tiles = [...menu.querySelectorAll<HTMLElement>("li")];
+
+    const grid = () => {
+      const width = root.clientWidth;
+      const narrow = width < 736;
+      const cell = narrow ? 32 : 48;
+      const cols = Math.floor(width / cell);
+      const rows = Math.floor(innerHeight / cell);
+      const ic = cols - 2;
+      const ir = rows - 3;
+      root.style.setProperty("--cell", `${cell}px`);
+      root.style.setProperty("--grid-x", `${(width - cols * cell) / 2}px`);
+      root.style.setProperty("--grid-y", `${(innerHeight - rows * cell) / 2}px`);
+      root.style.setProperty("--grid-cols", String(ic));
+      root.style.setProperty("--grid-rows", String(ir));
+      if (narrow) {
+        const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+        tiles.forEach((li, i) => {
+          const span = i === tiles.length - 1 ? ir - i * (h + 1) : h;
+          li.style.gridArea = `${i * (h + 1) + 1} / 1 / span ${span} / span ${ic}`;
+        });
+        return;
+      }
+      const c1 = Math.floor((ic - 1) / 2);
+      const r1 = Math.floor((ir - 1) / 2);
+      tiles.forEach((li, i) => {
+        const [cs, cn] = i % 2 ? [c1 + 2, ic - c1 - 1] : [1, c1];
+        const [rs, rn] = i < 2 ? [1, r1] : [r1 + 2, ir - r1 - 1];
+        li.style.gridArea = `${rs} / ${cs} / span ${rn} / span ${cn}`;
+      });
+    };
 
     const release = () => {
       if (menu.open || !stage.hasAttribute("data-held")) return;
@@ -84,7 +111,7 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
     };
 
     const slot = () => {
-      const art = menu.querySelector<HTMLElement>("a[aria-current='page'] .art");
+      const art = menu.querySelector<HTMLElement>("a[aria-current='page'] .slot");
       if (!art) return;
       const r = art.getBoundingClientRect();
       const s = Math.max(r.width / innerWidth, r.height / innerHeight);
@@ -96,8 +123,11 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
       stage.setAttribute("data-slotted", "");
     };
 
+    grid();
+
     menu.addEventListener("openchange", (event) => {
       if (!(event as CustomEvent<{ value: boolean }>).detail.value) return;
+      grid();
       requestAnimationFrame(() => requestAnimationFrame(slot));
       if (stage.hasAttribute("data-held")) return;
       y = scrollY;
@@ -106,7 +136,10 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
       scroller.scrollTop = y;
     });
 
-    addEventListener("resize", () => menu.open && slot());
+    addEventListener("resize", () => {
+      grid();
+      if (menu.open) slot();
+    });
 
     menu.addEventListener("click", (event) => {
       if (!(event.target as HTMLElement).closest("a[aria-current='page']")) return;
@@ -155,11 +188,13 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
       overflow-y: scroll;
     }
     :global(html:has([data-section-menu] > ui-dialog-content[data-open])) {
+      --grid-line: color-mix(in oklch, var(--background), white 9%);
+      background-color: var(--background);
       background-image:
-        linear-gradient(oklch(0.3 0.012 280) 1px, transparent 1px),
-        linear-gradient(90deg, oklch(0.3 0.012 280) 1px, transparent 1px);
-      background-size: 3rem 3rem;
-      background-position: center;
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+      background-position: var(--grid-x) var(--grid-y);
     }
     :global(html:has([data-section-menu] > ui-dialog-content[data-open]) [data-page-stage]) {
       transition-duration: 560ms;
@@ -229,8 +264,8 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
     }
 
     ui-dialog-content {
-      --panel: oklch(0.15 0.008 280);
-      --line: oklch(0.3 0.012 280);
+      --panel: color-mix(in oklch, var(--background), white 4%);
+      --bar: color-mix(in oklch, var(--background), white 9%);
       position: fixed;
       inset: 0;
       width: 100%;
@@ -257,8 +292,10 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
     }
     .head {
       position: absolute;
-      inset: 0 1.5rem auto;
-      height: 5rem;
+      top: var(--grid-y);
+      left: calc(var(--grid-x) + var(--cell));
+      right: calc(var(--grid-x) + var(--cell));
+      height: calc(var(--cell) * 2);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -287,7 +324,7 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
       transition: background-color 150ms ease-out;
       @media (hover: hover) and (pointer: fine) {
         &:hover {
-          background: var(--line);
+          background: var(--bar);
         }
       }
     }
@@ -307,19 +344,21 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
 
     nav {
       position: absolute;
-      top: 5rem;
-      bottom: 1.5rem;
-      left: 1.5rem;
-      right: 1.5rem;
+      top: calc(var(--grid-y) + var(--cell) * 2);
+      left: calc(var(--grid-x) + var(--cell));
+      width: calc(var(--grid-cols) * var(--cell));
+      height: calc(var(--grid-rows) * var(--cell));
     }
     ul {
       display: grid;
-      grid-template: 1fr 1fr / 1fr 1fr;
-      gap: 0.5rem;
+      grid-template-columns: repeat(var(--grid-cols), var(--cell));
+      grid-template-rows: repeat(var(--grid-rows), var(--cell));
       height: 100%;
     }
     li {
+      min-width: 0;
       min-height: 0;
+      margin: 1px 0 0 1px;
       clip-path: inset(0);
       transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1) calc(100ms + var(--i) * 60ms);
     }
@@ -329,154 +368,108 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
     a {
       position: relative;
       display: grid;
-      grid-template-rows: auto 1fr auto auto;
-      gap: 0.75rem;
+      grid-template-rows: minmax(0, 1fr) var(--cell);
       height: 100%;
-      padding: 1.25rem 1.25rem 0;
       overflow: hidden;
+      color: var(--foreground);
       background: var(--panel);
-      border: var(--edge);
       touch-action: manipulation;
       transition:
-        background-color 150ms ease-out,
-        border-color 150ms ease-out;
+        color 150ms ease-out,
+        background-color 150ms ease-out;
       &[aria-current="page"] {
-        border-color: var(--accent);
         background: transparent;
         cursor: zoom-in;
+        .text {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
         .bar {
           color: var(--accent-foreground);
           background: var(--accent);
         }
-        .art :global(img) {
-          opacity: 0.55;
-        }
-      }
-      &:not([aria-current="page"]):focus-visible {
-        background: var(--background);
       }
       @media (hover: hover) and (pointer: fine) {
-        &:hover {
-          background: var(--background);
-          border-color: var(--border);
-          .bar {
-            color: var(--background);
-            background: var(--foreground);
+        &:not([aria-current="page"]):hover {
+          color: var(--background);
+          background: var(--foreground);
+          .summary {
+            color: color-mix(in oklch, var(--background) 72%, transparent);
           }
-          .art :global(img) {
-            opacity: 0.7;
-          }
-        }
-        &[aria-current="page"]:hover {
-          border-color: var(--accent);
-          background: transparent;
           .bar {
-            background: var(--accent);
+            color: var(--foreground);
+            background: var(--background);
+          }
+          .slot :global(img) {
+            opacity: 0.5;
           }
         }
       }
     }
-    .row {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--foreground-ghosted);
-    }
-    .art {
+    .slot {
       position: absolute;
-      inset: 0 0 2rem;
+      inset: 0 0 var(--cell);
       :global(img) {
         width: 100%;
         height: 100%;
         object-fit: cover;
         filter: grayscale(1) contrast(1.1);
-        opacity: 0.35;
+        opacity: 0.22;
         transition: opacity 150ms ease-out;
       }
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, var(--panel) 15%, transparent 70%);
-      }
     }
-    .no-signal {
-      display: grid;
-      place-items: center;
-      width: 100%;
-      height: 100%;
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--foreground-ghosted);
-      background:
-        linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--line) 50%, transparent calc(50% + 0.5px)),
-        repeating-linear-gradient(to bottom, transparent 0 3px, oklch(1 0 0 / 0.025) 3px 4px);
-    }
-    .label {
+    .text {
       position: relative;
-      align-self: end;
+      display: grid;
+      align-content: start;
+      padding: calc(var(--cell) - 1px) var(--cell) 0 calc(var(--cell) - 1px);
+    }
+    .name {
       font-family: var(--font-heading);
-      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-size: calc(var(--cell) * 0.8);
       font-weight: 800;
-      line-height: 1;
+      line-height: var(--cell);
       text-transform: uppercase;
     }
     .summary {
-      position: relative;
-      max-width: 30ch;
+      max-width: 34ch;
       font-size: 0.8125rem;
-      line-height: 1.45;
+      line-height: calc(var(--cell) / 2);
       color: var(--foreground-ghosted);
+      transition: color 150ms ease-out;
     }
     .bar {
       position: relative;
+      grid-row: 2;
       display: flex;
       align-items: center;
-      height: 2rem;
-      margin-inline: -1.25rem;
-      padding-inline: 1.25rem;
+      justify-content: space-between;
+      padding-inline: calc(var(--cell) - 1px) var(--cell);
       font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--foreground-ghosted);
-      background: var(--line);
+      background: var(--bar);
       transition:
         color 150ms ease-out,
         background-color 150ms ease-out;
     }
 
     @media (width < 46rem) {
-      .head {
-        inset: 0 1rem auto;
-        height: 4.5rem;
-      }
       ui-dialog-title {
         font-size: 1.5rem;
       }
-      nav {
-        top: 4.5rem;
-        bottom: 1rem;
-        left: 1rem;
-        right: 1rem;
-      }
-      a {
-        grid-template-rows: auto 1fr auto;
-        padding: 0.75rem 0.75rem 0;
-        gap: 0.5rem;
-      }
-      .label {
-        font-size: 1.5rem;
+      .name {
+        font-size: 1.25rem;
       }
       .summary {
         display: none;
       }
       .bar {
-        margin-inline: -0.75rem;
-        padding-inline: 0.75rem;
         font-size: 0.6875rem;
       }
     }
@@ -487,8 +480,9 @@ const sections = Astro.props.sections.map((s, i) => ({ ...s, sector: `SEC.${Stri
       ui-dialog-content,
       li,
       a,
+      .summary,
       .bar,
-      .art :global(img) {
+      .slot :global(img) {
         transition: none !important;
       }
     }
