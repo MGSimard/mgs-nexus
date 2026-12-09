@@ -38,6 +38,10 @@ const { label, ...attrs } = Astro.props;
     ui-scroll-area-viewport {
       min-height: 0;
       overflow: auto;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
       &:focus-visible {
         outline: var(--focus-outline);
         outline-offset: -1px;
