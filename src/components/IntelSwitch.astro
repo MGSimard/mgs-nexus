@@ -1,0 +1,39 @@
+---
+import { builtIntelPages, intelPages, type IntelPage } from "@/lib/intel";
+
+interface Props {
+  current: IntelPage;
+}
+const { current } = Astro.props;
+---
+
+<nav aria-label="Intel pages">
+  <ul>
+    {builtIntelPages.map((key) => (
+      <li>
+        <a href={intelPages[key].href} aria-current={key === current ? "page" : undefined}>
+          {intelPages[key].name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    a {
+      display: block;
+      padding: 0.5rem 1rem;
+      border: var(--edge);
+      &[aria-current="page"] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
+    }
+  }
+</style>

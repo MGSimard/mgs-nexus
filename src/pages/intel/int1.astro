@@ -1,0 +1,63 @@
+---
+import IntelSwitch from "@/components/IntelSwitch.astro";
+import { links } from "@/content/intel/links";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { SITE_TITLE } from "@/lib/consts";
+import { intelPages } from "@/lib/intel";
+
+const { name } = intelPages.int1;
+---
+
+<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+  <main>
+    <IntelSwitch current="int1" />
+    <h1>{name}</h1>
+    <table aria-label="Saved links">
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Address</th>
+          <th scope="col">Tags</th>
+        </tr>
+      </thead>
+      <tbody>
+        {links.map(({ title, url, tags = [] }) => (
+          <tr>
+            <th scope="row">
+              <a href={url} target="_blank" rel="noreferrer">
+                {title}
+              </a>
+            </th>
+            <td>{url}</td>
+            <td>{tags.join(", ")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: var(--site-nav-height);
+      padding: 1rem;
+    }
+    table {
+      width: 100%;
+    }
+    th,
+    td {
+      padding: 0.5rem;
+      text-align: start;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      border-bottom: var(--edge);
+    }
+    a {
+      text-decoration: underline;
+    }
+  }
+</style>
