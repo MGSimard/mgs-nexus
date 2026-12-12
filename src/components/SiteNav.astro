@@ -2,7 +2,6 @@
 import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
 import { pagePath } from "@/lib/page-path";
-import { all, web, hero } from "@/lib/work";
 
 const SECTIONS = [
   {
@@ -10,8 +9,6 @@ const SECTIONS = [
     label: "Work",
     href: "/work/web",
     summary: "Finished and ongoing web and gamedev projects.",
-    meta: `${all.length} projects`,
-    image: web[0] && hero(web[0]),
   },
   { base: "/stack", label: "Stack", summary: "The tools, services and agent tooling currently in active use." },
   { base: "/intel", label: "Intel", summary: "External material saved for reference." },

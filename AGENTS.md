@@ -20,9 +20,15 @@ Test rules take priority over the `tdd` skill; load `mgs-testing-conventions` be
 
 Safari reaches links with Option+Tab, not Tab. Keep links' native focus order (ADR-0015).
 
-## Design iteration
+## Checks are the user's job
 
-While the user is iterating on a design, make the edit and hand it back right away. Save every check (tests, lint, types, format, build, break-the-code proofs) for when the user says the design is settled or asks for a check, commit or PR. This takes priority over skills that call for checks or tests after each change.
+Make the edit and hand it back right away. Never run tests, lint, types, format, builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
+
+- Commits and pushes run hooks and CI, so do them only when the user asks. A request to commit, push or merge covers the hooks and CI it sets off, not extra runs before or after.
+- When something is broken, read the code and git history for the cause first. Fix the cause with the smallest edit, not with new scripts or config.
+- Say in one line what went unchecked.
+
+This takes priority over every skill and doc that calls for checks or tests, including `docs/agents/testing.md`.
 
 ## Maratype
 

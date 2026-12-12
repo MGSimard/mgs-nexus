@@ -1,15 +1,10 @@
 ---
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-
 interface Props {
   sections: {
     href: string;
     label: string;
     current: boolean;
     summary: string;
-    meta?: string;
-    image?: ImageMetadata | undefined;
   }[];
 }
 
@@ -42,15 +37,13 @@ const { sections } = Astro.props;
         {sections.map((s, i) => (
           <li style={`--i: ${i}`}>
             <a href={s.href} aria-current={s.current ? "page" : undefined}>
-              <span class="slot" aria-hidden="true">
-                {!s.current && s.image && <Image src={s.image} alt="" width={720} densities={[1, 2]} loading="lazy" />}
-              </span>
+              <span class="slot" aria-hidden="true"></span>
               <span class="text">
                 <span class="name">{s.label}</span>
                 <span class="summary">{s.summary}</span>
               </span>
               <span class="bar" aria-hidden="true">
-                <span>{s.current ? s.label : (s.meta ?? "Nothing filed")}</span>
+                <span>{s.current ? s.label : "Nothing filed"}</span>
                 {s.current && <span>Return to page</span>}
               </span>
             </a>
@@ -403,23 +396,12 @@ const { sections } = Astro.props;
             color: var(--foreground);
             background: var(--background);
           }
-          .slot :global(img) {
-            opacity: 0.5;
-          }
         }
       }
     }
     .slot {
       position: absolute;
       inset: 0 0 var(--cell);
-      :global(img) {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        filter: grayscale(1) contrast(1.1);
-        opacity: 0.22;
-        transition: opacity 150ms ease-out;
-      }
     }
     .text {
       position: relative;
@@ -481,8 +463,7 @@ const { sections } = Astro.props;
       li,
       a,
       .summary,
-      .bar,
-      .slot :global(img) {
+      .bar {
         transition: none !important;
       }
     }
