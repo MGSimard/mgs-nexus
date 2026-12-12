@@ -1,67 +1,138 @@
 ---
-import IntelSwitch from "@/components/IntelSwitch.astro";
-import ListFilter from "@/components/ListFilter.astro";
+import IntelFrame from "@/components/IntelFrame.astro";
 import ListFilterGate from "@/components/ListFilterGate.astro";
 import { links, tags } from "@/content/intel/links";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
 import { filterItem } from "@/lib/list-filter";
+import { uiIcon } from "@/lib/ui-icons";
 
-const { name } = intelPages.int1;
+const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE) - (b.favorite ?? Number.MAX_VALUE));
 ---
 
-<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${intelPages.int1.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
   <main>
-    <IntelSwitch current="int1" />
-    <h1>{name}</h1>
-    <ListFilter tags={tags}>
-      <table aria-label="Saved links">
-        <thead>
-          <tr>
-            <th scope="col">Title</th>
-            <th scope="col">Tags</th>
-          </tr>
-        </thead>
-        <tbody>
-          {links.map(({ title, url, tags: linkTags = [] }) => (
-            <tr {...filterItem([title, url], linkTags)}>
-              <th scope="row">
-                <a href={url} target="_blank" rel="noreferrer">
-                  {title}
-                </a>
-              </th>
-              <td>{linkTags.join(", ")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </ListFilter>
+    <IntelFrame current="int1" count={links.length} tags={tags}>
+      <ul class="links" aria-label="Saved links">
+        {favoritesFirst.map(({ title, url, tags: linkTags = [], favorite }) => (
+          <li {...filterItem([title, url], linkTags)}>
+            <div class="title">
+              <a href={url} target="_blank" rel="noreferrer">
+                {title}
+              </a>
+              {favorite !== undefined && (
+                <span class="favorite" role="img" aria-label="Favorite">
+                  <Fragment set:html={uiIcon("star")} />
+                </span>
+              )}
+            </div>
+            {linkTags.length > 0 && (
+              <ul class="tags" aria-label="Tags">
+                {linkTags.map((tag) => (
+                  <li>{tag}</li>
+                ))}
+              </ul>
+            )}
+            <span class="go">
+              <Fragment set:html={uiIcon("external")} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </IntelFrame>
   </main>
 </PageLayout>
 
 <style>
   @layer components {
-    main {
+    .links {
       display: grid;
-      gap: 1.5rem;
-      margin-top: var(--site-nav-height);
-      padding: 1rem;
-    }
-    table {
-      width: 100%;
-    }
-    th,
-    td {
-      padding: 0.5rem;
-      text-align: start;
-      vertical-align: top;
-      overflow-wrap: anywhere;
-      border-bottom: var(--edge);
-    }
-    a {
-      text-decoration: underline;
+      gap: 0.25rem;
+      padding: 1px;
+      & > li {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 2.25rem;
+        align-items: center;
+        gap: 1rem;
+        min-height: 2.25rem;
+        padding-inline-start: 0.75rem;
+        border: var(--edge);
+        @media (pointer: coarse) {
+          min-height: 2.75rem;
+        }
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .favorite {
+        display: grid;
+        flex-shrink: 0;
+      }
+      a {
+        min-width: 0;
+        padding-block: 0.25rem;
+        text-wrap: pretty;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+        }
+        &:focus-visible {
+          outline: none;
+          &::after {
+            outline: var(--focus-outline);
+            outline-offset: -3px;
+          }
+        }
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 0.5rem;
+        padding-block: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--foreground-ghosted);
+        li {
+          white-space: nowrap;
+          &:not(:last-child)::after {
+            content: ",";
+          }
+        }
+      }
+      .go {
+        grid-column: -2 / -1;
+        display: grid;
+        place-items: center;
+        height: 100%;
+        border-inline-start: var(--edge);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        & > li:hover {
+          border-color: var(--foreground);
+          .go {
+            color: var(--background);
+            background: var(--foreground);
+          }
+        }
+      }
+      @media (width < 52rem) {
+        & > li {
+          grid-template-columns: minmax(0, 1fr) 2.25rem;
+          row-gap: 0;
+        }
+        .tags {
+          grid-area: 2 / 1;
+          padding-top: 0;
+        }
+        .go {
+          grid-row: 1 / span 2;
+        }
+      }
     }
   }
 </style>

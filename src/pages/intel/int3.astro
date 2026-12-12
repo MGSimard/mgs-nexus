@@ -1,40 +1,174 @@
 ---
-import IntelSwitch from "@/components/IntelSwitch.astro";
+import { Image } from "astro:assets";
+import IntelFrame from "@/components/IntelFrame.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
-import { referenceHref, references } from "@/lib/references";
+import { referenceHref, references, type Reference } from "@/lib/references";
 
-const { name } = intelPages.int3;
+const worksOf = ({ sections }: Reference) =>
+  sections
+    .flatMap(({ title, images }) =>
+      images.flatMap(({ src, cover }) => (cover ? [{ src, cover, credit: title === "MISC" ? "" : title }] : []))
+    )
+    .sort((a, b) => a.cover - b.cover);
 ---
 
-<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${intelPages.int3.name} | Intel | ${SITE_TITLE}`}>
   <main>
-    <IntelSwitch current="int3" />
-    <h1>{name}</h1>
-    <ul>
-      {references.map((reference) => (
-        <li>
-          <a href={referenceHref(reference.id)}>{reference.name}</a>
-        </li>
-      ))}
-    </ul>
+    <IntelFrame current="int3" count={references.length}>
+      <ul aria-label="References">
+        {references.map((reference) => (
+          <li style={`--ground:${reference.ground};--ink:${reference.ink}`}>
+            <a href={referenceHref(reference.id)} draggable="false" data-cover>
+              <span class="works" aria-hidden="true">
+                {worksOf(reference).map(({ src, credit }, i) => (
+                  <span class="work" data-on={i === 0 ? "" : undefined}>
+                    <span class="credit">{credit}</span>
+                    <Image
+                      src={src}
+                      alt=""
+                      widths={[480, 960]}
+                      sizes="(width >= 64rem) 22vw, 45vw"
+                      loading="lazy"
+                      draggable="false"
+                    />
+                  </span>
+                ))}
+              </span>
+              <span class="name">{reference.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </IntelFrame>
   </main>
 </PageLayout>
 
+<script>
+  for (const cover of document.querySelectorAll<HTMLElement>("[data-cover]")) {
+    const works = [...cover.querySelectorAll(".work")];
+    const show = (shown: number) => works.forEach((work, i) => work.toggleAttribute("data-on", i === shown));
+    cover.addEventListener("pointermove", ({ clientX }) => {
+      const { left, width } = cover.getBoundingClientRect();
+      const at = Math.floor(((clientX - left) / width) * works.length);
+      show(Math.min(works.length - 1, Math.max(0, at)));
+    });
+    cover.addEventListener("pointerleave", () => show(0));
+  }
+</script>
+
 <style>
   @layer components {
-    main {
+    ul {
       display: grid;
-      gap: 1.5rem;
-      margin-top: var(--site-nav-height);
-      padding: 1rem;
+      grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      height: calc(100dvh - var(--site-nav-height) - 5.25rem);
+      min-height: 32rem;
+      padding: 3px;
     }
-    li a {
-      display: block;
-      padding: 0.5rem;
-      text-decoration: underline;
-      border-bottom: var(--edge);
+    li {
+      container-type: inline-size;
+    }
+    a {
+      display: grid;
+      grid-template: minmax(0, 1fr) minmax(3rem, auto) / minmax(0, 1fr);
+      height: 100%;
+      color: var(--ink);
+      background: var(--ground);
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .works {
+      position: relative;
+      display: flex;
+      gap: 0.25rem;
+      margin: 0.75rem 0.75rem 0;
+    }
+    .work {
+      flex: 1 1 0;
+      &::before {
+        display: block;
+        height: 0.25rem;
+        content: "";
+        background: var(--ink);
+        opacity: 0;
+      }
+    }
+    .credit,
+    img {
+      position: absolute;
+      inset-inline: 0;
+      visibility: hidden;
+    }
+    .credit {
+      top: 0.625rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+    }
+    img {
+      top: 2.125rem;
+      width: 100%;
+      height: calc(100% - 2.125rem);
+      object-fit: contain;
+    }
+    .work[data-on] img {
+      visibility: visible;
+    }
+    ul:not(:hover, :focus-within) .work:not([data-on]) img {
+      display: none;
+    }
+    a:is(:hover, :active) {
+      .work::before {
+        opacity: 0.25;
+      }
+      .work[data-on]::before {
+        opacity: 1;
+      }
+      .work[data-on] .credit {
+        visibility: visible;
+      }
+    }
+    a:focus-visible:not(:hover) {
+      .works {
+        display: grid;
+        grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .work {
+        min-height: 0;
+        &::before,
+        &:nth-child(n + 5) {
+          display: none;
+        }
+      }
+      img {
+        position: static;
+        height: 100%;
+        visibility: visible;
+      }
+    }
+    .name {
+      align-content: center;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 8.3cqi, 2.125rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    @media (width < 64rem) {
+      ul {
+        grid-template: none / repeat(2, minmax(0, 1fr));
+        height: auto;
+        min-height: 0;
+      }
+      a {
+        grid-template-rows: auto minmax(3.5rem, auto);
+      }
+      .works {
+        aspect-ratio: 0.9;
+      }
     }
   }
 </style>

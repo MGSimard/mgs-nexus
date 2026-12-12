@@ -1,0 +1,120 @@
+---
+import IntelSwitch from "@/components/IntelSwitch.astro";
+import ListFilter from "@/components/ListFilter.astro";
+import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import { intelPages, type IntelPage } from "@/lib/intel";
+
+interface Props {
+  current: IntelPage;
+  count: number;
+  tags?: readonly string[];
+}
+const { current, count, tags } = Astro.props;
+const { name } = intelPages[current];
+---
+
+<div class="frame">
+  <aside>
+    <IntelSwitch current={current} />
+    {tags && <ListFilter tags={tags} />}
+  </aside>
+  <section aria-labelledby="intel-title">
+    <header>
+      <h1 id="intel-title">{name}</h1>
+      <p role="status" data-filter-status>
+        {count} {count === 1 ? "item" : "items"}
+      </p>
+    </header>
+    <ScrollArea label={name}>
+      {tags && (
+        <div class="none" data-filter-none hidden>
+          <p>Nothing matches your search.</p>
+          <ui-button>
+            <button type="button">Clear search</button>
+          </ui-button>
+        </div>
+      )}
+      <div class="list" data-filter-list>
+        <slot />
+      </div>
+    </ScrollArea>
+  </section>
+</div>
+
+<style>
+  @layer components {
+    .frame {
+      --switch-columns: minmax(0, 1fr);
+      display: grid;
+      grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+      gap: 1rem 2rem;
+      height: 100dvh;
+      padding: var(--site-nav-height) 1rem 1rem;
+    }
+    aside {
+      display: grid;
+      align-content: start;
+      gap: 2rem;
+    }
+    section {
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+      gap: 1rem;
+      min-height: 0;
+    }
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 3.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: var(--edge);
+      p {
+        color: var(--foreground-ghosted);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    :global(:root[data-filter-pending]) :is(.list, [data-filter-status]) {
+      visibility: hidden;
+    }
+    .none {
+      display: grid;
+      justify-items: start;
+      gap: 1rem;
+      padding-block: 2rem;
+      button {
+        height: 2.75rem;
+        padding-inline: 1rem;
+        border: var(--edge);
+        cursor: pointer;
+        &:active {
+          color: var(--background);
+          background: var(--foreground);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--background);
+            background: var(--foreground);
+          }
+        }
+      }
+    }
+    @media (width < 52rem) {
+      .frame {
+        --switch-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+      }
+      aside {
+        gap: 1rem;
+      }
+    }
+  }
+</style>

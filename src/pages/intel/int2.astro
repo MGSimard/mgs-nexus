@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import IntelSwitch from "@/components/IntelSwitch.astro";
-import ListFilter from "@/components/ListFilter.astro";
+import IntelFrame from "@/components/IntelFrame.astro";
 import ListFilterGate from "@/components/ListFilterGate.astro";
 import SavedPost from "@/components/SavedPost.astro";
 import { bookmarks, tags } from "@/content/intel/bookmarks";
@@ -10,7 +9,6 @@ import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
 import { filterItem } from "@/lib/list-filter";
 
-const { name: pageName } = intelPages.int2;
 const snapshots = new Map((await getCollection("bookmarks")).map(({ id, data }) => [id, data]));
 const cards = bookmarks.flatMap(({ url, tags: postTags = [] }) => {
   const snapshot = snapshots.get(url);
@@ -23,58 +21,70 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
 ];
 ---
 
-<PageLayout title={`${pageName} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${intelPages.int2.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
   <main>
-    <IntelSwitch current="int2" />
-    <h1>{pageName}</h1>
-    <ListFilter tags={tags}>
-      <ul class="cards" aria-label="Saved posts">
+    <IntelFrame current="int2" count={cards.length} tags={tags}>
+      <ul class="wall" aria-label="Saved posts">
         {cards.map(({ url, postTags, post, quote }) => (
           <li {...filterItem([post, ...(quote ? [quote] : [])].flatMap(searchedText), postTags)}>
-            <article>
-              <SavedPost post={post} url={url} linkText="View post on X">
-                {quote && (
-                  <article aria-label={`Quoted post by ${quote.name}`}>
-                    <SavedPost post={quote} url={quote.url} linkText="View quoted post on X" />
-                  </article>
-                )}
-                {postTags.length > 0 && (
-                  <ul aria-label="Tags">
-                    {postTags.map((tag) => (
-                      <li>{tag}</li>
-                    ))}
-                  </ul>
-                )}
-              </SavedPost>
-            </article>
+            <SavedPost post={post} url={url} tags={postTags} />
           </li>
         ))}
       </ul>
-    </ListFilter>
+    </IntelFrame>
   </main>
 </PageLayout>
 
+<script>
+  const wall = document.querySelector<HTMLElement>(".wall")!;
+  const items = [...wall.children] as HTMLElement[];
+
+  const place = () => {
+    wall.dataset["placed"] = "";
+    const { columnWidth, columnGap } = getComputedStyle(wall);
+    const gap = parseFloat(columnGap);
+    const count = Math.max(1, Math.floor((wall.clientWidth + gap) / (parseFloat(columnWidth) + gap)));
+    const width = (wall.clientWidth - gap * (count - 1)) / count;
+    wall.style.setProperty("--column", `${width}px`);
+    const shown = items.filter((item) => !item.hidden).map((item) => ({ item, height: item.offsetHeight }));
+    const bottoms = Array<number>(count).fill(0);
+    for (const { item, height } of shown) {
+      const top = Math.min(...bottoms);
+      const column = bottoms.indexOf(top);
+      item.style.translate = `${column * (width + gap)}px ${top}px`;
+      bottoms[column] = top + height + gap;
+    }
+    wall.style.height = `${Math.max(0, Math.max(...bottoms) - gap)}px`;
+  };
+
+  const observer = new ResizeObserver(place);
+  for (const element of [wall, ...items]) observer.observe(element);
+  place();
+</script>
+
 <style>
   @layer components {
-    main {
-      display: grid;
-      gap: 1.5rem;
-      margin-top: var(--site-nav-height);
-      padding: 1rem;
+    .wall {
+      position: relative;
+      columns: 23rem;
+      column-gap: 1rem;
+      @media (scripting: enabled) {
+        &:not([data-placed]) {
+          visibility: hidden;
+        }
+      }
     }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
-      align-items: start;
-      gap: 1rem;
+    li {
+      break-inside: avoid;
+      padding-bottom: 1rem;
     }
-    article {
-      display: grid;
-      gap: 1rem;
-      padding: 1rem;
-      border: var(--edge);
-      overflow-wrap: anywhere;
+    .wall[data-placed] > li {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--column);
+      padding-bottom: 0;
     }
   }
 </style>

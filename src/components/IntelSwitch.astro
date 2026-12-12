@@ -23,17 +23,29 @@ const { current, subpage = false } = Astro.props;
 <style>
   @layer components {
     ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      display: grid;
+      grid-template-columns: var(--switch-columns, repeat(3, max-content));
+      gap: 0.25rem;
     }
     a {
-      display: block;
-      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      height: 3.25rem;
+      padding-inline: 1rem;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--foreground-ghosted);
       border: var(--edge);
       &[aria-current] {
         color: var(--accent-foreground);
         background: var(--accent);
+        border-color: var(--accent);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:not([aria-current]):hover {
+          color: var(--foreground);
+          border-color: var(--foreground);
+        }
       }
     }
   }

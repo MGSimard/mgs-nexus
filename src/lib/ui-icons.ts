@@ -11,6 +11,7 @@ const glyphs = {
   game: `<path d="M1.75 6 4 4h8l2.25 2v5l-1.5 1.25-2.25-2h-5l-2.25 2-1.5-1.25zM4.5 6.5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM10.25 6.75v1h1v-1zM11.75 8.25v1h1v-1z"/>`,
   external: `<path d="M5.5 3H13v7.5h-2V6.41l-6.54 6.55-1.42-1.42L9.59 5H5.5z"/>`,
   source: `<path d="M3.25 2.25 6 4.25h4l2.75-2v5.5L11 9.75H9.75v4h-3.5v-4H5L3.25 7.75z"/><path d="M6.25 11.5h-.94L3.78 9.97l-1.06 1.06L4.69 13h1.56z"/>`,
+  star: `<path d="M8 1.5 9.9 5.9l4.6.4-3.5 3.1 1.1 4.6L8 11.5 3.9 14 5 9.4 1.5 6.3l4.6-.4z"/>`,
 } as const;
 
 export type UiIcon = keyof typeof glyphs;
