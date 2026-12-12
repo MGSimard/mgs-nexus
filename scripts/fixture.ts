@@ -11,9 +11,14 @@ afterAll(() => {
   for (const dir of fixtures) rmSync(dir, { recursive: true, force: true });
 });
 
-export const createFixture = (script: string, files: Record<string, string>) => {
+export const createFolder = () => {
   const dir = mkdtempSync(join(tmpdir(), "script-fixture-"));
   fixtures.push(dir);
+  return dir;
+};
+
+export const createFixture = (script: string, files: Record<string, string>) => {
+  const dir = createFolder();
   spawnSync("git", ["init", "-q"], { cwd: dir, env });
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });

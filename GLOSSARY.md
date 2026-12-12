@@ -83,5 +83,5 @@ A finished, dated, long-form piece written for an audience.
 _Avoid_: post, blog post, Transmission, article (an **Intel** article is someone else's writing that was saved)
 
 **Snapshot**:
-A local copy of an external item's content and media, captured when the item is added, so the entry survives if the original is deleted or changed.
+A local copy of an external item's content and media, captured when the item is added, so the entry survives if the original is deleted or changed. A video is kept as a still, never as a video file.
 _Avoid_: cache, mirror, embed

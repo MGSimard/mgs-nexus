@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
+import { saveBookmarks } from "./src/integrations/save-bookmarks.ts";
 import { intelPages } from "./src/lib/intel.ts";
 import { workLinks, workSubset } from "./src/lib/work-markdown.ts";
 
@@ -13,7 +14,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({ mdastPlugins: [workSubset], hastPlugins: [workLinks] }),
   },
-  integrations: [sitemap()],
+  integrations: [sitemap(), saveBookmarks()],
   vite: {
     plugins: [],
   },

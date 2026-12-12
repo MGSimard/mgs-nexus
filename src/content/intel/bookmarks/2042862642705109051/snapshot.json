@@ -1,0 +1,21 @@
+{
+  "name": "Broke My Pencil",
+  "handle": "artofallan",
+  "avatar": "./avatar.webp",
+  "text": "Since the compression gets pretty nutty in videos. Here are some snapshots! I'm pretty happy with how they degrade through my chaotic workflow.",
+  "date": "2026-04-11T07:09:43.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    },
+    {
+      "src": "./3.webp"
+    },
+    {
+      "src": "./4.webp"
+    }
+  ]
+}
