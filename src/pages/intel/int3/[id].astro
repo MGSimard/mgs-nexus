@@ -5,57 +5,66 @@ import IntelSwitch from "@/components/IntelSwitch.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { references, type Reference } from "@/lib/references";
+import { uiIcon } from "@/lib/ui-icons";
+import { weave } from "@/lib/woven";
 
 export const getStaticPaths = () =>
   references.map((reference) => ({ params: { id: reference.id }, props: { reference } }));
 
-const { name, links, sections } = (Astro.props as { reference: Reference }).reference;
+const { reference } = Astro.props as { reference: Reference };
+const { name, links, sections } = reference;
 const images = sections.flatMap((section) => section.images);
-const firstPositions = sections.map(
-  (_, s) => 1 + sections.slice(0, s).reduce((total, section) => total + section.images.length, 0)
-);
+const titled = sections.length > 1 || sections[0]!.title !== "MISC";
+const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step < width).concat(width);
 ---
 
 <PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
   <main>
-    <IntelSwitch current="int3" subpage />
-    <h1>{name}</h1>
-    {links.length > 0 && (
-      <ul class="subject-links">
-        {links.map(({ label, url }) => (
-          <li>
-            <a href={url} target="_blank" rel="noreferrer">
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    )}
-    {sections.map((section, s) => (
-      <section>
-        <h2>{section.title}</h2>
-        {section.links.length > 0 && (
-          <ul class="section-links">
-            {section.links.map(({ label, url }) => (
-              <li>
-                <a href={url} target="_blank" rel="noreferrer">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <ul class="images">
-          {section.images.map(({ src, alt }, i) => (
+    <header>
+      <IntelSwitch current="int3" subpage />
+      <h1>{name}</h1>
+      <p>
+        {images.length} {images.length === 1 ? "item" : "items"}
+      </p>
+      {links.length > 0 && (
+        <ul>
+          {links.map(({ label, url }) => (
             <li>
-              <ui-dialog-trigger for="viewer" payload={String(firstPositions[s]! + i)}>
-                <button type="button">
-                  <Image src={src} alt={alt} width={480} loading="lazy" />
-                </button>
-              </ui-dialog-trigger>
+              <a href={url} target="_blank" rel="noreferrer">
+                {label}
+                <Fragment set:html={uiIcon("external")} />
+              </a>
             </li>
           ))}
         </ul>
+      )}
+    </header>
+    {weave(reference).map((section) => (
+      <section>
+        {titled && (
+          <div class="title">
+            <h2>{section.title}</h2>
+            {section.links.map(({ label, url }) => (
+              <a href={url} target="_blank" rel="noreferrer">
+                {label}
+                <Fragment set:html={uiIcon("external")} />
+              </a>
+            ))}
+          </div>
+        )}
+        {section.blocks.map((block) => (
+          <ul class="block" style={block.style}>
+            {block.images.map(({ src, alt, position, style, sizes }) => (
+              <li style={style}>
+                <ui-dialog-trigger for="viewer" payload={String(position)}>
+                  <button type="button">
+                    <Image src={src} alt={alt} widths={widthsOf(src.width)} sizes={sizes} loading="lazy" />
+                  </button>
+                </ui-dialog-trigger>
+              </li>
+            ))}
+          </ul>
+        ))}
       </section>
     ))}
     <ImageViewer
@@ -79,34 +88,103 @@ const firstPositions = sections.map(
 <style>
   @layer components {
     main {
-      display: grid;
-      gap: 1.5rem;
-      margin-top: var(--site-nav-height);
-      padding: 1rem;
+      padding-top: var(--site-nav-height);
     }
-    section {
-      display: grid;
-      gap: 1rem;
+    header,
+    .title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-inline: 1rem;
+    }
+    header {
+      gap: 0.5rem 1.5rem;
+      padding-bottom: 1rem;
+      p {
+        color: var(--foreground-ghosted);
+        font-variant-numeric: tabular-nums;
+      }
+      ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.25rem;
+        margin-left: auto;
+      }
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    .title {
+      gap: 0 1rem;
+      min-height: 2.75rem;
+    }
+    h2 {
+      font-family: var(--font-heading);
+      font-weight: 600;
     }
     a {
-      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 2.75rem;
+      font-size: 0.8125rem;
+      color: var(--foreground-muted);
       overflow-wrap: anywhere;
-      text-decoration: underline;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--foreground);
+        }
+      }
     }
-    .images {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-      gap: 1rem;
+    section {
+      container-type: inline-size;
     }
-    .images button {
-      display: block;
-      width: 100%;
-      cursor: zoom-in;
+    section + section {
+      margin-top: 1.5rem;
     }
-    .images img {
-      display: block;
-      width: 100%;
-      height: auto;
+    .block {
+      position: relative;
+      height: var(--h);
+      margin-bottom: 4px;
+      li {
+        position: absolute;
+        top: var(--y);
+        left: var(--x);
+        width: var(--w);
+        height: var(--h);
+      }
+      button {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: zoom-in;
+        touch-action: manipulation;
+        &:focus-visible {
+          outline-offset: -1px;
+        }
+      }
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+    @media (width < 52rem) {
+      header ul {
+        margin-left: 0;
+      }
+      .block {
+        height: var(--nh);
+        li {
+          top: var(--ny);
+          left: var(--nx);
+          width: var(--nw);
+          height: var(--nh);
+        }
+      }
     }
   }
 </style>
