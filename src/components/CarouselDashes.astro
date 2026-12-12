@@ -1,0 +1,75 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"div">, "aria-label"> {
+  label: string;
+  names: string[];
+}
+
+const { label, names, class: className, ...attrs } = Astro.props;
+---
+
+<ui-carousel-indicator-group {...attrs} class:list={["carousel-dashes", className]} aria-label={label}>
+  {names.map((name) => (
+    <ui-carousel-indicator>
+      <button type="button" aria-label={name}>
+        <span />
+      </button>
+    </ui-carousel-indicator>
+  ))}
+</ui-carousel-indicator-group>
+
+<script>
+  import "@ui-sdk/web/carousel";
+</script>
+
+<style>
+  @layer components {
+    .carousel-dashes {
+      --dash: 1.5rem;
+      --dash-selected: 3.75rem;
+      --dash-height: 0.625rem;
+      --dash-gap: 4px;
+      --dash-radius: 2px;
+      display: flex;
+      align-self: stretch;
+      min-width: 0;
+      margin-left: calc(1rem - var(--dash-gap) / 2);
+      ui-carousel-indicator {
+        display: contents;
+      }
+      &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
+        flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
+        span {
+          background: var(--foreground);
+        }
+      }
+      button {
+        flex: 0 1 calc(var(--dash) + var(--dash-gap));
+        display: grid;
+        align-items: center;
+        min-width: 0;
+        padding: 0 calc(var(--dash-gap) / 2);
+        cursor: pointer;
+        span {
+          height: var(--dash-height);
+          border-radius: var(--dash-radius);
+          background: var(--foreground-ghosted);
+        }
+        &[data-selected] {
+          flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
+          span {
+            background: var(--foreground);
+          }
+        }
+        &:focus-visible {
+          outline: none;
+          span {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
+          }
+        }
+      }
+    }
+  }
+</style>
