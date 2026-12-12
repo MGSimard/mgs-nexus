@@ -1,0 +1,13 @@
+{
+  "name": "Haz",
+  "handle": "diegohaz",
+  "avatar": "./avatar.webp",
+  "text": "Modern CSS capabilities.",
+  "date": "2026-02-06T12:34:09.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "alt": "A technical diagram comparing three ways to style element corners using CSS variables `--r: 12px` and `--gap: 4px`.\n1. \"Border Radius\": Standard support across all major browsers using `border-radius: var(--r)`.\n2. \"Corner Shape\": Uses `corner-start-end-shape: scoop` and `border-start-end-radius` calculation, shown with Chrome and Edge icons.\n3. \"Border Shape\": Uses a complex custom `border-shape` definition (likely CSS Houdini/Paint API) with extensive geometry calculations for shoulders and arcs, indicated with a Chrome Canary icon."
+    }
+  ]
+}

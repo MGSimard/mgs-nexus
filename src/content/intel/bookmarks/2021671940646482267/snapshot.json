@@ -1,0 +1,14 @@
+{
+  "name": "Soren",
+  "handle": "sorenblank",
+  "avatar": "./avatar.webp",
+  "text": "here's how I optimized video assets on my site and improved perceived performance:\n\n- added a tiny ( ~30px wide ) `base64` encoded blurred inline image for each snippet, rendered as an <img> underneath the video ( renders instantly! )\n\n- moved all the videos to @Cloudflare CDN.",
+  "cutOff": true,
+  "date": "2026-02-11T19:45:26.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "jhey ʕ•ᴥ•ʔ",
+  "handle": "jh3yy",
+  "avatar": "./avatar.webp",
+  "text": "extra tip when dealing with animation 🎞️\n\nset `subtree: true` to wait for all child animations/transitions to finish 🤙\n\nawait Promise.allSettled(\n  element.getAnimations({ subtree: true }).map(\n    a => a finished\n  )\n)\n\nplease don't use setTimeout 🙏",
+  "date": "2025-10-02T14:34:40.000Z",
+  "images": [],
+  "quote": {
+    "url": "https://x.com/jh3yy/status/1794113746022863229",
+    "name": "jhey ʕ•ᴥ•ʔ",
+    "handle": "jh3yy",
+    "avatar": "./quote-avatar.webp",
+    "text": "JavaScript Tip ⭐️\n\nAvoid setTimeout when dealing with element animations ⚠️\n\nUse Element.getAnimations() and tap into the animation lifecycle instead of guessing 🙏 Great for unmount animations in React, etc.\n\nLet your CSS be the source of truth 🥇",
+    "date": "2024-05-24T21:10:24.000Z",
+    "images": [
+      {
+        "src": "./quote-1.webp"
+      }
+    ]
+  }
+}
