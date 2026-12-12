@@ -296,6 +296,29 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
   const dossier = document.querySelector<Carousel>("ui-carousel.media");
   const gallery = document.querySelector<HTMLTemplateElement>("#viewer-gallery");
 
+  const loadNeighbors = (carousel: Carousel, page: number) => {
+    const slides = [...carousel.querySelectorAll("ui-carousel-item")];
+    const load = (offset: number) => {
+      const images = slides.at((page - 1 + offset) % slides.length)!.querySelectorAll("img");
+      for (const image of images) image.loading = "eager";
+      return images[images.length - 1]!;
+    };
+    const current = load(0);
+    const loadBothSides = () => {
+      load(1);
+      load(-1);
+    };
+    if (current.complete) loadBothSides();
+    else current.addEventListener("load", loadBothSides, { once: true });
+  };
+  const keepNeighborsLoaded = (carousel: Carousel, page: number) => {
+    loadNeighbors(carousel, page);
+    carousel.addEventListener("pagechangecomplete", (event) =>
+      loadNeighbors(carousel, (event as CustomEvent<{ value: number }>).detail.value)
+    );
+  };
+  if (dossier) keepNeighborsLoaded(dossier, 1);
+
   viewer?.addEventListener("openchange", (event) => {
     if (!viewer) return;
     const open = (event as CustomEvent<{ value: boolean }>).detail.value;
@@ -304,9 +327,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       dossier?.api.pause();
       if (!dossier || !gallery) return;
       const fresh = gallery.content.firstElementChild!.cloneNode(true) as Carousel;
-      fresh.setAttribute("default-page", String(dossier.api.getPage()));
+      const page = dossier.api.getPage();
+      fresh.setAttribute("default-page", String(page));
       if (current) current.replaceWith(fresh);
       else gallery.after(fresh);
+      keepNeighborsLoaded(fresh, page);
     } else if (dossier && current) {
       dossier.api.setPage(current.api.getPage());
     }

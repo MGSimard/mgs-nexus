@@ -24,33 +24,33 @@
     "refs": "node scripts/ref-sheets.ts"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "@ui-sdk/web": "0.1.0-beta.24",
-    "astro": "^7.4.13",
-    "sharp": "^0.35.5"
+    "@astrojs/sitemap": "^3.7.7",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/web": "0.1.0-beta.25",
+    "astro": "^7.5.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/compiler-rs": "^0.5.3",
-    "@astrojs/markdown-satteri": "0.4.10",
-    "@astrojs/ts-content-mapper": "^0.2.0",
-    "@axe-core/playwright": "^4.14.0",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^25.9.9",
+    "@astrojs/compiler-rs": "^0.6.0",
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
     "@vgpu/wgsl": "0.6.0",
     "@webgpu/types": "^0.1.74",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
-    "oxfmt": "^0.79.0",
-    "oxlint": "1.94.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "1.97.0",
     "satteri": "0.11.7",
-    "typescript": "^7.1.0-dev.20261120.1",
+    "typescript": "^7.1.0-dev.20261202.1",
     "vgpu": "^0.6.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=25"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.29.0"
 }
