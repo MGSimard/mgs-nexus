@@ -8,6 +8,8 @@ Web captures skip `_inbox/`. `pnpm capture open <url>` starts the installed Chro
 
 Each thumbnail is a hand-made square image, not a crop generated from the gallery. Thumbnails are composed emblems: logos, title cards and framed slices of a site, chosen to identify the project on its Discipline's tab.
 
+Intel's references follow the same rules. Their images sit in `src/content/intel/references/<id>/`, and `src/content/intel/references.json` lists every reference, section and image in display order. It is one file, not one per reference as in Work, because a reference has no write-up and the file's order is the page's order. A video is kept as a still.
+
 ## Considered Options
 
 - **R2 or another bucket, referenced by URL**: keeps the repo small, but loses the build-time path check and image processing, and adds a second upload step that can fall out of sync with the content. It becomes the right home for video, or if the repo grows past a few hundred megabytes.
