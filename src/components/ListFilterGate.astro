@@ -1,3 +1,9 @@
-<script is:inline>
-  if (/[?&](q|tag)=/.test(location.search)) document.documentElement.dataset.filterPending = "";
+---
+import { filterParams } from "@/lib/list-filter";
+
+const pattern = `[?&](${Object.values(filterParams).join("|")})=`;
+---
+
+<script is:inline define:vars={{ pattern }}>
+  if (new RegExp(pattern).test(location.search)) document.documentElement.dataset.filterPending = "";
 </script>

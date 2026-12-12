@@ -21,7 +21,6 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
   `@${handle}`,
   text,
 ];
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 ---
 
 <PageLayout title={`${pageName} | Intel | ${SITE_TITLE}`}>
@@ -34,31 +33,20 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZ
         {cards.map(({ url, postTags, post, quote }) => (
           <li {...filterItem([post, ...(quote ? [quote] : [])].flatMap(searchedText), postTags)}>
             <article>
-              <SavedPost post={post} url={url} />
-              {quote && (
-                <article aria-label={`Quoted post by ${quote.name}`}>
-                  <SavedPost post={quote} url={quote.url} />
-                  <footer>
-                    <time datetime={quote.date}>{dateFormat.format(new Date(quote.date))}</time>
-                    <a href={quote.url} target="_blank" rel="noreferrer">
-                      View quoted post on X
-                    </a>
-                  </footer>
-                </article>
-              )}
-              {postTags.length > 0 && (
-                <ul aria-label="Tags">
-                  {postTags.map((tag) => (
-                    <li>{tag}</li>
-                  ))}
-                </ul>
-              )}
-              <footer>
-                <time datetime={post.date}>{dateFormat.format(new Date(post.date))}</time>
-                <a href={url} target="_blank" rel="noreferrer">
-                  View post on X
-                </a>
-              </footer>
+              <SavedPost post={post} url={url} linkText="View post on X">
+                {quote && (
+                  <article aria-label={`Quoted post by ${quote.name}`}>
+                    <SavedPost post={quote} url={quote.url} linkText="View quoted post on X" />
+                  </article>
+                )}
+                {postTags.length > 0 && (
+                  <ul aria-label="Tags">
+                    {postTags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                )}
+              </SavedPost>
             </article>
           </li>
         ))}
@@ -87,15 +75,6 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZ
       padding: 1rem;
       border: var(--edge);
       overflow-wrap: anywhere;
-    }
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    a {
-      text-decoration: underline;
     }
   }
 </style>

@@ -5,5 +5,3 @@ export const intelPages = {
 } as const;
 
 export type IntelPage = keyof typeof intelPages;
-
-export const builtIntelPages: readonly IntelPage[] = ["int1", "int2", "int3"];

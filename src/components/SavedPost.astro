@@ -5,11 +5,14 @@ import { Image } from "astro:assets";
 interface Props {
   post: Omit<CollectionEntry<"bookmarks">["data"], "quote">;
   url: string;
+  linkText: string;
 }
 const {
-  post: { name, handle, avatar, text, cutOff, images },
+  post: { name, handle, avatar, text, cutOff, date, images },
   url,
+  linkText,
 } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 ---
 
 <header>
@@ -39,6 +42,13 @@ const {
     {video && <figcaption>Video</figcaption>}
   </figure>
 ))}
+<slot />
+<footer>
+  <time datetime={date}>{dateFormat.format(new Date(date))}</time>
+  <a href={url} target="_blank" rel="noreferrer">
+    {linkText}
+  </a>
+</footer>
 
 <style>
   @layer components {
@@ -49,6 +59,12 @@ const {
     }
     .text {
       white-space: pre-wrap;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
     a {
       text-decoration: underline;

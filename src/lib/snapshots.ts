@@ -134,17 +134,19 @@ const readableText = ({ text, entities, quoted_tweet }: Post, showsQuote: boolea
   return entities.urls.reduce((result, { url, expanded_url }) => result.replaceAll(url, () => expanded_url), decoded);
 };
 
-const fileName = (prefix: string, position: number, at?: number) =>
-  `${prefix}${position}${at === undefined ? "" : `-${at}s`}.webp`;
+const filePrefix = (isQuote: boolean) => (isQuote ? "quote-" : "");
 
-const capture = async (post: Post, stills: (number | undefined)[], prefix = "") => {
+const fileName = (isQuote: boolean, position: number, at?: number) =>
+  `${filePrefix(isQuote)}${position}${at === undefined ? "" : `-${at}s`}.webp`;
+
+const capture = async (post: Post, stills: (number | undefined)[], isQuote: boolean) => {
   const { user, created_at, mediaDetails, note_tweet } = post;
   const remaining = [...stills];
   const media = mediaDetails.map((item, i) => {
     const at = isVideo(item) ? remaining.shift() : undefined;
-    return { item, at, file: fileName(prefix, i + 1, at) };
+    return { item, at, file: fileName(isQuote, i + 1, at) };
   });
-  const avatarFile = `${prefix}avatar.webp`;
+  const avatarFile = `${filePrefix(isQuote)}avatar.webp`;
   const avatarUrl = user.profile_image_url_https.replace(/_normal(?=\.\w+$)/, "_400x400");
   const files = await Promise.all([
     fetchImage(avatarUrl).then((data) => ({ file: avatarFile, data })),
@@ -154,7 +156,7 @@ const capture = async (post: Post, stills: (number | undefined)[], prefix = "") 
     name: user.name,
     handle: user.screen_name,
     avatar: `./${avatarFile}`,
-    text: readableText(post, !prefix),
+    text: readableText(post, !isQuote),
     ...(note_tweet !== undefined && { cutOff: true }),
     date: created_at,
     images: media.map(({ item, at, file }) => ({
@@ -175,8 +177,8 @@ const save = async (folder: string, id: string, bookmark: Bookmark) => {
   const quoted = post.quoted_tweet && (await fetchPost(post.quoted_tweet.id_str));
   const ownVideos = post.mediaDetails.filter(isVideo).length;
   const stills = stillsOf(bookmark, ownVideos + (quoted?.mediaDetails.filter(isVideo).length ?? 0));
-  const own = await capture(post, stills.slice(0, ownVideos));
-  const quote = quoted && (await capture(quoted, stills.slice(ownVideos), "quote-"));
+  const own = await capture(post, stills.slice(0, ownVideos), false);
+  const quote = quoted && (await capture(quoted, stills.slice(ownVideos), true));
   const snapshot: Snapshot = {
     ...own.content,
     ...(quoted &&
@@ -218,7 +220,7 @@ const replaceStills = async (folder: string, id: string, bookmark: Bookmark) => 
     changes.map(async ({ image, index, isQuote, at }) => {
       const media = (isQuote ? quote : own)?.mediaDetails[index];
       if (!media || !isVideo(media)) throw new Error("X no longer has the video its still comes from.");
-      const file = fileName(isQuote ? "quote-" : "", index + 1, at);
+      const file = fileName(isQuote, index + 1, at);
       return { image, at, file, data: await fetchMedia(media, at) };
     })
   );
