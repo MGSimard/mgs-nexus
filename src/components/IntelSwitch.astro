@@ -3,15 +3,16 @@ import { intelPages, type IntelPage } from "@/lib/intel";
 
 interface Props {
   current: IntelPage;
+  subpage?: boolean;
 }
-const { current } = Astro.props;
+const { current, subpage = false } = Astro.props;
 ---
 
 <nav aria-label="Intel pages">
   <ul>
     {Object.entries(intelPages).map(([key, { name, href }]) => (
       <li>
-        <a href={href} aria-current={key === current ? "page" : undefined}>
+        <a href={href} aria-current={key === current ? (subpage ? "true" : "page") : undefined}>
           {name}
         </a>
       </li>
@@ -30,7 +31,7 @@ const { current } = Astro.props;
       display: block;
       padding: 0.5rem 1rem;
       border: var(--edge);
-      &[aria-current="page"] {
+      &[aria-current] {
         color: var(--accent-foreground);
         background: var(--accent);
       }

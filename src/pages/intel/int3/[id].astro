@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import ImageViewer from "@/components/ImageViewer.astro";
+import IntelSwitch from "@/components/IntelSwitch.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
-import { intelPages } from "@/lib/intel";
 import { references, type Reference } from "@/lib/references";
 
 export const getStaticPaths = () =>
@@ -18,7 +18,7 @@ const firstPositions = sections.map(
 
 <PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
   <main>
-    <a href={intelPages.int3.href}>Back to {intelPages.int3.name}</a>
+    <IntelSwitch current="int3" subpage />
     <h1>{name}</h1>
     {links.length > 0 && (
       <ul class="subject-links">
