@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineCollection } from "astro:content";
-import { glob, type Loader } from "astro/loaders";
+import { file, glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { bookmarks as savedBookmarks } from "@/content/intel/bookmarks";
 import { abilities } from "@/lib/ability-icons";
@@ -37,4 +37,25 @@ const snapshots: Loader = {
 
 const bookmarks = defineCollection({ loader: snapshots, schema: ({ image }) => snapshotSchema(image()) });
 
-export const collections = { work, bookmarks };
+const namedLinks = z.array(z.strictObject({ label: z.string().min(1), url: z.url() }));
+
+const references = defineCollection({
+  loader: file("./src/content/intel/references.json"),
+  schema: ({ image }) =>
+    z.strictObject({
+      id: z.string().min(1),
+      name: z.string().min(1),
+      links: namedLinks,
+      sections: z
+        .array(
+          z.strictObject({
+            title: z.string().min(1),
+            links: namedLinks,
+            images: z.array(z.strictObject({ src: image(), alt: z.string().min(1) })).min(1),
+          })
+        )
+        .min(1),
+    }),
+});
+
+export const collections = { work, references, bookmarks };

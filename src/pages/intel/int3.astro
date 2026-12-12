@@ -1,0 +1,40 @@
+---
+import IntelSwitch from "@/components/IntelSwitch.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { SITE_TITLE } from "@/lib/consts";
+import { intelPages } from "@/lib/intel";
+import { referenceHref, references } from "@/lib/references";
+
+const { name } = intelPages.int3;
+---
+
+<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+  <main>
+    <IntelSwitch current="int3" />
+    <h1>{name}</h1>
+    <ul>
+      {references.map((reference) => (
+        <li>
+          <a href={referenceHref(reference.id)}>{reference.name}</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: var(--site-nav-height);
+      padding: 1rem;
+    }
+    li a {
+      display: block;
+      padding: 0.5rem;
+      text-decoration: underline;
+      border-bottom: var(--edge);
+    }
+  }
+</style>

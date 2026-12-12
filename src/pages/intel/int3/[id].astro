@@ -1,0 +1,108 @@
+---
+import { Image } from "astro:assets";
+import ImageViewer from "@/components/ImageViewer.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { SITE_TITLE } from "@/lib/consts";
+import { intelPages } from "@/lib/intel";
+import { references, type Reference } from "@/lib/references";
+
+export const getStaticPaths = () =>
+  references.map((reference) => ({ params: { id: reference.id }, props: { reference } }));
+
+const { name, links, sections } = (Astro.props as { reference: Reference }).reference;
+const images = sections.flatMap((section) => section.images);
+const firstPositions = sections.map(
+  (_, s) => 1 + sections.slice(0, s).reduce((total, section) => total + section.images.length, 0)
+);
+---
+
+<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+  <main>
+    <a href={intelPages.int3.href}>Back to {intelPages.int3.name}</a>
+    <h1>{name}</h1>
+    {links.length > 0 && (
+      <ul class="subject-links">
+        {links.map(({ label, url }) => (
+          <li>
+            <a href={url} target="_blank" rel="noreferrer">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {sections.map((section, s) => (
+      <section>
+        <h2>{section.title}</h2>
+        {section.links.length > 0 && (
+          <ul class="section-links">
+            {section.links.map(({ label, url }) => (
+              <li>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ul class="images">
+          {section.images.map(({ src, alt }, i) => (
+            <li>
+              <ui-dialog-trigger for="viewer" payload={String(firstPositions[s]! + i)}>
+                <button type="button">
+                  <Image src={src} alt={alt} width={480} loading="lazy" />
+                </button>
+              </ui-dialog-trigger>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <ImageViewer
+      id="viewer"
+      title={`${name} images`}
+      images={images}
+      labels={{
+        choose: "Choose an image",
+        image: (position) => `Image ${position}`,
+        previous: "Previous image",
+        next: "Next image",
+      }}
+    />
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: var(--site-nav-height);
+      padding: 1rem;
+    }
+    section {
+      display: grid;
+      gap: 1rem;
+    }
+    a {
+      justify-self: start;
+      overflow-wrap: anywhere;
+      text-decoration: underline;
+    }
+    .images {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+    }
+    .images button {
+      display: block;
+      width: 100%;
+      cursor: zoom-in;
+    }
+    .images img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>
