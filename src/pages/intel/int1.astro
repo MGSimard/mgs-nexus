@@ -1,39 +1,45 @@
 ---
 import IntelSwitch from "@/components/IntelSwitch.astro";
-import { links } from "@/content/intel/links";
+import ListFilter from "@/components/ListFilter.astro";
+import ListFilterGate from "@/components/ListFilterGate.astro";
+import { links, tags } from "@/content/intel/links";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
+import { filterItem } from "@/lib/list-filter";
 
 const { name } = intelPages.int1;
 ---
 
 <PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+  <ListFilterGate slot="head" />
   <main>
     <IntelSwitch current="int1" />
     <h1>{name}</h1>
-    <table aria-label="Saved links">
-      <thead>
-        <tr>
-          <th scope="col">Title</th>
-          <th scope="col">Address</th>
-          <th scope="col">Tags</th>
-        </tr>
-      </thead>
-      <tbody>
-        {links.map(({ title, url, tags = [] }) => (
+    <ListFilter tags={tags}>
+      <table aria-label="Saved links">
+        <thead>
           <tr>
-            <th scope="row">
-              <a href={url} target="_blank" rel="noreferrer">
-                {title}
-              </a>
-            </th>
-            <td>{url}</td>
-            <td>{tags.join(", ")}</td>
+            <th scope="col">Title</th>
+            <th scope="col">Address</th>
+            <th scope="col">Tags</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {links.map(({ title, url, tags: linkTags = [] }) => (
+            <tr {...filterItem([title, url], linkTags)}>
+              <th scope="row">
+                <a href={url} target="_blank" rel="noreferrer">
+                  {title}
+                </a>
+              </th>
+              <td>{url}</td>
+              <td>{linkTags.join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ListFilter>
   </main>
 </PageLayout>
 
