@@ -1,0 +1,13 @@
+{
+  "name": "OPM",
+  "handle": "mihirtwt",
+  "avatar": "./avatar.webp",
+  "text": "`overscroll-x-contain` should be the default for any horizontal scroll container on the web.\n\nby default sideways trackpad swipes trigger browser back navigation and users hate this\n\nadd this CSS and respect their intent\n\n.scroll-container {\n    overscroll-behavior-x: contain;\n}",
+  "date": "2026-03-27T06:36:00.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

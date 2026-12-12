@@ -1,0 +1,13 @@
+{
+  "name": "Kate Loseva",
+  "handle": "loseva_pro",
+  "avatar": "./avatar.webp",
+  "text": "Hero section design",
+  "date": "2026-02-16T15:17:36.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

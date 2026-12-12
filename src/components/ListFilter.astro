@@ -1,0 +1,211 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+import { uiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  tags: readonly string[];
+}
+const { tags } = Astro.props;
+---
+
+<search data-list-filter={JSON.stringify(tags)}>
+  <div class="field">
+    <label for="list-search">Search</label>
+    <ui-input>
+      <input id="list-search" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+    </ui-input>
+  </div>
+  <ui-combobox multiple>
+    <div class="field">
+      <ui-combobox-label>Tags</ui-combobox-label>
+      <div id="list-tags" class="row">
+        <ui-combobox-chips>
+          <ui-combobox-input>
+            <input autocomplete="off" spellcheck="false" />
+          </ui-combobox-input>
+        </ui-combobox-chips>
+        <ui-combobox-trigger>
+          <Button variant="icon" bare label="Show tags">
+            <Fragment set:html={uiIcon("chevron")} />
+          </Button>
+        </ui-combobox-trigger>
+      </div>
+    </div>
+    <ui-combobox-content anchor="#list-tags" hidden>
+      <ui-combobox-empty>No tags found.</ui-combobox-empty>
+      <ui-combobox-list>
+        {tags.map((tag) => (
+          <ui-combobox-item value={tag}>{tag}</ui-combobox-item>
+        ))}
+      </ui-combobox-list>
+    </ui-combobox-content>
+    <template>
+      <ui-combobox-chip>
+        <ui-combobox-chip-remove>
+          <Button variant="icon" bare>
+            <Fragment set:html={uiIcon("close")} />
+          </Button>
+        </ui-combobox-chip-remove>
+      </ui-combobox-chip>
+    </template>
+  </ui-combobox>
+</search>
+
+<script>
+  import "@ui-sdk/web/button";
+  import "@ui-sdk/web/combobox";
+  import "@ui-sdk/web/input";
+  import { matchesFilter, readFilter, writeFilter, type FilterItem, type ListFilter } from "@/lib/list-filter";
+
+  const root = document.querySelector<HTMLElement>("[data-list-filter]")!;
+  const input = root.querySelector("ui-input")!;
+  const combobox = root.querySelector("ui-combobox")!;
+  const status = document.querySelector<HTMLElement>("[data-filter-status]")!;
+  const none = document.querySelector<HTMLElement>("[data-filter-none]")!;
+  const list = document.querySelector<HTMLElement>("[data-filter-list]")!;
+  const items = [...list.querySelectorAll<HTMLElement>("[data-filter-text]")].map((element) => ({
+    element,
+    item: {
+      "data-filter-text": element.dataset["filterText"]!,
+      "data-filter-tags": element.dataset["filterTags"]!,
+    } satisfies FilterItem,
+  }));
+  const total = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+
+  let filter = readFilter(new URLSearchParams(location.search), JSON.parse(root.dataset["listFilter"]!));
+
+  const show = () => {
+    let count = 0;
+    for (const { element, item } of items) {
+      const matches = matchesFilter(item, filter);
+      element.hidden = !matches;
+      if (matches) count++;
+    }
+    list.hidden = count === 0;
+    none.hidden = count > 0;
+    status.textContent = count === items.length ? total : `${count} of ${total}`;
+  };
+  const change = (next: Partial<ListFilter>) => {
+    filter = { ...filter, ...next };
+    show();
+    const url = new URL(location.href);
+    writeFilter(url.searchParams, filter);
+    history.replaceState(history.state, "", url);
+  };
+
+  input.value = filter.search;
+  combobox.value = [...filter.tags];
+  show();
+  document.documentElement.removeAttribute("data-filter-pending");
+  input.addEventListener("valuechange", (event) => change({ search: event.detail.value }));
+  combobox.addEventListener("valuechange", (event) => change({ tags: event.detail.value as string[] }));
+  none.querySelector("button")!.addEventListener("click", () => {
+    input.value = "";
+    combobox.value = [];
+    change({ search: "", tags: [] });
+    input.querySelector("input")!.focus();
+  });
+</script>
+
+<style>
+  @layer components {
+    search {
+      display: grid;
+      gap: 0.75rem;
+      @media (scripting: none) {
+        display: none;
+      }
+    }
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+    }
+    .row {
+      display: flex;
+      min-height: 2.75rem;
+      background: var(--background);
+      border: var(--edge);
+      &:has(input:focus-visible) {
+        outline: var(--focus-outline);
+        outline-offset: var(--focus-offset);
+      }
+    }
+    ui-input,
+    ui-combobox {
+      display: block;
+    }
+    input {
+      width: 100%;
+      height: 2.75rem;
+      padding-inline: 0.75rem;
+      font-size: 1rem;
+      background: var(--background);
+      border: var(--edge);
+      &::-webkit-search-cancel-button {
+        filter: grayscale(1);
+      }
+    }
+    ui-combobox-chips {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      padding: 0.25rem;
+      & input {
+        flex: 1 1 6rem;
+        min-width: 0;
+        height: 2.125rem;
+        padding-inline: 0.5rem;
+        border: 0;
+        outline: none;
+      }
+    }
+    ui-combobox-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 2.125rem;
+      padding-inline-start: 0.5rem;
+      border: var(--edge);
+      & :global([data-variant="icon"]) {
+        height: 100%;
+        border-width: 0 0 0 1px;
+      }
+    }
+    ui-combobox-trigger :global([data-variant="icon"]) {
+      width: 2.75rem;
+      height: auto;
+      border-width: 0 0 0 1px;
+    }
+    ui-combobox-trigger :global(svg) {
+      rotate: 90deg;
+    }
+    ui-combobox-content {
+      width: var(--anchor-width);
+      max-height: var(--available-height);
+      overflow: auto;
+      border: var(--edge);
+      color: var(--foreground);
+      background: var(--background);
+    }
+    ui-combobox-item,
+    ui-combobox-empty[data-empty] {
+      display: block;
+      padding: 0.625rem 0.75rem;
+    }
+    ui-combobox-item {
+      cursor: pointer;
+      &[data-selected] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
+      &[data-highlighted] {
+        color: var(--background);
+        background: var(--foreground);
+      }
+    }
+  }
+</style>

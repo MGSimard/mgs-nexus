@@ -1,0 +1,13 @@
+{
+  "name": "MDN Web Docs",
+  "handle": "MozDevNet",
+  "avatar": "./avatar.webp",
+  "text": "Creating a resolvable Promise just got cleaner 🧹\n\n`Promise.withResolvers()` returns { promise, resolve, reject }\nNo more wrapping logic inside the constructor.\n\nLearn more 👇\nhttps://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers",
+  "date": "2026-03-08T21:00:07.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "alt": "Code snippet demonstrating `Promise.withResolvers()` to transform a stream into an async iterable, utilizing error handling and yielding chunks."
+    }
+  ]
+}

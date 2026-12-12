@@ -1,0 +1,13 @@
+{
+  "name": "PlanetScale",
+  "handle": "PlanetScale",
+  "avatar": "./avatar.webp",
+  "text": "Introducing pg_strict for Postgres.\n\nOur new extension adds a safety net to Postgres, catching dangerous queries before they run.",
+  "date": "2026-01-15T17:31:51.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

@@ -11,6 +11,8 @@ const VARIANT_MARKS = [
   />Source <span aria-hidden="true"/,
   /aria-label="Write-up"/,
   /<ul class="abilities"/,
+  /<ul class="subject-links"/,
+  /<ul class="section-links"/,
 ];
 const TEMPLATE = /<main[^>]*?(data-astro-cid-\w+)/;
 const LABEL_IN_NAME_EXCEPTION = { rule: "label-content-name-mismatch", target: "#landmark" };

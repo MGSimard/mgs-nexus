@@ -1,6 +1,7 @@
 ---
 import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
+import { intelPages } from "@/lib/intel";
 import { pagePath } from "@/lib/page-path";
 
 const SECTIONS = [
@@ -11,7 +12,12 @@ const SECTIONS = [
     summary: "Finished and ongoing web and gamedev projects.",
   },
   { base: "/stack", label: "Stack", summary: "The tools, services and agent tooling currently in active use." },
-  { base: "/intel", label: "Intel", summary: "External material saved for reference." },
+  {
+    base: "/intel",
+    label: "Intel",
+    href: intelPages.int1.href,
+    summary: "External material saved for reference.",
+  },
   { base: "/logs", label: "Logs", summary: "Archived long-form entries." },
 ];
 

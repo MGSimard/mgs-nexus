@@ -1,0 +1,13 @@
+{
+  "name": "Paul Macgregor",
+  "handle": "pdotcv",
+  "avatar": "./avatar.webp",
+  "text": "Fucking about with Berkeley mono and 80s tv theme tunes.",
+  "date": "2026-03-25T12:00:27.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

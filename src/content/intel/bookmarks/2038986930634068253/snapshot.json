@@ -1,0 +1,13 @@
+{
+  "name": "Ben Dicken",
+  "handle": "BenjDicken",
+  "avatar": "./avatar.webp",
+  "text": "There's many ways to execute the same query in Postgres.\n\n- Search with a sequential scan or an index?\n- Which indexes to use?\n- What's the optimal order to join tables?\n- Best algorithm for sorting results?\n\nThese decisions are made by the query planner. It's whole job it to",
+  "cutOff": true,
+  "date": "2026-03-31T14:29:01.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    }
+  ]
+}

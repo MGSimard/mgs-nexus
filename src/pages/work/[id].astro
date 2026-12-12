@@ -1,6 +1,8 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
+import CarouselDashes from "@/components/CarouselDashes.astro";
+import ImageViewer from "@/components/ImageViewer.astro";
 import ProgressLink from "@/components/ProgressLink.astro";
 import WipMark from "@/components/WipMark.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
@@ -8,6 +10,7 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
+import { imageWidths } from "@/lib/image-widths";
 import { uiIcon } from "@/lib/ui-icons";
 import { all, disciplines, type Project } from "@/lib/work";
 
@@ -16,9 +19,14 @@ export const getStaticPaths = () => all.map((p) => ({ params: { id: p.id }, prop
 const { p } = Astro.props as { p: Project };
 const { Content } = await render(p.entry);
 const hasBody = p.entry.body?.trim();
-const captureWidths = (w: number) => [960, 1600, 2560].filter((x) => x < w).concat(w);
 const n = p.gallery.length;
 const single = n === 1 ? p.gallery[0] : undefined;
+const captureLabels = {
+  choose: "Choose a capture",
+  image: (position: number) => `Capture ${position}`,
+  previous: "Previous capture",
+  next: "Next capture",
+};
 const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) }, () => p.title);
 ---
 
@@ -60,7 +68,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
                 <Image
                   src={src}
                   alt={`${p.title} capture`}
-                  widths={captureWidths(src.width)}
+                  widths={imageWidths(src.width)}
                   sizes="60vw"
                   loading={i === 0 ? "eager" : "lazy"}
                   class="shot"
@@ -70,15 +78,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           </ui-carousel-content>
         </ui-carousel-viewport>
         <div class="pager">
-          <ui-carousel-indicator-group class="dashes" aria-label="Choose a capture">
-            {p.gallery.map((_, i) => (
-              <ui-carousel-indicator>
-                <button type="button" aria-label={`Capture ${i + 1}`}>
-                  <span />
-                </button>
-              </ui-carousel-indicator>
-            ))}
-          </ui-carousel-indicator-group>
+          <CarouselDashes
+            class="dashes"
+            label={captureLabels.choose}
+            names={p.gallery.map((_, i) => captureLabels.image(i + 1))}
+          />
           <div class="controls">
             <ui-carousel-play-toggle>
               <Button variant="icon" bare>
@@ -93,12 +97,12 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
               </Button>
             </ui-carousel-play-toggle>
             <ui-carousel-previous>
-              <Button variant="icon" bare label="Previous capture">
+              <Button variant="icon" bare label={captureLabels.previous}>
                 <Fragment set:html={uiIcon("previous")} />
               </Button>
             </ui-carousel-previous>
             <ui-carousel-next>
-              <Button variant="icon" bare label="Next capture">
+              <Button variant="icon" bare label={captureLabels.next}>
                 <Fragment set:html={uiIcon("next")} />
               </Button>
             </ui-carousel-next>
@@ -117,7 +121,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
           <Image
             src={single}
             alt={`${p.title} capture`}
-            widths={captureWidths(single.width)}
+            widths={imageWidths(single.width)}
             sizes="60vw"
             loading="eager"
             class="shot"
@@ -144,87 +148,13 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     )}
 
     {n > 0 && (
-      <ui-dialog id="viewer">
-        <ui-dialog-backdrop class="viewer-backdrop" hidden />
-        <ui-dialog-content
-          class="viewer"
-          hidden
-          initial-focus={n > 1 ? "#viewer-frame" : undefined}
-          final-focus={`ui-dialog-trigger[for="viewer"] button`}>
-          <ui-dialog-title class="sr">{p.title} captures</ui-dialog-title>
-          {n > 1 ? (
-            <template id="viewer-gallery">
-              <ui-carousel class="viewer-body" aria-label={`${p.title} captures, full size`} loop>
-                <ui-carousel-viewport class="viewer-frame" id="viewer-frame">
-                  <ui-carousel-content class="track">
-                    {p.gallery.map((src) => (
-                      <ui-carousel-item class="viewer-slide">
-                        <Image
-                          src={src}
-                          alt={`${p.title} capture`}
-                          widths={captureWidths(src.width)}
-                          sizes="100vw"
-                          loading="lazy"
-                        />
-                      </ui-carousel-item>
-                    ))}
-                  </ui-carousel-content>
-                </ui-carousel-viewport>
-                <div class="pager">
-                  <ui-carousel-indicator-group class="dashes" aria-label="Choose a capture">
-                    {p.gallery.map((_, i) => (
-                      <ui-carousel-indicator>
-                        <button type="button" aria-label={`Capture ${i + 1}`}>
-                          <span />
-                        </button>
-                      </ui-carousel-indicator>
-                    ))}
-                  </ui-carousel-indicator-group>
-                  <div class="controls">
-                    <ui-carousel-previous>
-                      <Button variant="icon" bare label="Previous capture">
-                        <Fragment set:html={uiIcon("previous")} />
-                      </Button>
-                    </ui-carousel-previous>
-                    <ui-carousel-next>
-                      <Button variant="icon" bare label="Next capture">
-                        <Fragment set:html={uiIcon("next")} />
-                      </Button>
-                    </ui-carousel-next>
-                    <ui-dialog-close>
-                      <Button variant="icon" bare label="Close">
-                        <Fragment set:html={uiIcon("close")} />
-                      </Button>
-                    </ui-dialog-close>
-                  </div>
-                </div>
-              </ui-carousel>
-            </template>
-          ) : (
-            <div class="viewer-body">
-              <div class="viewer-frame viewer-slide">
-                <Image
-                  src={p.gallery[0]!}
-                  alt={`${p.title} capture`}
-                  widths={captureWidths(p.gallery[0]!.width)}
-                  sizes="100vw"
-                  loading="lazy"
-                />
-              </div>
-              <div class="pager">
-                <span />
-                <div class="controls">
-                  <ui-dialog-close>
-                    <Button variant="icon" bare label="Close">
-                      <Fragment set:html={uiIcon("close")} />
-                    </Button>
-                  </ui-dialog-close>
-                </div>
-              </div>
-            </div>
-          )}
-        </ui-dialog-content>
-      </ui-dialog>
+      <ImageViewer
+        id="viewer"
+        title={`${p.title} captures`}
+        images={p.gallery.map((src) => ({ src, alt: `${p.title} capture` }))}
+        labels={captureLabels}
+        finalFocus={`ui-dialog-trigger[for="viewer"] button`}
+      />
     )}
 
     {hasBody && (
@@ -286,69 +216,31 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
 <script>
   import "@ui-sdk/web/carousel";
   import "@ui-sdk/web/dialog";
+  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+  import type { UiDialogElement } from "@ui-sdk/web/dialog";
+  import { keepNeighborsLoaded } from "@/lib/carousel-neighbors";
 
-  type Carousel = HTMLElement & {
-    api: { getPage(): number; setPage(page: number): boolean; pause(): boolean; next(): boolean; previous(): boolean };
-  };
-  type Dialog = HTMLElement & { api: { open(): Promise<unknown> } };
+  const viewer = document.querySelector<UiDialogElement<string>>("#viewer");
+  const dossier = document.querySelector<UiCarouselElement>("ui-carousel.media");
+  const expand = document.querySelector('ui-dialog-trigger[for="viewer"]');
 
-  const viewer = document.querySelector<Dialog>("#viewer");
-  const dossier = document.querySelector<Carousel>("ui-carousel.media");
-  const gallery = document.querySelector<HTMLTemplateElement>("#viewer-gallery");
-
-  const loadNeighbors = (carousel: Carousel, page: number) => {
-    const slides = [...carousel.querySelectorAll("ui-carousel-item")];
-    const load = (offset: number) => {
-      const images = slides.at((page - 1 + offset) % slides.length)!.querySelectorAll("img");
-      for (const image of images) image.loading = "eager";
-      return images[images.length - 1]!;
-    };
-    const current = load(0);
-    const loadBothSides = () => {
-      load(1);
-      load(-1);
-    };
-    if (current.complete) loadBothSides();
-    else current.addEventListener("load", loadBothSides, { once: true });
-  };
-  const keepNeighborsLoaded = (carousel: Carousel, page: number) => {
-    loadNeighbors(carousel, page);
-    carousel.addEventListener("pagechangecomplete", (event) =>
-      loadNeighbors(carousel, (event as CustomEvent<{ value: number }>).detail.value)
-    );
-  };
-  if (dossier) keepNeighborsLoaded(dossier, 1);
+  if (dossier) {
+    keepNeighborsLoaded(dossier, 1);
+    dossier.addEventListener("pagechange", (event) => expand?.setAttribute("payload", String(event.detail.value)));
+  }
 
   viewer?.addEventListener("openchange", (event) => {
-    if (!viewer) return;
-    const open = (event as CustomEvent<{ value: boolean }>).detail.value;
-    const current = viewer.querySelector<Carousel>("ui-carousel");
-    if (open) {
-      dossier?.api.pause();
-      if (!dossier || !gallery) return;
-      const fresh = gallery.content.firstElementChild!.cloneNode(true) as Carousel;
-      const page = dossier.api.getPage();
-      fresh.setAttribute("default-page", String(page));
-      if (current) current.replaceWith(fresh);
-      else gallery.after(fresh);
-      keepNeighborsLoaded(fresh, page);
-    } else if (dossier && current) {
-      dossier.api.setPage(current.api.getPage());
+    if (!dossier) return;
+    if (event.detail.value) {
+      dossier.api.pause();
+      return;
     }
+    const viewed = viewer.querySelector<UiCarouselElement>("ui-carousel");
+    if (viewed) dossier.api.setPage(viewed.api.getPage());
   });
-  document.querySelector(".media .frame:not(.emblem)")?.addEventListener("click", () => viewer?.api.open());
-
-  const narrow = matchMedia("(width < 60rem)");
-  viewer?.addEventListener("click", (event) => {
-    if (!narrow.matches) return;
-    const frame = (event.target as HTMLElement).closest<HTMLElement>(".viewer-frame");
-    const carousel = frame?.closest<Carousel>("ui-carousel");
-    if (!frame || !carousel) return;
-    const { left, width } = frame.getBoundingClientRect();
-    const x = (event as MouseEvent).clientX - left;
-    if (x < width / 3) carousel.api.previous();
-    else if (x > (width * 2) / 3) carousel.api.next();
-  });
+  document
+    .querySelector(".media .frame:not(.emblem)")
+    ?.addEventListener("click", () => viewer?.api.open({ payload: String(dossier?.api.getPage() ?? 1) }));
 </script>
 
 <style>
@@ -601,97 +493,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       align-items: center;
       gap: 0.5rem 1rem;
     }
-    .dashes {
-      --dash: 1.5rem;
-      --dash-selected: 3.75rem;
-      --dash-height: 0.625rem;
-      --dash-gap: 4px;
-      --dash-radius: 2px;
-      display: flex;
-      align-self: stretch;
-      min-width: 0;
-      margin-left: calc(1rem - var(--dash-gap) / 2);
-      ui-carousel-indicator {
-        display: contents;
-      }
-      &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
-        flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
-        span {
-          background: var(--foreground);
-        }
-      }
-      button {
-        flex: 0 1 calc(var(--dash) + var(--dash-gap));
-        display: grid;
-        align-items: center;
-        min-width: 0;
-        padding: 0 calc(var(--dash-gap) / 2);
-        cursor: pointer;
-        span {
-          height: var(--dash-height);
-          border-radius: var(--dash-radius);
-          background: var(--foreground-ghosted);
-        }
-        &[data-selected] {
-          flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
-          span {
-            background: var(--foreground);
-          }
-        }
-        &:focus-visible {
-          outline: none;
-          span {
-            outline: var(--focus-outline);
-            outline-offset: var(--focus-offset);
-          }
-        }
-      }
-    }
     .controls {
       display: flex;
       gap: 0.5rem;
     }
 
-    .viewer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgb(from var(--background) r g b / 0.96);
-    }
-    .viewer {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      padding: 2rem 2rem 1.25rem;
-    }
-    .viewer-body {
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      gap: 0.875rem;
-      min-height: 0;
-    }
-    .viewer-frame {
-      min-height: 0;
-      overflow: hidden;
-      scrollbar-width: none;
-    }
-    .viewer-slide {
-      flex: 0 0 100%;
-      height: 100%;
-      display: grid;
-      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-      place-items: center;
-      -webkit-user-select: none;
-      user-select: none;
-      img {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: 100%;
-        outline: 1px solid rgb(255 255 255 / 0.1);
-        outline-offset: -1px;
-      }
-    }
     ui-carousel-play-toggle :global(button:not([data-playing])) .when-playing,
     ui-carousel-play-toggle :global(button[data-playing]) .when-stopped {
       visibility: hidden;
@@ -758,52 +564,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         gap: 0.5rem;
       }
       .bar :global([data-variant="icon"]) {
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-      }
-
-      .viewer {
-        --viewer-close: 3.125rem;
-        --viewer-dashes: 2.75rem;
-        padding: calc(var(--viewer-close) + env(safe-area-inset-top, 0px)) 0
-          calc(0.5rem + env(safe-area-inset-bottom, 0px));
-      }
-      .viewer-body {
-        grid-template-rows: auto auto;
-        align-content: center;
-        gap: 0.25rem;
-      }
-      .viewer-slide {
-        height: auto;
-      }
-      .viewer-frame {
-        cursor: default;
-      }
-      .viewer .pager {
-        display: flex;
-        justify-content: center;
-        padding: 0 1rem;
-        > span {
-          display: none;
-        }
-      }
-      .viewer .dashes {
-        flex: 1;
-        justify-content: center;
-        height: var(--viewer-dashes);
-        margin: 0;
-      }
-      .viewer .controls {
-        display: contents;
-        :is(ui-carousel-previous, ui-carousel-next) {
-          display: none;
-        }
-      }
-      .viewer ui-dialog-close :global([data-variant="icon"]) {
-        position: absolute;
-        top: calc(0.5rem + env(safe-area-inset-top, 0px));
-        right: calc(0.5rem + env(safe-area-inset-right, 0px));
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;

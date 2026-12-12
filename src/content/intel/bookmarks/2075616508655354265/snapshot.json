@@ -1,0 +1,21 @@
+{
+  "name": "Mike I Creative Mints",
+  "handle": "creativemints",
+  "avatar": "./avatar.webp",
+  "text": "As I was building the new NEX case study, I noticed the same AI tricks saving me time over and over again. Let me show you my favorites inside @framer\n\nOpen the thread 🧵",
+  "date": "2026-07-10T16:21:53.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    },
+    {
+      "src": "./3.webp"
+    },
+    {
+      "src": "./4.webp"
+    }
+  ]
+}

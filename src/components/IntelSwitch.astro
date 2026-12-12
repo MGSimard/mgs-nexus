@@ -1,0 +1,52 @@
+---
+import { intelPages, type IntelPage } from "@/lib/intel";
+
+interface Props {
+  current: IntelPage;
+  subpage?: boolean;
+}
+const { current, subpage = false } = Astro.props;
+---
+
+<nav aria-label="Intel pages">
+  <ul>
+    {Object.entries(intelPages).map(([key, { name, href }]) => (
+      <li>
+        <a href={href} aria-current={key === current ? (subpage ? "true" : "page") : undefined}>
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  @layer components {
+    ul {
+      display: grid;
+      grid-template-columns: var(--switch-columns, repeat(3, max-content));
+      gap: 0.25rem;
+    }
+    a {
+      display: flex;
+      align-items: center;
+      height: 3.25rem;
+      padding-inline: 1rem;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--foreground-ghosted);
+      border: var(--edge);
+      &[aria-current] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:not([aria-current]):hover {
+          color: var(--foreground);
+          border-color: var(--foreground);
+        }
+      }
+    }
+  }
+</style>
