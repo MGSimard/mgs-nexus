@@ -1,6 +1,6 @@
 import type { Bookmark } from "@/lib/snapshots";
 
-const tags = [] as const satisfies readonly string[];
+export const tags = [] as const satisfies readonly string[];
 
 type SavedBookmark = Bookmark & {
   tags?: readonly (typeof tags)[number][];

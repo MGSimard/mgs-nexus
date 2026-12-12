@@ -1,58 +1,69 @@
 ---
 import { getCollection } from "astro:content";
 import IntelSwitch from "@/components/IntelSwitch.astro";
+import ListFilter from "@/components/ListFilter.astro";
+import ListFilterGate from "@/components/ListFilterGate.astro";
 import SavedPost from "@/components/SavedPost.astro";
-import { bookmarks } from "@/content/intel/bookmarks";
+import { bookmarks, tags } from "@/content/intel/bookmarks";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
+import { filterItem } from "@/lib/list-filter";
 
 const { name: pageName } = intelPages.int2;
 const snapshots = new Map((await getCollection("bookmarks")).map(({ id, data }) => [id, data]));
-const cards = bookmarks.flatMap(({ url, tags = [] }) => {
+const cards = bookmarks.flatMap(({ url, tags: postTags = [] }) => {
   const snapshot = snapshots.get(url);
-  return snapshot ? [{ url, tags, post: snapshot, quote: snapshot.quote }] : [];
+  return snapshot ? [{ url, postTags, post: snapshot, quote: snapshot.quote }] : [];
 });
+const searchedText = ({ name, handle, text }: { name: string; handle: string; text: string }) => [
+  name,
+  `@${handle}`,
+  text,
+];
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 ---
 
 <PageLayout title={`${pageName} | Intel | ${SITE_TITLE}`}>
+  <ListFilterGate slot="head" />
   <main>
     <IntelSwitch current="int2" />
     <h1>{pageName}</h1>
-    <ul class="cards" aria-label="Saved posts">
-      {cards.map(({ url, tags, post, quote }) => (
-        <li>
-          <article>
-            <SavedPost post={post} url={url} />
-            {quote && (
-              <article aria-label={`Quoted post by ${quote.name}`}>
-                <SavedPost post={quote} url={quote.url} />
-                <footer>
-                  <time datetime={quote.date}>{dateFormat.format(new Date(quote.date))}</time>
-                  <a href={quote.url} target="_blank" rel="noreferrer">
-                    View quoted post on X
-                  </a>
-                </footer>
-              </article>
-            )}
-            {tags.length > 0 && (
-              <ul aria-label="Tags">
-                {tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-            )}
-            <footer>
-              <time datetime={post.date}>{dateFormat.format(new Date(post.date))}</time>
-              <a href={url} target="_blank" rel="noreferrer">
-                View post on X
-              </a>
-            </footer>
-          </article>
-        </li>
-      ))}
-    </ul>
+    <ListFilter tags={tags}>
+      <ul class="cards" aria-label="Saved posts">
+        {cards.map(({ url, postTags, post, quote }) => (
+          <li {...filterItem([post, ...(quote ? [quote] : [])].flatMap(searchedText), postTags)}>
+            <article>
+              <SavedPost post={post} url={url} />
+              {quote && (
+                <article aria-label={`Quoted post by ${quote.name}`}>
+                  <SavedPost post={quote} url={quote.url} />
+                  <footer>
+                    <time datetime={quote.date}>{dateFormat.format(new Date(quote.date))}</time>
+                    <a href={quote.url} target="_blank" rel="noreferrer">
+                      View quoted post on X
+                    </a>
+                  </footer>
+                </article>
+              )}
+              {postTags.length > 0 && (
+                <ul aria-label="Tags">
+                  {postTags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              )}
+              <footer>
+                <time datetime={post.date}>{dateFormat.format(new Date(post.date))}</time>
+                <a href={url} target="_blank" rel="noreferrer">
+                  View post on X
+                </a>
+              </footer>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </ListFilter>
   </main>
 </PageLayout>
 
