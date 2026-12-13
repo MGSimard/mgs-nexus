@@ -18,5 +18,5 @@ const loadNeighbors = (carousel: UiCarouselElement, page: number) => {
 
 export const keepNeighborsLoaded = (carousel: UiCarouselElement, page: number) => {
   loadNeighbors(carousel, page);
-  carousel.addEventListener("pagechangecomplete", (event) => loadNeighbors(carousel, event.detail.value));
+  carousel.addEventListener("pagechange", (event) => loadNeighbors(carousel, event.detail.value));
 };
