@@ -32,10 +32,10 @@ for (const width of [1200, 360]) {
   });
 }
 
-test("closing the Menu on a scrolled Dossier puts focus back on Menu and keeps the page where it was", async ({
+test("on a phone, closing the Menu on a scrolled Dossier puts focus back on Menu and keeps the page where it was", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1200, height: 740 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work/deathrun");
   await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
   const scrolled = await page.evaluate(() => scrollY);
