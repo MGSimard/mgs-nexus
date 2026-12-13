@@ -1,3 +1,5 @@
+import type { UiIcon } from "@/lib/ui-icons";
+
 type SavedTool = {
   name: string;
   use: string;
@@ -10,12 +12,14 @@ type SavedTool = {
 
 type SavedSection = {
   name: string;
+  icon: UiIcon;
   tools: readonly SavedTool[];
 };
 
 export const stack: readonly SavedSection[] = [
   {
     name: "Creative",
+    icon: "nib",
     tools: [
       {
         name: "Figma",
@@ -109,6 +113,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Editors",
+    icon: "editor",
     tools: [
       {
         name: "Cursor",
@@ -153,6 +158,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "AI",
+    icon: "chip",
     tools: [
       {
         name: "Claude Code",
@@ -194,6 +200,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Languages",
+    icon: "braces",
     tools: [
       {
         name: "HTML",
@@ -224,6 +231,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Frameworks",
+    icon: "cube",
     tools: [
       {
         name: "React",
@@ -266,6 +274,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "UI",
+    icon: "pointer",
     tools: [
       {
         name: "shadcn/ui",
@@ -334,6 +343,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Libraries",
+    icon: "books",
     tools: [
       {
         name: "Zustand",
@@ -375,6 +385,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Database",
+    icon: "discs",
     tools: [
       {
         name: "PostgreSQL",
@@ -446,6 +457,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Auth",
+    icon: "key",
     tools: [
       {
         name: "Better Auth",
@@ -474,6 +486,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Tooling",
+    icon: "wrench",
     tools: [
       {
         name: "Node.js",
@@ -582,6 +595,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Hosting",
+    icon: "racks",
     tools: [
       {
         name: "Cloudflare Workers",
@@ -633,6 +647,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Monitoring",
+    icon: "pulse",
     tools: [
       {
         name: "Lighthouse",
@@ -678,6 +693,7 @@ export const stack: readonly SavedSection[] = [
   },
   {
     name: "Misc",
+    icon: "case",
     tools: [
       {
         name: "Resend",

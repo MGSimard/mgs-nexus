@@ -1,10 +1,12 @@
 ---
+import TowerAnchors from "@/components/TowerAnchors.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { stack } from "@/lib/stack";
 ---
 
 <PageLayout title={`Stack | ${SITE_TITLE}`}>
+  <TowerAnchors slot="panel" label="Stack sections" anchors={stack} />
   <main>
     <svg class="sheet" aria-hidden="true">
       <path class="fine"></path>
@@ -16,8 +18,8 @@ import { stack } from "@/lib/stack";
       <path class="skin"></path>
     </svg>
     <h1 class="visually-hidden">Stack</h1>
-    {stack.map(({ name: title, tools }) => (
-      <section>
+    {stack.map(({ name: title, id, tools }) => (
+      <section id={id}>
         <h2>{title}</h2>
         <div class="field">
           <canvas aria-hidden="true"></canvas>

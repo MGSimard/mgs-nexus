@@ -12,8 +12,10 @@ const logoAt = (path: string) => {
   return logo;
 };
 
-export const stack = saved.map(({ name, tools }) => ({
+export const stack = saved.map(({ name, icon, tools }) => ({
   name,
+  id: name.toLowerCase(),
+  icon,
   tools: tools
     .map((tool) => ({ ...tool, logo: logoAt(tool.logo) }))
     .sort((a, b) => Number(a.retired ?? false) - Number(b.retired ?? false)),

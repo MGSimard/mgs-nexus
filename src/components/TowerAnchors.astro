@@ -1,0 +1,98 @@
+---
+import TowerTooltip from "@/components/TowerTooltip.astro";
+import { uiIcon, type UiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  label: string;
+  anchors: readonly { name: string; id: string; icon: UiIcon }[];
+}
+const { label, anchors } = Astro.props;
+---
+
+<nav aria-label={label} data-tower-anchors>
+  <ul>
+    {anchors.map(({ name, id, icon }) => (
+      <li>
+        <TowerTooltip label={name}>
+          <a href={`#${id}`} aria-label={name}>
+            <Fragment set:html={uiIcon(icon)} />
+          </a>
+        </TowerTooltip>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const links = new Map<Element, Element>();
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-tower-anchors] a")) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) links.set(target, link);
+  }
+  const inView = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        links.get(target)?.toggleAttribute("data-in-view", isIntersecting);
+    },
+    { rootMargin: "-64px 0px" }
+  );
+  for (const target of links.keys()) inView.observe(target);
+</script>
+
+<style>
+  @layer components {
+    nav {
+      display: flex;
+      flex: 0 1 auto;
+      min-height: 0;
+      margin-top: 1rem;
+    }
+    ul {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 0;
+      list-style: none;
+    }
+    li {
+      flex: 0 1 var(--tower-width);
+      min-height: 0;
+      container-type: size;
+    }
+    a {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      font-size: min(1.5rem, 70cqh);
+      background: var(--plate);
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 120ms ease-out;
+      &[data-in-view] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+        transition: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--background);
+          background: var(--foreground);
+        }
+      }
+      @media (width < 52rem) {
+        font-size: min(1.25rem, 70cqh);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+</style>

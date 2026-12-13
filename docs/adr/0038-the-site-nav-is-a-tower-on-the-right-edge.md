@@ -10,6 +10,7 @@ Below them the column adapts to the page and holds that page's main controls:
 
 - **Work's Web and Game pages, and References**: nothing more. The project card on Web and Game links only to the Dossier, which has Launch and Source.
 - **A Dossier**: Launch and Source, as icons, each only when the project has it. There is no separate Back button: the red Web or Game square shows a back arrow instead of its icon, is named "Back to Web" or "Back to Game", and returns to the list with the same project selected.
+- **Stack**: one solid icon per section of the page, each a link to that section. Every section in view is red, not only one, because several short sections fit on a screen and the last ones can never reach its top. The icons get shorter when the window is too short for all of them, so none is ever hidden.
 - **Resources and Bookmarks**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. It has no keyboard shortcut. Its label shrinks when the window is too short for it.
 - **A reference page**: the red References square becomes the back arrow, named "Back to References", as on a Dossier. Below it, a tall button with the reference's name, or `Links` when the name doesn't fit. It opens the reference's credit links and nothing else. A reference without links has no tall button.
 
