@@ -60,22 +60,26 @@ const currentOf = (href: string) => {
 
 <header>
   <SectionMenu sections={sections} />
-  {section && section.pages.length > 0 && (
-    <nav aria-label={`${section.label} pages`}>
-      {section.pages.map(({ name, href, icon }) => {
-        const returns = href === backPage;
-        const label = returns ? `Back to ${name}` : name;
-        return (
-          <TowerTooltip label={label}>
-            <a href={returns ? back : href} aria-label={label} aria-current={currentOf(href)}>
-              <Fragment set:html={uiIcon(returns ? "back" : icon)} />
-            </a>
-          </TowerTooltip>
-        );
-      })}
-    </nav>
-  )}
-  <slot />
+  <div class="rail" data-tower-rail>
+    <div class="column">
+      {section && section.pages.length > 0 && (
+        <nav aria-label={`${section.label} pages`}>
+          {section.pages.map(({ name, href, icon }) => {
+            const returns = href === backPage;
+            const label = returns ? `Back to ${name}` : name;
+            return (
+              <TowerTooltip label={label}>
+                <a href={returns ? back : href} aria-label={label} aria-current={currentOf(href)}>
+                  <Fragment set:html={uiIcon(returns ? "back" : icon)} />
+                </a>
+              </TowerTooltip>
+            );
+          })}
+        </nav>
+      )}
+      <slot />
+    </div>
+  </div>
 </header>
 
 <style>
@@ -105,6 +109,60 @@ const currentOf = (href: string) => {
       isolation: isolate;
       & ~ :global(main) {
         margin-right: var(--tower-width);
+      }
+    }
+    .rail {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden auto;
+      scrollbar-width: none;
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 100%;
+      &::before,
+      &::after {
+        content: "";
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        height: 2rem;
+        pointer-events: none;
+        opacity: 0;
+        animation: linear;
+        animation-timeline: scroll();
+      }
+      &::before {
+        top: 0;
+        margin-bottom: calc(-2rem - 2px);
+        background: linear-gradient(var(--background), transparent);
+        animation-name: rail-fade-top;
+      }
+      &::after {
+        bottom: 0;
+        margin-top: calc(-2rem - 2px);
+        background: linear-gradient(transparent, var(--background));
+        animation-name: rail-fade-bottom;
+      }
+    }
+    @keyframes rail-fade-top {
+      from {
+        opacity: 0;
+      }
+      10%,
+      to {
+        opacity: 1;
+      }
+    }
+    @keyframes rail-fade-bottom {
+      from,
+      90% {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
       }
     }
     nav {

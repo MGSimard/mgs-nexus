@@ -24,15 +24,30 @@ const { label, anchors } = Astro.props;
 </nav>
 
 <script>
-  const links = new Map<Element, Element>();
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-tower-anchors] a")) {
+  const nav = document.querySelector<HTMLElement>("[data-tower-anchors]");
+  const rail = nav?.closest("[data-tower-rail]");
+  const links = new Map<Element, HTMLAnchorElement>();
+  for (const link of nav?.querySelectorAll("a") ?? []) {
     const target = document.getElementById(link.hash.slice(1));
     if (target) links.set(target, link);
   }
+  const follow = () => {
+    const marked = [...links.values()].filter((link) => link.hasAttribute("data-in-view"));
+    const first = marked[0]?.getBoundingClientRect();
+    const last = marked.at(-1)?.getBoundingClientRect();
+    if (!rail || !first || !last) return;
+    const frame = rail.getBoundingClientRect();
+    const room = first.height;
+    const above = first.top - room - frame.top;
+    const below = last.bottom + room - frame.bottom;
+    if (above < 0) rail.scrollTop += above;
+    else if (below > 0) rail.scrollTop += Math.min(below, above);
+  };
   const inView = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries)
         links.get(target)?.toggleAttribute("data-in-view", isIntersecting);
+      follow();
     },
     { rootMargin: "-64px 0px" }
   );
@@ -41,29 +56,16 @@ const { label, anchors } = Astro.props;
 
 <style>
   @layer components {
-    nav {
-      display: flex;
-      flex: 0 1 auto;
-      min-height: 0;
-    }
     ul {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
+      display: grid;
       gap: 2px;
-      min-height: 0;
       list-style: none;
-    }
-    li {
-      flex: 0 1 var(--tower-width);
-      min-height: 0;
-      container-type: size;
     }
     a {
       display: grid;
       place-items: center;
-      height: 100%;
-      font-size: min(1.5rem, 70cqh);
+      height: var(--tower-width);
+      font-size: 1.5rem;
       background: var(--plate);
       touch-action: manipulation;
       user-select: none;
@@ -87,7 +89,7 @@ const { label, anchors } = Astro.props;
         }
       }
       @media (width < 52rem) {
-        font-size: min(1.25rem, 70cqh);
+        font-size: 1.25rem;
       }
       @media (prefers-reduced-motion: reduce) {
         transition: none;
