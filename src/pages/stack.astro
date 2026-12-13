@@ -232,6 +232,15 @@ import { stack } from "@/lib/stack";
       font-size: 0.8125rem;
       font-weight: 700;
     }
+    [data-retired] {
+      color: var(--spent);
+      .logo {
+        background: oklch(0.25 0 0);
+        img {
+          filter: brightness(0) invert(0.6);
+        }
+      }
+    }
     @media (hover: hover) and (pointer: fine) {
       a.tool:hover .name {
         text-decoration: underline;
