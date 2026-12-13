@@ -49,10 +49,12 @@ const { sections } = Astro.props;
                 <span class="name">{s.label}</span>
                 <span class="summary">{s.summary}</span>
               </span>
-              <span class="bar" aria-hidden="true">
-                <span>{s.current ? s.label : "Nothing filed"}</span>
-                {s.current && <span>Return to page</span>}
-              </span>
+              {s.current && (
+                <span class="bar" aria-hidden="true">
+                  <span>{s.label}</span>
+                  <span>Return to page</span>
+                </span>
+              )}
             </a>
           </li>
         ))}
@@ -394,10 +396,6 @@ const { sections } = Astro.props;
           overflow: hidden;
           clip-path: inset(50%);
         }
-        .bar {
-          color: var(--accent-foreground);
-          background: var(--accent);
-        }
       }
       @media (hover: hover) and (pointer: fine) {
         &:not([aria-current="page"]):hover {
@@ -405,10 +403,6 @@ const { sections } = Astro.props;
           background: var(--foreground);
           .summary {
             color: color-mix(in oklch, var(--background) 72%, transparent);
-          }
-          .bar {
-            color: var(--foreground);
-            background: var(--background);
           }
         }
       }
@@ -448,11 +442,8 @@ const { sections } = Astro.props;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--foreground-ghosted);
-      background: var(--bar);
-      transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
+      color: var(--accent-foreground);
+      background: var(--accent);
     }
 
     @media (width < 46rem) {
@@ -476,8 +467,7 @@ const { sections } = Astro.props;
       ui-dialog-content,
       li,
       a,
-      .summary,
-      .bar {
+      .summary {
         transition: none !important;
       }
     }

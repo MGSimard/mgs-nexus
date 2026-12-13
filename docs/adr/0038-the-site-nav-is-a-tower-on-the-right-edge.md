@@ -2,12 +2,12 @@
 
 Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages: Web and Game in Work; INT1, INT2 and INT3 in Intel. Those never move or change size between a section's pages.
 
-Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch, Source and Back, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one. INT1, INT2 and INT3 are already text, so they have no tooltip.
+Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch and Source, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one. INT1, INT2 and INT3 are already text, so they have no tooltip.
 
 Below them the column adapts to the page and holds that page's main controls:
 
 - **Work's Web and Game pages, and INT3**: nothing more. The project card on Web and Game links only to the Dossier, which has Launch and Source.
-- **A Dossier**: Launch, Source and Back, as icons. Launch and Source appear only when the project has them.
+- **A Dossier**: Launch and Source, as icons, each only when the project has it. There is no separate Back button: the red Web or Game square shows a back arrow instead of its icon, is named "Back to Web" or "Back to Game", and returns to the list with the same project selected.
 - **INT1 and INT2**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. `/` opens it from the keyboard.
 - **A reference page**: a tall button with the reference's name, or `Links` when the name doesn't fit. It opens the reference's credit links and nothing else. A reference without links has no button.
 
@@ -27,6 +27,7 @@ Chosen from three /emil-prototype rounds on the Intel navigation, then used for 
 
 - **The Tower on Intel only, with the header bar elsewhere**: two navs to learn on one site.
 - **Previous and next links, with a list of the page's sections, on reference pages and Dossiers**: built and dropped. INT3 and the Work pages already show everything to pick from, and the panel is for the page's main controls.
+- **A separate Back button on Dossiers**: the red square already links to the same list, so a second button repeated it. Four places were compared. After Launch and Source, it moved with the links a project has. Before them, it took the first spot from Launch. Alone at the bottom, it was far from the other controls and can shift on phones. Filling the rest of the column, it was the largest thing there for a secondary action.
 - **The left rail and page header of ADR-0035**: they took 20rem of width and a row of height from every page.
 - **Round one, different places for the nav**: Topline (one thin bar), Spines (full-height page labels), Deck (a bar along the bottom), Headline (oversized page names) and Wheel (a quarter dial in a corner). Wheel led on to the idea kept here: fixed page links with a page-specific extension beside them.
 - **Round two, variations on the wheel**: Dial, Arms, Helm and Lattice. Opening the search only on request was kept. The round shapes were not.

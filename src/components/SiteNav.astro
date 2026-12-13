@@ -6,7 +6,7 @@ import { pagePath } from "@/lib/page-path";
 import { uiIcon, type UiIcon } from "@/lib/ui-icons";
 
 interface Props {
-  within?: string | undefined;
+  back?: string | undefined;
 }
 
 interface Section {
@@ -42,7 +42,8 @@ const SECTIONS: Section[] = [
 ];
 
 const path = pagePath(Astro.url);
-const { within = path } = Astro.props;
+const { back } = Astro.props;
+const backPage = back?.split("#")[0];
 const sections = SECTIONS.map(({ base, label, summary, pages }) => ({
   label,
   summary,
@@ -53,7 +54,7 @@ const sections = SECTIONS.map(({ base, label, summary, pages }) => ({
 const section = sections.find(({ current }) => current);
 const currentOf = (href: string) => {
   if (href === path) return "page";
-  return within === href || within.startsWith(`${href}/`) ? "true" : undefined;
+  return href === backPage || path.startsWith(`${href}/`) ? "true" : undefined;
 };
 ---
 
@@ -61,19 +62,21 @@ const currentOf = (href: string) => {
   <SectionMenu sections={sections} />
   {section && section.pages.length > 0 && (
     <nav aria-label={`${section.label} pages`}>
-      {section.pages.map(({ name, href, icon }) =>
-        icon ? (
-          <TowerTooltip label={name}>
-            <a href={href} aria-label={name} aria-current={currentOf(href)}>
-              <Fragment set:html={uiIcon(icon)} />
+      {section.pages.map(({ name, href, icon }) => {
+        const returns = href === backPage;
+        const label = returns ? `Back to ${name}` : name;
+        return icon ? (
+          <TowerTooltip label={label}>
+            <a href={returns ? back : href} aria-label={label} aria-current={currentOf(href)}>
+              <Fragment set:html={uiIcon(returns ? "back" : icon)} />
             </a>
           </TowerTooltip>
         ) : (
           <a href={href} aria-current={currentOf(href)}>
             {name}
           </a>
-        )
-      )}
+        );
+      })}
     </nav>
   )}
   <slot />
@@ -131,7 +134,7 @@ const currentOf = (href: string) => {
           outline-offset: -4px;
         }
         @media (hover: hover) and (pointer: fine) {
-          &:not([aria-current]):hover {
+          &:not([aria-current="page"]):hover {
             color: var(--background);
             background: var(--foreground);
           }
