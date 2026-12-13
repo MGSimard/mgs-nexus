@@ -13,7 +13,7 @@ interface Section {
   base: string;
   label: string;
   summary: string;
-  pages: readonly { name: string; href: string; icon?: UiIcon }[];
+  pages: readonly { name: string; href: string; icon: UiIcon }[];
 }
 
 const SECTIONS: Section[] = [
@@ -65,16 +65,12 @@ const currentOf = (href: string) => {
       {section.pages.map(({ name, href, icon }) => {
         const returns = href === backPage;
         const label = returns ? `Back to ${name}` : name;
-        return icon ? (
+        return (
           <TowerTooltip label={label}>
             <a href={returns ? back : href} aria-label={label} aria-current={currentOf(href)}>
               <Fragment set:html={uiIcon(returns ? "back" : icon)} />
             </a>
           </TowerTooltip>
-        ) : (
-          <a href={href} aria-current={currentOf(href)}>
-            {name}
-          </a>
         );
       })}
     </nav>
@@ -118,10 +114,7 @@ const currentOf = (href: string) => {
         display: grid;
         place-items: center;
         height: var(--tower-width);
-        font-family: var(--font-heading);
-        font-size: 0.9375rem;
-        font-weight: 700;
-        text-transform: uppercase;
+        font-size: 2rem;
         background: var(--plate);
         touch-action: manipulation;
         user-select: none;
@@ -140,13 +133,7 @@ const currentOf = (href: string) => {
           }
         }
         @media (width < 52rem) {
-          font-size: 0.6875rem;
-        }
-        & :global(.ui-icon) {
-          font-size: 2rem;
-          @media (width < 52rem) {
-            font-size: 1.5rem;
-          }
+          font-size: 1.5rem;
         }
       }
     }

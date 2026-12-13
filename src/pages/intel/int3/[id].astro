@@ -5,6 +5,7 @@ import TowerLinks from "@/components/TowerLinks.astro";
 import TowerPanel from "@/components/TowerPanel.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
+import { intelPages } from "@/lib/intel";
 import { references, type Reference } from "@/lib/references";
 import { uiIcon } from "@/lib/ui-icons";
 import { weave } from "@/lib/woven";
@@ -19,7 +20,7 @@ const titled = sections.length > 1 || sections[0]!.title !== "MISC";
 const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step < width).concat(width);
 ---
 
-<PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${name} | Intel | ${SITE_TITLE}`} back={intelPages.int3.href}>
   {links.length > 0 && (
     <TowerPanel slot="panel" label={name} title={`${name} links`}>
       <TowerLinks links={links} />
