@@ -241,7 +241,7 @@ const drawShell = (main: HTMLElement) => {
 };
 
 export const drawStack = (main: HTMLElement) => {
-  const narrow = matchMedia("(width < 52rem)").matches;
+  const narrow = matchMedia("(width < 64rem)").matches;
   drawWreck(main, narrow);
   drawSheet(main, narrow);
   drawShell(main);

@@ -88,7 +88,7 @@ export const stack: readonly SavedSection[] = [
         url: "https://imagecolorpicker.com/",
       },
       {
-        name: "OKLCH Color Picker & Converter",
+        name: "OKLCH Color Picker",
         use: "Color Utility",
         logo: "./logos/oklch-color-picker-converter.svg",
         ground: "linear-gradient(45deg, oklch(0.7 0.21 304.5), oklch(0.7 0.21 0), oklch(0.7 0.21 49.1))",
@@ -207,18 +207,21 @@ export const stack: readonly SavedSection[] = [
         use: "Markup",
         logo: "./logos/html5.svg",
         ground: "linear-gradient(to right, oklch(0.63 0.1913 35.71) 50%, oklch(0.67 0.184 41.09) 50%)",
+        url: "https://developer.mozilla.org/en-US/docs/Web/HTML",
       },
       {
         name: "CSS",
         use: "Styling",
         logo: "./logos/css3.svg",
         ground: "oklch(0.44 0.1603 303.37)",
+        url: "https://developer.mozilla.org/en-US/docs/Web/CSS",
       },
       {
         name: "JavaScript",
         use: "Scripting",
         logo: "./logos/javascript-es6.svg",
         ground: "oklch(0.8959 0.1823 101.22)",
+        url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
       },
       {
         name: "TypeScript",

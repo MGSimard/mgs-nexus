@@ -33,6 +33,10 @@ const { label, anchors } = Astro.props;
   }
   const follow = () => {
     const marked = [...links.values()].filter((link) => link.hasAttribute("data-in-view"));
+    for (const link of links.values()) {
+      if (link === marked[0]) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
     const first = marked[0]?.getBoundingClientRect();
     const last = marked.at(-1)?.getBoundingClientRect();
     if (!rail || !first || !last) return;

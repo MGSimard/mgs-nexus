@@ -55,12 +55,14 @@ import { stack } from "@/lib/stack";
   const main = document.querySelector("main");
   if (main) {
     let width = innerWidth;
+    let redraw = 0;
     drawStack(main);
     document.fonts.ready.then(() => drawStack(main));
     addEventListener("resize", () => {
       if (innerWidth === width) return;
       width = innerWidth;
-      drawStack(main);
+      clearTimeout(redraw);
+      redraw = window.setTimeout(() => drawStack(main), 100);
     });
   }
 </script>
@@ -81,7 +83,7 @@ import { stack } from "@/lib/stack";
       color: var(--ink);
       font-family: var(--font-alloy);
       background: var(--night);
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         --half: 4.8125rem;
         padding: 7.5rem 1rem 7.5rem 0;
       }
@@ -125,12 +127,13 @@ import { stack } from "@/lib/stack";
       width: fit-content;
       margin: 1.25rem auto 1rem;
       padding: 0.375rem 0.75rem;
-      font-size: 1.125rem;
+      font-size: 1.5rem;
       font-weight: 700;
       line-height: 1.1;
       background: var(--night);
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         margin-inline: 0 auto;
+        font-size: 1.25rem;
       }
     }
     .field {
@@ -144,7 +147,7 @@ import { stack } from "@/lib/stack";
       width: calc(var(--half) * 2);
       height: 100%;
       pointer-events: none;
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         left: 0;
         width: var(--half);
       }
@@ -154,7 +157,7 @@ import { stack } from "@/lib/stack";
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: calc(var(--half) * 2);
       list-style: none;
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         grid-template-columns: minmax(0, 1fr);
         padding-left: var(--half);
       }
@@ -175,7 +178,7 @@ import { stack } from "@/lib/stack";
         z-index: 2;
       }
     }
-    @media (width >= 52rem) {
+    @media (width >= 64rem) {
       li:nth-child(odd) {
         justify-content: flex-end;
         .tool {
@@ -200,7 +203,7 @@ import { stack } from "@/lib/stack";
           height: 100%;
         }
       }
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         width: 3.5rem;
         height: 3.5rem;
       }
@@ -217,7 +220,7 @@ import { stack } from "@/lib/stack";
       font-size: 1.1875rem;
       font-weight: 600;
       line-height: 1.1;
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         font-size: 1.0625rem;
       }
     }
@@ -226,7 +229,7 @@ import { stack } from "@/lib/stack";
       font-size: 0.9375rem;
       line-height: 1.2;
       opacity: 0.85;
-      @media (width < 52rem) {
+      @media (width < 64rem) {
         font-size: 0.875rem;
       }
     }
@@ -243,11 +246,16 @@ import { stack } from "@/lib/stack";
         }
       }
     }
+    a.tool .name {
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+    a.tool:active .name {
+      text-decoration-line: underline;
+    }
     @media (hover: hover) and (pointer: fine) {
       a.tool:hover .name {
-        text-decoration: underline;
-        text-decoration-thickness: 0.08em;
-        text-underline-offset: 0.18em;
+        text-decoration-line: underline;
       }
     }
   }
