@@ -113,7 +113,9 @@ const drawWreck = (main: HTMLElement, narrow: boolean) => {
     }
 
     pen.globalAlpha = 1;
+    pen.fillStyle = style.getPropertyValue("--ink");
     retired.forEach((gone, index) => {
+      if (gone) return;
       const local = Math.floor(index / sides.length);
       const side = sides[index % sides.length] ?? 1;
       const target = targetOf(sectorWidth(before + local, columns)) * size;
@@ -123,9 +125,7 @@ const drawWreck = (main: HTMLElement, narrow: boolean) => {
       const left = leftOf(target - mark / 2, target + mark / 2);
       const top = y - Math.round(mark / 2);
       pen.clearRect(left - mark / 2, top - mark / 2, mark * 2, mark * 2);
-      pen.fillStyle = style.getPropertyValue(gone ? "--spent" : "--ink");
       pen.fillRect(left, top, mark, mark);
-      if (gone) pen.clearRect(left + thin, top + thin, mark - thin * 2, mark - thin * 2);
       const start = target + mark / 2;
       const end = narrow ? canvas.width : canvas.width / 2;
       pen.fillRect(leftOf(start, end), y - Math.floor(thin / 2), Math.round(end - start), thin);
