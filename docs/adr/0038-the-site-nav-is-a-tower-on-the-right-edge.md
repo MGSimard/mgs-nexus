@@ -18,7 +18,7 @@ The panel opens to the left of the column, over the page. Tags are bars: a longe
 
 The panel is an inline ui-sdk Popover, which handles focus, Escape, and closing on an outside press or when focus leaves. A backdrop catches the outside press, because the bars have different lengths and a near miss beside a short one would otherwise open the link underneath.
 
-Values: column 4rem wide, 3rem under `52rem`; 2px gaps; panel up to 34rem wide, with the bars held to 62% of it under `52rem` so the results stay visible beside them; bars slide in over 280ms on `--ease-out-quint`, 8ms apart, and out over 160ms. Opening from the keyboard is instant.
+Values: column 4rem wide, 3rem under `52rem`; 2px gaps, with 1rem below the Menu button on every page and above a Dossier's Launch and Source; panel up to 34rem wide, with the bars held to 62% of it under `52rem` so the results stay visible beside them; bars slide in over 280ms on `--ease-out-quint`, 8ms apart, and out over 160ms. Opening from the keyboard is instant.
 
 On Work's Web and Game pages the project list sits beside the column, on the right, with its scrollbar on its left side. The list, the project card's buttons and the page links are then within a short move of each other, and the image takes the left side uninterrupted. The keyboard still reaches the list before the project.
 
