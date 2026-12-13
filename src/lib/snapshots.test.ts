@@ -59,6 +59,7 @@ const videoPost = {
       type: "video",
       media_url_https: DEMO,
       video_info: {
+        duration_millis: 8000,
         variants: [
           { content_type: "application/x-mpegURL", url: "https://video.twimg.com/amplify_video/1/list.m3u8" },
           { content_type: "video/mp4", bitrate: 256000, url: "https://video.twimg.com/amplify_video/1/small.mp4" },
@@ -66,7 +67,7 @@ const videoPost = {
         ],
       },
     },
-    { type: "video", media_url_https: ENCORE, video_info: { variants: [] } },
+    { type: "animated_gif", media_url_https: ENCORE, video_info: { variants: [] } },
   ],
 };
 
@@ -111,8 +112,11 @@ let dir: string;
 
 beforeEach(() => {
   dir = createFolder();
-  x = { post, images: new Set([`${AVATAR}_400x400.png`, CHART, DESK, DEMO, ENCORE]) };
-  ffmpeg.frames = new Map([[`${DEMO_FILE} 3.5`, picture]]);
+  x = { post, images: new Set([`${AVATAR}_400x400.png`, CHART, DESK, ENCORE]) };
+  ffmpeg.frames = new Map([
+    [`${DEMO_FILE} 4`, picture],
+    [`${DEMO_FILE} 3.5`, picture],
+  ]);
   vi.stubGlobal("fetch", async (input: string) => {
     const { origin, pathname, searchParams } = new URL(input);
     if (pathname === "/tweet-result" && searchParams.get("id") === "1900000000000000001") return Response.json(x.post);
@@ -160,7 +164,7 @@ test("reading fails and names a Snapshot that has no bookmark", async () => {
   await expect(readBookmarks(dir, [])).rejects.toThrow("1900000000000000001");
 });
 
-test("a cut-off post keeps a marked still of each video and the post it quotes", async () => {
+test("a cut-off post keeps the frame halfway through its video, X's picture of its GIF, and the post it quotes", async () => {
   x.post = videoPost;
   expect(await saveMissing(dir, [bookmark])).toEqual([]);
   expect(await read()).toEqual([videoSnapshot]);

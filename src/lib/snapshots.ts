@@ -41,6 +41,7 @@ const mediaSchema = z.object({
   ext_alt_text: z.string().nullish(),
   video_info: z
     .object({
+      duration_millis: z.number().positive().optional(),
       variants: z.array(z.object({ content_type: z.string(), bitrate: z.number().default(0), url: z.url() })),
     })
     .optional(),
@@ -103,7 +104,7 @@ const fetchFrame = (media: Media, at: number) => {
       { encoding: "buffer", maxBuffer: 2 ** 28, timeout: 120_000, windowsHide: true },
       (error, frame) => {
         if (error?.code === "ENOENT") {
-          fail(new Error("a still at a timestamp needs ffmpeg, which isn't on the PATH."));
+          fail(new Error("a video's still needs ffmpeg, which isn't on the PATH."));
         } else if (error) fail(error);
         else if (!frame.length) fail(new Error(`its video has no frame at ${at} seconds.`));
         else done(frame);
@@ -114,7 +115,9 @@ const fetchFrame = (media: Media, at: number) => {
 
 const isVideo = ({ type }: Media) => type !== "photo";
 
-const fetchMedia = async (media: Media, at?: number) =>
+const halfway = ({ video_info }: Media) => video_info?.duration_millis && video_info.duration_millis / 2000;
+
+const fetchMedia = async (media: Media, at = halfway(media)) =>
   at === undefined ? fetchImage(`${media.media_url_https}?name=orig`) : toWebp(await fetchFrame(media, at)).toBuffer();
 
 const stillsOf = ({ still }: Bookmark, videos: number) => {
