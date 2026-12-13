@@ -1,6 +1,6 @@
 # A count appears only when it answers a question
 
-Totals such as "8 items" kept appearing in page headers, navs and beside tags. They are easy to add and look like information, but nobody opens INT3 to learn that it holds eight references: the eight covers are already on screen. Each one takes space and attention from the content, so pages, navs, tabs, tiles and tags carry no count.
+Totals such as "8 items" kept appearing in page headers, navs and beside tags. They are easy to add and look like information, but nobody opens References to learn that it holds eight references: the eight covers are already on screen. Each one takes space and attention from the content, so pages, navs, tabs, tiles and tags carry no count.
 
 A number stays when the reader needs it to act or to know where they are:
 
@@ -18,4 +18,4 @@ Where the relative size of a group helps someone choose, as with tags, show it a
 ## Consequences
 
 - A screen reader still hears the result count, since it sits in a `role="status"` element that is empty when no filter is on.
-- INT1 and INT2 show their result count in the search panel, only while a filter is on (ADR-0038).
+- Resources and Bookmarks show their result count in the search panel, only while a filter is on (ADR-0038).

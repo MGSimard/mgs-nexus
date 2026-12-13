@@ -23,13 +23,13 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
 ];
 ---
 
-<PageLayout title={`${intelPages.int2.name} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${intelPages.bookmarks.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
-  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int2.name}`}>
+  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.bookmarks.name}`}>
     <ListFilter tags={tags} />
   </TowerPanel>
   <main>
-    <h1 class="visually-hidden">{intelPages.int2.name}</h1>
+    <h1 class="visually-hidden">{intelPages.bookmarks.name}</h1>
     <ListResults>
       <ul class="wall" aria-label="Saved posts">
         {cards.map(({ url, postTags, post, quote }) => (

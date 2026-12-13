@@ -10,7 +10,7 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   prefetch: true,
-  redirects: { "/work": "/work/web", "/intel": intelPages.int1.href },
+  redirects: { "/work": "/work/web", "/intel": intelPages.resources.href },
   markdown: {
     processor: satteri({ mdastPlugins: [workSubset], hastPlugins: [workLinks] }),
   },

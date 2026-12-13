@@ -1,8 +1,8 @@
 # Reference pages weave the picks into their sections
 
-A reference's page (`/intel/int3/<id>`) is a wall of its images, edge to edge, made to be scanned quickly. Each section is built from blocks: one large image with smaller ones packed beside it, and the large side alternates from block to block. Every block ends on one straight line, so no row leaves a hole.
+A reference's page (`/intel/references/<id>`) is a wall of its images, edge to edge, made to be scanned quickly. Each section is built from blocks: one large image with smaller ones packed beside it, and the large side alternates from block to block. Every block ends on one straight line, so no row leaves a hole.
 
-- **The large images are the section's picks**: the images with a `cover` number in `src/content/intel/references.ts`, lowest first, the same ones INT3's cover flips through. A section gets one block per pick, but never more than one for every four images. Picks left over go first among the small ones.
+- **The large images are the section's picks**: the images with a `cover` number in `src/content/intel/references.ts`, lowest first, the same ones References' cover flips through. A section gets one block per pick, but never more than one for every four images. Picks left over go first among the small ones.
 - **Images stay in their own section**, so the artist's or project's name and links sit right above the work. A reference whose only section is MISC shows no section title.
 - **Works are never cropped, tinted or written over.** A block's rows take the height that makes both sides end together. Images wider than 3.2:1 or taller than 1:2 are letterboxed in a cell of that shape.
 - **The large image aims for 52% of the width** and about 2.4 rows of small ones beside it, and is kept near 480px tall at 1600px wide. The gap is 4px. Under `52rem` the large image takes the full width and the small ones sit below it in rows about 110px tall.

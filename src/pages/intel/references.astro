@@ -13,9 +13,9 @@ const worksOf = ({ sections }: Reference) =>
     .sort((a, b) => a.cover - b.cover);
 ---
 
-<PageLayout title={`${intelPages.int3.name} | Intel | ${SITE_TITLE}`}>
+<PageLayout title={`${intelPages.references.name} | Intel | ${SITE_TITLE}`}>
   <main>
-    <h1 class="visually-hidden">{intelPages.int3.name}</h1>
+    <h1 class="visually-hidden">{intelPages.references.name}</h1>
     <ul aria-label="References">
       {references.map((reference) => (
         <li style={`--ground:${reference.ground};--ink:${reference.ink}`}>

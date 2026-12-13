@@ -6,7 +6,7 @@ There are five exceptions:
 
 - **The scroll area's viewport** keeps the ring inset at `-1px`. The viewport fills its cell, so a ring outside it would be clipped.
 - **Map regions** (ADR-0009) show focus with corner brackets and an inverted label, not a ring. The brackets are the Map's way of marking a target.
-- **INT2's post cards and INT3's covers** (ADR-0035) have no resting edge. Their coloured fill already separates them from the page.
+- **Bookmarks' post cards and References' covers** (ADR-0035) have no resting edge. Their coloured fill already separates them from the page.
 - **Images on a reference page** (ADR-0036) have no resting edge and keep the ring inset at `-1px`. They run to the sides of the page, where a ring outside them would be cut off.
 - **The Tower and its panel** (ADR-0038) have no resting edge and draw the ring inset at `-4px`, because their items sit 2px apart and against the side of the window. On a light item the ring is `--background`, since the usual light ring wouldn't show.
 

@@ -38,7 +38,19 @@ _Avoid_: Loadout, Recs, Recommendations, Uses
 
 **Intel**:
 The section collecting external material saved for reference, such as articles, tweets, tools, UI libraries and design references. It is the only place saved material lives.
-_Avoid_: Library, Utility, Bookmarks, References, Notes, Field Notes
+_Avoid_: Library, Utility, Notes, Field Notes
+
+**Resources**:
+The **Intel** page listing saved links, such as articles, tools and UI libraries.
+_Avoid_: Links, Sources, INT1
+
+**Bookmarks**:
+The **Intel** page showing saved X posts as cards. Each post is a bookmark, kept as a **Snapshot**.
+_Avoid_: Tweets, Signals, INT2
+
+**References**:
+The **Intel** page showing collections of images saved for inspiration. Each collection is a reference: a person, topic or product, with its own page.
+_Avoid_: Inspiration, Visuals, INT3
 
 **Logs** _(reserved, not yet built)_:
 The section that will publish **Logs**.

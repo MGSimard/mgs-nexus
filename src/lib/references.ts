@@ -15,7 +15,7 @@ const imageAt = (path: string) => {
 
 export const references = saved.map((reference) => {
   if (!reference.sections.some(({ images }) => images.some(({ cover }) => cover))) {
-    throw new Error(`${reference.name} in references.ts needs at least one image with \`cover\` for INT3`);
+    throw new Error(`${reference.name} in references.ts needs at least one image with \`cover\` for References`);
   }
   return {
     ...reference,
@@ -28,4 +28,4 @@ export const references = saved.map((reference) => {
 
 export type Reference = (typeof references)[number];
 
-export const referenceHref = (id: string) => `${intelPages.int3.href}/${id}`;
+export const referenceHref = (id: string) => `${intelPages.references.href}/${id}`;
