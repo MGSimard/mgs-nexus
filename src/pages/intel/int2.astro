@@ -25,7 +25,7 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
 
 <PageLayout title={`${intelPages.int2.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
-  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int2.name}`} shortcut="/">
+  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int2.name}`}>
     <ListFilter tags={tags} />
   </TowerPanel>
   <main>

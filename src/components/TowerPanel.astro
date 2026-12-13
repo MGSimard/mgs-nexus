@@ -4,26 +4,23 @@ import { uiIcon } from "@/lib/ui-icons";
 interface Props {
   label: string;
   title: string;
-  shortcut?: string;
+  named?: boolean;
 }
-const { label, title, shortcut } = Astro.props;
+const { label, title, named = false } = Astro.props;
 ---
 
 <ui-popover data-tower-panel>
   <div class="scrim"></div>
-  <ui-popover-trigger shortcut={shortcut}>
+  <ui-popover-trigger>
     <button type="button" class="shaft">
-      {shortcut ? (
-        <>
-          <span data-tower-label>{label}</span>
-          <kbd aria-hidden="true">{shortcut}</kbd>
-        </>
-      ) : (
+      {named ? (
         <>
           <span class="name">{label}</span>
           <span class="fallback">links</span>
           <Fragment set:html={uiIcon("chevron")} />
         </>
+      ) : (
+        <span data-tower-label>{label}</span>
       )}
     </button>
   </ui-popover-trigger>
@@ -71,7 +68,11 @@ const { label, title, shortcut } = Astro.props;
       flex: 1;
       min-height: 0;
     }
+    ui-popover-trigger {
+      container-type: size;
+    }
     .shaft {
+      --label-size: 1.125rem;
       display: flex;
       flex: 1;
       align-items: center;
@@ -79,7 +80,7 @@ const { label, title, shortcut } = Astro.props;
       gap: 0.75rem;
       min-height: 0;
       font-family: var(--font-heading);
-      font-size: 1.125rem;
+      font-size: clamp(0px, (100cqh - 1rem) / 7.5, var(--label-size));
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -106,22 +107,20 @@ const { label, title, shortcut } = Astro.props;
         outline-color: var(--background);
         outline-offset: -4px;
       }
+      &:active {
+        background: white;
+        transition: none;
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           background: white;
         }
       }
       @media (width < 52rem) {
-        font-size: 0.9375rem;
+        --label-size: 0.9375rem;
       }
       @media (scripting: none) {
         visibility: hidden;
-      }
-    }
-    kbd {
-      font: inherit;
-      @media (pointer: coarse) {
-        display: none;
       }
     }
     .shaft[data-short] .name,
@@ -220,6 +219,10 @@ const { label, title, shortcut } = Astro.props;
       }
       & :global(:is(a, button):focus-visible) {
         outline-offset: -4px;
+      }
+      & :global([data-bar] :is(a, button):active) {
+        color: var(--background);
+        background: var(--foreground);
       }
       @media (hover: hover) and (pointer: fine) {
         & :global([data-bar] :is(a, button):hover) {

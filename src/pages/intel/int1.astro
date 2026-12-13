@@ -15,7 +15,7 @@ const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE)
 
 <PageLayout title={`${intelPages.int1.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
-  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int1.name}`} shortcut="/">
+  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int1.name}`}>
     <ListFilter tags={tags} />
   </TowerPanel>
   <main>

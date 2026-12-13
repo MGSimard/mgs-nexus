@@ -179,6 +179,10 @@ const { tags } = Astro.props;
       text-underline-offset: 0.2em;
       cursor: pointer;
       touch-action: manipulation;
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+      }
     }
     ui-toggle {
       flex: 0 1 2.5rem;

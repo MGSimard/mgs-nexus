@@ -2,7 +2,7 @@
 
 Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages: Web and Game in Work; INT1, INT2 and INT3 in Intel. Those never move or change size between a section's pages.
 
-Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch and Source, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one.
+Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch and Source, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one. On touch there is no tooltip, and the icons carry no captions.
 
 INT1, INT2 and INT3 are solid icons too, each drawn from what its page saves. INT1 is `://`, the part every link shares. INT2 is a bookmark ribbon with an eye cut into it, because a post is saved for what it shows. INT3 is a camera aperture, for imagery.
 
@@ -10,7 +10,7 @@ Below them the column adapts to the page and holds that page's main controls:
 
 - **Work's Web and Game pages, and INT3**: nothing more. The project card on Web and Game links only to the Dossier, which has Launch and Source.
 - **A Dossier**: Launch and Source, as icons, each only when the project has it. There is no separate Back button: the red Web or Game square shows a back arrow instead of its icon, is named "Back to Web" or "Back to Game", and returns to the list with the same project selected.
-- **INT1 and INT2**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. `/` opens it from the keyboard.
+- **INT1 and INT2**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. It has no keyboard shortcut. Its label shrinks when the window is too short for it.
 - **A reference page**: the red INT3 square becomes the back arrow, named "Back to INT3", as on a Dossier. Below it, a tall button with the reference's name, or `Links` when the name doesn't fit. It opens the reference's credit links and nothing else. A reference without links has no tall button.
 
 The panel opens to the left of the column, over the page. Tags are bars: a longer bar means more of the results on show have that tag, so no number is needed (ADR-0037). Enter in the search field adds the first tag that matches the last word typed, marked by a light edge, and Backspace in an empty field removes the last tag.

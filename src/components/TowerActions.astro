@@ -46,6 +46,11 @@ const { actions } = Astro.props;
       &:focus-visible {
         outline-offset: -4px;
       }
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+        transition: none;
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--background);

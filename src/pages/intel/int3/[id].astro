@@ -22,7 +22,7 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
 
 <PageLayout title={`${name} | Intel | ${SITE_TITLE}`} back={intelPages.int3.href}>
   {links.length > 0 && (
-    <TowerPanel slot="panel" label={name} title={`${name} links`}>
+    <TowerPanel slot="panel" label={name} title={`${name} links`} named>
       <TowerLinks links={links} />
     </TowerPanel>
   )}

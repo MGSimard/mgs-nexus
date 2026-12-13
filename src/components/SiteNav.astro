@@ -126,6 +126,11 @@ const currentOf = (href: string) => {
         &:focus-visible {
           outline-offset: -4px;
         }
+        &:not([aria-current="page"]):active {
+          color: var(--background);
+          background: var(--foreground);
+          transition: none;
+        }
         @media (hover: hover) and (pointer: fine) {
           &:not([aria-current="page"]):hover {
             color: var(--background);

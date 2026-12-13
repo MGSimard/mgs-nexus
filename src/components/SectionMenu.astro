@@ -78,7 +78,7 @@ const { sections } = Astro.props;
     const grid = () => {
       const width = root.clientWidth;
       const narrow = width < 736;
-      const cell = narrow ? 32 : 48;
+      const cell = narrow || innerHeight < 480 ? 32 : 48;
       const cols = Math.floor(width / cell);
       const rows = Math.floor(innerHeight / cell);
       const ic = cols - 2;
@@ -88,8 +88,8 @@ const { sections } = Astro.props;
       root.style.setProperty("--grid-y", `${(innerHeight - rows * cell) / 2}px`);
       root.style.setProperty("--grid-cols", String(ic));
       root.style.setProperty("--grid-rows", String(ir));
-      if (narrow) {
-        const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+      const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+      if (narrow && h >= 2) {
         tiles.forEach((li, i) => {
           const span = i === tiles.length - 1 ? ir - i * (h + 1) : h;
           li.style.gridArea = `${i * (h + 1) + 1} / 1 / span ${span} / span ${ic}`;
@@ -219,6 +219,9 @@ const { sections } = Astro.props;
         background: oklch(0 0 0 / 0.72);
       }
     }
+    :global(html:has([data-section-menu] a[aria-current="page"]:active) [data-page-stage]::after) {
+      opacity: 0.15;
+    }
     @media (hover: hover) and (pointer: fine) {
       :global(html:has([data-section-menu] a[aria-current="page"]:hover) [data-page-stage]::after) {
         opacity: 0.15;
@@ -244,9 +247,13 @@ const { sections } = Astro.props;
         fill: currentColor;
       }
       &[aria-expanded="true"],
-      &:focus-visible {
+      &:focus-visible,
+      &:active {
         color: var(--accent-foreground);
         background: var(--accent);
+      }
+      &:active {
+        transition: none;
       }
       &:focus-visible {
         outline-color: var(--background);
@@ -310,6 +317,10 @@ const { sections } = Astro.props;
       min-height: 2.75rem;
       touch-action: manipulation;
       transition: color 150ms ease-out;
+      &:active {
+        color: var(--accent);
+        transition: none;
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--accent);
@@ -331,6 +342,10 @@ const { sections } = Astro.props;
       touch-action: manipulation;
       user-select: none;
       transition: background-color 150ms ease-out;
+      &:active {
+        background: var(--bar);
+        transition: none;
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           background: var(--bar);
@@ -395,6 +410,15 @@ const { sections } = Astro.props;
           height: 1px;
           overflow: hidden;
           clip-path: inset(50%);
+        }
+      }
+      &:not([aria-current="page"]):active {
+        color: var(--background);
+        background: var(--foreground);
+        transition: none;
+        .summary {
+          color: color-mix(in oklch, var(--background) 72%, transparent);
+          transition: none;
         }
       }
       @media (hover: hover) and (pointer: fine) {
