@@ -1,5 +1,5 @@
 ---
-status: superseded in part by ADR-0038 (the frame, the rail, the page header and its count); what INT1, INT2 and INT3 show stands
+status: superseded in part by ADR-0038 (the frame, the rail, the page header and its count) and ADR-0039 (how an INT2 card looks); what INT1, INT2 and INT3 show stands
 ---
 
 # Intel pages share one fixed frame
