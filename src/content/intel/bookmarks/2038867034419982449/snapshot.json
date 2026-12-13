@@ -1,0 +1,18 @@
+{
+  "name": "Feross",
+  "handle": "feross",
+  "avatar": "./avatar.webp",
+  "text": "🤨 People keep asking how to protect yourself.\n\n#1: set min-release-age=7 in .npmrc\n\n#2: install Socket for GitHub (it's free!) to protect PRs from bad dependencies: https://socket.dev/features/github\n\n#3: install Socket Firewall (also free!) to protect your laptop: https://socket.dev/features/firewall",
+  "date": "2026-03-31T06:32:35.000Z",
+  "images": [],
+  "quote": {
+    "url": "https://x.com/feross/status/2038807290422370479",
+    "name": "Feross",
+    "handle": "feross",
+    "avatar": "./quote-avatar.webp",
+    "text": "🚨 CRITICAL: Active supply chain attack on axios -- one of npm's most depended-on packages.\n\nThe latest axios@1.14.1 now pulls in plain-crypto-js@4.2.1, a package that did not exist before today. This is a live compromise.\n\nThis is textbook supply chain installer malware. axios",
+    "cutOff": true,
+    "date": "2026-03-31T02:35:11.000Z",
+    "images": []
+  }
+}

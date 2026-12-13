@@ -18,9 +18,13 @@ _Avoid_: sub-app, side project, satellite
 The landing page's navigation, which draws each section as a region on a map.
 _Avoid_: hero nav, region map, menu
 
-**Header**:
-The bar along the top of every page except the landing page and the 404 page, holding the home link and the Menu, which shows a tile for each section and zooms the page into its own tile (ADR-0028).
-_Avoid_: navbar, top bar, HUD, SiteNav
+**Tower**:
+The site's navigation: a column along the right edge of every page except the landing page and the 404 page. It holds the Menu, the pages of the current section, and the page's own main controls (ADR-0038).
+_Avoid_: header, navbar, sidebar, rail, dock, HUD
+
+**Menu**:
+The full-screen view opened from the **Tower**, which shows a tile for each section and zooms the page into its own tile (ADR-0028). Its title links to the landing page.
+_Avoid_: section list, top sheet, drawer
 
 ### Sections
 
@@ -34,7 +38,19 @@ _Avoid_: Loadout, Recs, Recommendations, Uses
 
 **Intel**:
 The section collecting external material saved for reference, such as articles, tweets, tools, UI libraries and design references. It is the only place saved material lives.
-_Avoid_: Library, Utility, Bookmarks, References, Notes, Field Notes
+_Avoid_: Library, Utility, Notes, Field Notes
+
+**Resources**:
+The **Intel** page listing saved links, such as articles, tools and UI libraries.
+_Avoid_: Links, Sources, INT1
+
+**Bookmarks**:
+The **Intel** page showing saved X posts as cards. Each post is a bookmark, kept as a **Snapshot**.
+_Avoid_: Tweets, Signals, INT2
+
+**References**:
+The **Intel** page showing collections of images saved for inspiration. Each collection is a reference: a person, topic or product, with its own page.
+_Avoid_: Inspiration, Visuals, INT3
 
 **Logs** _(reserved, not yet built)_:
 The section that will publish **Logs**.
@@ -57,7 +73,7 @@ _Avoid_: glyph field, noise background, hero background
 ### Work
 
 **Discipline**:
-One of the two kinds of project in **Work**: Web or Game. Each has its own tab.
+One of the two kinds of project in **Work**: Web or Game. Each has its own page, linked from the **Tower**.
 _Avoid_: section, type, Webdev, Gamedev
 
 **Platform**:
@@ -83,5 +99,5 @@ A finished, dated, long-form piece written for an audience.
 _Avoid_: post, blog post, Transmission, article (an **Intel** article is someone else's writing that was saved)
 
 **Snapshot**:
-A local copy of an external item's content and media, captured when the item is added, so the entry survives if the original is deleted or changed.
+A local copy of an external item's content and media, captured when the item is added, so the entry survives if the original is deleted or changed. A video is kept as a still, never as a video file.
 _Avoid_: cache, mirror, embed

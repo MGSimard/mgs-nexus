@@ -1,0 +1,13 @@
+{
+  "name": "Vercel",
+  "handle": "vercel",
+  "avatar": "./avatar.webp",
+  "text": "Your users are on Slack, Discord, Teams, WhatsApp, Telegram, GitHub, Linear, and more.\n\nYour agents should be too.\n\nChat SDK lets your agents run on every platform from a single codebase.\n\nWatch the announcement ↓",
+  "date": "2026-03-19T19:40:50.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

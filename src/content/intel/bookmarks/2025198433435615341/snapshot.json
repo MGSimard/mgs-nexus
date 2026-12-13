@@ -1,0 +1,12 @@
+{
+  "name": "Chánh Đại",
+  "handle": "iamncdai",
+  "avatar": "./avatar.webp",
+  "text": "Use an inset ring with a semi-transparent color instead of a border to create a more natural look for images.",
+  "date": "2026-02-21T13:18:27.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    }
+  ]
+}

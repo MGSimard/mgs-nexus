@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0028 and ADR-0038
+---
+
 # The Header's tabs become a top sheet on narrow screens
 
 Below 46rem the section tabs no longer fit beside the home link, so the **Header** shows a Menu button instead. It opens a ui-sdk Drawer from the top edge with one full-width display Button per section, the current one in the primary tone. The buttons show only the section's name; a line of description was tried and got cut off at 360px.

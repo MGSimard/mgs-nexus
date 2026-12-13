@@ -1,0 +1,22 @@
+{
+  "name": "Ray",
+  "handle": "rincidium",
+  "avatar": "./avatar.webp",
+  "text": "Create an OG image for your website with Nano Banana Pro:\n\nCreate a premium open-graph hero image for [BRAND]:\n\nA wide horizontal layout (16:9 ratio) designed for social sharing, website headers, and marketing collateral. This is a high-end designer mockup presentation suitable",
+  "cutOff": true,
+  "date": "2026-01-26T23:29:30.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    },
+    {
+      "src": "./3.webp"
+    },
+    {
+      "src": "./4.webp"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Viktor Oddy",
+  "handle": "viktoroddy",
+  "avatar": "./avatar.webp",
+  "text": "Google Flow is so freaking good at animating backgrounds for landing pages.",
+  "date": "2026-02-03T11:17:37.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

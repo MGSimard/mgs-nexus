@@ -26,13 +26,16 @@ Make the edit and hand it back right away. Never run tests, lint, types, format,
 
 - Commits and pushes run hooks and CI, so do them only when the user asks. A request to commit, push or merge covers the hooks and CI it sets off, not extra runs before or after.
 - When something is broken, read the code and git history for the cause first. Fix the cause with the smallest edit, not with new scripts or config.
-- Say in one line what went unchecked.
 
 This takes priority over every skill and doc that calls for checks or tests, including `docs/agents/testing.md`.
 
 ## Maratype
 
-Maratype (`--font-display`) is only for the MGSIMARD wordmark: the landing hero and the Header's Menu title. Never use it anywhere else (ADR-0021).
+Maratype (`--font-display`) is only for the MGSIMARD wordmark: the landing hero and the Menu's title. Never use it anywhere else (ADR-0021).
+
+## Counts
+
+Show a number only when it answers a question the reader has at that moment: "14 of 57" while a filter is on, or a position in a sequence. Headers, navs, tabs, tiles and tags show their names alone (ADR-0037).
 
 ## Code comments
 

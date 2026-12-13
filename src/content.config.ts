@@ -1,7 +1,11 @@
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { glob, type Loader } from "astro/loaders";
 import { z } from "astro/zod";
 import { abilities } from "@/lib/ability-icons";
+import { readBookmarks, SNAPSHOTS, snapshotSchema, type Bookmark } from "@/lib/snapshots";
+import { imageTint } from "@/lib/tint";
 
 const work = defineCollection({
   loader: glob({ pattern: "*/index.md", base: "./src/content/work" }),
@@ -18,4 +22,30 @@ const work = defineCollection({
     }),
 });
 
-export const collections = { work };
+const snapshots: Loader = {
+  name: "bookmarks",
+  load: async ({ config, logger, parseData, refreshContextData, store, watcher }) => {
+    const list =
+      (refreshContextData?.bookmarks as readonly Bookmark[] | undefined) ??
+      (await import("@/content/intel/bookmarks")).bookmarks;
+    const dir = fileURLToPath(new URL(SNAPSHOTS, config.root));
+    const saved = await readBookmarks(dir, list, watcher && ((problem) => logger.warn(problem)));
+    store.clear();
+    for (const { id, url, snapshot } of saved) {
+      const filePath = `${SNAPSHOTS}/${id}/snapshot.json`;
+      const image = snapshot.images[0] ?? snapshot.quote?.images[0];
+      const tint = image ? await imageTint(join(dir, id, image.src)) : { hue: 0, strength: 0 };
+      store.set({ id: url, data: await parseData({ id: url, data: { ...snapshot, tint }, filePath }), filePath });
+    }
+  },
+};
+
+const bookmarks = defineCollection({
+  loader: snapshots,
+  schema: ({ image }) =>
+    snapshotSchema(image()).extend({
+      tint: z.strictObject({ hue: z.number().min(0).max(360), strength: z.number().min(0).max(1) }),
+    }),
+});
+
+export const collections = { work, bookmarks };

@@ -1,6 +1,6 @@
 # Contrast is a design call, not an automated check
 
-The axe check in `e2e/pages.spec.ts` runs every WCAG 2.1 A/AA rule except `color-contrast`. Low contrast on this site is a deliberate look: the hero's current-role line (ADR-0011), the 404 tape strips (ADR-0016), the Dossier's title ticker and Discipline/Platform line, and the Work tabs' Platform labels and counts all sit below 4.5:1 on purpose. Muting each one by selector grew with every design pass and hid those elements from the other rules too, so the rule is off instead and every element stays under the rest.
+The axe check in `e2e/pages.spec.ts` runs every WCAG 2.1 A/AA rule except `color-contrast`. Low contrast on this site is a deliberate look: the hero's current-role line (ADR-0011), the 404 tape strips (ADR-0016), the Dossier's title ticker and Discipline/Platform line, and the Work tabs' Platform labels all sit below 4.5:1 on purpose. Muting each one by selector grew with every design pass and hid those elements from the other rules too, so the rule is off instead and every element stays under the rest.
 
 ## Consequences
 

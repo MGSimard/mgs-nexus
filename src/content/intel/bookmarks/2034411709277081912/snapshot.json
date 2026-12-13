@@ -1,0 +1,12 @@
+{
+  "name": "Ben Dicken",
+  "handle": "BenjDicken",
+  "avatar": "./avatar.webp",
+  "text": "This is why you avoid direct connections to Postgres.\n\nBenchmarked PG running on a r8g.2xlarge (8 vCPU + 64GB ram) with connections ranging from 8 → 2048. Clearly a sweet spot at 64 with degrading perf thereafter.\n\nApps often need 1000s of connections. Scale with a proxy!",
+  "date": "2026-03-18T23:28:43.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    }
+  ]
+}

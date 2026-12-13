@@ -1,0 +1,21 @@
+{
+  "name": "Emir Ayaz",
+  "handle": "emirayaz",
+  "avatar": "./avatar.webp",
+  "text": "A lot of people asked how I did this illustrations, it is actually pretty simple\n\n🧵",
+  "date": "2025-06-08T21:35:37.000Z",
+  "images": [],
+  "quote": {
+    "url": "https://x.com/emirayaz/status/1931748187435372872",
+    "name": "Emir Ayaz",
+    "handle": "emirayaz",
+    "avatar": "./quote-avatar.webp",
+    "text": "Who wants to sign in?",
+    "date": "2025-06-08T16:20:32.000Z",
+    "images": [
+      {
+        "src": "./quote-1.webp"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "define",
+  "handle": "define_app",
+  "avatar": "./avatar.webp",
+  "text": "Use masks for your scrollable areas\n\nUse the CSS at-rule `@property` to register stops as animatable values. The browser treats your custom property as a `percentage`, so the mask edges transition smoothly.\n\nResult: scroll lists that fade at the edges, revealing content",
+  "cutOff": true,
+  "date": "2026-04-01T18:45:28.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

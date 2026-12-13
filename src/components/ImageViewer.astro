@@ -1,0 +1,235 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import CarouselDashes from "@/components/CarouselDashes.astro";
+import Button from "@/components/ui/button/Button.astro";
+import { imageWidths } from "@/lib/image-widths";
+import { uiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  id: string;
+  title: string;
+  images: { src: ImageMetadata; alt: string }[];
+  labels: { choose: string; image: (position: number) => string; previous: string; next: string };
+  finalFocus?: string;
+}
+
+const { id, title, images, labels, finalFocus } = Astro.props;
+const many = images.length > 1;
+---
+
+<ui-dialog id={id} data-image-viewer>
+  <ui-dialog-backdrop class="viewer-backdrop" hidden />
+  <ui-dialog-content class="viewer" hidden initial-focus={many ? `#${id}-frame` : undefined} final-focus={finalFocus}>
+    <ui-dialog-title class="sr">{title}</ui-dialog-title>
+    {many ? (
+      <template>
+        <ui-carousel class="viewer-body" aria-label={`${title}, full size`} loop>
+          <ui-carousel-viewport class="viewer-frame" id={`${id}-frame`}>
+            <ui-carousel-content class="track">
+              {images.map(({ src, alt }) => (
+                <ui-carousel-item class="viewer-slide">
+                  <Image src={src} alt={alt} widths={imageWidths(src.width)} sizes="100vw" loading="lazy" />
+                </ui-carousel-item>
+              ))}
+            </ui-carousel-content>
+          </ui-carousel-viewport>
+          <div class="pager">
+            <CarouselDashes class="dashes" label={labels.choose} names={images.map((_, i) => labels.image(i + 1))} />
+            <div class="controls">
+              <ui-carousel-previous>
+                <Button variant="icon" bare label={labels.previous}>
+                  <Fragment set:html={uiIcon("previous")} />
+                </Button>
+              </ui-carousel-previous>
+              <ui-carousel-next>
+                <Button variant="icon" bare label={labels.next}>
+                  <Fragment set:html={uiIcon("next")} />
+                </Button>
+              </ui-carousel-next>
+              <ui-dialog-close>
+                <Button variant="icon" bare label="Close">
+                  <Fragment set:html={uiIcon("close")} />
+                </Button>
+              </ui-dialog-close>
+            </div>
+          </div>
+        </ui-carousel>
+      </template>
+    ) : (
+      <div class="viewer-body">
+        <div class="viewer-frame viewer-slide">
+          <Image
+            src={images[0]!.src}
+            alt={images[0]!.alt}
+            widths={imageWidths(images[0]!.src.width)}
+            sizes="100vw"
+            loading="lazy"
+          />
+        </div>
+        <div class="pager">
+          <span />
+          <div class="controls">
+            <ui-dialog-close>
+              <Button variant="icon" bare label="Close">
+                <Fragment set:html={uiIcon("close")} />
+              </Button>
+            </ui-dialog-close>
+          </div>
+        </div>
+      </div>
+    )}
+  </ui-dialog-content>
+</ui-dialog>
+
+<script>
+  import "@ui-sdk/web/carousel";
+  import "@ui-sdk/web/dialog";
+  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+  import type { UiDialogElement } from "@ui-sdk/web/dialog";
+  import { keepNeighborsLoaded } from "@/lib/carousel-neighbors";
+
+  const narrow = matchMedia("(width < 60rem)");
+
+  for (const viewer of document.querySelectorAll<UiDialogElement<string>>("ui-dialog[data-image-viewer]")) {
+    const gallery = viewer.querySelector("template");
+    if (!gallery) continue;
+
+    viewer.addEventListener("openchange", (event) => {
+      if (!event.detail.value) return;
+      const page = Number(viewer.api.getPayload() ?? 1);
+      const fresh = gallery.content.firstElementChild!.cloneNode(true) as UiCarouselElement;
+      fresh.setAttribute("default-page", String(page));
+      const current = viewer.querySelector("ui-carousel");
+      if (current) current.replaceWith(fresh);
+      else gallery.after(fresh);
+      keepNeighborsLoaded(fresh, page);
+    });
+
+    viewer.addEventListener("click", (event) => {
+      if (!narrow.matches) return;
+      const frame = (event.target as HTMLElement).closest<HTMLElement>(".viewer-frame");
+      const carousel = frame?.closest<UiCarouselElement>("ui-carousel");
+      if (!frame || !carousel) return;
+      const { left, width } = frame.getBoundingClientRect();
+      const x = event.clientX - left;
+      if (x < width / 3) carousel.api.previous();
+      else if (x > (width * 2) / 3) carousel.api.next();
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    .viewer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgb(from var(--background) r g b / 0.96);
+    }
+    .viewer {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      padding: 2rem 2rem 1.25rem;
+    }
+    .viewer-body {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.875rem;
+      min-height: 0;
+    }
+    .viewer-frame {
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-width: none;
+    }
+    .viewer-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      place-items: center;
+      -webkit-user-select: none;
+      user-select: none;
+      img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        outline: 1px solid rgb(255 255 255 / 0.1);
+        outline-offset: -1px;
+      }
+    }
+    .track {
+      display: flex;
+      height: 100%;
+    }
+    .pager {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (width < 60rem) {
+      .viewer {
+        --viewer-close: 3.125rem;
+        --viewer-dashes: 2.75rem;
+        padding: calc(var(--viewer-close) + env(safe-area-inset-top, 0px)) 0
+          calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      }
+      .viewer-body {
+        grid-template-rows: auto auto;
+        align-content: center;
+        gap: 0.25rem;
+      }
+      .viewer-slide {
+        height: auto;
+      }
+      .viewer-frame {
+        cursor: default;
+      }
+      .viewer .pager {
+        display: flex;
+        justify-content: center;
+        padding: 0 1rem;
+        > span {
+          display: none;
+        }
+      }
+      .viewer .dashes {
+        flex: 1;
+        justify-content: center;
+        height: var(--viewer-dashes);
+        margin: 0;
+      }
+      .viewer .controls {
+        display: contents;
+        :is(ui-carousel-previous, ui-carousel-next) {
+          display: none;
+        }
+      }
+      .viewer ui-dialog-close :global([data-variant="icon"]) {
+        position: absolute;
+        top: calc(0.5rem + env(safe-area-inset-top, 0px));
+        right: calc(0.5rem + env(safe-area-inset-right, 0px));
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+    }
+  }
+</style>

@@ -5,9 +5,9 @@ import rawPlatforms from "@/content/work/platforms.json";
 export type Discipline = "web" | "game";
 
 export const disciplines = {
-  web: { name: "Web Development", short: "Web", launch: "Launch site" },
-  game: { name: "Game Development", short: "Game", launch: "Launch game" },
-} as const satisfies Record<Discipline, { name: string; short: string; launch: string }>;
+  web: { name: "Web Development", launch: "Launch site" },
+  game: { name: "Game Development", launch: "Launch game" },
+} as const satisfies Record<Discipline, { name: string; launch: string }>;
 
 export type Project = {
   id: string;

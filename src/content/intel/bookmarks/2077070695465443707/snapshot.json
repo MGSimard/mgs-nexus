@@ -1,0 +1,16 @@
+{
+  "name": "shadcn",
+  "handle": "shadcn",
+  "avatar": "./avatar.webp",
+  "text": "We’re open sourcing @​shadcn/helpers, a new package for small, focused utils to help you build and test components faster.\n\nStarting with `createChat` for AI SDK and TanStack AI. It lets you script a conversation between a user & assistant then run it through `useChat`.\n\nYour",
+  "cutOff": true,
+  "date": "2026-07-14T16:40:18.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    }
+  ]
+}

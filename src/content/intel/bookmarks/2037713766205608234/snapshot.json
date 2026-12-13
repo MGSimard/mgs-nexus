@@ -1,0 +1,14 @@
+{
+  "name": "Cheng Lou",
+  "handle": "_chenglou",
+  "avatar": "./avatar.webp",
+  "text": "My dear front-end developers (and anyone who’s interested in the future of interfaces):\n\nI have crawled through depths of hell to bring you, for the foreseeable years, one of the more important foundational pieces of UI engineering (if not in implementation then certainly at",
+  "cutOff": true,
+  "date": "2026-03-28T02:09:55.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

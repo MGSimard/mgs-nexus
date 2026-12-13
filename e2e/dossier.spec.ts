@@ -44,10 +44,10 @@ test("the viewer opens on the dossier's capture and hands back the one last view
   await expect(expand).toBeFocused();
 });
 
-test("on a phone, Back, Source and Launch stay in reach at the bottom of the dossier", async ({ page }) => {
+test("on a phone, Back, Source and Launch are in view when the dossier opens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work/mgs-recs");
-  const back = page.getByRole("link", { name: "Back", exact: true });
+  const back = page.getByRole("link", { name: "Back to Web", exact: true });
   const source = page.getByRole("link", { name: "Source on GitHub", exact: true });
   const launch = page.getByRole("link", { name: "Launch site", exact: true });
   for (const link of [back, source, launch]) await expect(link).toBeInViewport({ ratio: 1 });

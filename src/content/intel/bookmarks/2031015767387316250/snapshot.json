@@ -1,0 +1,17 @@
+{
+  "name": "Taylor",
+  "handle": "taylor_sntx",
+  "avatar": "./avatar.webp",
+  "text": "working on a crt shader so I can start lathering all future UI elements with it",
+  "date": "2026-03-09T14:34:28.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    },
+    {
+      "src": "./2.webp",
+      "video": true
+    }
+  ]
+}

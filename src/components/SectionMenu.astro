@@ -1,4 +1,6 @@
 ---
+import TowerTooltip from "@/components/TowerTooltip.astro";
+
 interface Props {
   sections: {
     href: string;
@@ -12,20 +14,25 @@ const { sections } = Astro.props;
 ---
 
 <ui-dialog data-section-menu>
-  <ui-dialog-trigger>
-    <button type="button" class="trigger">
-      Menu
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="5" height="5"></rect>
-        <rect x="10" y="1" width="5" height="5"></rect>
-        <rect x="1" y="10" width="5" height="5"></rect>
-        <rect x="10" y="10" width="5" height="5"></rect>
-      </svg>
-    </button>
-  </ui-dialog-trigger>
+  <TowerTooltip label="Menu">
+    <ui-dialog-trigger>
+      <button type="button" class="trigger">
+        <span class="visually-hidden">Menu</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="5" height="5"></rect>
+          <rect x="10" y="1" width="5" height="5"></rect>
+          <rect x="1" y="10" width="5" height="5"></rect>
+          <rect x="10" y="10" width="5" height="5"></rect>
+        </svg>
+      </button>
+    </ui-dialog-trigger>
+  </TowerTooltip>
   <ui-dialog-content initial-focus="[aria-current='page']" hidden>
     <div class="head">
-      <ui-dialog-title>MGSIMARD</ui-dialog-title>
+      <a href="/" class="home">
+        <ui-dialog-title>MGSIMARD</ui-dialog-title>
+        <span class="visually-hidden">home</span>
+      </a>
       <ui-dialog-close>
         <button type="button" class="close">
           <kbd aria-hidden="true">Esc</kbd>Close
@@ -42,10 +49,12 @@ const { sections } = Astro.props;
                 <span class="name">{s.label}</span>
                 <span class="summary">{s.summary}</span>
               </span>
-              <span class="bar" aria-hidden="true">
-                <span>{s.current ? s.label : "Nothing filed"}</span>
-                {s.current && <span>Return to page</span>}
-              </span>
+              {s.current && (
+                <span class="bar" aria-hidden="true">
+                  <span>{s.label}</span>
+                  <span>Return to page</span>
+                </span>
+              )}
             </a>
           </li>
         ))}
@@ -69,7 +78,7 @@ const { sections } = Astro.props;
     const grid = () => {
       const width = root.clientWidth;
       const narrow = width < 736;
-      const cell = narrow ? 32 : 48;
+      const cell = narrow || innerHeight < 480 ? 32 : 48;
       const cols = Math.floor(width / cell);
       const rows = Math.floor(innerHeight / cell);
       const ic = cols - 2;
@@ -79,8 +88,8 @@ const { sections } = Astro.props;
       root.style.setProperty("--grid-y", `${(innerHeight - rows * cell) / 2}px`);
       root.style.setProperty("--grid-cols", String(ic));
       root.style.setProperty("--grid-rows", String(ir));
-      if (narrow) {
-        const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+      const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
+      if (narrow && h >= 2) {
         tiles.forEach((li, i) => {
           const span = i === tiles.length - 1 ? ir - i * (h + 1) : h;
           li.style.gridArea = `${i * (h + 1) + 1} / 1 / span ${span} / span ${ic}`;
@@ -210,6 +219,9 @@ const { sections } = Astro.props;
         background: oklch(0 0 0 / 0.72);
       }
     }
+    :global(html:has([data-section-menu] a[aria-current="page"]:active) [data-page-stage]::after) {
+      opacity: 0.15;
+    }
     @media (hover: hover) and (pointer: fine) {
       :global(html:has([data-section-menu] a[aria-current="page"]:hover) [data-page-stage]::after) {
         opacity: 0.15;
@@ -217,41 +229,40 @@ const { sections } = Astro.props;
     }
 
     .trigger {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      height: 2.4rem;
-      padding-inline: 1rem;
-      font-family: var(--font-heading);
-      font-size: 1rem;
-      font-weight: 700;
-      text-transform: uppercase;
+      display: grid;
+      place-items: center;
+      width: var(--tower-width);
+      height: var(--tower-width);
       color: var(--foreground);
-      background: var(--background);
-      border: var(--edge);
+      background: color-mix(in oklch, var(--background), white 11%);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
       transition:
         color 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out;
+        background-color 150ms ease-out;
       svg {
-        width: 0.75rem;
-        height: 0.75rem;
+        width: 1rem;
+        height: 1rem;
         fill: currentColor;
       }
       &[aria-expanded="true"],
-      &:focus-visible {
+      &:focus-visible,
+      &:active {
         color: var(--accent-foreground);
         background: var(--accent);
-        border-color: var(--accent);
+      }
+      &:active {
+        transition: none;
+      }
+      &:focus-visible {
+        outline-color: var(--background);
+        outline-offset: -4px;
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--accent-foreground);
           background: var(--accent);
-          border-color: var(--accent);
         }
       }
     }
@@ -300,6 +311,22 @@ const { sections } = Astro.props;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
+    .home {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      touch-action: manipulation;
+      transition: color 150ms ease-out;
+      &:active {
+        color: var(--accent);
+        transition: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--accent);
+        }
+      }
+    }
     .close {
       display: flex;
       align-items: center;
@@ -315,6 +342,10 @@ const { sections } = Astro.props;
       touch-action: manipulation;
       user-select: none;
       transition: background-color 150ms ease-out;
+      &:active {
+        background: var(--bar);
+        transition: none;
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           background: var(--bar);
@@ -358,7 +389,7 @@ const { sections } = Astro.props;
     ui-dialog-content[data-starting-style] li:not(:has(> [aria-current="page"])) {
       clip-path: inset(0 100% 0 0);
     }
-    a {
+    nav a {
       position: relative;
       display: grid;
       grid-template-rows: minmax(0, 1fr) var(--cell);
@@ -380,9 +411,14 @@ const { sections } = Astro.props;
           overflow: hidden;
           clip-path: inset(50%);
         }
-        .bar {
-          color: var(--accent-foreground);
-          background: var(--accent);
+      }
+      &:not([aria-current="page"]):active {
+        color: var(--background);
+        background: var(--foreground);
+        transition: none;
+        .summary {
+          color: color-mix(in oklch, var(--background) 72%, transparent);
+          transition: none;
         }
       }
       @media (hover: hover) and (pointer: fine) {
@@ -391,10 +427,6 @@ const { sections } = Astro.props;
           background: var(--foreground);
           .summary {
             color: color-mix(in oklch, var(--background) 72%, transparent);
-          }
-          .bar {
-            color: var(--foreground);
-            background: var(--background);
           }
         }
       }
@@ -434,11 +466,8 @@ const { sections } = Astro.props;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--foreground-ghosted);
-      background: var(--bar);
-      transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
+      color: var(--accent-foreground);
+      background: var(--accent);
     }
 
     @media (width < 46rem) {
@@ -462,8 +491,7 @@ const { sections } = Astro.props;
       ui-dialog-content,
       li,
       a,
-      .summary,
-      .bar {
+      .summary {
         transition: none !important;
       }
     }

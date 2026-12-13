@@ -1,0 +1,21 @@
+{
+  "name": "MANSOOR",
+  "handle": "lifeofmansoor",
+  "avatar": "./avatar.webp",
+  "text": "Branding proposal. \nMade in less than a day.",
+  "date": "2026-03-24T08:58:50.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    },
+    {
+      "src": "./3.webp"
+    },
+    {
+      "src": "./4.webp"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+---
+interface Props {
+  tags: readonly string[];
+}
+const { tags } = Astro.props;
+---
+
+<search data-list-filter={JSON.stringify(tags)}>
+  <div class="strip" data-panel-row>
+    <label>
+      <span class="visually-hidden">Search</span>
+      <ui-input>
+        <input type="search" placeholder="Search" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      </ui-input>
+    </label>
+    <p role="status" data-filter-status></p>
+    <button type="button" data-filter-clear hidden>
+      Clear
+    </button>
+  </div>
+  {tags.length > 0 && (
+    <ui-toggle-group multiple orientation="vertical" aria-label="Tags" data-panel-list>
+      {tags.map((tag, i) => (
+        <ui-toggle value={tag} style={`--i: ${i}`} data-bar>
+          <button type="button">
+            <span>{tag}</span>
+          </button>
+        </ui-toggle>
+      ))}
+    </ui-toggle-group>
+  )}
+</search>
+
+<script>
+  import "@ui-sdk/web/input";
+  import "@ui-sdk/web/toggle";
+  import { matchesFilter, readFilter, writeFilter, type FilterItem, type ListFilter } from "@/lib/list-filter";
+
+  const root = document.querySelector<HTMLElement>("[data-list-filter]")!;
+  const field = root.querySelector("ui-input")!;
+  const input = field.querySelector("input")!;
+  const group = root.querySelector("ui-toggle-group");
+  const status = root.querySelector<HTMLElement>("[data-filter-status]")!;
+  const clear = root.querySelector<HTMLElement>("[data-filter-clear]")!;
+  const label = document.querySelector<HTMLElement>("[data-tower-label]")!;
+  const none = document.querySelector<HTMLElement>("[data-filter-none]")!;
+  const list = document.querySelector<HTMLElement>("[data-filter-list]")!;
+  const tags: string[] = JSON.parse(root.dataset["listFilter"]!);
+  const items = [...list.querySelectorAll<HTMLElement>("[data-filter-text]")].map((element) => ({
+    element,
+    tags: JSON.parse(element.dataset["filterTags"]!) as string[],
+    item: {
+      "data-filter-text": element.dataset["filterText"]!,
+      "data-filter-tags": element.dataset["filterTags"]!,
+    } satisfies FilterItem,
+  }));
+  const bars = [...root.querySelectorAll("ui-toggle")].map((bar) => ({ bar, tag: bar.getAttribute("value")! }));
+  const tagged = (tag: string, among: typeof items) => among.filter((item) => item.tags.includes(tag)).length;
+  const most = Math.max(1, ...tags.map((tag) => tagged(tag, items)));
+
+  let filter = readFilter(new URLSearchParams(location.search), tags);
+
+  const suggested = () => {
+    const word = filter.search.trim().split(/\s+/).at(-1)!.toLowerCase();
+    if (!word) return undefined;
+    const open = tags.filter((tag) => !filter.tags.includes(tag));
+    return (
+      open.find((tag) => tag.toLowerCase().startsWith(word)) ?? open.find((tag) => tag.toLowerCase().includes(word))
+    );
+  };
+
+  const show = () => {
+    const shown = items.filter(({ item }) => matchesFilter(item, filter));
+    const on = filter.search.trim() !== "" || filter.tags.length > 0;
+    const first = suggested();
+    for (const item of items) item.element.hidden = !shown.includes(item);
+    list.hidden = shown.length === 0;
+    none.hidden = shown.length > 0;
+    status.textContent = on ? `${shown.length} of ${items.length}` : "";
+    clear.hidden = !on;
+    label.textContent = on ? "Filtered" : "Search";
+    for (const { bar, tag } of bars) {
+      const count = tagged(tag, shown);
+      bar.style.setProperty("--n", String(count / most));
+      bar.toggleAttribute("data-empty", count === 0);
+      bar.toggleAttribute("data-suggested", tag === first);
+      if (tag === first) group!.scrollTop = bar.offsetTop - group!.offsetTop - group!.clientHeight / 3;
+    }
+  };
+  const change = (next: Partial<ListFilter>) => {
+    filter = { ...filter, ...next };
+    if (field.value !== filter.search) field.value = filter.search;
+    if (group) group.value = [...filter.tags];
+    show();
+    const url = new URL(location.href);
+    writeFilter(url.searchParams, filter);
+    history.replaceState(history.state, "", url);
+    scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  field.value = filter.search;
+  if (group) group.value = [...filter.tags];
+  show();
+  document.documentElement.removeAttribute("data-filter-pending");
+
+  field.addEventListener("valuechange", (event) => change({ search: event.detail.value }));
+  group?.addEventListener("valuechange", (event) =>
+    change({ tags: tags.filter((tag) => event.detail.value.includes(tag)) })
+  );
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    const first = suggested();
+    if (event.key === "Enter" && first) {
+      event.preventDefault();
+      change({
+        tags: tags.filter((tag) => tag === first || filter.tags.includes(tag)),
+        search: filter.search.trim().split(/\s+/).slice(0, -1).join(" "),
+      });
+    } else if (event.key === "Backspace" && input.value === "" && filter.tags.length > 0) {
+      change({ tags: filter.tags.slice(0, -1) });
+    }
+  });
+  clear.addEventListener("click", () => {
+    const panel = root.closest<HTMLElement>("ui-popover-content")!;
+    (matchMedia("(pointer: fine)").matches ? input : panel).focus();
+    change({ search: "", tags: [] });
+  });
+  none.querySelector("button")!.addEventListener("click", () => {
+    label.closest("button")!.focus();
+    change({ search: "", tags: [] });
+  });
+</script>
+
+<style>
+  @layer components {
+    search {
+      display: contents;
+    }
+    .strip {
+      display: flex;
+      align-items: stretch;
+    }
+    label {
+      flex: 1;
+      min-width: 0;
+    }
+    ui-input {
+      display: block;
+      height: 100%;
+    }
+    input {
+      width: 100%;
+      height: 100%;
+      padding-inline: 1rem;
+      font-size: 1rem;
+      background: none;
+      &::placeholder {
+        color: var(--foreground-muted);
+      }
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 -2px var(--foreground);
+      }
+    }
+    p {
+      align-content: center;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .strip button {
+      min-width: 2.75rem;
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+      touch-action: manipulation;
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+      }
+    }
+    ui-toggle {
+      flex: 0 1 2.5rem;
+      width: calc(9.5rem + var(--n, 0) * (var(--reach) - 9.5rem));
+      min-height: 1.625rem;
+      @media (pointer: coarse) {
+        min-height: 2.75rem;
+      }
+      &[data-empty] button:not([aria-pressed="true"]) span {
+        opacity: 0.4;
+      }
+      &[data-suggested] button {
+        box-shadow: inset -4px 0 var(--foreground);
+      }
+      & button[aria-pressed="true"] {
+        color: var(--background);
+        background: var(--foreground);
+        outline-color: var(--background);
+      }
+    }
+  }
+</style>

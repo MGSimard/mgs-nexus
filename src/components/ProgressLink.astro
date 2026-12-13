@@ -3,23 +3,18 @@ import { uiIcon } from "@/lib/ui-icons";
 
 interface Props {
   href: string;
-  target?: string;
-  rel?: string;
-  tone?: "primary" | "secondary";
 }
 
-const { href, target, rel, tone = "primary" } = Astro.props;
+const { href } = Astro.props;
 ---
 
-<a href={href} target={target} rel={rel} data-tone={tone}>
+<a href={href}>
   <span data-label>
     <slot />
   </span>
-  {tone === "primary" && (
-    <span data-icon>
-      <Fragment set:html={uiIcon("chevron")} />
-    </span>
-  )}
+  <span data-icon>
+    <Fragment set:html={uiIcon("chevron")} />
+  </span>
 </a>
 
 <style>
@@ -32,41 +27,29 @@ const { href, target, rel, tone = "primary" } = Astro.props;
       width: 100%;
       font-family: var(--font-heading);
       font-size: 1.4rem;
+      font-weight: 800;
       text-align: start;
       white-space: nowrap;
       text-transform: uppercase;
+      color: var(--accent-foreground);
+      background: var(--accent);
       cursor: pointer;
       transition:
         background-color 120ms var(--ease-out-quad),
-        color 120ms var(--ease-out-quad),
-        border-color 120ms var(--ease-out-quad);
-      &[data-tone="primary"] {
-        color: var(--accent-foreground);
-        font-weight: 800;
-        background: var(--accent);
-      }
-      &[data-tone="secondary"] {
-        color: var(--foreground);
-        font-weight: 500;
-        background: var(--background);
-        border: var(--edge);
-      }
+        color 120ms var(--ease-out-quad);
       &:focus-visible {
         color: var(--background);
         background: var(--foreground);
-        border-color: var(--foreground);
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--background);
           background: var(--foreground);
-          border-color: var(--foreground);
         }
       }
       &:active {
         color: var(--background);
         background: var(--foreground);
-        border-color: var(--foreground);
       }
       @media (prefers-reduced-motion: reduce) {
         transition: none;
@@ -75,10 +58,6 @@ const { href, target, rel, tone = "primary" } = Astro.props;
     [data-label] {
       align-self: center;
       padding-inline: 1rem;
-      & :global(.ui-icon) {
-        display: inline-block;
-        vertical-align: -0.125em;
-      }
     }
     [data-icon] {
       display: grid;
