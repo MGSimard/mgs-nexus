@@ -1,57 +1,195 @@
 ---
-import IdentityPill from "@/components/IdentityPill.astro";
 import SectionMenu from "@/components/SectionMenu.astro";
+import TowerTooltip from "@/components/TowerTooltip.astro";
 import { intelPages } from "@/lib/intel";
 import { pagePath } from "@/lib/page-path";
+import { uiIcon, type UiIcon } from "@/lib/ui-icons";
 
-const SECTIONS = [
+interface Props {
+  within?: string | undefined;
+}
+
+interface Section {
+  base: string;
+  label: string;
+  summary: string;
+  pages: readonly { name: string; href: string; icon?: UiIcon }[];
+}
+
+const SECTIONS: Section[] = [
   {
     base: "/work",
     label: "Work",
-    href: "/work/web",
     summary: "Finished and ongoing web and gamedev projects.",
+    pages: [
+      { name: "Web", href: "/work/web", icon: "globe" },
+      { name: "Game", href: "/work/game", icon: "dpad" },
+    ],
   },
-  { base: "/stack", label: "Stack", summary: "The tools, services and agent tooling currently in active use." },
+  {
+    base: "/stack",
+    label: "Stack",
+    summary: "The tools, services and agent tooling currently in active use.",
+    pages: [],
+  },
   {
     base: "/intel",
     label: "Intel",
-    href: intelPages.int1.href,
     summary: "External material saved for reference.",
+    pages: Object.values(intelPages),
   },
-  { base: "/logs", label: "Logs", summary: "Archived long-form entries." },
+  { base: "/logs", label: "Logs", summary: "Archived long-form entries.", pages: [] },
 ];
 
 const path = pagePath(Astro.url);
-const sections = SECTIONS.map(({ base, href = base, ...section }) => ({
-  ...section,
-  href,
+const { within = path } = Astro.props;
+const sections = SECTIONS.map(({ base, label, summary, pages }) => ({
+  label,
+  summary,
+  pages,
+  href: pages[0]?.href ?? base,
   current: path === base || path.startsWith(`${base}/`),
 }));
+const section = sections.find(({ current }) => current);
+const currentOf = (href: string) => {
+  if (href === path) return "page";
+  return within === href || within.startsWith(`${href}/`) ? "true" : undefined;
+};
 ---
 
 <header>
-  <IdentityPill />
   <SectionMenu sections={sections} />
+  {section && section.pages.length > 0 && (
+    <nav aria-label={`${section.label} pages`}>
+      {section.pages.map(({ name, href, icon }) =>
+        icon ? (
+          <TowerTooltip label={name}>
+            <a href={href} aria-label={name} aria-current={currentOf(href)}>
+              <Fragment set:html={uiIcon(icon)} />
+            </a>
+          </TowerTooltip>
+        ) : (
+          <a href={href} aria-current={currentOf(href)}>
+            {name}
+          </a>
+        )
+      )}
+    </nav>
+  )}
+  <slot />
 </header>
 
 <style>
   @layer components {
     :global(:root) {
-      --site-nav-height: 5.4rem;
-      scroll-padding-top: var(--site-nav-height);
+      --tower-width: 4rem;
+      scrollbar-gutter: stable;
+      scroll-padding-top: 0.5rem;
+      @media (width < 52rem) {
+        --tower-width: 3rem;
+      }
+    }
+    :global(:root [data-held] > [data-page-scroll][data-scrolls]) {
+      overflow-y: hidden;
     }
     header {
+      --plate: color-mix(in oklch, var(--background), white 11%);
       position: fixed;
       top: 0;
-      inset-inline: 0;
+      right: 0;
+      z-index: 2;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      width: 100%;
-      height: var(--site-nav-height);
-      padding-inline: 1rem;
-      z-index: 1;
+      flex-direction: column;
+      gap: 2px;
+      width: var(--tower-width);
+      height: 100svh;
+      isolation: isolate;
+      & ~ :global(main) {
+        margin-right: var(--tower-width);
+      }
+    }
+    nav {
+      display: grid;
+      gap: 2px;
+      a {
+        display: grid;
+        place-items: center;
+        height: var(--tower-width);
+        font-family: var(--font-heading);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--plate);
+        touch-action: manipulation;
+        user-select: none;
+        transition: background-color 120ms ease-out;
+        &[aria-current] {
+          color: var(--accent-foreground);
+          background: var(--accent);
+        }
+        &:focus-visible {
+          outline-offset: -4px;
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:not([aria-current]):hover {
+            color: var(--background);
+            background: var(--foreground);
+          }
+        }
+        @media (width < 52rem) {
+          font-size: 0.6875rem;
+        }
+        & :global(.ui-icon) {
+          font-size: 2rem;
+          @media (width < 52rem) {
+            font-size: 1.5rem;
+          }
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav a {
+        transition: none;
+      }
+    }
+  }
+</style>
+
+<style is:global>
+  @layer components {
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+    ::view-transition {
+      pointer-events: none;
+    }
+    ::view-transition-old(root),
+    ::view-transition-old(tower-shaft) {
+      display: none;
+    }
+    ::view-transition-new(root),
+    ::view-transition-group(tower-shaft),
+    ::view-transition-new(tower-shaft) {
+      animation: none;
+    }
+    ::view-transition-old(tower-shaft):only-child {
+      display: block;
+      animation: shaft-retract 140ms ease-in both;
+    }
+    ::view-transition-new(tower-shaft):only-child {
+      animation: shaft-extend 280ms var(--ease-out-quint) both;
+    }
+    @keyframes shaft-retract {
+      to {
+        clip-path: inset(0 0 100%);
+      }
+    }
+    @keyframes shaft-extend {
+      from {
+        clip-path: inset(0 0 100%);
+      }
     }
   }
 </style>

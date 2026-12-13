@@ -3,14 +3,18 @@ import type { ComponentProps } from "astro/types";
 import SiteNav from "@/components/SiteNav.astro";
 import Layout from "./Layout.astro";
 
-type Props = ComponentProps<typeof Layout>;
+type Props = ComponentProps<typeof Layout> & ComponentProps<typeof SiteNav>;
+
+const { within, ...layout } = Astro.props;
 ---
 
-<Layout {...Astro.props}>
+<Layout {...layout}>
   <slot name="head" slot="head" />
   <div data-page-stage>
     <div data-page-scroll>
-      <SiteNav />
+      <SiteNav within={within}>
+        <slot name="panel" />
+      </SiteNav>
       <slot />
     </div>
   </div>

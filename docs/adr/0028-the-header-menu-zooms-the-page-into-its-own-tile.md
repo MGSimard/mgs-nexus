@@ -1,5 +1,5 @@
 ---
-status: superseded in part by ADR-0033 (tile layout, grid, tile contents and the `No signal` placeholder); the zoom, the hold and the wipe stand
+status: superseded in part by ADR-0033 (tile layout, grid, tile contents and the `No signal` placeholder); the zoom, the hold and the wipe stand. The Header bar is replaced by the Tower (ADR-0038)
 ---
 
 # The Header's menu zooms the page into its own tile

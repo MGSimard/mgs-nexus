@@ -3,12 +3,13 @@ import type { HTMLAttributes } from "astro/types";
 
 interface Props extends Omit<HTMLAttributes<"div">, "label"> {
   label?: string;
+  bar?: "start" | "end";
 }
 
-const { label, ...attrs } = Astro.props;
+const { label, bar = "end", ...attrs } = Astro.props;
 ---
 
-<ui-scroll-area {...attrs} type="auto">
+<ui-scroll-area {...attrs} type="auto" data-bar-side={bar}>
   <ui-scroll-area-viewport role={label ? "region" : undefined} aria-label={label}>
     <ui-scroll-area-content>
       <slot />
@@ -63,6 +64,18 @@ const { label, ...attrs } = Astro.props;
       opacity: 0;
       &[data-visible] {
         opacity: 1;
+      }
+    }
+    ui-scroll-area[data-bar-side="start"] {
+      &,
+      &[data-overflow-y] {
+        ui-scroll-area-content {
+          padding-inline: var(--scroll-gutter) 0;
+        }
+      }
+      ui-scroll-area-scrollbar {
+        left: 0 !important;
+        right: auto !important;
       }
     }
     ui-scroll-area-thumb {

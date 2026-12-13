@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const menu = (page: Page) => page.getByRole("dialog", { name: "MGSIMARD" });
 const TABS = ["Work", "Stack", "Intel", "Logs"];
 
-test("the landing page and the 404 page have no Header, and other pages have one with the home link", async ({
+test("the landing page and the 404 page have no Tower, and on other pages its Menu holds the home link", async ({
   page,
 }) => {
   await page.goto("/");
@@ -15,9 +15,8 @@ test("the landing page and the 404 page have no Header, and other pages have one
   await expect(page.getByRole("banner")).toHaveCount(0);
 
   await page.goto("/work/web");
-  await expect(
-    page.getByRole("banner").getByRole("link", { name: "Guest, back to the Map", exact: true })
-  ).toHaveAttribute("href", "/");
+  await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+  await expect(menu(page).getByRole("link", { name: "MGSIMARD home", exact: true })).toHaveAttribute("href", "/");
 });
 
 for (const width of [1200, 360]) {

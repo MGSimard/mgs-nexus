@@ -1,0 +1,46 @@
+<div class="none" data-filter-none hidden>
+  <p>Nothing matches your search.</p>
+  <ui-button>
+    <button type="button">Clear search</button>
+  </ui-button>
+</div>
+<div class="list" data-filter-list>
+  <slot />
+</div>
+
+<script>
+  import "@ui-sdk/web/button";
+</script>
+
+<style>
+  @layer components {
+    :global(:root[data-filter-pending]) .list {
+      visibility: hidden;
+    }
+    .none {
+      display: grid;
+      justify-items: start;
+      gap: 1rem;
+      padding: 2rem 0.5rem;
+      &[hidden] {
+        display: none;
+      }
+      button {
+        height: 2.75rem;
+        padding-inline: 1rem;
+        border: var(--edge);
+        cursor: pointer;
+        &:active {
+          color: var(--background);
+          background: var(--foreground);
+        }
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--background);
+            background: var(--foreground);
+          }
+        }
+      }
+    }
+  }
+</style>

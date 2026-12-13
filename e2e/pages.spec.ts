@@ -7,15 +7,14 @@ const VARIANT_MARKS = [
   /aria-label="Capture 1"/,
   /aria-label="View full size"/,
   /> \(work in progress\)<\/span><\/h1>/,
-  />Launch <span aria-hidden="true"/,
-  />Source <span aria-hidden="true"/,
+  /aria-label="Launch (site|game)"/,
+  /aria-label="Source on GitHub"/,
   /aria-label="Write-up"/,
   /<ul class="abilities"/,
   /<ul class="subject-links"/,
   /<ul class="section-links"/,
 ];
 const TEMPLATE = /<main[^>]*?(data-astro-cid-\w+)/;
-const LABEL_IN_NAME_EXCEPTION = { rule: "label-content-name-mismatch", target: "#landmark" };
 
 const sampleKey = async (request: APIRequestContext, url: string) => {
   const html = await (await request.get(new URL(url).pathname)).text();
@@ -47,15 +46,7 @@ test("each route shape and template variant, and the 404 page, pass the automate
         .withTags(WCAG_TAGS)
         .disableRules(["color-contrast"])
         .analyze();
-      const isException = (rule: string, target: unknown[]) =>
-        rule === LABEL_IN_NAME_EXCEPTION.rule && target.length === 1 && target[0] === LABEL_IN_NAME_EXCEPTION.target;
-      const unexplained = violations
-        .map((violation) => ({
-          ...violation,
-          nodes: violation.nodes.filter((node) => !isException(violation.id, node.target)),
-        }))
-        .filter((violation) => violation.nodes.length > 0);
-      expect(unexplained).toEqual([]);
+      expect(violations).toEqual([]);
     });
   }
 });

@@ -1,6 +1,8 @@
 ---
-import IntelFrame from "@/components/IntelFrame.astro";
+import ListFilter from "@/components/ListFilter.astro";
 import ListFilterGate from "@/components/ListFilterGate.astro";
+import ListResults from "@/components/ListResults.astro";
+import TowerPanel from "@/components/TowerPanel.astro";
 import { links, tags } from "@/content/intel/links";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
@@ -13,8 +15,12 @@ const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE)
 
 <PageLayout title={`${intelPages.int1.name} | Intel | ${SITE_TITLE}`}>
   <ListFilterGate slot="head" />
+  <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.int1.name}`} shortcut="/">
+    <ListFilter tags={tags} />
+  </TowerPanel>
   <main>
-    <IntelFrame current="int1" count={links.length} tags={tags}>
+    <h1 class="visually-hidden">{intelPages.int1.name}</h1>
+    <ListResults>
       <ul class="links" aria-label="Saved links">
         {favoritesFirst.map(({ title, url, tags: linkTags = [], favorite }) => (
           <li {...filterItem([title, url], linkTags)}>
@@ -41,16 +47,18 @@ const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE)
           </li>
         ))}
       </ul>
-    </IntelFrame>
+    </ListResults>
   </main>
 </PageLayout>
 
 <style>
   @layer components {
+    main {
+      padding: 0.5rem;
+    }
     .links {
       display: grid;
       gap: 0.25rem;
-      padding: 1px;
       & > li {
         position: relative;
         display: grid;

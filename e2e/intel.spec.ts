@@ -4,6 +4,7 @@ test("searching INT1 narrows the list and keeps the search in the URL", async ({
   await page.goto("/intel/int1");
   const links = page.getByRole("list", { name: "Saved links" });
   await expect(links.getByRole("link", { name: "GSAP", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("searchbox", { name: "Search" }).pressSequentially("ui.shadcn.com");
   await expect(links.getByRole("link", { name: "GSAP", exact: true })).toBeHidden();
   await expect(links.getByRole("link", { name: "shadcn/ui", exact: true })).toBeVisible();

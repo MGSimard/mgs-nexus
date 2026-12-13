@@ -1,10 +1,31 @@
-import { getCollection, type CollectionEntry } from "astro:content";
-import listed from "@/content/intel/references.json";
+import type { ImageMetadata } from "astro";
+import { references as saved } from "@/content/intel/references";
 import { intelPages } from "@/lib/intel";
 
-export type Reference = CollectionEntry<"references">["data"];
+const files = import.meta.glob<ImageMetadata>("/src/content/intel/references/*/*.webp", {
+  eager: true,
+  import: "default",
+});
 
-const byId = new Map((await getCollection("references")).map(({ id, data }) => [id, data]));
+const imageAt = (path: string) => {
+  const image = files[path.replace("./", "/src/content/intel/")];
+  if (!image) throw new Error(`references.ts lists an image that doesn't exist: ${path}`);
+  return image;
+};
 
-export const references: Reference[] = listed.map(({ id }) => byId.get(id)!);
+export const references = saved.map((reference) => {
+  if (!reference.sections.some(({ images }) => images.some(({ cover }) => cover))) {
+    throw new Error(`${reference.name} in references.ts needs at least one image with \`cover\` for INT3`);
+  }
+  return {
+    ...reference,
+    sections: reference.sections.map((section) => ({
+      ...section,
+      images: section.images.map((image) => ({ ...image, src: imageAt(image.src) })),
+    })),
+  };
+});
+
+export type Reference = (typeof references)[number];
+
 export const referenceHref = (id: string) => `${intelPages.int3.href}/${id}`;

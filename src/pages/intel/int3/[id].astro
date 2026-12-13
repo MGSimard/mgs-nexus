@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import ImageViewer from "@/components/ImageViewer.astro";
-import IntelSwitch from "@/components/IntelSwitch.astro";
+import TowerLinks from "@/components/TowerLinks.astro";
+import TowerPanel from "@/components/TowerPanel.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { references, type Reference } from "@/lib/references";
@@ -19,26 +20,13 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
 ---
 
 <PageLayout title={`${name} | Intel | ${SITE_TITLE}`}>
+  {links.length > 0 && (
+    <TowerPanel slot="panel" label={name} title={`${name} links`}>
+      <TowerLinks links={links} />
+    </TowerPanel>
+  )}
   <main>
-    <header>
-      <IntelSwitch current="int3" subpage />
-      <h1>{name}</h1>
-      <p>
-        {images.length} {images.length === 1 ? "item" : "items"}
-      </p>
-      {links.length > 0 && (
-        <ul>
-          {links.map(({ label, url }) => (
-            <li>
-              <a href={url} target="_blank" rel="noreferrer">
-                {label}
-                <Fragment set:html={uiIcon("external")} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </header>
+    <h1 class="visually-hidden">{name}</h1>
     {weave(reference).map((section) => (
       <section>
         {titled && (
@@ -87,39 +75,13 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
 
 <style>
   @layer components {
-    main {
-      padding-top: var(--site-nav-height);
-    }
-    header,
     .title {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      padding-inline: 1rem;
-    }
-    header {
-      gap: 0.5rem 1.5rem;
-      padding-bottom: 1rem;
-      p {
-        color: var(--foreground-ghosted);
-        font-variant-numeric: tabular-nums;
-      }
-      ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 1.25rem;
-        margin-left: auto;
-      }
-    }
-    h1 {
-      font-family: var(--font-serif);
-      font-size: 2.5rem;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-    .title {
       gap: 0 1rem;
       min-height: 2.75rem;
+      padding-inline: 1rem;
     }
     h2 {
       font-family: var(--font-heading);
@@ -173,9 +135,6 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
       }
     }
     @media (width < 52rem) {
-      header ul {
-        margin-left: 0;
-      }
       .block {
         height: var(--nh);
         li {

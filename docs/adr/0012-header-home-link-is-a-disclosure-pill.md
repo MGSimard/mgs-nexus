@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0038 (the Menu's title links home)
+---
+
 # The Header's home link is a disclosure pill
 
 The **Header**'s home link is a two-segment pill in the 10rem slot on its left, built from Marathon's `01` identity pill: a grey segment (`--gray-78`) reading `GUEST` in Alloy Sans, then a tan cap (`--tan`, sampled from the game with its menu grain divided out) holding a crosshair map cell. On hover, or keyboard focus, the cap's tan sweeps left over the whole pill and "MAP" fades in beside the crosshair, naming where the link goes: the landing page and its **Map**. As in the game, where this pill names the player, it names the visitor: every visitor is a guest. The game's emblem, slot number (`01`) and rank (`III`) are not carried over: the emblem is the game's mark, and the numbers would be the made-up counts #13 rules out.

@@ -1,4 +1,6 @@
 ---
+import TowerTooltip from "@/components/TowerTooltip.astro";
+
 interface Props {
   sections: {
     href: string;
@@ -12,20 +14,25 @@ const { sections } = Astro.props;
 ---
 
 <ui-dialog data-section-menu>
-  <ui-dialog-trigger>
-    <button type="button" class="trigger">
-      Menu
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="5" height="5"></rect>
-        <rect x="10" y="1" width="5" height="5"></rect>
-        <rect x="1" y="10" width="5" height="5"></rect>
-        <rect x="10" y="10" width="5" height="5"></rect>
-      </svg>
-    </button>
-  </ui-dialog-trigger>
+  <TowerTooltip label="Menu">
+    <ui-dialog-trigger>
+      <button type="button" class="trigger">
+        <span class="visually-hidden">Menu</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="5" height="5"></rect>
+          <rect x="10" y="1" width="5" height="5"></rect>
+          <rect x="1" y="10" width="5" height="5"></rect>
+          <rect x="10" y="10" width="5" height="5"></rect>
+        </svg>
+      </button>
+    </ui-dialog-trigger>
+  </TowerTooltip>
   <ui-dialog-content initial-focus="[aria-current='page']" hidden>
     <div class="head">
-      <ui-dialog-title>MGSIMARD</ui-dialog-title>
+      <a href="/" class="home">
+        <ui-dialog-title>MGSIMARD</ui-dialog-title>
+        <span class="visually-hidden">home</span>
+      </a>
       <ui-dialog-close>
         <button type="button" class="close">
           <kbd aria-hidden="true">Esc</kbd>Close
@@ -217,41 +224,36 @@ const { sections } = Astro.props;
     }
 
     .trigger {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      height: 2.4rem;
-      padding-inline: 1rem;
-      font-family: var(--font-heading);
-      font-size: 1rem;
-      font-weight: 700;
-      text-transform: uppercase;
+      display: grid;
+      place-items: center;
+      width: var(--tower-width);
+      height: var(--tower-width);
       color: var(--foreground);
-      background: var(--background);
-      border: var(--edge);
+      background: color-mix(in oklch, var(--background), white 11%);
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
       transition:
         color 150ms ease-out,
-        background-color 150ms ease-out,
-        border-color 150ms ease-out;
+        background-color 150ms ease-out;
       svg {
-        width: 0.75rem;
-        height: 0.75rem;
+        width: 1rem;
+        height: 1rem;
         fill: currentColor;
       }
       &[aria-expanded="true"],
       &:focus-visible {
         color: var(--accent-foreground);
         background: var(--accent);
-        border-color: var(--accent);
+      }
+      &:focus-visible {
+        outline-color: var(--background);
+        outline-offset: -4px;
       }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--accent-foreground);
           background: var(--accent);
-          border-color: var(--accent);
         }
       }
     }
@@ -299,6 +301,18 @@ const { sections } = Astro.props;
       line-height: 1;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+    }
+    .home {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      touch-action: manipulation;
+      transition: color 150ms ease-out;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--accent);
+        }
+      }
     }
     .close {
       display: flex;
@@ -358,7 +372,7 @@ const { sections } = Astro.props;
     ui-dialog-content[data-starting-style] li:not(:has(> [aria-current="page"])) {
       clip-path: inset(0 100% 0 0);
     }
-    a {
+    nav a {
       position: relative;
       display: grid;
       grid-template-rows: minmax(0, 1fr) var(--cell);

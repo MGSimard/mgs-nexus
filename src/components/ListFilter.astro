@@ -1,7 +1,4 @@
 ---
-import Button from "@/components/ui/button/Button.astro";
-import { uiIcon } from "@/lib/ui-icons";
-
 interface Props {
   tags: readonly string[];
 }
@@ -9,202 +6,197 @@ const { tags } = Astro.props;
 ---
 
 <search data-list-filter={JSON.stringify(tags)}>
-  <div class="field">
-    <label for="list-search">Search</label>
-    <ui-input>
-      <input id="list-search" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" />
-    </ui-input>
+  <div class="strip" data-panel-row>
+    <label>
+      <span class="visually-hidden">Search</span>
+      <ui-input>
+        <input type="search" placeholder="Search" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      </ui-input>
+    </label>
+    <p role="status" data-filter-status></p>
+    <button type="button" data-filter-clear hidden>
+      Clear
+    </button>
   </div>
-  <ui-combobox multiple>
-    <div class="field">
-      <ui-combobox-label>Tags</ui-combobox-label>
-      <div id="list-tags" class="row">
-        <ui-combobox-chips>
-          <ui-combobox-input>
-            <input autocomplete="off" spellcheck="false" />
-          </ui-combobox-input>
-        </ui-combobox-chips>
-        <ui-combobox-trigger>
-          <Button variant="icon" bare label="Show tags">
-            <Fragment set:html={uiIcon("chevron")} />
-          </Button>
-        </ui-combobox-trigger>
-      </div>
-    </div>
-    <ui-combobox-content anchor="#list-tags" hidden>
-      <ui-combobox-empty>No tags found.</ui-combobox-empty>
-      <ui-combobox-list>
-        {tags.map((tag) => (
-          <ui-combobox-item value={tag}>{tag}</ui-combobox-item>
-        ))}
-      </ui-combobox-list>
-    </ui-combobox-content>
-    <template>
-      <ui-combobox-chip>
-        <ui-combobox-chip-remove>
-          <Button variant="icon" bare>
-            <Fragment set:html={uiIcon("close")} />
-          </Button>
-        </ui-combobox-chip-remove>
-      </ui-combobox-chip>
-    </template>
-  </ui-combobox>
+  {tags.length > 0 && (
+    <ui-toggle-group multiple orientation="vertical" aria-label="Tags" data-panel-list>
+      {tags.map((tag, i) => (
+        <ui-toggle value={tag} style={`--i: ${i}`} data-bar>
+          <button type="button">
+            <span>{tag}</span>
+          </button>
+        </ui-toggle>
+      ))}
+    </ui-toggle-group>
+  )}
 </search>
 
 <script>
-  import "@ui-sdk/web/button";
-  import "@ui-sdk/web/combobox";
   import "@ui-sdk/web/input";
+  import "@ui-sdk/web/toggle";
   import { matchesFilter, readFilter, writeFilter, type FilterItem, type ListFilter } from "@/lib/list-filter";
 
   const root = document.querySelector<HTMLElement>("[data-list-filter]")!;
-  const input = root.querySelector("ui-input")!;
-  const combobox = root.querySelector("ui-combobox")!;
-  const status = document.querySelector<HTMLElement>("[data-filter-status]")!;
+  const field = root.querySelector("ui-input")!;
+  const input = field.querySelector("input")!;
+  const group = root.querySelector("ui-toggle-group");
+  const status = root.querySelector<HTMLElement>("[data-filter-status]")!;
+  const clear = root.querySelector<HTMLElement>("[data-filter-clear]")!;
+  const label = document.querySelector<HTMLElement>("[data-tower-label]")!;
   const none = document.querySelector<HTMLElement>("[data-filter-none]")!;
   const list = document.querySelector<HTMLElement>("[data-filter-list]")!;
+  const tags: string[] = JSON.parse(root.dataset["listFilter"]!);
   const items = [...list.querySelectorAll<HTMLElement>("[data-filter-text]")].map((element) => ({
     element,
+    tags: JSON.parse(element.dataset["filterTags"]!) as string[],
     item: {
       "data-filter-text": element.dataset["filterText"]!,
       "data-filter-tags": element.dataset["filterTags"]!,
     } satisfies FilterItem,
   }));
-  const total = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+  const bars = [...root.querySelectorAll("ui-toggle")].map((bar) => ({ bar, tag: bar.getAttribute("value")! }));
+  const tagged = (tag: string, among: typeof items) => among.filter((item) => item.tags.includes(tag)).length;
+  const most = Math.max(1, ...tags.map((tag) => tagged(tag, items)));
 
-  let filter = readFilter(new URLSearchParams(location.search), JSON.parse(root.dataset["listFilter"]!));
+  let filter = readFilter(new URLSearchParams(location.search), tags);
+
+  const suggested = () => {
+    const word = filter.search.trim().split(/\s+/).at(-1)!.toLowerCase();
+    if (!word) return undefined;
+    const open = tags.filter((tag) => !filter.tags.includes(tag));
+    return (
+      open.find((tag) => tag.toLowerCase().startsWith(word)) ?? open.find((tag) => tag.toLowerCase().includes(word))
+    );
+  };
 
   const show = () => {
-    let count = 0;
-    for (const { element, item } of items) {
-      const matches = matchesFilter(item, filter);
-      element.hidden = !matches;
-      if (matches) count++;
+    const shown = items.filter(({ item }) => matchesFilter(item, filter));
+    const on = filter.search.trim() !== "" || filter.tags.length > 0;
+    const first = suggested();
+    for (const item of items) item.element.hidden = !shown.includes(item);
+    list.hidden = shown.length === 0;
+    none.hidden = shown.length > 0;
+    status.textContent = on ? `${shown.length} of ${items.length}` : "";
+    clear.hidden = !on;
+    label.textContent = on ? "Filtered" : "Search";
+    for (const { bar, tag } of bars) {
+      const count = tagged(tag, shown);
+      bar.style.setProperty("--n", String(count / most));
+      bar.toggleAttribute("data-empty", count === 0);
+      bar.toggleAttribute("data-suggested", tag === first);
+      if (tag === first) group!.scrollTop = bar.offsetTop - group!.offsetTop - group!.clientHeight / 3;
     }
-    list.hidden = count === 0;
-    none.hidden = count > 0;
-    status.textContent = count === items.length ? total : `${count} of ${total}`;
   };
   const change = (next: Partial<ListFilter>) => {
     filter = { ...filter, ...next };
+    if (field.value !== filter.search) field.value = filter.search;
+    if (group) group.value = [...filter.tags];
     show();
     const url = new URL(location.href);
     writeFilter(url.searchParams, filter);
     history.replaceState(history.state, "", url);
+    scrollTo({ top: 0, behavior: "instant" });
   };
 
-  input.value = filter.search;
-  combobox.value = [...filter.tags];
+  field.value = filter.search;
+  if (group) group.value = [...filter.tags];
   show();
   document.documentElement.removeAttribute("data-filter-pending");
-  input.addEventListener("valuechange", (event) => change({ search: event.detail.value }));
-  combobox.addEventListener("valuechange", (event) => change({ tags: event.detail.value as string[] }));
-  none.querySelector("button")!.addEventListener("click", () => {
-    input.value = "";
-    combobox.value = [];
+
+  field.addEventListener("valuechange", (event) => change({ search: event.detail.value }));
+  group?.addEventListener("valuechange", (event) =>
+    change({ tags: tags.filter((tag) => event.detail.value.includes(tag)) })
+  );
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    const first = suggested();
+    if (event.key === "Enter" && first) {
+      event.preventDefault();
+      change({
+        tags: tags.filter((tag) => tag === first || filter.tags.includes(tag)),
+        search: filter.search.trim().split(/\s+/).slice(0, -1).join(" "),
+      });
+    } else if (event.key === "Backspace" && input.value === "" && filter.tags.length > 0) {
+      change({ tags: filter.tags.slice(0, -1) });
+    }
+  });
+  clear.addEventListener("click", () => {
+    const panel = root.closest<HTMLElement>("ui-popover-content")!;
+    (matchMedia("(pointer: fine)").matches ? input : panel).focus();
     change({ search: "", tags: [] });
-    input.querySelector("input")!.focus();
+  });
+  none.querySelector("button")!.addEventListener("click", () => {
+    label.closest("button")!.focus();
+    change({ search: "", tags: [] });
   });
 </script>
 
 <style>
   @layer components {
     search {
-      display: grid;
-      gap: 0.75rem;
-      @media (scripting: none) {
-        display: none;
-      }
+      display: contents;
     }
-    .field {
-      display: grid;
-      gap: 0.25rem;
-      font-size: 0.875rem;
-    }
-    .row {
+    .strip {
       display: flex;
-      min-height: 2.75rem;
-      background: var(--background);
-      border: var(--edge);
-      &:has(input:focus-visible) {
-        outline: var(--focus-outline);
-        outline-offset: var(--focus-offset);
-      }
+      align-items: stretch;
     }
-    ui-input,
-    ui-combobox {
+    label {
+      flex: 1;
+      min-width: 0;
+    }
+    ui-input {
       display: block;
+      height: 100%;
     }
     input {
       width: 100%;
-      height: 2.75rem;
-      padding-inline: 0.75rem;
+      height: 100%;
+      padding-inline: 1rem;
       font-size: 1rem;
-      background: var(--background);
-      border: var(--edge);
+      background: none;
+      &::placeholder {
+        color: var(--foreground-muted);
+      }
       &::-webkit-search-cancel-button {
-        filter: grayscale(1);
+        display: none;
       }
-    }
-    ui-combobox-chips {
-      flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem;
-      min-width: 0;
-      padding: 0.25rem;
-      & input {
-        flex: 1 1 6rem;
-        min-width: 0;
-        height: 2.125rem;
-        padding-inline: 0.5rem;
-        border: 0;
+      &:focus-visible {
         outline: none;
+        box-shadow: inset 0 -2px var(--foreground);
       }
     }
-    ui-combobox-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      height: 2.125rem;
-      padding-inline-start: 0.5rem;
-      border: var(--edge);
-      & :global([data-variant="icon"]) {
-        height: 100%;
-        border-width: 0 0 0 1px;
-      }
+    p {
+      align-content: center;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    ui-combobox-trigger :global([data-variant="icon"]) {
-      width: 2.75rem;
-      height: auto;
-      border-width: 0 0 0 1px;
-    }
-    ui-combobox-trigger :global(svg) {
-      rotate: 90deg;
-    }
-    ui-combobox-content {
-      width: var(--anchor-width);
-      max-height: var(--available-height);
-      overflow: auto;
-      border: var(--edge);
-      color: var(--foreground);
-      background: var(--background);
-    }
-    ui-combobox-item,
-    ui-combobox-empty[data-empty] {
-      display: block;
-      padding: 0.625rem 0.75rem;
-    }
-    ui-combobox-item {
+    .strip button {
+      min-width: 2.75rem;
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
       cursor: pointer;
-      &[data-selected] {
-        color: var(--accent-foreground);
-        background: var(--accent);
+      touch-action: manipulation;
+    }
+    ui-toggle {
+      flex: 0 1 2.5rem;
+      width: calc(9.5rem + var(--n, 0) * (var(--reach) - 9.5rem));
+      min-height: 1.625rem;
+      @media (pointer: coarse) {
+        min-height: 2.75rem;
       }
-      &[data-highlighted] {
+      &[data-empty] button:not([aria-pressed="true"]) span {
+        opacity: 0.4;
+      }
+      &[data-suggested] button {
+        box-shadow: inset -4px 0 var(--foreground);
+      }
+      & button[aria-pressed="true"] {
         color: var(--background);
         background: var(--foreground);
+        outline-color: var(--background);
       }
     }
   }

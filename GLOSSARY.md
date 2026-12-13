@@ -18,9 +18,13 @@ _Avoid_: sub-app, side project, satellite
 The landing page's navigation, which draws each section as a region on a map.
 _Avoid_: hero nav, region map, menu
 
-**Header**:
-The bar along the top of every page except the landing page and the 404 page, holding the home link and the Menu, which shows a tile for each section and zooms the page into its own tile (ADR-0028).
-_Avoid_: navbar, top bar, HUD, SiteNav
+**Tower**:
+The site's navigation: a column along the right edge of every page except the landing page and the 404 page. It holds the Menu, the pages of the current section, and the page's own main controls (ADR-0038).
+_Avoid_: header, navbar, sidebar, rail, dock, HUD
+
+**Menu**:
+The full-screen view opened from the **Tower**, which shows a tile for each section and zooms the page into its own tile (ADR-0028). Its title links to the landing page.
+_Avoid_: section list, top sheet, drawer
 
 ### Sections
 
@@ -57,7 +61,7 @@ _Avoid_: glyph field, noise background, hero background
 ### Work
 
 **Discipline**:
-One of the two kinds of project in **Work**: Web or Game. Each has its own tab.
+One of the two kinds of project in **Work**: Web or Game. Each has its own page, linked from the **Tower**.
 _Avoid_: section, type, Webdev, Gamedev
 
 **Platform**:

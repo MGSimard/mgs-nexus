@@ -1,0 +1,262 @@
+---
+import { uiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  label: string;
+  title: string;
+  shortcut?: string;
+}
+const { label, title, shortcut } = Astro.props;
+---
+
+<ui-popover data-tower-panel>
+  <div class="scrim"></div>
+  <ui-popover-trigger shortcut={shortcut}>
+    <button type="button" class="shaft">
+      {shortcut ? (
+        <>
+          <span data-tower-label>{label}</span>
+          <kbd aria-hidden="true">{shortcut}</kbd>
+        </>
+      ) : (
+        <>
+          <span class="name">{label}</span>
+          <span class="fallback">links</span>
+          <Fragment set:html={uiIcon("chevron")} />
+        </>
+      )}
+    </button>
+  </ui-popover-trigger>
+  <ui-popover-content inline keep-mounted hidden>
+    <ui-popover-title class="visually-hidden">{title}</ui-popover-title>
+    <slot />
+  </ui-popover-content>
+</ui-popover>
+
+<script>
+  import "@ui-sdk/web/popover";
+
+  const popover = document.querySelector("[data-tower-panel]");
+  const content = popover?.querySelector("ui-popover-content");
+  popover?.addEventListener("openchange", (e) => {
+    const { detail } = e as CustomEvent<{ event?: Event }>;
+    content?.toggleAttribute("data-instant", detail.event instanceof KeyboardEvent);
+  });
+
+  const shaft = document.querySelector<HTMLElement>(".shaft:has(.name)");
+  if (shaft) {
+    const name = shaft.querySelector<HTMLElement>(".name")!;
+    const fit = () => {
+      shaft.removeAttribute("data-short");
+      shaft.toggleAttribute("data-short", name.offsetHeight + 56 > shaft.clientHeight);
+    };
+    new ResizeObserver(fit).observe(shaft);
+    document.fonts.ready.then(fit);
+  }
+</script>
+
+<style>
+  @layer components {
+    ui-popover {
+      --reach: 100%;
+      --solid: 30rem;
+      @media (width < 52rem) {
+        --reach: 62%;
+        --solid: 12rem;
+      }
+    }
+    ui-popover,
+    ui-popover-trigger {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .shaft {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      min-height: 0;
+      font-family: var(--font-heading);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      color: var(--background);
+      background: var(--foreground);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      view-transition-name: tower-shaft;
+      transition: background-color 120ms ease-out;
+      & :global(svg) {
+        flex: none;
+        rotate: 180deg;
+      }
+      &[aria-expanded="true"] {
+        background: white;
+        & :global(svg) {
+          rotate: none;
+        }
+      }
+      &:focus-visible {
+        outline-color: var(--background);
+        outline-offset: -4px;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: white;
+        }
+      }
+      @media (width < 52rem) {
+        font-size: 0.9375rem;
+      }
+      @media (scripting: none) {
+        visibility: hidden;
+      }
+    }
+    kbd {
+      font: inherit;
+      @media (pointer: coarse) {
+        display: none;
+      }
+    }
+    .shaft[data-short] .name,
+    .shaft:not([data-short]) .fallback {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      visibility: hidden;
+      background: linear-gradient(
+        to left,
+        oklch(from var(--background) l c h / 0.96) var(--solid),
+        transparent calc(var(--solid) * 2)
+      );
+      opacity: 0;
+      transition:
+        opacity 160ms ease-in,
+        visibility 0s 160ms;
+    }
+    ui-popover:has(ui-popover-content[data-open]) .scrim {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 180ms ease-out;
+    }
+    ui-popover-content {
+      position: fixed;
+      top: 0;
+      right: calc(var(--tower-width) + 2px);
+      z-index: -1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      width: min(34rem, 100% - var(--tower-width) - 2px);
+      height: 100svh;
+      overflow: clip;
+      pointer-events: none;
+      &[hidden] {
+        display: none;
+      }
+      &:focus-visible {
+        outline: none;
+      }
+      &[data-ending-style] {
+        translate: 100% 0;
+        transition: translate 160ms ease-in;
+      }
+      & :global([data-panel-row]) {
+        flex: none;
+        width: 100%;
+        height: var(--tower-width);
+        pointer-events: auto;
+        background: color-mix(in oklch, var(--background), white 22%);
+        transition: translate 240ms var(--ease-out-quint);
+      }
+      & :global([data-panel-list]) {
+        display: flex;
+        flex: 0 1 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        width: 100%;
+        min-height: 0;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        mask-image: linear-gradient(to top, transparent, black var(--panel-fade));
+        animation: panel-fade linear;
+        animation-timeline: scroll(self);
+      }
+      & :global([data-bar]) {
+        display: block;
+        transition: translate 280ms var(--ease-out-quint) calc(var(--i) * 8ms);
+      }
+      & :global([data-bar] :where(a, button)) {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        width: 100%;
+        height: 100%;
+        padding-inline: 0.75rem;
+        font-size: 0.875rem;
+        text-align: right;
+        pointer-events: auto;
+        background: color-mix(in oklch, var(--background), white calc(11% + var(--n, 0) * 20%));
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+      }
+      & :global(:is(a, button):focus-visible) {
+        outline-offset: -4px;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        & :global([data-bar] :is(a, button):hover) {
+          color: var(--background);
+          background: var(--foreground);
+          outline-color: var(--background);
+        }
+      }
+      &[data-starting-style] :global(:is([data-panel-row], [data-bar])) {
+        translate: 100% 0;
+      }
+      &[data-instant],
+      &[data-instant] :global(*) {
+        transition: none;
+      }
+    }
+    @property --panel-fade {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @keyframes panel-fade {
+      from,
+      90% {
+        --panel-fade: 3rem;
+      }
+      to {
+        --panel-fade: 0px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scrim,
+      .shaft,
+      ui-popover-content,
+      ui-popover-content :global(*) {
+        transition: none !important;
+      }
+    }
+  }
+</style>

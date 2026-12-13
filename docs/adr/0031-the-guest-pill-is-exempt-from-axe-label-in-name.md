@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0038 (the pill is gone, and the exception with it)
+---
+
 # The GUEST pill is exempt from axe's label-in-name check
 
 The header's IdentityPill shows `GUEST` as the visitor's in-world identity. On hover and focus, a `MAP` sweep covers it to announce where the link goes. Its accessible name is "Guest, back to the Map". WCAG 2.5.3 (Label in Name) exists so a voice-control user can say what they see. The two words are never fully on screen together, and each is in the name, so "click Guest" and "click Map" both reach the link. axe's `label-content-name-mismatch` rule reads both spans as one string, `GUEST MAP`, and fails the link because the name doesn't contain that phrase. The accessibility test in `e2e/pages.spec.ts` therefore ignores that one rule on `#landmark` only. Every other rule on the pill, and that rule on every other element, is still checked.
