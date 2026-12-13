@@ -26,7 +26,7 @@ const heroSrc = new Map(
     all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const)
   )
 );
-const blurSrc = new Map(
+const tinySrc = new Map(
   await Promise.all(
     all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
   )
@@ -58,7 +58,7 @@ const first = items[0]!;
                   label={p.title}
                   data-title={p.title}
                   data-hero={heroSrc.get(p.id)}
-                  data-blur={blurSrc.get(p.id)}
+                  data-tiny={tinySrc.get(p.id)}
                   data-emblem={p.gallery.length ? "" : "true"}
                   data-platform={p.platform}
                   data-overview={p.overview}
@@ -79,8 +79,8 @@ const first = items[0]!;
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
     <div class="stage">
-      <img class="backdrop" data-out="backdrop" src={blurSrc.get(first.id)} alt="" />
-      <img class="hero blur" data-out="blur" src={blurSrc.get(first.id)} alt="" />
+      <img class="backdrop" data-out="backdrop" src={tinySrc.get(first.id)} alt="" />
+      <img class="hero blocks" data-out="blocks" src={tinySrc.get(first.id)} alt="" />
       <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
     </div>
 
@@ -151,8 +151,8 @@ const first = items[0]!;
   const show = (id: string, write: boolean) => {
     const d = shellOf(id)?.dataset;
     if (!d) return;
-    (out("blur") as HTMLImageElement).src = d.blur!;
-    (out("backdrop") as HTMLImageElement).src = d.blur!;
+    (out("blocks") as HTMLImageElement).src = d.tiny!;
+    (out("backdrop") as HTMLImageElement).src = d.tiny!;
     (out("hero") as HTMLImageElement).src = d.hero!;
     root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
     settle();
@@ -207,7 +207,7 @@ const first = items[0]!;
   fromHash();
   addEventListener("hashchange", fromHash);
   const warm = () => {
-    for (const shell of listbox.querySelectorAll<HTMLElement>(".shell")) new Image().src = shell.dataset.blur!;
+    for (const shell of listbox.querySelectorAll<HTMLElement>(".shell")) new Image().src = shell.dataset.tiny!;
   };
   if (document.readyState === "complete") warm();
   else addEventListener("load", warm, { once: true });
@@ -388,9 +388,8 @@ const first = items[0]!;
       -webkit-user-select: none;
       user-select: none;
     }
-    .blur {
-      filter: blur(1rem);
-      scale: 1.1;
+    .blocks {
+      image-rendering: pixelated;
     }
     .backdrop {
       position: absolute;
@@ -404,13 +403,8 @@ const first = items[0]!;
       -webkit-user-select: none;
       user-select: none;
     }
-    .viewer[data-emblem] .blur {
-      filter: blur(1rem);
-      scale: none;
-      clip-path: inset(0 round 0.25rem);
-    }
-    .viewer[data-loading] .hero:not(.blur),
-    .viewer:not([data-loading]) .blur {
+    .viewer[data-loading] .hero:not(.blocks),
+    .viewer:not([data-loading]) .blocks {
       visibility: hidden;
     }
     .panel {
