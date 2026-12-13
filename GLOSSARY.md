@@ -33,8 +33,12 @@ The section of the Nexus showcasing finished or ongoing projects, across web and
 _Avoid_: Projects, Portfolio, Webdev, Gamedev
 
 **Stack**:
-The section listing the tools, services and agent tooling currently in active use.
+The section showing the tools and services MGSimard personally uses to make things, picked by hand, along with **Retired** ones. It is not a list of what the Nexus or any project is built with.
 _Avoid_: Loadout, Recs, Recommendations, Uses
+
+**Retired**:
+A tool in the **Stack** that MGSimard used and has since dropped, whether or not something replaced it.
+_Avoid_: deprecated, replaced, alternative, graveyard
 
 **Intel**:
 The section collecting external material saved for reference, such as articles, tweets, tools, UI libraries and design references. It is the only place saved material lives.
