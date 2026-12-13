@@ -22,6 +22,43 @@ export const stack: readonly SavedSection[] = [
     icon: "nib",
     tools: [
       {
+        name: "GIMP",
+        use: "Graphic Design",
+        logo: "./logos/gimp.svg",
+        ground: "oklch(0.6069 0.0241 69.58)",
+        url: "https://www.gimp.org/",
+      },
+      {
+        name: "Adobe Photoshop",
+        use: "Graphic Design",
+        logo: "./logos/adobe-photoshop.svg",
+        ground: "oklch(0.2294 0.0572 248.41)",
+        url: "https://www.adobe.com/products/photoshop.html",
+        retired: true,
+      },
+      {
+        name: "Affinity",
+        use: "Vector Graphics",
+        logo: "./logos/affinity.svg",
+        ground: "oklch(0.8830 0.1736 134.20)",
+        url: "https://www.affinity.studio/",
+      },
+      {
+        name: "Adobe Illustrator",
+        use: "Vector Graphics",
+        logo: "./logos/adobe-illustrator.svg",
+        ground: "oklch(0.2 0.0827 29.23)",
+        url: "https://www.adobe.com/products/illustrator.html",
+      },
+      {
+        name: "Inkscape",
+        use: "Vector Graphics",
+        logo: "./logos/inkscape.svg",
+        ground:
+          "conic-gradient(from 90deg at 50% -2rem, oklch(0.5 0.0079 286.11) 0deg, oklch(0.08 0.0325 276.31) 90deg, oklch(0.52 0.0389 272.26) 180deg)",
+        url: "https://inkscape.org/",
+      },
+      {
         name: "Figma",
         use: "Moodboarding & Layout",
         logo: "./logos/figma.svg",
@@ -44,41 +81,18 @@ export const stack: readonly SavedSection[] = [
         url: "https://www.pureref.com/",
       },
       {
-        name: "Adobe Photoshop",
-        use: "Graphic Design",
-        logo: "./logos/adobe-photoshop.svg",
-        ground: "oklch(0.2294 0.0572 248.41)",
-        url: "https://www.adobe.com/products/photoshop.html",
-        retired: true,
+        name: "Image Color Picker",
+        use: "Color Utility",
+        logo: "./logos/image-color-picker.svg",
+        ground: "oklch(0.5686 0.229174 22.2279)",
+        url: "https://imagecolorpicker.com/",
       },
       {
-        name: "Adobe Illustrator",
-        use: "Vector Graphics",
-        logo: "./logos/adobe-illustrator.svg",
-        ground: "oklch(0.2 0.0827 29.23)",
-        url: "https://www.adobe.com/products/illustrator.html",
-      },
-      {
-        name: "Affinity",
-        use: "Vector Graphics",
-        logo: "./logos/affinity.svg",
-        ground: "oklch(0.8830 0.1736 134.20)",
-        url: "https://www.affinity.studio/",
-      },
-      {
-        name: "GIMP",
-        use: "Graphic Design",
-        logo: "./logos/gimp.svg",
-        ground: "oklch(0.6069 0.0241 69.58)",
-        url: "https://www.gimp.org/",
-      },
-      {
-        name: "Inkscape",
-        use: "Vector Graphics",
-        logo: "./logos/inkscape.svg",
-        ground:
-          "conic-gradient(from 90deg at 50% -2rem, oklch(0.5 0.0079 286.11) 0deg, oklch(0.08 0.0325 276.31) 90deg, oklch(0.52 0.0389 272.26) 180deg)",
-        url: "https://inkscape.org/",
+        name: "OKLCH Color Picker & Converter",
+        use: "Color Utility",
+        logo: "./logos/oklch-color-picker-converter.svg",
+        ground: "linear-gradient(45deg, oklch(0.7 0.21 304.5), oklch(0.7 0.21 0), oklch(0.7 0.21 49.1))",
+        url: "https://oklch.com/",
       },
       {
         name: "DaVinci Resolve",
@@ -94,20 +108,6 @@ export const stack: readonly SavedSection[] = [
         logo: "./logos/blender.svg",
         ground: "oklch(0.6960 0.1662 56.64)",
         url: "https://www.blender.org/",
-      },
-      {
-        name: "Image Color Picker",
-        use: "Color Utility",
-        logo: "./logos/image-color-picker.svg",
-        ground: "oklch(0.5686 0.229174 22.2279)",
-        url: "https://imagecolorpicker.com/",
-      },
-      {
-        name: "OKLCH Color Picker & Converter",
-        use: "Color Utility",
-        logo: "./logos/oklch-color-picker-converter.svg",
-        ground: "linear-gradient(45deg, oklch(0.7 0.21 304.5), oklch(0.7 0.21 0), oklch(0.7 0.21 49.1))",
-        url: "https://oklch.com/",
       },
     ],
   },
@@ -235,7 +235,7 @@ export const stack: readonly SavedSection[] = [
     tools: [
       {
         name: "React",
-        use: "Frontend Framework",
+        use: "Frontend",
         logo: "./logos/react.svg",
         ground: "oklch(0.5545 0.1069 228.40)",
         url: "https://react.dev/",
@@ -277,13 +277,6 @@ export const stack: readonly SavedSection[] = [
     icon: "pointer",
     tools: [
       {
-        name: "shadcn/ui",
-        use: "React Components",
-        logo: "./logos/shadcn-ui.svg",
-        ground: "oklch(0 0 0)",
-        url: "https://ui.shadcn.com/",
-      },
-      {
         name: "Base UI",
         use: "Primitives",
         logo: "./logos/base-ui.svg",
@@ -298,11 +291,32 @@ export const stack: readonly SavedSection[] = [
         url: "https://ui-sdk.dev/",
       },
       {
+        name: "shadcn/ui",
+        use: "React Components",
+        logo: "./logos/shadcn-ui.svg",
+        ground: "oklch(0 0 0)",
+        url: "https://ui.shadcn.com/",
+      },
+      {
         name: "Tailwind CSS",
         use: "Styling",
         logo: "./logos/tailwind-css.svg",
         ground: "oklch(0.7484 0.1551 233.2517)",
         url: "https://tailwindcss.com/",
+      },
+      {
+        name: "Phosphor",
+        use: "Icons",
+        logo: "./logos/phosphor.svg",
+        ground: "oklch(0.8686 0.1697 120.85)",
+        url: "https://phosphoricons.com/",
+      },
+      {
+        name: "Tabler Icons",
+        use: "Icons",
+        logo: "./logos/tabler-icons.svg",
+        ground: "oklch(0.5460 0.1724 254.20)",
+        url: "https://tabler.io/icons",
       },
       {
         name: "Lucide",
@@ -319,25 +333,11 @@ export const stack: readonly SavedSection[] = [
         url: "https://heroicons.com/",
       },
       {
-        name: "Tabler Icons",
-        use: "Icons",
-        logo: "./logos/tabler-icons.svg",
-        ground: "oklch(0.5460 0.1724 254.20)",
-        url: "https://tabler.io/icons",
-      },
-      {
         name: "svgl",
         use: "Brand Logos",
         logo: "./logos/svgl.svg",
         ground: "radial-gradient(circle at top, oklch(0.38 0 0), oklch(0.25 0 0))",
         url: "https://svgl.app/",
-      },
-      {
-        name: "Phosphor",
-        use: "Icons",
-        logo: "./logos/phosphor.svg",
-        ground: "oklch(0.8686 0.1697 120.85)",
-        url: "https://phosphoricons.com/",
       },
     ],
   },
@@ -346,18 +346,18 @@ export const stack: readonly SavedSection[] = [
     icon: "books",
     tools: [
       {
-        name: "Zustand",
-        use: "State Management",
-        logo: "./logos/zustand.svg",
-        ground: "oklch(0.3679 0.0131 67.4)",
-        url: "https://zustand-demo.pmnd.rs/",
-      },
-      {
         name: "TanStack Query",
         use: "Async State Management",
         logo: "./logos/tanstack-query.svg",
         ground: "oklch(0.5905 0.1830 36.86)",
         url: "https://tanstack.com/query/latest/",
+      },
+      {
+        name: "Zustand",
+        use: "State Management",
+        logo: "./logos/zustand.svg",
+        ground: "oklch(0.3679 0.0131 67.4)",
+        url: "https://zustand-demo.pmnd.rs/",
       },
       {
         name: "Zod",
@@ -489,6 +489,13 @@ export const stack: readonly SavedSection[] = [
     icon: "wrench",
     tools: [
       {
+        name: "pnpm",
+        use: "Package Manager",
+        logo: "./logos/pnpm.svg",
+        ground: "linear-gradient(oklch(0.8002 0.167375 77.0488) 50%, oklch(0.4239 0 0) 50%)",
+        url: "https://pnpm.io/",
+      },
+      {
         name: "Node.js",
         use: "JavaScript Runtime",
         logo: "./logos/node-js.svg",
@@ -496,11 +503,12 @@ export const stack: readonly SavedSection[] = [
         url: "https://nodejs.org/",
       },
       {
-        name: "pnpm",
-        use: "Package Manager",
-        logo: "./logos/pnpm.svg",
-        ground: "linear-gradient(oklch(0.8002 0.167375 77.0488) 50%, oklch(0.4239 0 0) 50%)",
-        url: "https://pnpm.io/",
+        name: "Oxfmt",
+        use: "Formatting",
+        logo: "./logos/oxfmt.svg",
+        ground:
+          "radial-gradient(circle at 40% 115%, oklch(0.5517 0.2475 263.18), transparent 55%), linear-gradient(to right, oklch(0.7 0.16 245), oklch(0.8753 0.1424 192.64) 50%, oklch(0.8764 0.2276 152.52))",
+        url: "https://oxc.rs/docs/guide/usage/formatter",
       },
       {
         name: "Prettier",
@@ -512,12 +520,12 @@ export const stack: readonly SavedSection[] = [
         retired: true,
       },
       {
-        name: "Oxfmt",
-        use: "Formatting",
-        logo: "./logos/oxfmt.svg",
+        name: "Oxlint",
+        use: "Linting",
+        logo: "./logos/oxlint.svg",
         ground:
           "radial-gradient(circle at 40% 115%, oklch(0.5517 0.2475 263.18), transparent 55%), linear-gradient(to right, oklch(0.7 0.16 245), oklch(0.8753 0.1424 192.64) 50%, oklch(0.8764 0.2276 152.52))",
-        url: "https://oxc.rs/docs/guide/usage/formatter",
+        url: "https://oxc.rs/docs/guide/usage/linter",
       },
       {
         name: "ESLint",
@@ -525,14 +533,6 @@ export const stack: readonly SavedSection[] = [
         logo: "./logos/eslint.svg",
         ground: "oklch(0.4479 0.2107 281.59)",
         url: "https://eslint.org/",
-      },
-      {
-        name: "Oxlint",
-        use: "Linting",
-        logo: "./logos/oxlint.svg",
-        ground:
-          "radial-gradient(circle at 40% 115%, oklch(0.5517 0.2475 263.18), transparent 55%), linear-gradient(to right, oklch(0.7 0.16 245), oklch(0.8753 0.1424 192.64) 50%, oklch(0.8764 0.2276 152.52))",
-        url: "https://oxc.rs/docs/guide/usage/linter",
       },
       {
         name: "Husky",
