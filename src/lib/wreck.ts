@@ -137,33 +137,6 @@ const drawWreck = (main: HTMLElement, narrow: boolean) => {
 const setPath = (main: HTMLElement, name: string, d: string) =>
   main.querySelector(`path.${name}`)?.setAttribute("d", d);
 
-const drawSheet = (main: HTMLElement, narrow: boolean) => {
-  const { width, height } = main.getBoundingClientRect();
-  const rem = remOf();
-  const grid = (size: number) => {
-    let d = "";
-    for (let x = 0; x < width; x += size) d += `M${x} 0V${height}`;
-    for (let y = 0; y < height; y += size) d += `M0 ${y}H${width}`;
-    return d;
-  };
-  const ring = (x: number, y: number, r: number) =>
-    `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
-  const centre = narrow ? 0 : width / 2;
-  const r = 18 * rem;
-  let axis = "";
-  let discs = "";
-  for (let y = r * 1.1, i = 0; y < height + r * 2.6; y += r * 2.6, i++) {
-    const x = centre + (i % 2 ? -24 : 24) * rem;
-    axis += `M${x - r * 1.35} ${y}h${r * 2.7}M${x} ${y - r * 1.35}v${r * 2.7}`;
-    discs += [1, 0.82, 0.36, 0.12].map((part) => ring(x, y, r * part)).join("");
-    discs += `M${x - r * 1.12} ${y - r * 1.12}h${r * 2.24}v${r * 1.84}l${-r * 0.4} ${r * 0.4}h${-r * 1.84}z`;
-  }
-  setPath(main, "fine", grid(1.5 * rem));
-  setPath(main, "coarse", grid(7.5 * rem));
-  setPath(main, "axis", axis);
-  setPath(main, "discs", discs);
-};
-
 const textBox = (node: Element) => {
   const range = document.createRange();
   range.selectNodeContents(node);
@@ -243,6 +216,5 @@ const drawShell = (main: HTMLElement) => {
 export const drawStack = (main: HTMLElement) => {
   const narrow = matchMedia("(width < 64rem)").matches;
   drawWreck(main, narrow);
-  drawSheet(main, narrow);
   drawShell(main);
 };

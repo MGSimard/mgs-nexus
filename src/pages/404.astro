@@ -1,218 +1,233 @@
 ---
-import Button from "@/components/ui/button/Button.astro";
+import MaintenanceTunnel from "@/components/MaintenanceTunnel.astro";
+import ProgressLink from "@/components/ProgressLink.astro";
 import Layout from "@/layouts/Layout.astro";
 import { SITE_TITLE } from "@/lib/consts";
-const LABEL = "Error code 404 (Not found)";
-const REPEATS = 16;
-const ECHOES = Array.from({ length: REPEATS - 1 }, () => LABEL);
+
+const FRAMES = [96, 82, 70, 60, 52];
+const REPEATS = 24;
 ---
 
 <Layout title={`Page Not Found | ${SITE_TITLE}`}>
   <main>
-    <div>
-      <div class="tape">
-        <p class="track" style={`--repeats: ${REPEATS}`}>
-          <span>{LABEL}</span>
-          {ECHOES.map((label) => (
-            <span aria-hidden="true">{label}</span>
-          ))}
-        </p>
-      </div>
-      <div id="band">
-        <svg id="stripes" viewBox="0 0 771 364" aria-hidden="true" focusable="false">
-          <path d="M413 0h169L169 364H0ZM771 0v144L521 364H359Z"></path>
-        </svg>
-        <div id="title">
-          <svg id="alert-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M11 .8h2L23.2 10.8V21.6L21.6 23.2H2.4L.8 21.6V10.8Z"></path>
-            <path d="M12 5.8v9.4M12 17v3"></path>
+    <div class="strip">
+      {["top", "bottom"].map((side) => (
+        <div class:list={["tape", side]} aria-hidden="true">
+          <div class="track" style={`--repeats: ${REPEATS}`}>
+            {Array.from({ length: REPEATS }, () => (
+              <span>Error code 404 Not found</span>
+            ))}
+          </div>
+        </div>
+      ))}
+      <section>
+        <MaintenanceTunnel>
+          <div data-marker></div>
+        </MaintenanceTunnel>
+        <div class="orbit" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <filter id="orbit-tint" color-interpolation-filters="sRGB">
+                <feFlood flood-color="var(--accent)" result="red" />
+                <feComposite in="SourceGraphic" in2="red" operator="arithmetic" k1="1" />
+              </filter>
+            </defs>
+            {FRAMES.map((size) => (
+              <rect x={50 - size / 2} y={50 - size / 2.6} width={size} height={size / 1.3} />
+            ))}
+            <path d="M0 50H100M50 0V100" stroke-dasharray="3 1 .5 1" />
           </svg>
-          <h1>Signal Lost</h1>
+          <img src="/assets/planet-shell.webp" alt="" />
         </div>
-        <p id="lost-text">This page doesn’t exist, or it has moved.</p>
-        <div id="action">
-          <Button href="/">Return to Map</Button>
+        <div class="message">
+          <h1>
+            <svg
+              viewBox="0 0 32 32"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="square"
+              aria-hidden="true">
+              <path d="M3 10 9 4h14l6 6v9l-3 3h-2v6H8v-6H6l-3-3Z" />
+              <path d="M8 11l5 5m0-5-5 5M19 11l5 5m0-5-5 5" />
+              <path d="M14 21l2-3 2 3" />
+              <path d="M13 25v3M19 25v3" />
+            </svg>
+            Signal Lost<span class="visually-hidden"> &mdash; 404</span>
+          </h1>
+          <div class="action">
+            <ProgressLink href="/" back>
+              Return to Map
+            </ProgressLink>
+          </div>
         </div>
-      </div>
-      <div class="tape" aria-hidden="true">
-        <p class="track" style={`--repeats: ${REPEATS}`}>
-          {[LABEL, ...ECHOES].map((label) => (
-            <span>{label}</span>
-          ))}
-        </p>
-      </div>
+      </section>
     </div>
   </main>
 </Layout>
 
 <style>
   @layer components {
-    html {
-      background-color: black;
+    main {
+      --ink: oklch(0.11 0.012 27);
+      min-height: 100dvh;
+      display: grid;
+      align-items: center;
+      padding-block: 4.5rem;
+      background: var(--background);
     }
-    body {
+    .strip {
+      min-width: 0;
       display: flex;
       flex-direction: column;
     }
-    main {
-      flex-grow: 1;
-      display: grid;
-      align-items: center;
-    }
-    main > div {
-      min-width: 0;
-    }
     .tape {
+      overflow: clip;
+      color: var(--ink);
+      background: var(--accent);
+      user-select: none;
+    }
+    .bottom {
+      order: 1;
+    }
+    .track {
+      display: flex;
+      width: max-content;
+      font: 700 clamp(0.8125rem, 1vw, 1rem)/1 var(--font-heading);
+      text-transform: uppercase;
+    }
+    .track span {
       display: flex;
       align-items: center;
       height: 2.25rem;
-      overflow: clip;
-      font-family: var(--font-heading);
-      font-size: 1.125rem;
-      font-weight: 700;
-      line-height: 1;
       white-space: nowrap;
-      text-transform: uppercase;
-      color: color-mix(in oklab, red 88%, black);
-      background: color-mix(in oklab, red 24%, black);
-      user-select: none;
+    }
+    .track span::after {
+      content: "×";
+      margin-inline: 0.75em;
+    }
+    @media (prefers-reduced-motion: no-preference) {
       .track {
-        display: flex;
-        flex-shrink: 0;
-        width: max-content;
-        @media (prefers-reduced-motion: no-preference) {
-          animation: ticker 10s linear infinite;
-        }
+        animation: roll 11s linear infinite;
       }
-      &:last-child .track {
+      .bottom .track {
         animation-direction: reverse;
       }
-      span {
-        display: flex;
-        align-items: center;
-        flex-shrink: 0;
-        &::after {
-          content: "";
-          width: 0.75rem;
-          height: 0.75rem;
-          margin-inline: 2rem;
-          background:
-            linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
-            linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
-        }
-      }
     }
-    @keyframes ticker {
+    @keyframes roll {
       to {
         transform: translateX(calc(-100% / var(--repeats)));
       }
     }
-    #band {
-      --stripes-width: calc(25.625rem * 771 / 364);
+    section {
+      --planet-size: max(60vw, 36rem);
       position: relative;
       isolation: isolate;
-      min-height: 25.625rem;
-      padding: 3.375rem clamp(1rem, 3.3vw, 4rem) 4.375rem;
-      background: red;
       overflow: clip;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
-        min-height: 0;
-        padding: 2rem 1rem 6rem;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: auto 0 0;
-          height: 4rem;
-          background: repeating-linear-gradient(138.6deg, red 0 2.5rem, black 0 5rem);
-        }
-      }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: end;
-        gap: 1.5rem;
-        min-height: 0;
-        padding-block: 1.5rem;
-      }
-    }
-    #stripes {
-      position: absolute;
-      top: 0;
-      right: min(0px, 100% - 17rem - var(--stripes-width));
-      z-index: -1;
-      height: 100%;
-      fill: black;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
-        display: none;
-      }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        display: none;
-      }
-    }
-    #title {
-      display: flex;
+      display: grid;
       align-items: center;
-      gap: 1.5rem;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
-        flex-direction: column;
-        align-items: start;
-        gap: 2rem;
-      }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        grid-column: 1 / -1;
-      }
+      min-height: clamp(22rem, 46vh, 30rem);
+      background: var(--ink);
+      color: var(--foreground);
     }
-    #alert-icon {
-      flex-shrink: 0;
-      width: 1.75rem;
-      height: 1.75rem;
+    [data-marker] {
+      position: absolute;
+      left: calc(49% + var(--planet-size) / 2);
+      top: 50%;
+    }
+    .orbit {
+      position: absolute;
+      z-index: -1;
+      left: 49%;
+      top: 50%;
+      translate: 0 -50%;
+      width: var(--planet-size);
+      aspect-ratio: 1;
+    }
+    .orbit > * {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .orbit img {
+      filter: grayscale(1) brightness(1.75) contrast(1.5) url("#orbit-tint");
+    }
+    .orbit svg {
       fill: none;
-      stroke: var(--foreground);
-      stroke-width: 1.6;
-      path:last-child {
-        stroke-width: 3;
-      }
+      stroke: var(--ink);
+      stroke-width: 0.13;
+      opacity: 0.6;
+    }
+    .message {
+      width: fit-content;
+      padding: 3rem 4vw;
     }
     h1 {
-      font-family: var(--font-label);
-      font-size: clamp(2rem, 4.2vw, 5rem);
-      font-weight: 400;
-      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.3em;
+      font: 800 clamp(2rem, 4.7vw, 5rem)/1 var(--font-heading);
       text-transform: uppercase;
-      text-box-trim: trim-both;
-      text-box-edge: cap alphabetic;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
-        width: min-content;
-        font-size: min((100vw - 2rem) / 4.5, 10rem);
-        line-height: 1.02;
-      }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        font-size: min((100vw - 7rem) / 8, 5.5rem);
+      letter-spacing: -0.04em;
+    }
+    h1 svg {
+      flex: none;
+      width: calc(32cap / 26);
+      height: calc(32cap / 26);
+      pointer-events: none;
+      user-select: none;
+      color: var(--accent);
+    }
+    .action {
+      margin-top: clamp(2rem, 6vh, 3.5rem);
+      min-width: min-content;
+    }
+    @media (width < 48rem) {
+      .message {
+        padding: 2rem 1.25rem 8rem;
       }
     }
-    #lost-text {
-      max-width: 53rem;
-      margin-block: 1.75rem 4.25rem;
-      font-size: 1.25rem;
-      font-weight: 500;
-      line-height: 1.4;
-      color: #f5c1c7;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
-        margin-block: 2rem;
+    @media (width < 48rem) and ((orientation: portrait) or (height >= 32rem)) {
+      .message {
+        margin-inline: auto;
       }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        margin: 0;
-        font-size: 1rem;
+      h1 {
+        flex-direction: column;
+        font-size: min(10vw, 4rem);
+        text-align: center;
       }
-    }
-    #action {
-      width: 19.75rem;
-      max-width: 100%;
-      @media (width < 34rem), (width < 72rem) and (orientation: portrait) {
+      h1 svg {
+        width: 2em;
+        height: 2em;
+      }
+      .action :global(a) {
+        font-size: min(5.5vw, 1.4rem);
+      }
+      [data-marker] {
+        left: 50%;
+        top: calc(100% - 6rem + 38vw);
+      }
+      .orbit {
+        top: calc(100% - 6rem);
+        left: 0;
         width: 100%;
+        translate: 0 -12%;
+        mask-image: linear-gradient(transparent, black 12%);
       }
-      @media (width >= 34rem) and (height < 30.125rem) and (orientation: landscape) {
-        width: 17rem;
+    }
+    @media (orientation: landscape) and (height < 32rem) {
+      section {
+        min-height: 0;
+      }
+      .message {
+        padding-block: 1.25rem;
+      }
+      h1 {
+        font-size: 4vw;
+      }
+      .action {
+        margin-top: 1rem;
       }
     }
   }

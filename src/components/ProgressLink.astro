@@ -3,12 +3,13 @@ import { uiIcon } from "@/lib/ui-icons";
 
 interface Props {
   href: string;
+  back?: boolean;
 }
 
-const { href } = Astro.props;
+const { href, back = false } = Astro.props;
 ---
 
-<a href={href}>
+<a href={href} class:list={{ back }}>
   <span data-label>
     <slot />
   </span>
@@ -58,6 +59,14 @@ const { href } = Astro.props;
     [data-label] {
       align-self: center;
       padding-inline: 1rem;
+    }
+    .back {
+      grid-template-columns: auto 1fr;
+      text-align: end;
+    }
+    .back [data-icon] {
+      order: -1;
+      transform: scaleX(-1);
     }
     [data-icon] {
       display: grid;

@@ -62,6 +62,9 @@ _Avoid_: Blog, Transmissions
 
 ### Design System
 
+**Maintenance Tunnel**:
+The blueprint visible behind the site's surface. It marks a view behind the scenes, such as the tools that make up the **Stack** (ADR-0042).
+
 **Variant**:
 A design choice fixed when a component is authored, such as its intent or size.
 _Avoid_: Style, flavour, type, mode

@@ -1,0 +1,94 @@
+<maintenance-tunnel aria-hidden="true">
+  <svg class="sheet" aria-hidden="true">
+    <path class="fine"></path>
+    <path class="coarse"></path>
+    <path class="axis"></path>
+    <path class="discs"></path>
+  </svg>
+  <slot />
+</maintenance-tunnel>
+
+<script>
+  const setPath = (main: HTMLElement, name: string, d: string) =>
+    main.querySelector(`path.${name}`)?.setAttribute("d", d);
+
+  const drawSheet = (main: HTMLElement) => {
+    const { width, height } = main.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const grid = (size: number) => {
+      let d = "";
+      for (let x = 0; x < width; x += size) d += `M${x} 0V${height}`;
+      for (let y = 0; y < height; y += size) d += `M0 ${y}H${width}`;
+      return d;
+    };
+    const ring = (x: number, y: number, r: number) =>
+      `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
+    const centre = matchMedia("(width < 64rem)").matches ? 0 : width / 2;
+    const marker = main.querySelector<HTMLElement>("[data-marker]");
+    const r = 18 * rem;
+    let axis = "";
+    let discs = "";
+    const disc = (x: number, y: number) => {
+      axis += `M${x - r * 1.35} ${y}h${r * 2.7}M${x} ${y - r * 1.35}v${r * 2.7}`;
+      discs += [1, 0.82, 0.36, 0.12].map((part) => ring(x, y, r * part)).join("");
+      discs += `M${x - r * 1.12} ${y - r * 1.12}h${r * 2.24}v${r * 1.84}l${-r * 0.4} ${r * 0.4}h${-r * 1.84}z`;
+    };
+    if (marker) {
+      disc(marker.offsetLeft, marker.offsetTop);
+    } else {
+      for (let y = r * 1.1, i = 0; y < height + r * 2.6; y += r * 2.6, i++) {
+        disc(centre + (i % 2 ? -24 : 24) * rem, y);
+      }
+    }
+    setPath(main, "fine", grid(1.5 * rem));
+    setPath(main, "coarse", grid(7.5 * rem));
+    setPath(main, "axis", axis);
+    setPath(main, "discs", discs);
+  };
+
+  class MaintenanceTunnel extends HTMLElement {
+    observer = new ResizeObserver(() => drawSheet(this));
+
+    connectedCallback() {
+      this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.observer.disconnect();
+    }
+  }
+
+  customElements.define("maintenance-tunnel", MaintenanceTunnel);
+</script>
+
+<style>
+  @layer components {
+    maintenance-tunnel {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      overflow: clip;
+      pointer-events: none;
+      background: var(--night, oklch(0.155 0.024 27));
+    }
+    .sheet {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: oklch(0.74 0.12 27);
+    }
+    .fine {
+      stroke-opacity: 0.055;
+    }
+    .coarse {
+      stroke-opacity: 0.1;
+    }
+    .axis {
+      stroke-dasharray: 24 5 4 5;
+      stroke-opacity: 0.22;
+    }
+    .discs {
+      stroke-opacity: 0.16;
+    }
+  }
+</style>

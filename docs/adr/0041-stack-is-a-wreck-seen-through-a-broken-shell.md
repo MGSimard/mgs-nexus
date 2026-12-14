@@ -8,6 +8,8 @@ Logos of tools in use keep their own design and colours, on their own background
 
 Chosen from several /emil-prototype rounds.
 
+ADR-0042 moves the blueprint into the shared Maintenance Tunnel. The ship and shell stay in `src/lib/wreck.ts`.
+
 ## Considered Options
 
 - **Human anatomy in the centre, such as a spine or ribcage**: wrong for a site that is neo-industrial and derelict.
