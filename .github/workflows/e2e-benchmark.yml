@@ -1,0 +1,59 @@
+name: E2E benchmark
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-benchmark-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  benchmark:
+    if: github.head_ref == 'bench/e2e-runners' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
+        workers: [4]
+        include:
+          - browser: all
+            workers: 2
+          - browser: all
+            workers: 4
+    name: ${{ matrix.browser }} / ${{ matrix.workers }} workers / ${{ matrix.shard || 'full' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 25
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser == 'all' && 'chromium firefox webkit' || matrix.browser }}
+      - name: Run Playwright
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SHARD: ${{ matrix.shard }}
+          WORKERS: ${{ matrix.workers }}
+        run: |
+          args=(--fully-parallel --workers="$WORKERS")
+          if [[ "$BROWSER" != all ]]; then
+            args+=(--project="$BROWSER" --shard="$SHARD/3")
+          fi
+          start=$(date +%s%3N)
+          pnpm test:e2e "${args[@]}"
+          echo "Playwright took $(( $(date +%s%3N) - start )) ms" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: benchmark-${{ matrix.browser }}-${{ matrix.workers }}-${{ matrix.shard || 'full' }}
+          path: playwright-report/
+          retention-days: 14
