@@ -42,12 +42,12 @@ const { label, title, named = false } = Astro.props;
 
   const shaft = document.querySelector<HTMLElement>(".shaft:has(.name)");
   if (shaft) {
-    const name = shaft.querySelector<HTMLElement>(".name")!;
+    const rail = shaft.closest("[data-tower-rail]")!;
     const fit = () => {
       shaft.removeAttribute("data-short");
-      shaft.toggleAttribute("data-short", name.offsetHeight + 56 > shaft.clientHeight);
+      shaft.toggleAttribute("data-short", rail.scrollHeight > rail.clientHeight);
     };
-    new ResizeObserver(fit).observe(shaft);
+    new ResizeObserver(fit).observe(rail);
     document.fonts.ready.then(fit);
   }
 </script>
@@ -65,11 +65,7 @@ const { label, title, named = false } = Astro.props;
     ui-popover,
     ui-popover-trigger {
       display: flex;
-      flex: 1;
-      min-height: 0;
-    }
-    ui-popover-trigger {
-      container-type: size;
+      flex: 1 0 auto;
     }
     .shaft {
       --label-size: 1.125rem;
@@ -78,9 +74,9 @@ const { label, title, named = false } = Astro.props;
       align-items: center;
       justify-content: center;
       gap: 0.75rem;
-      min-height: 0;
+      padding-inline: 1.5rem;
       font-family: var(--font-heading);
-      font-size: clamp(0px, (100cqh - 1rem) / 7.5, var(--label-size));
+      font-size: var(--label-size);
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;

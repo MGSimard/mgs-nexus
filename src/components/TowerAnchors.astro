@@ -1,0 +1,103 @@
+---
+import TowerTooltip from "@/components/TowerTooltip.astro";
+import { uiIcon, type UiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  label: string;
+  anchors: readonly { name: string; id: string; icon: UiIcon }[];
+}
+const { label, anchors } = Astro.props;
+---
+
+<nav aria-label={label} data-tower-anchors>
+  <ul>
+    {anchors.map(({ name, id, icon }) => (
+      <li>
+        <TowerTooltip label={name}>
+          <a href={`#${id}`} aria-label={name}>
+            <Fragment set:html={uiIcon(icon)} />
+          </a>
+        </TowerTooltip>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-tower-anchors]");
+  const rail = nav?.closest("[data-tower-rail]");
+  const links = new Map<Element, HTMLAnchorElement>();
+  for (const link of nav?.querySelectorAll("a") ?? []) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) links.set(target, link);
+  }
+  const follow = () => {
+    const marked = [...links.values()].filter((link) => link.hasAttribute("data-in-view"));
+    for (const link of links.values()) {
+      if (link === marked[0]) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    const first = marked[0]?.getBoundingClientRect();
+    const last = marked.at(-1)?.getBoundingClientRect();
+    if (!rail || !first || !last) return;
+    const frame = rail.getBoundingClientRect();
+    const room = first.height;
+    const above = first.top - room - frame.top;
+    const below = last.bottom + room - frame.bottom;
+    if (above < 0) rail.scrollTop += above;
+    else if (below > 0) rail.scrollTop += Math.min(below, above);
+  };
+  const inView = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        links.get(target)?.toggleAttribute("data-in-view", isIntersecting);
+      follow();
+    },
+    { rootMargin: "-64px 0px" }
+  );
+  for (const target of links.keys()) inView.observe(target);
+</script>
+
+<style>
+  @layer components {
+    ul {
+      display: grid;
+      gap: 2px;
+      list-style: none;
+    }
+    a {
+      display: grid;
+      place-items: center;
+      height: var(--tower-width);
+      font-size: 1.5rem;
+      background: var(--plate);
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 120ms ease-out;
+      &[data-in-view] {
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+        transition: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--background);
+          background: var(--foreground);
+        }
+      }
+      @media (width < 52rem) {
+        font-size: 1.25rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+</style>

@@ -1,23 +1,26 @@
 # The site nav is a tower on the right edge
 
-Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages: Web and Game in Work; Resources, Bookmarks and References in Intel. Those never move or change size between a section's pages.
+Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages: Web and Game in Work; Resources, Bookmarks and References in Intel. Those never change places or size between a section's pages.
 
 Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch and Source, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one. On touch there is no tooltip, and the icons carry no captions.
 
 Resources, Bookmarks and References are solid icons too, each drawn from what its page saves. Resources is `://`, the part every link shares. Bookmarks is a bookmark ribbon with an eye cut into it, because a post is saved for what it shows. References is a camera aperture, for imagery.
 
-Below them the column adapts to the page and holds that page's main controls:
+Everything below the Menu button scrolls as one list when the window is too short for it. Nothing in it shrinks: icons stay square, and a tall button keeps 1.5rem of space above and below its label. The scrollbar is hidden, and each edge that has more fades. The Menu button always stays in place.
+
+Below the page links the column adapts to the page and holds that page's main controls:
 
 - **Work's Web and Game pages, and References**: nothing more. The project card on Web and Game links only to the Dossier, which has Launch and Source.
 - **A Dossier**: Launch and Source, as icons, each only when the project has it. There is no separate Back button: the red Web or Game square shows a back arrow instead of its icon, is named "Back to Web" or "Back to Game", and returns to the list with the same project selected.
-- **Resources and Bookmarks**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. It has no keyboard shortcut. Its label shrinks when the window is too short for it.
-- **A reference page**: the red References square becomes the back arrow, named "Back to References", as on a Dossier. Below it, a tall button with the reference's name, or `Links` when the name doesn't fit. It opens the reference's credit links and nothing else. A reference without links has no tall button.
+- **Stack**: one solid icon per section of the page, each a link to that section. Every section in view is red, not only one, because several short sections fit on a screen and the last ones can never reach its top. When the column scrolls, it keeps the red icons in sight as the page moves.
+- **Resources and Bookmarks**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. It has no keyboard shortcut.
+- **A reference page**: the red References square becomes the back arrow, named "Back to References", as on a Dossier. Below it, a tall button with the reference's name, or `Links` when the column would have to scroll to fit the name. It opens the reference's credit links and nothing else. A reference without links has no tall button.
 
 The panel opens to the left of the column, over the page. Tags are bars: a longer bar means more of the results on show have that tag, so no number is needed (ADR-0037). Enter in the search field adds the first tag that matches the last word typed, marked by a light edge, and Backspace in an empty field removes the last tag.
 
 The panel is an inline ui-sdk Popover, which handles focus, Escape, and closing on an outside press or when focus leaves. A backdrop catches the outside press, because the bars have different lengths and a near miss beside a short one would otherwise open the link underneath.
 
-Values: column 4rem wide, 3rem under `52rem`; 2px gaps; panel up to 34rem wide, with the bars held to 62% of it under `52rem` so the results stay visible beside them; bars slide in over 280ms on `--ease-out-quint`, 8ms apart, and out over 160ms. Opening from the keyboard is instant.
+Values: column 4rem wide, 3rem under `52rem`; 2px gaps, with 1rem below the Menu button on every page and above a Dossier's Launch and Source; panel up to 34rem wide, with the bars held to 62% of it under `52rem` so the results stay visible beside them; bars slide in over 280ms on `--ease-out-quint`, 8ms apart, and out over 160ms. Opening from the keyboard is instant.
 
 On Work's Web and Game pages the project list sits beside the column, on the right, with its scrollbar on its left side. The list, the project card's buttons and the page links are then within a short move of each other, and the image takes the left side uninterrupted. The keyboard still reaches the list before the project.
 
@@ -43,6 +46,6 @@ Chosen from three /emil-prototype rounds on the Intel navigation, then used for 
 - The column is always there, so phones lose 3rem of width on every page that has it.
 - The document scrolls, and it always reserves room for the scrollbar so the column doesn't shift between short and long pages.
 - The panel needs JavaScript. Without it there is no search, and a reference's own links can't be reached. Links under section titles still work.
-- A long tag list scrolls and fades at its lower edge. Browsers without scroll-driven animations get no fade.
+- A long tag list scrolls and fades at its lower edge. Browsers without scroll-driven animations get no fade, there or on the column.
 - A page that needs its own main controls puts them in the column, not in a second bar.
 - Home is one step further away: open the Menu, then press its title.

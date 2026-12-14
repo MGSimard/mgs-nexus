@@ -1,0 +1,5 @@
+<svg viewBox="0 0 100 100" fill="white" xmlns="http://www.w3.org/2000/svg">
+<mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><path fill="white" d="M0 0H100V100H0Z"/><path stroke="black" stroke-width="15" d="M12 12L88 88"/></mask>
+<g mask="url(#gap)" transform="translate(0 0)"><g transform="translate(8 7) scale(.84)"><path d="M50 14C62 18 64 28 59 34C70 34 75 42 70 50C82 51 88 60 83 69C80 76 73 78 66 78H34C20 78 12 70 16 60C18 54 23 51 30 50C25 42 30 35 40 34C49 32 54 25 50 14Z"/></g></g>
+<path fill="none" stroke="white" stroke-width="7" d="M50 3.5A46.5 46.5 0 1 1 50 96.5A46.5 46.5 0 1 1 50 3.5ZM17 17L83 83"/>
+</svg>

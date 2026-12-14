@@ -43,9 +43,9 @@ const first = items[0]!;
 <div class="ss" data-ss>
   <aside>
     <div class="roster">
-      <h2 class="sr" id="roster">
+      <h1 class="sr" id="roster">
         {disciplines[discipline].name}
-      </h2>
+      </h1>
       <ScrollArea bar="start">
         <ui-listbox orientation="horizontal" aria-labelledby="roster" default-value={first.id}>
           {sections.map((s) => (
@@ -86,9 +86,9 @@ const first = items[0]!;
 
     <article class="panel">
       <div class="titling">
-        <h1>
+        <h2>
           <span data-out="title">{first.title}</span>
-        </h1>
+        </h2>
         <p class="meta">
           <span class="discipline">{disciplines[discipline].name}</span>
           <span class="platform" data-out="platform">
@@ -416,7 +416,7 @@ const first = items[0]!;
       background: var(--background);
       border: 1px solid var(--border);
     }
-    h1 {
+    h2 {
       font-family: var(--font-serif);
       font-size: clamp(2.25rem, 3.4vw, 2.5rem);
       letter-spacing: -0.03em;
