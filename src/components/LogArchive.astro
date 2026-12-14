@@ -45,12 +45,14 @@ const { logs, current, headings } = Astro.props;
 
 <script>
   import "@ui-sdk/web/input";
+  import "@ui-sdk/web/popover";
 
   interface Pagefind {
     search(query: string): Promise<{ results: { data(): Promise<{ url: string }> }[] }>;
   }
 
   const archive = document.querySelector<HTMLElement>("#log-archive")!;
+  const panel = archive.closest("ui-popover")!;
   const list = archive.querySelector("ul")!;
   const rows = [...list.querySelectorAll("li")];
   const current = list.querySelector<HTMLElement>('[aria-current="page"]')!;
@@ -60,12 +62,29 @@ const { logs, current, headings } = Astro.props;
   }));
   const field = archive.querySelector("ui-input")!;
   const status = archive.querySelector<HTMLElement>('[role="status"]')!;
-  const links = document.querySelectorAll<HTMLAnchorElement>("[data-logs] nav a[href^='/logs/']");
+  const links = document.querySelectorAll<HTMLAnchorElement>("#log-archive a.entry, [data-logs] nav a[href^='/logs/']");
   const nav = window.navigation;
   const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
   let query = field.querySelector("input")!.value || initialQuery;
   let engine: Promise<Pagefind> | undefined;
   let generation = 0;
+  let offset = archiveOffset();
+
+  archive.querySelector(".chapters")!.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) panel.api.close();
+  });
+
+  function positionList() {
+    if (!list.clientHeight) return;
+    list.scrollTop = offset ?? 0;
+    if (offset === undefined && !current.closest("li")!.hidden) revealCurrent(active ?? current);
+    offset = list.scrollTop;
+  }
+
+  panel.addEventListener("openchange", ({ detail }) => {
+    if (detail.value) requestAnimationFrame(positionList);
+    else offset = list.scrollTop;
+  });
 
   function revealCurrent(target = current) {
     const item = target.getBoundingClientRect();
@@ -89,7 +108,7 @@ const { logs, current, headings } = Astro.props;
     if (!next) return;
     next.setAttribute("aria-current", "location");
     if (initial || list.matches(":hover, :focus-within") || !next.getClientRects().length) return;
-    if (matchMedia("(min-width: 62rem)").matches) revealCurrent(next);
+    revealCurrent(next);
   }
 
   function scheduleChapter() {
@@ -119,7 +138,8 @@ const { logs, current, headings } = Astro.props;
         engine = undefined;
         status.textContent = "Search unavailable";
         rows.forEach((row) => (row.hidden = false));
-        revealCurrent();
+        offset = undefined;
+        positionList();
         return;
       }
     }
@@ -128,8 +148,8 @@ const { logs, current, headings } = Astro.props;
       row.hidden = !!matches && !matches.has(row.dataset.path!);
     }
     status.textContent = matches && rows.every((row) => row.hidden) ? "No matches" : "";
-    list.scrollTop = restore ?? 0;
-    if (restore === undefined && !current.closest("li")!.hidden) revealCurrent();
+    offset = restore;
+    positionList();
   }
 
   function syncQuery() {
@@ -151,7 +171,7 @@ const { logs, current, headings } = Astro.props;
 
   field.value = query;
   syncQuery();
-  void filter(archiveOffset());
+  void filter(offset);
 
   let timer: number;
   field.addEventListener("valuechange", ({ detail }) => {
@@ -165,7 +185,7 @@ const { logs, current, headings } = Astro.props;
   nav?.addEventListener("navigate", (event) => {
     if (event.destination.sameDocument || !nav.currentEntry) return;
     nav.updateCurrentEntry({
-      state: { ...nav.currentEntry.getState(), logArchive: { query, offset: list.scrollTop } },
+      state: { ...nav.currentEntry.getState(), logArchive: { query, offset: panel.open ? list.scrollTop : offset } },
     });
   });
 </script>
@@ -174,14 +194,21 @@ const { logs, current, headings } = Astro.props;
   @layer components {
     nav {
       --panel: color-mix(in oklch, var(--background), white 6%);
-      position: sticky;
-      top: 0;
-      height: 100dvh;
+      --hairline: 1px solid color-mix(in srgb, var(--foreground) 17%, transparent);
+      width: min(100%, clamp(18rem, 26vw, 26rem));
+      height: 100%;
+      pointer-events: auto;
       display: flex;
       flex-direction: column;
       background: #101012;
       border-left: var(--hairline);
       min-width: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: translate 240ms var(--ease-out-quint);
+      }
+    }
+    :global(ui-popover-content[data-starting-style]) nav {
+      translate: 100% 0;
     }
     @media (scripting: none) {
       search {
@@ -262,14 +289,6 @@ const { logs, current, headings } = Astro.props;
       }
       .chapters a:hover {
         text-decoration: underline;
-      }
-    }
-    @media (width < 62rem) {
-      nav {
-        position: static;
-        height: auto;
-        max-height: 90dvh;
-        border-left: 0;
       }
     }
   }
