@@ -98,6 +98,18 @@ jobs:
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
+      - &summary
+        name: Record Playwright timing and outcome
+        if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
+        env:
+          REPORT: ${{ github.job == 'control' && 'control.json' || 'results.json' }}
+        run: |
+          echo "Revision $GITHUB_SHA · attempt $GITHUB_RUN_ATTEMPT · [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$REPORT" ]]; then
+            jq -r '"\(.config.workers) worker(s) · \(.stats.duration) ms · \(.stats.expected) expected · \(.stats.unexpected) unexpected · \(.stats.skipped) skipped · \(.stats.flaky) flaky"' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Playwright report unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         with:
@@ -153,9 +165,11 @@ jobs:
       - *build
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e --reporter=github,html,json
+        id: playwright
         env:
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: control.json
+      - *summary
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -194,5 +208,3 @@ jobs:
           done
           diff -u control.cases results.cases
           echo "All cases passed once with identical case lists. Astro asset cache disabled for control, $ASSETS for candidate." >> "$GITHUB_STEP_SUMMARY"
-          echo 'Control then candidate (cases, Playwright milliseconds, workers)' >> "$GITHUB_STEP_SUMMARY"
-          jq -s -r '.[] | [.stats.expected, .stats.duration, .config.workers] | @tsv' control.json results.json >> "$GITHUB_STEP_SUMMARY"
