@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
+import { BASE_URL } from "./e2e/base-url.ts";
 
-const BASE_URL = "http://127.0.0.1:4321";
 const CI = Boolean(process.env["CI"]);
 
 export default defineConfig({
