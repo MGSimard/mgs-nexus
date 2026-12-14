@@ -4,6 +4,8 @@ The Menu (ADR-0028) is laid out on the grid it draws. The grid's cell is 48px, o
 
 The grid lines are the tile edges. A tile sits 1px inside its cells' top-left lines, so the lines on its right and bottom edges stay visible. A tile has no border. The page behind the Menu shows the grid, and each tile is a flat panel over it. Close has no background until it is hovered or pressed, so its text, not its box, ends at the tiles' right edge, and the box overhangs by its padding. The text inside a tile starts one cell from its top-left corner. The section name is one cell tall, and the summary's line height is half a cell. The bar along the bottom of the current tile is one cell tall too.
 
+The first stroke of MGSIMARD lines up with the tile just inside the left grid line. Maratype leaves 30 of its 900 units before the M, so the title offsets that space by 1/30 em at either size.
+
 Each tile shows its name and its summary. Only the current section's tile has a bar: it holds the live page above an accent bar that reads its name and `Return to page`. Its name and summary stay in the link for screen readers but are hidden on screen, since the page fills the tile. Hovering a tile inverts it to a light panel.
 
 The Menu no longer shows sector codes, `Enter sector` or the `No signal` placeholder. On a tile, the code repeated what the section name already said, and the placeholder repeated on three of the four tiles. The landing page's HeroNav keeps its sector codes as a stylistic choice; this decision covers only the Menu.

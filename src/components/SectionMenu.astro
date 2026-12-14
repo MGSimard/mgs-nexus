@@ -76,7 +76,7 @@ const { sections } = Astro.props;
     const tiles = [...menu.querySelectorAll<HTMLElement>("li")];
 
     const grid = () => {
-      const width = root.clientWidth;
+      const width = stage.clientWidth;
       const narrow = width < 736;
       const cell = narrow || innerHeight < 480 ? 32 : 48;
       const cols = Math.floor(width / cell);
@@ -116,12 +116,14 @@ const { sections } = Astro.props;
       const art = menu.querySelector<HTMLElement>("a[aria-current='page'] .slot");
       if (!art) return;
       const r = art.getBoundingClientRect();
-      const s = Math.max(r.width / innerWidth, r.height / innerHeight);
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const s = Math.max(r.width / width, r.height / height);
       stage.style.setProperty("--slot-scale", String(s));
-      stage.style.setProperty("--slot-x", `${r.left + (r.width - s * innerWidth) / 2}px`);
-      stage.style.setProperty("--slot-y", `${r.top + (r.height - s * innerHeight) / 2}px`);
-      stage.style.setProperty("--slot-clip-x", `${(innerWidth - r.width / s) / 2}px`);
-      stage.style.setProperty("--slot-clip-y", `${(innerHeight - r.height / s) / 2}px`);
+      stage.style.setProperty("--slot-x", `${r.left + (r.width - s * width) / 2}px`);
+      stage.style.setProperty("--slot-y", `${r.top + (r.height - s * height) / 2}px`);
+      stage.style.setProperty("--slot-clip-x", `${(width - r.width / s) / 2}px`);
+      stage.style.setProperty("--slot-clip-y", `${(height - r.height / s) / 2}px`);
       stage.setAttribute("data-slotted", "");
     };
 
@@ -296,17 +298,21 @@ const { sections } = Astro.props;
         background: transparent;
       }
     }
-    .head {
+    .head,
+    nav {
       position: absolute;
-      top: var(--grid-y);
       left: calc(var(--grid-x) + var(--cell));
-      right: calc(var(--grid-x) + var(--cell));
+      width: calc(var(--grid-cols) * var(--cell));
+    }
+    .head {
+      top: var(--grid-y);
       height: calc(var(--cell) * 2);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     ui-dialog-title {
+      margin-left: calc(1px - 1em / 30);
       font-family: var(--font-display);
       font-size: 2rem;
       line-height: 1;
@@ -370,10 +376,7 @@ const { sections } = Astro.props;
     }
 
     nav {
-      position: absolute;
       top: calc(var(--grid-y) + var(--cell) * 2);
-      left: calc(var(--grid-x) + var(--cell));
-      width: calc(var(--grid-cols) * var(--cell));
       height: calc(var(--grid-rows) * var(--cell));
     }
     ul {
