@@ -12,7 +12,7 @@
   - [ ] mgs-recs (LOADOUT)
   - [ ] mgs-exps (INTEL)
   - [ ] Design System (???)
-  - [ ] Blog (TRANSMISSIONS)
+  - [ ] Logs (reader and archive prototypes)
   - [ ] 404
 - [ ] Metadata Pass
 - [ ] Deploy to Cloudflare Workers

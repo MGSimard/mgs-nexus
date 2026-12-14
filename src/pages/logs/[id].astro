@@ -1,0 +1,146 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import LogArchive from "@/components/LogArchive.astro";
+import LogBody from "@/components/LogBody.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { logDate, logPath, publishedLogs } from "@/lib/logs";
+
+export async function getStaticPaths() {
+  const logs = await publishedLogs();
+  return logs.map(({ id }, index) => ({ params: { id }, props: { index, logs } }));
+}
+
+interface Props {
+  logs: Awaited<ReturnType<typeof publishedLogs>>;
+  index: number;
+}
+
+const { logs, index } = Astro.props;
+const log = logs[index]!;
+const older = logs[index + 1];
+const newer = logs[index - 1];
+const { title, description, published, updated, hero } = log.data;
+const { Content } = await render(log);
+---
+
+<PageLayout title={`${title} | Logs | MGSIMARD`} description={description} image={hero}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={published.toISOString()} />
+    {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+  </Fragment>
+  <main data-logs>
+    <article id="log-reader">
+      <a class="jump" href="#log-archive">
+        All Logs
+      </a>
+      <header>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <div class="dates">
+          <time datetime={published.toISOString()}>{logDate.format(published)}</time>
+          {updated && (
+            <span>
+              Updated <time datetime={updated.toISOString()}>{logDate.format(updated)}</time>
+            </span>
+          )}
+        </div>
+        {hero && <Image src={hero} alt="" loading="eager" />}
+      </header>
+      <LogBody>
+        <Content />
+      </LogBody>
+      {(older || newer) && (
+        <nav aria-label="Adjacent Logs">
+          {older && (
+            <a href={logPath(older)}>
+              <span>Older</span>
+              {older.data.title}
+            </a>
+          )}
+          {newer && (
+            <a href={logPath(newer)}>
+              <span>Newer</span>
+              {newer.data.title}
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+    <LogArchive logs={logs} current={log.id} />
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      display: grid;
+      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 6rem);
+      max-width: 88rem;
+      padding-inline: clamp(1rem, 3vw, 3rem);
+      margin-left: max(0px, (100% - var(--tower-width) - 88rem) / 2);
+      align-items: start;
+    }
+    article {
+      grid-column: 2;
+      grid-row: 1;
+      font: 1.0625rem/1.65 var(--font-mono);
+      width: min(100%, 42rem);
+      margin: 0 auto;
+      padding-block: 2rem 4rem;
+      overflow-wrap: anywhere;
+    }
+    header {
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font: 700 clamp(1.5rem, 3vw, 2.5rem)/1.25 var(--font-heading);
+      margin-bottom: 1rem;
+    }
+    .dates,
+    nav span,
+    .jump {
+      font: 0.8125rem/1.5 var(--font-mono);
+      color: var(--foreground-muted);
+    }
+    .dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    img {
+      margin-top: 1.5rem;
+      width: 100%;
+      height: auto;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      border-top: var(--edge);
+      margin-top: 3rem;
+      padding-top: 1rem;
+      gap: 1rem;
+    }
+    nav span {
+      display: block;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .jump {
+      display: none;
+    }
+    @media (width < 62rem) {
+      main {
+        display: block;
+      }
+      .jump {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

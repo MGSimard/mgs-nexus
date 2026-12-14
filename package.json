@@ -24,10 +24,13 @@
     "refs": "node scripts/ref-sheets.ts"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/web": "0.1.0-beta.25",
     "astro": "^7.5.0",
+    "cheerio": "^1.2.0",
+    "pagefind": "^1.6.0",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

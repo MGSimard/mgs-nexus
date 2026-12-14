@@ -1,0 +1,158 @@
+---
+import { load } from "cheerio";
+import Button from "@/components/ui/button/Button.astro";
+import { uiIcon } from "@/lib/ui-icons";
+
+const $ = load(await Astro.slots.render("default"), null, false);
+$("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
+  const heading = $(node);
+  heading.append(
+    $("<a>")
+      .attr({
+        class: "permalink",
+        href: "#" + encodeURIComponent(heading.attr("id")!),
+        "aria-label": "Link to " + heading.text(),
+      })
+      .html(
+        '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>'
+      )
+  );
+});
+---
+
+<div class="prose" data-log-body set:html={$.html()} />
+
+<template id="inspect-log-image">
+  <ui-dialog-trigger for="log-image">
+    <Button bare />
+  </ui-dialog-trigger>
+</template>
+<ui-dialog id="log-image">
+  <ui-dialog-backdrop hidden />
+  <ui-dialog-content hidden>
+    <ui-dialog-title class="visually-hidden">Image preview</ui-dialog-title>
+    <ui-dialog-close>
+      <Button bare label="Close">
+        <Fragment set:html={uiIcon("close")} />
+      </Button>
+    </ui-dialog-close>
+    <div data-preview></div>
+  </ui-dialog-content>
+</ui-dialog>
+
+<script>
+  import "@ui-sdk/web/dialog";
+  import type { UiDialogElement } from "@ui-sdk/web/dialog";
+
+  const dialog = document.querySelector<UiDialogElement<string>>("#log-image")!;
+  const template = document.querySelector<HTMLTemplateElement>("#inspect-log-image")!;
+  const preview = dialog.querySelector("[data-preview]")!;
+  const images = document.querySelectorAll<HTMLImageElement>("[data-log-body] img");
+  for (const [index, image] of images.entries()) {
+    if (image.closest("a, button")) continue;
+    const trigger = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    trigger.setAttribute("payload", String(index));
+    const button = trigger.querySelector("button")!;
+    button.setAttribute("aria-label", image.alt ? `Inspect ${image.alt}` : "Inspect image");
+    const target = image.closest("picture") ?? image;
+    target.replaceWith(trigger);
+    button.append(target);
+  }
+  dialog.addEventListener("openchange", ({ detail }) => {
+    const image = images[Number(dialog.api.getPayload())];
+    if (!detail.value || !image) return;
+    const copy = new Image();
+    copy.src = image.src;
+    copy.alt = image.alt;
+    preview.replaceChildren(copy);
+  });
+</script>
+
+<style>
+  @layer components {
+    .prose {
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+    .prose > :global(* + *) {
+      margin-top: 1.25em;
+    }
+    .prose :global(:is(h1, h2, h3, h4, h5, h6)) {
+      font-weight: 700;
+      font-size: 1.2em;
+      line-height: 1.35;
+      margin-top: 2em;
+    }
+    .prose :global(:is(h1, h2)) {
+      font-size: 1.5em;
+    }
+    .prose :global(a) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    .prose :global(.permalink) {
+      display: inline-block;
+      padding-inline: 0.4em;
+      vertical-align: middle;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .prose :global(:not(:hover) > .permalink:not(:focus)) {
+        opacity: 0;
+      }
+    }
+    .prose :global(ul),
+    .prose :global(ol) {
+      padding-left: 1.5em;
+      list-style: revert;
+    }
+    .prose :global(blockquote) {
+      border-left: var(--edge);
+      padding-left: 1em;
+    }
+    .prose :global(pre),
+    .prose :global(table) {
+      display: block;
+      overflow-x: auto;
+      font-size: 0.875rem;
+    }
+    .prose :global(pre),
+    .prose :global(:is(td, th)) {
+      border: var(--edge);
+      padding: 0.75rem;
+    }
+    .prose :global(ui-dialog-trigger button),
+    .prose :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .prose :global(ui-dialog-trigger button) {
+      cursor: zoom-in;
+      border: none;
+    }
+    ui-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgb(0 0 0 / 85%);
+      z-index: 1001;
+    }
+    ui-dialog-content {
+      position: fixed;
+      inset: 4rem 1rem 1rem;
+      margin: auto;
+      width: fit-content;
+      height: fit-content;
+      z-index: 1002;
+    }
+    ui-dialog-close {
+      position: absolute;
+      bottom: calc(100% + 0.75rem);
+      right: 0;
+    }
+    [data-preview] :global(img) {
+      max-width: calc(100vw - 2rem);
+      max-height: calc(100dvh - 5rem);
+      object-fit: contain;
+    }
+  }
+</style>

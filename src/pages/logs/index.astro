@@ -1,0 +1,26 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { logPath, publishedLogs } from "@/lib/logs";
+
+const [latest] = await publishedLogs();
+if (latest) return Astro.redirect(logPath(latest), 302);
+---
+
+<PageLayout title="Logs — MGSIMARD" description="Writing by MGSimard.">
+  <main>
+    <h1>Logs</h1>
+    <p>No Logs published yet.</p>
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      padding: 2rem;
+    }
+    h1 {
+      font: 700 1.5rem var(--font-heading);
+      margin-bottom: 1rem;
+    }
+  }
+</style>
