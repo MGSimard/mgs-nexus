@@ -18,34 +18,49 @@ jobs:
   check:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - &pnpm
+        uses: pnpm/action-setup@v6
+      - &node
+        uses: actions/setup-node@v7
+        id: node
         with:
           node-version: 25
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm lint:tests
-      - name: Testing rules change in their own pull request
+      - &install
+        run: pnpm install --frozen-lockfile
+      - &format
+        run: pnpm format:check
+      - &lint
+        run: pnpm lint
+      - &lint-tests
+        run: pnpm lint:tests
+      - &rules
+        name: Testing rules change in their own pull request
         if: github.event_name == 'pull_request'
         shell: bash
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
           git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
-          git diff --no-renames --name-only -z "$BASE...HEAD" | xargs -0 node "$RUNNER_TEMP/check-rule-changes.ts"
-      - run: pnpm lint:docs
-      - name: .claude/skills matches .agents/skills
+          git diff --no-renames --name-only -z "$BASE...HEAD" > "$RUNNER_TEMP/changed-paths"
+          mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
+          node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
+      - &lint-docs
+        run: pnpm lint:docs
+      - &skills
+        name: .claude/skills matches .agents/skills
         run: git diff --exit-code --stat HEAD:.agents/skills HEAD:.claude/skills
-      - run: pnpm test
-      - run: pnpm check
+      - &test
+        run: pnpm test
+      - &types
+        run: pnpm check
 
   e2e:
     if: ${{ !github.event.pull_request.draft }}
@@ -53,17 +68,15 @@ jobs:
     timeout-minutes: 20
     outputs:
       attempt: ${{ steps.assets.outputs.attempt }}
+      assets: ${{ steps.restore.outputs.cache-hit == 'true' && 'exact hit' || steps.restore.outputs.cache-matched-key && 'prefix hit' || 'miss' }}
     steps:
-      - uses: actions/checkout@v7
+      - &checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        id: node
-        with:
-          node-version: 25
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - *pnpm
+      - *node
+      - *install
       - name: Identify compatible Astro assets
         id: assets
         env:
@@ -77,7 +90,8 @@ jobs:
           path: node_modules/.astro/assets
           key: ${{ steps.assets.outputs.prefix }}${{ github.sha }}
           restore-keys: ${{ steps.assets.outputs.prefix }}
-      - run: pnpm build
+      - &build
+        run: pnpm build
       - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
       - run: pnpm test:e2e --reporter=github,html,json
         id: playwright
@@ -103,22 +117,40 @@ jobs:
           path: node_modules/.astro/assets
           key: ${{ steps.restore.outputs.cache-primary-key }}
 
-  control:
-    if: github.event.pull_request.number == 51 && github.event.action == 'ready_for_review'
+  control-check:
+    if: &benchmark github.event.pull_request.number == 51 && github.event.action == 'ready_for_review'
     needs: [check, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 25
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - *pnpm
+      - *node
+      - *install
+      - *format
+      - *lint
+      - *lint-tests
+      - *rules
+      - *lint-docs
+      - *skills
+      - *test
+      - *types
+      - *build
+
+  control:
+    if: *benchmark
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *build
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e --reporter=github,html,json
         env:
@@ -142,12 +174,25 @@ jobs:
           name: playwright-results-${{ needs.e2e.outputs.attempt }}
       - name: Compare executed cases by engine, file and title
         shell: bash
+        env:
+          ASSETS: ${{ needs.e2e.outputs.assets }}
         run: |
           for report in control results; do
             jq -e '.stats | .expected > 0 and .skipped == 0 and .unexpected == 0 and .flaky == 0' "$report.json"
-            jq -c '.. | objects | .specs? // empty | .[] | . as $spec | .tests[] | [.projectName, $spec.file, $spec.title]' "$report.json" | LC_ALL=C sort > "$report.cases"
+            jq -c '
+              def cases($path):
+                (.specs[]? as $spec | $spec.tests[] |
+                  if $spec.ok and .expectedStatus == "passed" and .status == "expected" and
+                     (.results | length == 1) and .results[0].status == "passed"
+                  then [.projectName, $spec.file, $path, $spec.title]
+                  else error("Case did not pass: " + $spec.title) end),
+                (.suites[]? | cases($path + [.title]));
+              cases([])
+            ' "$report.json" | LC_ALL=C sort > "$report.cases"
+            LC_ALL=C sort --check --unique "$report.cases"
             test "$(wc -l < "$report.cases")" -eq "$(jq '.stats.expected' "$report.json")"
           done
           diff -u control.cases results.cases
+          echo "All cases passed once with identical case lists. Astro asset cache disabled for control, $ASSETS for candidate." >> "$GITHUB_STEP_SUMMARY"
           echo 'Control then candidate (cases, Playwright milliseconds, workers)' >> "$GITHUB_STEP_SUMMARY"
           jq -s -r '.[] | [.stats.expected, .stats.duration, .config.workers] | @tsv' control.json results.json >> "$GITHUB_STEP_SUMMARY"
