@@ -43,7 +43,7 @@ At the end of each Log, link to the adjacent older and newer published Logs in p
 
 ## Manual prototype passes
 
-1. Try the archive alongside a short Log and a long one with wide images and code. Start with a 42rem maximum width so the reader stays the same width when fonts load. The local references in `docs/references/_working/logs/` include the Cyberpunk mailbox (09), Control case files (13) and Subnautica databank (14).
+1. Try the archive alongside a short Log and a long one with wide images and code. Start with a 42rem maximum width so the reader stays the same width when fonts load. Use the Cyberpunk mailbox, Control case files and Subnautica databank as visual references.
 2. Compare search above the list with a Tower control that reveals search in the archive. Try matched excerpts for body-only hits.
 3. Consider a focused reading mode that temporarily hides the archive. Evaluate whether the extra space helps images and code enough to justify a control.
 4. Explore narrow screens, including an archive sheet. Decide how to move between the list and the open Log while keeping the reader's place.
