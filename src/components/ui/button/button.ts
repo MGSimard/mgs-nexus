@@ -2,9 +2,7 @@ import { defineVariants } from "@/lib/variants";
 
 export default defineVariants({
   variants: {
-    variant: ["display", "icon"],
-    tone: ["primary", "secondary"],
-    align: ["end", "center"],
+    variant: ["icon"],
   },
-  defaults: { variant: "display", tone: "primary", align: "end" },
+  defaults: { variant: "icon" },
 });
