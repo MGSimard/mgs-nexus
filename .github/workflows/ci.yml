@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -33,19 +35,17 @@ jobs:
       - run: pnpm lint:tests
       - name: Testing rules change in their own pull request
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
-          if git cat-file -e "$BASE:scripts/check-rule-changes.ts" 2>/dev/null; then
-            git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
-            git diff --name-only "$BASE...HEAD" | xargs node "$RUNNER_TEMP/check-rule-changes.ts"
-          fi
+          git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
+          git diff --no-renames --name-only -z "$BASE...HEAD" | xargs -0 node "$RUNNER_TEMP/check-rule-changes.ts"
       - run: pnpm lint:docs
       - name: .claude/skills matches .agents/skills
         run: git diff --exit-code --stat HEAD:.agents/skills HEAD:.claude/skills
       - run: pnpm test
       - run: pnpm check
-      - run: pnpm build
 
   e2e:
     if: ${{ !github.event.pull_request.draft }}
@@ -53,18 +53,48 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
+        id: node
         with:
           node-version: 25
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Identify compatible Astro assets
+        id: assets
+        env:
+          INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
+        run: echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        id: restore
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.assets.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.assets.outputs.prefix }}
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test:e2e
+      - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+      - run: pnpm test:e2e --reporter=github,html,json
+        id: playwright
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
+        with:
+          name: playwright-results-${{ github.run_attempt }}
+          path: results.json
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
+      - uses: actions/cache/save@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.restore.outputs.cache-primary-key }}
