@@ -51,6 +51,8 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      attempt: ${{ steps.assets.outputs.attempt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,7 +68,9 @@ jobs:
         id: assets
         env:
           INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
-        run: echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v5
         id: restore
         with:
@@ -98,3 +102,52 @@ jobs:
         with:
           path: node_modules/.astro/assets
           key: ${{ steps.restore.outputs.cache-primary-key }}
+
+  control:
+    if: github.event.pull_request.number == 51 && github.event.action == 'ready_for_review'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 25
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test:e2e --reporter=github,html,json
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: control.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: control-${{ github.run_attempt }}
+          path: control.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: control-report-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 14
+      - uses: actions/download-artifact@v8
+        with:
+          name: playwright-results-${{ needs.e2e.outputs.attempt }}
+      - name: Compare executed cases by engine, file and title
+        shell: bash
+        run: |
+          for report in control results; do
+            jq -e '.stats | .expected > 0 and .skipped == 0 and .unexpected == 0 and .flaky == 0' "$report.json"
+            jq -c '.. | objects | .specs? // empty | .[] | . as $spec | .tests[] | [.projectName, $spec.file, $spec.title]' "$report.json" | LC_ALL=C sort > "$report.cases"
+            test "$(wc -l < "$report.cases")" -eq "$(jq '.stats.expected' "$report.json")"
+          done
+          diff -u control.cases results.cases
+          echo 'Control then candidate (cases, Playwright milliseconds, workers)' >> "$GITHUB_STEP_SUMMARY"
+          jq -s -r '.[] | [.stats.expected, .stats.duration, .config.workers] | @tsv' control.json results.json >> "$GITHUB_STEP_SUMMARY"
