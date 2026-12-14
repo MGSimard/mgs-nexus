@@ -30,7 +30,10 @@ const { Content, headings } = await render(log);
     <meta property="article:published_time" content={published.toISOString()} />
     {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
   </Fragment>
-  <TowerActions slot="panel" actions={[{ label: "RSS feed", href: "/logs/rss.xml", icon: "rss" }]} />
+  <TowerActions
+    slot="panel"
+    actions={[{ label: "RSS feed (opens in new tab)", href: "/logs/rss.xml", icon: "rss", newTab: true }]}
+  />
   <main data-logs>
     <article id="log-reader">
       <a class="jump" href="#log-archive">
