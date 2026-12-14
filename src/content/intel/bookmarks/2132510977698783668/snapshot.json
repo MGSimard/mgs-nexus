@@ -1,0 +1,13 @@
+{
+  "name": "Emil Kowalski",
+  "handle": "emilkowalski",
+  "avatar": "./avatar.webp",
+  "text": "A little design detail I love: using mix-blend-mode: plus-lighter on text over colored backgrounds.\n\nOpacity mixes text and background colors which can look muddy. Plus-lighter adds the text color to the background, making it behave more like light.\n\nOpacity vs plus-lighter:",
+  "date": "2026-12-14T16:20:11.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    }
+  ]
+}

@@ -12,13 +12,13 @@ const { logs, current } = Astro.props;
 <nav id="log-archive" aria-label="Logs">
   <div class="heading">
     <h2>Logs</h2>
+    <p role="status"></p>
     <a href="/logs/rss.xml">RSS</a>
   </div>
-  <search hidden>
+  <search>
     <ui-input>
       <input type="search" aria-label="Search Logs" placeholder="Search Logs" autocomplete="off" />
     </ui-input>
-    <p role="status"></p>
   </search>
   <ul>
     {logs.map((log) => (
@@ -47,7 +47,8 @@ const { logs, current } = Astro.props;
   const status = archive.querySelector<HTMLElement>('[role="status"]')!;
   const links = document.querySelectorAll<HTMLAnchorElement>("[data-logs] nav a[href^='/logs/']:not([href$='.xml'])");
   const nav = window.navigation;
-  let query = new URLSearchParams(location.search).get("q") ?? "";
+  const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
+  let query = field.querySelector("input")!.value || initialQuery;
   let engine: Promise<Pagefind> | undefined;
   let generation = 0;
 
@@ -73,24 +74,26 @@ const { logs, current } = Astro.props;
       } catch {
         if (request !== generation) return;
         engine = undefined;
-        status.textContent = "Search unavailable. Showing all Logs.";
+        status.textContent = "Search unavailable";
         rows.forEach((row) => (row.hidden = false));
         revealCurrent();
         return;
       }
     }
     if (request !== generation) return;
-    let shown = 0;
     for (const row of rows) {
       row.hidden = !!matches && !matches.has(row.querySelector("a")!.pathname);
-      if (!row.hidden) shown++;
     }
-    status.textContent = !matches ? "" : shown ? `${shown} of ${rows.length}` : "No matching Logs";
+    status.textContent = matches && rows.every((row) => row.hidden) ? "No matches" : "";
     list.scrollTop = restore ?? 0;
     if (restore === undefined && !current.closest("li")!.hidden) revealCurrent();
   }
 
-  function updateLinks() {
+  function syncQuery() {
+    const next = new URL(location.href);
+    if (query) next.searchParams.set("q", query);
+    else next.searchParams.delete("q");
+    if (next.href !== location.href) history.replaceState(history.state, "", next);
     for (const link of links) link.search = query ? new URLSearchParams({ q: query }).toString() : "";
   }
 
@@ -103,20 +106,15 @@ const { logs, current } = Astro.props;
     return saved?.query === query && Number.isFinite(saved.offset) ? saved.offset : undefined;
   }
 
-  archive.querySelector("search")!.hidden = false;
   field.value = query;
-  updateLinks();
+  syncQuery();
   void filter(archiveOffset());
 
   let timer: number;
   field.addEventListener("valuechange", ({ detail }) => {
     query = detail.value;
     generation++;
-    const next = new URL(location.href);
-    if (query) next.searchParams.set("q", query);
-    else next.searchParams.delete("q");
-    history.replaceState(history.state, "", next);
-    updateLinks();
+    syncQuery();
     clearTimeout(timer);
     timer = window.setTimeout(() => void filter(), query ? 120 : 0);
   });
@@ -149,6 +147,11 @@ const { logs, current } = Astro.props;
     h2 {
       font: 700 1.125rem var(--font-heading);
       text-transform: uppercase;
+    }
+    @media (scripting: none) {
+      search {
+        display: none;
+      }
     }
     input {
       width: 100%;

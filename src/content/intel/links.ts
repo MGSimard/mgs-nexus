@@ -31,6 +31,11 @@ type SavedLink = {
 
 export const links: readonly SavedLink[] = [
   {
+    title: "Prompts for Building Better Interfaces (Emil Kowalski)",
+    url: "https://aiforui.dev/prompts",
+    tags: ["Animations", "Agents", "Design", "Performance", "UI/UX"],
+  },
+  {
     title: "assistant-ui",
     url: "https://www.assistant-ui.com/",
     tags: ["Agents", "shadcn", "UI Library"],
