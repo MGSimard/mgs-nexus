@@ -4,29 +4,42 @@ import { logDate, logPath, type Log } from "@/lib/logs";
 interface Props {
   logs: Log[];
   current: string;
+  headings: { slug: string; text: string }[];
 }
 
-const { logs, current } = Astro.props;
+const { logs, current, headings } = Astro.props;
 ---
 
 <nav id="log-archive" aria-label="Logs">
-  <div class="heading">
-    <h2>Logs</h2>
-    <p role="status"></p>
-    <a href="/logs/rss.xml">RSS</a>
-  </div>
+  <h2 class="visually-hidden">Logs</h2>
   <search>
     <ui-input>
       <input type="search" aria-label="Search Logs" placeholder="Search Logs" autocomplete="off" />
     </ui-input>
   </search>
+  <p role="status"></p>
   <ul>
     {logs.map((log) => (
-      <li>
-        <a href={logPath(log)} aria-current={current === log.id ? "page" : undefined}>
-          <time datetime={log.data.published.toISOString()}>{logDate.format(log.data.published)}</time>
-          {log.data.title}
-        </a>
+      <li data-path={logPath(log)}>
+        {current === log.id ? (
+          <Fragment>
+            <h3 class="entry" aria-current="page">
+              <span>{log.data.title}</span>
+              <time datetime={log.data.published.toISOString()}>{logDate.format(log.data.published)}</time>
+            </h3>
+            <div class="chapters">
+              <a href="#log-reader">Introduction</a>
+              {headings.map(({ slug, text }) => (
+                <a href={"#" + slug}>{text}</a>
+              ))}
+            </div>
+          </Fragment>
+        ) : (
+          <a class="entry" href={logPath(log)}>
+            <span>{log.data.title}</span>
+            <time datetime={log.data.published.toISOString()}>{logDate.format(log.data.published)}</time>
+          </a>
+        )}
       </li>
     ))}
   </ul>
@@ -43,22 +56,54 @@ const { logs, current } = Astro.props;
   const list = archive.querySelector("ul")!;
   const rows = [...list.querySelectorAll("li")];
   const current = list.querySelector<HTMLElement>('[aria-current="page"]')!;
+  const chapters = [...list.querySelectorAll<HTMLAnchorElement>(".chapters a")].map((link) => ({
+    link,
+    section: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  }));
   const field = archive.querySelector("ui-input")!;
   const status = archive.querySelector<HTMLElement>('[role="status"]')!;
-  const links = document.querySelectorAll<HTMLAnchorElement>("[data-logs] nav a[href^='/logs/']:not([href$='.xml'])");
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-logs] nav a[href^='/logs/']");
   const nav = window.navigation;
   const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
   let query = field.querySelector("input")!.value || initialQuery;
   let engine: Promise<Pagefind> | undefined;
   let generation = 0;
 
-  function revealCurrent() {
-    const item = current.getBoundingClientRect();
+  function revealCurrent(target = current) {
+    const item = target.getBoundingClientRect();
     const bounds = list.getBoundingClientRect();
     if (item.top < bounds.top || item.bottom > bounds.bottom) {
       list.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
     }
   }
+
+  let active: HTMLAnchorElement | undefined;
+  let scheduled = false;
+
+  function trackChapter() {
+    scheduled = false;
+    const threshold = innerHeight * 0.28;
+    const next = chapters.findLast(({ section }) => section && section.getBoundingClientRect().top <= threshold)?.link;
+    if (next === active) return;
+    const initial = !active;
+    active?.removeAttribute("aria-current");
+    active = next;
+    if (!next) return;
+    next.setAttribute("aria-current", "location");
+    if (initial || list.matches(":hover, :focus-within") || !next.getClientRects().length) return;
+    if (matchMedia("(min-width: 62rem)").matches) revealCurrent(next);
+  }
+
+  function scheduleChapter() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(trackChapter);
+  }
+
+  document.addEventListener("scroll", scheduleChapter, { capture: true, passive: true });
+  window.addEventListener("resize", scheduleChapter);
+  window.addEventListener("pageshow", scheduleChapter);
+  scheduleChapter();
 
   async function filter(restore?: number) {
     const request = ++generation;
@@ -82,7 +127,7 @@ const { logs, current } = Astro.props;
     }
     if (request !== generation) return;
     for (const row of rows) {
-      row.hidden = !!matches && !matches.has(row.querySelector("a")!.pathname);
+      row.hidden = !!matches && !matches.has(row.dataset.path!);
     }
     status.textContent = matches && rows.every((row) => row.hidden) ? "No matches" : "";
     list.scrollTop = restore ?? 0;
@@ -130,23 +175,15 @@ const { logs, current } = Astro.props;
 <style>
   @layer components {
     nav {
+      --panel: color-mix(in oklch, var(--background), white 6%);
       position: sticky;
       top: 0;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 1.25rem 0;
-      gap: 1rem;
+      background: #101012;
+      border-left: var(--hairline);
       min-width: 0;
-    }
-    .heading {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-    }
-    h2 {
-      font: 700 1.125rem var(--font-heading);
-      text-transform: uppercase;
     }
     @media (scripting: none) {
       search {
@@ -155,45 +192,94 @@ const { logs, current } = Astro.props;
     }
     input {
       width: 100%;
-      padding: 0.625rem;
-      border: var(--edge);
+      height: var(--tower-width);
+      padding-inline: 1.25rem;
+      border-bottom: var(--hairline);
+      background: var(--panel);
+      font: 1rem/1.4 var(--font-mono);
+      outline-offset: -2px;
     }
     p,
-    time,
-    .heading a {
-      font-size: 0.8125rem;
+    input::placeholder {
       color: var(--foreground-muted);
+    }
+    p:not(:empty) {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8125rem;
     }
     ul {
       overflow: auto;
       overscroll-behavior: contain;
-      padding: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
     }
-    li a {
-      display: block;
-      padding: 0.875rem;
-      border-top: var(--edge);
+    li {
+      border-bottom: var(--hairline);
       overflow-wrap: anywhere;
     }
+    li a:focus-visible {
+      outline: 2px solid var(--foreground);
+      outline-offset: -3px;
+    }
+    .entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 0.35rem 0.75rem;
+      padding: 1.1rem 1.25rem;
+      font: 600 1.025rem/1.25 var(--font-prose);
+      text-wrap: pretty;
+    }
     time {
-      display: block;
-      margin-bottom: 0.25rem;
+      font: 0.6875rem/1.5 var(--font-mono);
+      color: var(--foreground-muted);
+      font-variant-numeric: tabular-nums;
     }
-    a[aria-current] {
-      background: var(--foreground);
-      color: var(--background);
+    h3.entry {
+      background: var(--panel);
+      box-shadow: inset 3px 0 var(--accent);
+      padding-bottom: 0.5rem;
+      font-weight: 700;
     }
-    a[aria-current] time {
-      color: inherit;
+    .chapters {
+      padding-block: 0.2rem 0.65rem;
+      background: var(--panel);
     }
-    a:hover {
-      text-decoration: underline;
+    .chapters a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+      font: 0.9rem/1.35 var(--font-prose);
+      color: var(--foreground-muted);
+      position: relative;
+    }
+    .chapters a[aria-current="location"] {
+      background: #ffffff08;
+      color: #f0eeec;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0.5rem auto 0.5rem 1.25rem;
+        width: 3px;
+        background: var(--accent);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      a.entry:hover {
+        background: #ffffff0e;
+        color: white;
+      }
+      .chapters a:hover {
+        text-decoration: underline;
+      }
     }
     @media (width < 62rem) {
       nav {
         position: static;
         height: auto;
-        max-height: 85dvh;
+        max-height: 90dvh;
+        border-left: 0;
       }
     }
   }

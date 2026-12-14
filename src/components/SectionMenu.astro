@@ -1,5 +1,6 @@
 ---
 import TowerTooltip from "@/components/TowerTooltip.astro";
+import Wordmark from "@/components/Wordmark.astro";
 
 interface Props {
   sections: {
@@ -30,7 +31,9 @@ const { sections } = Astro.props;
   <ui-dialog-content initial-focus="[aria-current='page']" hidden>
     <div class="head">
       <a href="/" class="home">
-        <ui-dialog-title>MGSIMARD</ui-dialog-title>
+        <ui-dialog-title>
+          <Wordmark spaced />
+        </ui-dialog-title>
         <span class="visually-hidden">home</span>
       </a>
       <ui-dialog-close>
@@ -313,11 +316,7 @@ const { sections } = Astro.props;
     }
     ui-dialog-title {
       margin-left: calc(1px - 1em / 30);
-      font-family: var(--font-display);
       font-size: 2rem;
-      line-height: 1;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
     }
     .home {
       display: flex;

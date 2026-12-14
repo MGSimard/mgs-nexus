@@ -32,6 +32,8 @@ const { actions } = Astro.props;
     ul {
       display: grid;
       gap: 2px;
+    }
+    ul:not(:first-child) {
       margin-top: calc(1rem - 2px);
     }
     a {

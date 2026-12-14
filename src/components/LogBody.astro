@@ -82,9 +82,15 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       font-size: 1.2em;
       line-height: 1.35;
       margin-top: 2em;
+      scroll-margin-top: 3rem;
     }
-    .prose :global(:is(h1, h2)) {
+    .prose :global(h1) {
       font-size: 1.5em;
+    }
+    .prose :global(h2) {
+      font: 700 1rem/1.5 var(--font-heading);
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
     }
     .prose :global(a) {
       text-decoration: underline;

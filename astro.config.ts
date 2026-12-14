@@ -32,34 +32,12 @@ export default defineConfig({
       cssVariable: "--font-orbitron",
     },
     {
-      provider: fontProviders.local(),
-      name: "Alloy Sans",
-      cssVariable: "--font-alloy",
-      options: {
-        variants: [
-          {
-            src: ["./src/assets/fonts/AlloySans/AlloySans.woff2"],
-            weight: "200 900",
-            style: "normal",
-            display: "swap",
-          },
-        ],
-      },
-    },
-    {
-      provider: fontProviders.local(),
-      name: "Maratype",
-      cssVariable: "--font-maratype",
-      options: {
-        variants: [
-          {
-            src: ["./src/assets/fonts/maratype/Maratype.woff2"],
-            weight: "400",
-            style: "normal",
-            display: "swap",
-          },
-        ],
-      },
+      provider: fontProviders.fontsource(),
+      name: "Geist",
+      styles: ["normal"],
+      weights: ["100 900"],
+      display: "swap",
+      cssVariable: "--font-geist-sans",
     },
     {
       provider: fontProviders.fontsource(),

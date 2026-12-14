@@ -1,4 +1,5 @@
 ---
+import TowerActions from "@/components/TowerActions.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { logPath, publishedLogs } from "@/lib/logs";
 
@@ -7,8 +8,9 @@ if (latest) return Astro.redirect(logPath(latest), 302);
 ---
 
 <PageLayout title="Logs — MGSIMARD" description="Writing by MGSimard.">
+  <TowerActions slot="panel" actions={[{ label: "RSS feed", href: "/logs/rss.xml", icon: "rss" }]} />
   <main>
-    <h1>Logs</h1>
+    <h1 class="visually-hidden">Logs</h1>
     <p>No Logs published yet.</p>
   </main>
 </PageLayout>
@@ -17,10 +19,6 @@ if (latest) return Astro.redirect(logPath(latest), 302);
   @layer components {
     main {
       padding: 2rem;
-    }
-    h1 {
-      font: 700 1.5rem var(--font-heading);
-      margin-bottom: 1rem;
     }
   }
 </style>
