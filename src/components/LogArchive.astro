@@ -1,5 +1,5 @@
 ---
-import { logDate, logPath, type Log } from "@/lib/logs";
+import { logPath, type Log } from "@/lib/logs";
 
 interface Props {
   logs: Log[];
@@ -24,8 +24,7 @@ const { logs, current, headings } = Astro.props;
         {current === log.id ? (
           <Fragment>
             <h3 class="entry" aria-current="page">
-              <span>{log.data.title}</span>
-              <time datetime={log.data.published.toISOString()}>{logDate.format(log.data.published)}</time>
+              {log.data.title}
             </h3>
             <div class="chapters">
               <a href="#log-reader">Introduction</a>
@@ -36,8 +35,7 @@ const { logs, current, headings } = Astro.props;
           </Fragment>
         ) : (
           <a class="entry" href={logPath(log)}>
-            <span>{log.data.title}</span>
-            <time datetime={log.data.published.toISOString()}>{logDate.format(log.data.published)}</time>
+            {log.data.title}
           </a>
         )}
       </li>
@@ -222,18 +220,10 @@ const { logs, current, headings } = Astro.props;
       outline-offset: -3px;
     }
     .entry {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: baseline;
-      gap: 0.35rem 0.75rem;
+      display: block;
       padding: 1.1rem 1.25rem;
       font: 600 1.025rem/1.25 var(--font-prose);
       text-wrap: pretty;
-    }
-    time {
-      font: 0.6875rem/1.5 var(--font-mono);
-      color: var(--foreground-muted);
-      font-variant-numeric: tabular-nums;
     }
     h3.entry {
       background: var(--panel);

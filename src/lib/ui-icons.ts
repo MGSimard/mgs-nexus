@@ -30,7 +30,7 @@ const glyphs = {
   racks: `<path d="M1.5 2h13v5.25h-13zM3.5 3.75V5.5h1.75V3.75zM8.5 3.75V5.5h4V3.75zM1.5 8.75h13V14h-13zM3.5 10.5v1.75h1.75V10.5zM8.5 10.5v1.75h4V10.5z"/>`,
   pulse: `<path d="M1 7h3.3L6.2 2h1.9l2.3 8 1.1-3H15v2h-2.1l-1.8 4.75H9.3L7 5.9 5.7 9H1z"/>`,
   case: `<path d="M1.25 3h13.5v4.25h-5v-1h-3.5v1h-5zM1.25 8.75h5v1h3.5v-1h5v4.75H1.25zM7.25 7.25h1.5v1.5h-1.5z"/>`,
-  rss: `<circle cx="3.5" cy="12.5" r="1.75"/><path d="M2 6a8 8 0 0 1 8 8H7.75A5.75 5.75 0 0 0 2 8.25zM2 1.5A12.5 12.5 0 0 1 14.5 14h-2.25A10.25 10.25 0 0 0 2 3.75z"/>`,
+  rss: `<path d="M1.5 1.5H7L14.5 9v5.5H12V10L6 4H1.5zM1.5 6h3.75L10 10.75v3.75H7.5v-2.75L4.25 8.5H1.5zM1.5 10.5H4l1.5 1.5v2.5h-4z"/>`,
 } as const;
 
 export type UiIcon = keyof typeof glyphs;
