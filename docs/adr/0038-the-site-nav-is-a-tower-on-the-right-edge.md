@@ -16,6 +16,8 @@ Below the page links the column adapts to the page and holds that page's main co
 - **Resources and Bookmarks**: one tall light button, `Search`, which reads `Filtered` while a search or tag is on. It opens the search field and the tags. It has no keyboard shortcut.
 - **A reference page**: the red References square becomes the back arrow, named "Back to References", as on a Dossier. Below it, a tall button with the reference's name, or `Links` when the column would have to scroll to fit the name. It opens the reference's credit links and nothing else. A reference without links has no tall button.
 
+Both tall buttons carry an arrow after their label. It points left, where the panel opens, and flips while the panel is open.
+
 The panel opens to the left of the column, over the page. Tags are bars: a longer bar means more of the results on show have that tag, so no number is needed (ADR-0037). Enter in the search field adds the first tag that matches the last word typed, marked by a light edge, and Backspace in an empty field removes the last tag.
 
 The panel is an inline ui-sdk Popover, which handles focus, Escape, and closing on an outside press or when focus leaves. A backdrop catches the outside press, because the bars have different lengths and a near miss beside a short one would otherwise open the link underneath.

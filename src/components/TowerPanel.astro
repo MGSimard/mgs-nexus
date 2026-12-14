@@ -17,11 +17,11 @@ const { label, title, named = false } = Astro.props;
         <>
           <span class="name">{label}</span>
           <span class="fallback">links</span>
-          <Fragment set:html={uiIcon("chevron")} />
         </>
       ) : (
         <span data-tower-label>{label}</span>
       )}
+      <Fragment set:html={uiIcon("chevron")} />
     </button>
   </ui-popover-trigger>
   <ui-popover-content inline keep-mounted hidden>

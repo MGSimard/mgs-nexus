@@ -3,8 +3,10 @@ import type { APIRequestContext } from "@playwright/test";
 const LOC = /<loc>([^<]+)<\/loc>/g;
 
 const locs = async (request: APIRequestContext, path: string): Promise<string[]> => {
-  const xml = await (await request.get(path)).text();
-  return [...xml.matchAll(LOC)].map(([, loc = ""]) => loc);
+  const xml = await (await request.get(path, { failOnStatusCode: true })).text();
+  const urls = [...xml.matchAll(LOC)].map(([, loc = ""]) => loc.trim()).filter(Boolean);
+  if (!urls.length) throw new Error(`No URLs found in ${path}`);
+  return urls;
 };
 
 export const sitemapURLs = async (request: APIRequestContext): Promise<string[]> => {
