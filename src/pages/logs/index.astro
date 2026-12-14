@@ -1,0 +1,27 @@
+---
+import TowerActions from "@/components/TowerActions.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { logPath, publishedLogs } from "@/lib/logs";
+
+const [latest] = await publishedLogs();
+if (latest) return Astro.redirect(logPath(latest), 302);
+---
+
+<PageLayout title="Logs — MGSIMARD" description="Writing by MGSimard.">
+  <TowerActions
+    slot="panel"
+    actions={[{ label: "RSS feed (opens in new tab)", href: "/logs/rss.xml", icon: "rss", newTab: true }]}
+  />
+  <main>
+    <h1 class="visually-hidden">Logs</h1>
+    <p>No Logs published yet.</p>
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      padding: 2rem;
+    }
+  }
+</style>

@@ -25,9 +25,8 @@
   --accent: oklch(0.5494 0.202 26.17); /* #cd2529 */
   --accent-foreground: var(--background);
 
-  --font-display: var(--font-maratype), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
-  --font-alloy: var(--font-alloy), ui-sans-serif, system-ui, sans-serif;
+  --font-prose: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-geist-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Monaco, "Courier New", monospace;

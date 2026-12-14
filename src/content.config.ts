@@ -48,4 +48,23 @@ const bookmarks = defineCollection({
     }),
 });
 
-export const collections = { work, bookmarks };
+const logDate = z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]).pipe(z.coerce.date());
+
+const logs = defineCollection({
+  loader: glob({
+    base: "./src/content/logs",
+    pattern: ["*/index.md", "fixtures/lorem-*.md"],
+    generateId: ({ entry }) => entry.replace(/^fixtures\/lorem-/, "lorem-").replace(/(\/index)?\.md$/, ""),
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().trim().min(1),
+      description: z.string().trim().min(1),
+      published: logDate,
+      updated: logDate.optional(),
+      hero: image().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { work, bookmarks, logs };

@@ -3,22 +3,21 @@ import TowerTooltip from "@/components/TowerTooltip.astro";
 import { uiIcon, type UiIcon } from "@/lib/ui-icons";
 
 interface Props {
-  actions: readonly { label: string; href: string; icon: UiIcon }[];
+  actions: readonly { label: string; href: string; icon: UiIcon; newTab?: boolean }[];
 }
 const { actions } = Astro.props;
 ---
 
 <ul>
-  {actions.map(({ label, href, icon }) => {
-    const external = href.startsWith("http");
+  {actions.map(({ label, href, icon, newTab = href.startsWith("http") }) => {
     return (
       <li>
         <TowerTooltip label={label}>
           <a
             href={href}
             aria-label={label}
-            target={external ? "_blank" : undefined}
-            rel={external ? "noreferrer" : undefined}>
+            target={newTab ? "_blank" : undefined}
+            rel={newTab ? "noreferrer" : undefined}>
             <Fragment set:html={uiIcon(icon)} />
           </a>
         </TowerTooltip>
@@ -32,6 +31,8 @@ const { actions } = Astro.props;
     ul {
       display: grid;
       gap: 2px;
+    }
+    ul:not(:first-child) {
       margin-top: calc(1rem - 2px);
     }
     a {

@@ -1,5 +1,6 @@
 ---
 import HeroNav from "@/components/HeroNav.astro";
+import Wordmark from "@/components/Wordmark.astro";
 import Layout from "../layouts/Layout.astro";
 const FRAMES = [96, 82, 70, 60, 52];
 const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
@@ -12,7 +13,9 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       <div id="backdrop-glow" aria-hidden="true">
         <div id="backdrop-accent"></div>
       </div>
-      <h1 class="flicker-in">MGSIMARD</h1>
+      <h1 class="flicker-in">
+        <Wordmark />
+      </h1>
       <HeroNav />
       <p id="current" class="flicker-in" style="--flicker-delay: 420ms">
         CURR. CO-FOUNDER & DESIGN ENGINEER @ ROGUE.NO
@@ -188,10 +191,7 @@ const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
       }
     }
     h1 {
-      font-family: var(--font-display);
       font-size: clamp(2rem, 4vw, 6rem);
-      line-height: 1;
-      text-box-trim: trim-both cap alphabetic;
       @media (width < 48rem) and (orientation: portrait) {
         font-size: clamp(1.75rem, 10vw, 4rem);
       }

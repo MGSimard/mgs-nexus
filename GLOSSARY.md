@@ -56,8 +56,8 @@ _Avoid_: Tweets, Signals, INT2
 The **Intel** page showing collections of images saved for inspiration. Each collection is a reference: a person, topic or product, with its own page.
 _Avoid_: Inspiration, Visuals, INT3
 
-**Logs** _(reserved, not yet built)_:
-The section that will publish **Logs**.
+**Logs**:
+The section where MGSimard publishes and readers browse **Logs**.
 _Avoid_: Blog, Transmissions
 
 ### Design System
@@ -101,8 +101,8 @@ _Avoid_: detail page, project page, case study
 
 ### Content
 
-**Log** _(reserved, not yet built)_:
-A finished, dated, long-form piece written for an audience.
+**Log**:
+A piece of writing by MGSimard with a title, a description, a publication date and a body. A revised **Log** also carries the date of its latest update.
 _Avoid_: post, blog post, Transmission, article (an **Intel** article is someone else's writing that was saved)
 
 **Snapshot**:

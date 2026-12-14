@@ -1,0 +1,295 @@
+---
+import { logPath, type Log } from "@/lib/logs";
+
+interface Props {
+  logs: Log[];
+  current: string;
+  headings: { slug: string; text: string }[];
+}
+
+const { logs, current, headings } = Astro.props;
+---
+
+<nav id="log-archive" aria-label="Logs">
+  <h2 class="visually-hidden">Logs</h2>
+  <search>
+    <ui-input>
+      <input type="search" aria-label="Search Logs" placeholder="Search Logs" autocomplete="off" />
+    </ui-input>
+  </search>
+  <p role="status"></p>
+  <ul>
+    {logs.map((log) => (
+      <li data-path={logPath(log)}>
+        {current === log.id ? (
+          <Fragment>
+            <h3 class="entry" aria-current="page">
+              {log.data.title}
+            </h3>
+            <div class="chapters">
+              <a href="#log-reader">Introduction</a>
+              {headings.map(({ slug, text }) => (
+                <a href={"#" + slug}>{text}</a>
+              ))}
+            </div>
+          </Fragment>
+        ) : (
+          <a class="entry" href={logPath(log)}>
+            {log.data.title}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  import "@ui-sdk/web/input";
+  import "@ui-sdk/web/popover";
+
+  interface Pagefind {
+    search(query: string): Promise<{ results: { data(): Promise<{ url: string }> }[] }>;
+  }
+
+  const archive = document.querySelector<HTMLElement>("#log-archive")!;
+  const panel = archive.closest("ui-popover")!;
+  const list = archive.querySelector("ul")!;
+  const rows = [...list.querySelectorAll("li")];
+  const current = list.querySelector<HTMLElement>('[aria-current="page"]')!;
+  const chapters = [...list.querySelectorAll<HTMLAnchorElement>(".chapters a")].map((link) => ({
+    link,
+    section: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  }));
+  const field = archive.querySelector("ui-input")!;
+  const status = archive.querySelector<HTMLElement>('[role="status"]')!;
+  const links = document.querySelectorAll<HTMLAnchorElement>("#log-archive a.entry, [data-logs] nav a[href^='/logs/']");
+  const nav = window.navigation;
+  const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
+  let query = field.querySelector("input")!.value || initialQuery;
+  let engine: Promise<Pagefind> | undefined;
+  let generation = 0;
+  let offset = archiveOffset();
+
+  archive.querySelector(".chapters")!.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) panel.api.close();
+  });
+
+  function positionList() {
+    if (!list.clientHeight) return;
+    list.scrollTop = offset ?? 0;
+    if (offset === undefined && !current.closest("li")!.hidden) revealCurrent(active ?? current);
+    offset = list.scrollTop;
+  }
+
+  panel.addEventListener("openchange", ({ detail }) => {
+    if (detail.value) requestAnimationFrame(positionList);
+    else offset = list.scrollTop;
+  });
+
+  function revealCurrent(target = current) {
+    const item = target.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom) {
+      list.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
+    }
+  }
+
+  let active: HTMLAnchorElement | undefined;
+  let scheduled = false;
+
+  function trackChapter() {
+    scheduled = false;
+    const threshold = innerHeight * 0.28;
+    const next = chapters.findLast(({ section }) => section && section.getBoundingClientRect().top <= threshold)?.link;
+    if (next === active) return;
+    const initial = !active;
+    active?.removeAttribute("aria-current");
+    active = next;
+    if (!next) return;
+    next.setAttribute("aria-current", "location");
+    if (initial || list.matches(":hover, :focus-within") || !next.getClientRects().length) return;
+    revealCurrent(next);
+  }
+
+  function scheduleChapter() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(trackChapter);
+  }
+
+  document.addEventListener("scroll", scheduleChapter, { capture: true, passive: true });
+  window.addEventListener("resize", scheduleChapter);
+  window.addEventListener("pageshow", scheduleChapter);
+  scheduleChapter();
+
+  async function filter(restore?: number) {
+    const request = ++generation;
+    const term = query.trim();
+    let matches: Set<string> | undefined;
+    if (term) {
+      status.textContent = "Searching…";
+      try {
+        engine ??= import(new URL("/log-search/pagefind.js", location.origin).href);
+        const { results } = await (await engine).search(term);
+        if (request !== generation) return;
+        matches = new Set(await Promise.all(results.map(async (result) => (await result.data()).url)));
+      } catch {
+        if (request !== generation) return;
+        engine = undefined;
+        status.textContent = "Search unavailable";
+        rows.forEach((row) => (row.hidden = false));
+        offset = undefined;
+        positionList();
+        return;
+      }
+    }
+    if (request !== generation) return;
+    for (const row of rows) {
+      row.hidden = !!matches && !matches.has(row.dataset.path!);
+    }
+    status.textContent = matches && rows.every((row) => row.hidden) ? "No matches" : "";
+    offset = restore;
+    positionList();
+  }
+
+  function syncQuery() {
+    const next = new URL(location.href);
+    if (query) next.searchParams.set("q", query);
+    else next.searchParams.delete("q");
+    if (next.href !== location.href) history.replaceState(history.state, "", next);
+    for (const link of links) link.search = query ? new URLSearchParams({ q: query }).toString() : "";
+  }
+
+  function archiveOffset(): number | undefined {
+    const activation = nav?.activation;
+    if (!activation) return;
+    const entry = activation.navigationType === "push" ? activation.from : nav.currentEntry;
+    const state = entry?.getState() as { logArchive?: { query: string; offset: number } } | undefined;
+    const saved = state?.logArchive;
+    return saved?.query === query && Number.isFinite(saved.offset) ? saved.offset : undefined;
+  }
+
+  field.value = query;
+  syncQuery();
+  void filter(offset);
+
+  let timer: number;
+  field.addEventListener("valuechange", ({ detail }) => {
+    query = detail.value;
+    generation++;
+    syncQuery();
+    clearTimeout(timer);
+    timer = window.setTimeout(() => void filter(), query ? 120 : 0);
+  });
+
+  nav?.addEventListener("navigate", (event) => {
+    if (event.destination.sameDocument || !nav.currentEntry) return;
+    nav.updateCurrentEntry({
+      state: { ...nav.currentEntry.getState(), logArchive: { query, offset: panel.open ? list.scrollTop : offset } },
+    });
+  });
+</script>
+
+<style>
+  @layer components {
+    nav {
+      --panel: color-mix(in oklch, var(--background), white 6%);
+      --hairline: 1px solid color-mix(in srgb, var(--foreground) 17%, transparent);
+      width: min(100%, clamp(18rem, 26vw, 26rem));
+      height: 100%;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      background: #101012;
+      border-left: var(--hairline);
+      min-width: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: translate 240ms var(--ease-out-quint);
+      }
+    }
+    :global(ui-popover-content[data-starting-style]) nav {
+      translate: 100% 0;
+    }
+    @media (scripting: none) {
+      search {
+        display: none;
+      }
+    }
+    input {
+      width: 100%;
+      height: var(--tower-width);
+      padding-inline: 1.25rem;
+      border-bottom: var(--hairline);
+      background: var(--panel);
+      font: 1rem/1.4 var(--font-mono);
+      outline-offset: -2px;
+    }
+    p,
+    input::placeholder {
+      color: var(--foreground-muted);
+    }
+    p:not(:empty) {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8125rem;
+    }
+    ul {
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    li {
+      border-bottom: var(--hairline);
+      overflow-wrap: anywhere;
+    }
+    li a:focus-visible {
+      outline: 2px solid var(--foreground);
+      outline-offset: -3px;
+    }
+    .entry {
+      display: block;
+      padding: 1.1rem 1.25rem;
+      font: 600 1.025rem/1.25 var(--font-prose);
+      text-wrap: pretty;
+    }
+    h3.entry {
+      background: var(--panel);
+      box-shadow: inset 3px 0 var(--accent);
+      padding-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .chapters {
+      padding-block: 0.2rem 0.65rem;
+      background: var(--panel);
+    }
+    .chapters a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+      font: 0.9rem/1.35 var(--font-prose);
+      color: var(--foreground-muted);
+      position: relative;
+    }
+    .chapters a[aria-current="location"] {
+      background: #ffffff08;
+      color: #f0eeec;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0.5rem auto 0.5rem 1.25rem;
+        width: 3px;
+        background: var(--accent);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      a.entry:hover {
+        background: #ffffff0e;
+        color: white;
+      }
+      .chapters a:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

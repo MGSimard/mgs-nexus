@@ -1,0 +1,151 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import LogArchive from "@/components/LogArchive.astro";
+import LogBody from "@/components/LogBody.astro";
+import TowerActions from "@/components/TowerActions.astro";
+import TowerPanel from "@/components/TowerPanel.astro";
+import PageLayout from "@/layouts/PageLayout.astro";
+import { logDate, logPath, publishedLogs } from "@/lib/logs";
+
+export async function getStaticPaths() {
+  const logs = await publishedLogs();
+  return logs.map(({ id }, index) => ({ params: { id }, props: { index, logs } }));
+}
+
+interface Props {
+  logs: Awaited<ReturnType<typeof publishedLogs>>;
+  index: number;
+}
+
+const { logs, index } = Astro.props;
+const log = logs[index]!;
+const older = logs[index + 1];
+const newer = logs[index - 1];
+const { title, description, published, updated, hero } = log.data;
+const { Content, headings } = await render(log);
+---
+
+<PageLayout title={`${title} | Logs | MGSIMARD`} description={description} image={hero}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={published.toISOString()} />
+    {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
+  </Fragment>
+  <Fragment slot="panel">
+    <TowerActions
+      actions={[{ label: "RSS feed (opens in new tab)", href: "/logs/rss.xml", icon: "rss", newTab: true }]}
+    />
+    <TowerPanel label="Search" title="Search Logs">
+      <LogArchive logs={logs} current={log.id} headings={headings} />
+    </TowerPanel>
+  </Fragment>
+  <main data-logs>
+    <article id="log-reader">
+      <header>
+        <div class="dates">
+          <time datetime={published.toISOString()}>{logDate.format(published)}</time>
+          {updated && (
+            <span>
+              Updated <time datetime={updated.toISOString()}>{logDate.format(updated)}</time>
+            </span>
+          )}
+        </div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        {hero && <Image src={hero} alt="" loading="eager" />}
+      </header>
+      <LogBody>
+        <Content />
+      </LogBody>
+      {(older || newer) && (
+        <nav aria-label="Adjacent Logs">
+          {older && (
+            <a href={logPath(older)}>
+              <span>Older</span>
+              {older.data.title}
+            </a>
+          )}
+          {newer && (
+            <a href={logPath(newer)}>
+              <span>Newer</span>
+              {newer.data.title}
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+  </main>
+</PageLayout>
+
+<style>
+  @layer components {
+    main {
+      --inset: clamp(1rem, 2.5vw, 3rem);
+      --hairline: 1px solid color-mix(in srgb, var(--foreground) 17%, transparent);
+      min-height: 100dvh;
+    }
+    article {
+      font: 1.0625rem/1.65 var(--font-prose);
+      width: min(100% - 2 * var(--inset), 42rem);
+      margin: 0 auto;
+      padding-block: var(--inset) 8rem;
+      overflow-wrap: anywhere;
+    }
+    header {
+      margin-bottom: 2rem;
+    }
+    header:not(:has(img)) {
+      border-bottom: var(--hairline);
+      padding-bottom: 1.75rem;
+    }
+    header p {
+      color: var(--foreground-muted);
+    }
+    h1 {
+      font: 400 clamp(1.8rem, 3vw, 3.25rem)/1.07 var(--font-serif);
+      color: #f0eeec;
+      letter-spacing: -0.035em;
+      margin: 1rem 0 0.75rem;
+    }
+    .dates,
+    nav span {
+      font: 0.8125rem/1.5 var(--font-mono);
+      color: var(--foreground-muted);
+    }
+    .dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      text-transform: uppercase;
+    }
+    img {
+      margin-top: 1.5rem;
+      width: 100%;
+      height: clamp(9rem, 22vh, 16rem);
+      object-fit: cover;
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      font: 0.9375rem/1.45 var(--font-mono);
+      border-top: var(--hairline);
+      margin-top: 3rem;
+      padding-top: 1rem;
+      gap: 1rem;
+    }
+    nav span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    nav a:last-child:not(:only-child) {
+      text-align: right;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  }
+</style>
