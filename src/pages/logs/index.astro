@@ -1,6 +1,7 @@
 ---
 import TowerActions from "@/components/TowerActions.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
+import { LOGS_TITLE } from "@/lib/consts";
 import { logPath, publishedLogs } from "@/lib/logs";
 
 const [latest] = await publishedLogs();
@@ -16,7 +17,7 @@ const cells = Array.from({ length: 32 * 22 }, (_, index) => {
 }).filter(({ distance, tone }) => distance < 2 + tone * 6);
 ---
 
-<PageLayout title="Logs — MGSIMARD" description="Writing by MGSimard.">
+<PageLayout title={LOGS_TITLE} description="MGS_NEXUS // LOGS // SCOPE_ALL">
   <TowerActions
     slot="panel"
     actions={[{ label: "RSS feed (opens in new tab)", href: "/logs/rss.xml", icon: "rss", newTab: true }]}
