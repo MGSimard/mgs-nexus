@@ -22,11 +22,15 @@ const emptySlots = (n: number) => {
   return Array.from({ length: Math.max(in3, in4) }, (_, k) => ({ in3: k < in3, in4: k < in4 }));
 };
 const projectsOf = { web, game };
-const heroSrc = new Map(
-  await Promise.all(
-    all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const)
-  )
-);
+const heroOf = async (p: Project) => {
+  const src = hero(p);
+  const widths = p.gallery.length ? [640, 960, 1440, 1920].filter((w) => w < src.width) : [];
+  const image = await getImage({ src, width: p.gallery.length ? Math.min(1920, src.width) : 512, widths });
+  return { src: image.src, srcset: image.srcSet.attribute };
+};
+const heroes = new Map(await Promise.all(all.map(async (p) => [p.id, await heroOf(p)] as const)));
+const heroSizes = "(width < 52rem) 100vw, max(100vw - 31rem, 178vh)";
+const blank = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const tinySrc = new Map(
   await Promise.all(
     all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
@@ -58,7 +62,8 @@ const first = items[0]!;
                   value={p.id}
                   label={p.title}
                   data-title={p.title}
-                  data-hero={heroSrc.get(p.id)}
+                  data-hero={heroes.get(p.id)!.src}
+                  data-hero-set={heroes.get(p.id)!.srcset}
                   data-tiny={tinySrc.get(p.id)}
                   data-emblem={p.gallery.length ? "" : "true"}
                   data-platform={p.platform}
@@ -89,7 +94,18 @@ const first = items[0]!;
     <div class="stage">
       <img class="backdrop" data-out="backdrop" src={tinySrc.get(first.id)} alt="" />
       <img class="hero blocks" data-out="blocks" src={tinySrc.get(first.id)} alt="" />
-      <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+      <picture>
+        <source media="(width < 52rem)" srcset={blank} data-until-open />
+        <img
+          class="hero"
+          data-out="hero"
+          src={heroes.get(first.id)!.src}
+          srcset={heroes.get(first.id)!.srcset || undefined}
+          sizes={heroSizes}
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
     </div>
 
     <article class="panel">
@@ -158,10 +174,12 @@ const first = items[0]!;
         if (request === current) viewer.removeAttribute("data-loading");
       });
   };
-  const showHero = (src: string, wait: number) => {
+  const showHero = (src: string, srcset: string, wait: number) => {
     clearTimeout(swap);
     const load = () => {
-      (out("hero") as HTMLImageElement).src = src;
+      const heroImg = out("hero") as HTMLImageElement;
+      heroImg.srcset = srcset;
+      heroImg.src = src;
       settle();
     };
     if (!wait) return load();
@@ -178,7 +196,7 @@ const first = items[0]!;
     const viewer = root.querySelector<HTMLElement>(".viewer")!;
     viewer.toggleAttribute("data-emblem", !!d.emblem);
     viewer.scrollTop = 0;
-    showHero(d.hero!, wait);
+    showHero(d.hero!, d.heroSet ?? "", wait);
     out("title").textContent = d.title!;
     out("sheet-title").textContent = d.title!;
     root.querySelector<HTMLAnchorElement>(".panel > a")!.href = `/work/${id}`;
@@ -244,7 +262,13 @@ const first = items[0]!;
   place();
   narrow.addEventListener("change", place);
   listbox.addEventListener("click", (e) => {
-    if (narrow.matches && (e.target as HTMLElement).closest(".shell")) sheet.api.open();
+    if (!narrow.matches || !(e.target as HTMLElement).closest(".shell")) return;
+    const untilOpen = root.querySelector("[data-until-open]");
+    if (untilOpen) {
+      untilOpen.remove();
+      settle();
+    }
+    sheet.api.open();
   });
   settle();
   fromHash();
