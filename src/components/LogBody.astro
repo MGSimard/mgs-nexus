@@ -50,7 +50,7 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
   const images = document.querySelectorAll<HTMLImageElement>("[data-log-body] img");
   for (const [index, image] of images.entries()) {
     if (image.closest("a, button")) continue;
-    const trigger = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const trigger = template.content.querySelector("ui-dialog-trigger")!.cloneNode(true) as HTMLElement;
     trigger.setAttribute("payload", String(index));
     const button = trigger.querySelector("button")!;
     button.setAttribute("aria-label", image.alt ? `Inspect ${image.alt}` : "Inspect image");
@@ -78,6 +78,8 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       margin-top: 1.25em;
     }
     .prose :global(:is(h1, h2, h3, h4, h5, h6)) {
+      position: relative;
+      padding-inline-end: 2.75rem;
       font-weight: 700;
       font-size: 1.2em;
       line-height: 1.35;
@@ -88,22 +90,35 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       font-size: 1.5em;
     }
     .prose :global(h2) {
-      font: 700 1rem/1.5 var(--font-heading);
+      font: 700 1rem/1.5 var(--font-prose);
       text-transform: uppercase;
       letter-spacing: 0.035em;
     }
     .prose :global(a) {
+      touch-action: manipulation;
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
     .prose :global(.permalink) {
-      display: inline-block;
-      padding-inline: 0.4em;
-      vertical-align: middle;
+      position: absolute;
+      inset-inline-end: 0;
+      top: 50%;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      color: var(--foreground-muted);
+    }
+    .prose :global(.permalink:focus-visible) {
+      outline-offset: -2px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .prose :global(:not(:hover) > .permalink:not(:focus)) {
+      .prose :global(:not(:hover, :target) > .permalink:not(:focus)) {
         opacity: 0;
+      }
+      .prose :global(a:hover) {
+        color: white;
       }
     }
     .prose :global(ul),
@@ -150,7 +165,7 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       height: fit-content;
       z-index: 1002;
     }
-    ui-dialog-close {
+    ui-dialog-close :global(button) {
       position: absolute;
       bottom: calc(100% + 0.75rem);
       right: 0;

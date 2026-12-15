@@ -5,6 +5,15 @@ import { logPath, publishedLogs } from "@/lib/logs";
 
 const [latest] = await publishedLogs();
 if (latest) return Astro.redirect(logPath(latest), 302);
+
+const cells = Array.from({ length: 32 * 22 }, (_, index) => {
+  const x = index % 32;
+  const y = Math.floor(index / 32);
+  const noise = Math.sin(index * 74.3) * 893.11;
+  const tone = noise - Math.floor(noise);
+  const distance = Math.abs(x + y * 0.8 - 10 - Math.sin(y * 0.65) * 2);
+  return { x, y, tone, distance };
+}).filter(({ distance, tone }) => distance < 2 + tone * 6);
 ---
 
 <PageLayout title="Logs — MGSIMARD" description="Writing by MGSimard.">
@@ -13,15 +22,104 @@ if (latest) return Astro.redirect(logPath(latest), 302);
     actions={[{ label: "RSS feed (opens in new tab)", href: "/logs/rss.xml", icon: "rss", newTab: true }]}
   />
   <main>
-    <h1 class="visually-hidden">Logs</h1>
-    <p>No Logs published yet.</p>
+    <svg class="grid" viewBox="0 0 640 440" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="log-screen" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.85" fill="currentColor" />
+        </pattern>
+        <g id="log-blocks">
+          {cells.map(({ x, y, tone, distance }) => (
+            <rect
+              x={x * 20}
+              y={y * 20}
+              width="20"
+              height="20"
+              fill={tone > 0.65 ? "url(#log-screen)" : "currentColor"}
+              opacity={(1 - distance / 9) * (0.28 + tone)}
+            />
+          ))}
+        </g>
+      </defs>
+      <use href="#log-blocks" />
+      <use href="#log-blocks" transform="rotate(180 320 220)" />
+    </svg>
+    <svg
+      class="glyph"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      aria-hidden="true">
+      <path d="M3 15V4h14l3 3M8 20V10h14l3 3" />
+      <path d="M13 16h13l3 3v9H13z" />
+      <path d="M3 28h5m-5-5v5" stroke="var(--foreground)" />
+    </svg>
+    <div>
+      <h1>Logs</h1>
+      <p>No entries published yet.</p>
+    </div>
   </main>
 </PageLayout>
 
 <style>
   @layer components {
     main {
-      padding: 2rem;
+      isolation: isolate;
+      position: relative;
+      overflow: clip;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      padding: 2rem 1rem 6rem;
+    }
+    .grid,
+    main::after {
+      position: absolute;
+      z-index: -1;
+      width: 100%;
+      pointer-events: none;
+    }
+    .grid {
+      top: 0;
+      height: 100%;
+      color: var(--accent);
+      mask-image: radial-gradient(ellipse closest-side, transparent 55%, black 99%);
+    }
+    main::after {
+      content: "";
+      height: clamp(15rem, 36svh, 21rem);
+      background: linear-gradient(90deg, transparent, var(--background) 28% 72%, transparent);
+    }
+    .glyph {
+      width: clamp(5rem, 8vw, 8rem);
+      color: var(--accent);
+    }
+    h1 {
+      font: 800 clamp(2rem, 4vw, 4.5rem)/1 var(--font-heading);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+    p {
+      margin-top: 0.75rem;
+      color: var(--foreground-muted);
+      font: 0.9375rem/1.5 var(--font-mono);
+    }
+    @media (width < 35rem) {
+      main {
+        flex-direction: column;
+        text-align: center;
+      }
+      .grid {
+        width: 100svh;
+        max-width: none;
+      }
+      main::after {
+        height: 19rem;
+        background: var(--background);
+      }
     }
   }
 </style>

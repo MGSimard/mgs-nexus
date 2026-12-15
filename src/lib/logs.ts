@@ -3,10 +3,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type Log = CollectionEntry<"logs">;
 
 export async function publishedLogs() {
-  const logs = await getCollection(
-    "logs",
-    ({ data, filePath }) => !data.draft && (import.meta.env.DEV || !filePath?.startsWith("src/content/logs/fixtures/"))
-  );
+  const logs = await getCollection("logs", ({ data }) => !data.draft);
   for (const log of logs) {
     if (!log.body?.trim()) throw new Error(`Missing body in ${log.filePath}`);
   }

@@ -1,10 +1,12 @@
 ---
+import Button from "@/components/ui/button/Button.astro";
 import { logPath, type Log } from "@/lib/logs";
+import { uiIcon } from "@/lib/ui-icons";
 
 interface Props {
   logs: Log[];
   current: string;
-  headings: { slug: string; text: string }[];
+  headings: { slug: string; text: string; depth: number }[];
 }
 
 const { logs, current, headings } = Astro.props;
@@ -13,9 +15,16 @@ const { logs, current, headings } = Astro.props;
 <nav id="log-archive" aria-label="Logs">
   <h2 class="visually-hidden">Logs</h2>
   <search>
-    <ui-input>
-      <input type="search" aria-label="Search Logs" placeholder="Search Logs" autocomplete="off" />
-    </ui-input>
+    <ui-input-group>
+      <ui-input>
+        <input type="search" aria-label="Search Logs" placeholder="Search Logs" autocomplete="off" />
+      </ui-input>
+      <ui-input-clear>
+        <Button bare label="Clear search">
+          <Fragment set:html={uiIcon("close")} />
+        </Button>
+      </ui-input-clear>
+    </ui-input-group>
   </search>
   <p role="status"></p>
   <ul>
@@ -28,8 +37,10 @@ const { logs, current, headings } = Astro.props;
             </h3>
             <div class="chapters">
               <a href="#log-reader">Introduction</a>
-              {headings.map(({ slug, text }) => (
-                <a href={"#" + slug}>{text}</a>
+              {headings.map(({ slug, text, depth }) => (
+                <a href={"#" + slug} class:list={{ subsection: depth > 2 }}>
+                  {text}
+                </a>
               ))}
             </div>
           </Fragment>
@@ -99,7 +110,8 @@ const { logs, current, headings } = Astro.props;
 
   function trackChapter() {
     scheduled = false;
-    const threshold = innerHeight * 0.28;
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const threshold = atEnd ? innerHeight : innerHeight * 0.28;
     const next = chapters.findLast(({ section }) => section && section.getBoundingClientRect().top <= threshold)?.link;
     if (next === active) return;
     const initial = !active;
@@ -136,7 +148,7 @@ const { logs, current, headings } = Astro.props;
       } catch {
         if (request !== generation) return;
         engine = undefined;
-        status.textContent = "Search unavailable";
+        status.textContent = "Search unavailable. Showing all logs.";
         rows.forEach((row) => (row.hidden = false));
         offset = undefined;
         positionList();
@@ -147,7 +159,8 @@ const { logs, current, headings } = Astro.props;
     for (const row of rows) {
       row.hidden = !!matches && !matches.has(row.dataset.path!);
     }
-    status.textContent = matches && rows.every((row) => row.hidden) ? "No matches" : "";
+    const count = rows.filter((row) => !row.hidden).length;
+    status.textContent = !matches ? "" : count ? `${count} of ${rows.length}` : "No matches. Try another term.";
     offset = restore;
     positionList();
   }
@@ -203,6 +216,9 @@ const { logs, current, headings } = Astro.props;
       background: #101012;
       border-left: var(--hairline);
       min-width: 0;
+      @media (width < 32rem) {
+        width: 100%;
+      }
       @media (prefers-reduced-motion: no-preference) {
         transition: translate 240ms var(--ease-out-quint);
       }
@@ -215,14 +231,29 @@ const { logs, current, headings } = Astro.props;
         display: none;
       }
     }
+    a,
     input {
-      width: 100%;
-      height: var(--tower-width);
-      padding-inline: 1.25rem;
+      touch-action: manipulation;
+    }
+    ui-input-group {
+      display: flex;
+      align-items: center;
       border-bottom: var(--hairline);
       background: var(--panel);
+    }
+    ui-input-clear :global(button) {
+      margin-inline-end: 0.5rem;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      height: var(--tower-width);
+      padding-inline: 1.25rem 0.5rem;
       font: 1rem/1.4 var(--font-mono);
       outline-offset: -2px;
+    }
+    input::-webkit-search-cancel-button {
+      appearance: none;
     }
     p,
     input::placeholder {
@@ -270,6 +301,9 @@ const { logs, current, headings } = Astro.props;
       font: 0.9rem/1.35 var(--font-prose);
       color: var(--foreground-muted);
       position: relative;
+    }
+    .chapters .subsection {
+      padding-inline-start: 3.25rem;
     }
     .chapters a[aria-current="location"] {
       background: #ffffff08;
