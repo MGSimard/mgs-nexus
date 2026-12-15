@@ -76,6 +76,7 @@ const { sections } = Astro.props;
 
   if (stage && scroller && menu) {
     let y = 0;
+    const nav = menu.querySelector<HTMLElement>("nav")!;
     const tiles = [...menu.querySelectorAll<HTMLElement>("li")];
 
     const grid = () => {
@@ -91,6 +92,8 @@ const { sections } = Astro.props;
       root.style.setProperty("--grid-y", `${(innerHeight - rows * cell) / 2}px`);
       root.style.setProperty("--grid-cols", String(ic));
       root.style.setProperty("--grid-rows", String(ir));
+      const compact = ir < 5;
+      nav.toggleAttribute("data-compact", compact);
       const h = Math.floor((ir - (tiles.length - 1)) / tiles.length);
       if (narrow && h >= 2) {
         tiles.forEach((li, i) => {
@@ -100,10 +103,11 @@ const { sections } = Astro.props;
         return;
       }
       const c1 = Math.floor((ic - 1) / 2);
-      const r1 = Math.floor((ir - 1) / 2);
+      const r1 = compact ? 1 : Math.floor((ir - 1) / 2);
+      const r2 = compact ? 1 : ir - r1 - 1;
       tiles.forEach((li, i) => {
         const [cs, cn] = i % 2 ? [c1 + 2, ic - c1 - 1] : [1, c1];
-        const [rs, rn] = i < 2 ? [1, r1] : [r1 + 2, ir - r1 - 1];
+        const [rs, rn] = i < 2 ? [1, r1] : [r1 + 2, r2];
         li.style.gridArea = `${rs} / ${cs} / span ${rn} / span ${cn}`;
       });
     };
@@ -478,6 +482,21 @@ const { sections } = Astro.props;
       color: var(--accent-foreground);
       background: var(--accent);
     }
+    nav[data-compact] {
+      .text {
+        grid-row: 2;
+        padding-block: 0;
+      }
+      .name {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: inherit;
+        letter-spacing: 0.08em;
+      }
+      .summary {
+        display: none;
+      }
+    }
 
     @media (width < 46rem) {
       ui-dialog-title {
@@ -489,7 +508,8 @@ const { sections } = Astro.props;
       .summary {
         display: none;
       }
-      .bar {
+      .bar,
+      nav[data-compact] .name {
         font-size: 0.6875rem;
       }
     }
