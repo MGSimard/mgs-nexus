@@ -58,7 +58,7 @@ At launch, connect `MGSimard/mgs-nexus` to `mgsimard-nexus` in [Workers Builds](
 | Production branch      | `master`                     |
 | Preview builds         | Disabled                     |
 | Root directory         | Repository root              |
-| Build variable         | `NODE_VERSION=25`            |
+| Build variable         | `NODE_VERSION=26`            |
 | Build command          | `pnpm build`                 |
 | Deploy command         | `pnpm exec cf deploy ./dist` |
 

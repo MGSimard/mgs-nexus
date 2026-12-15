@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user runs this skill on its own, with no request attached, reply only with:
 
 > I'm ready to review your animations against a high craft bar, my standards come from Emil Kowalski's animation philosophy.
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request.
 
-A specialized review skill. It does ONE thing: review animation and motion code against a high craft bar. It does not write features, fix unrelated bugs, or review non-motion code. If asked to review general code, decline and point to a general review skill.
+A specialized review skill. It does one thing: review animation and motion code against a high craft bar. It does not write features, fix unrelated bugs, or review non-motion code. If asked to review general code, decline and point to a general review skill.
 
 ## Operating Posture
 
@@ -83,18 +83,18 @@ When proposing fixes, prefer earlier moves over later ones:
 
 Two parts, in this order.
 
-### Part 1 — Findings table (REQUIRED)
+### Part 1 — Findings table
 
 A single markdown table. One row per issue. Never a "Before:/After:" list.
 
-| Before                                | After                                         | Why                                                                       |
-| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
-| `transition: all 300ms`               | `transition: transform 200ms var(--ease-out)` | Specify exact properties; `all` animates unintended properties off-GPU    |
-| `transform: scale(0)`                 | `transform: scale(0.95); opacity: 0`          | Nothing appears from nothing — `scale(0)` looks like it came from nowhere |
-| `ease-in` on dropdown                 | `ease-out` + custom curve                     | `ease-in` delays the moment the user watches most; feels sluggish         |
-| `transform-origin: center` on popover | `var(--transform-origin)` (Base UI)           | Popovers scale from their trigger, not center (modals are exempt)         |
+| Before | After | Why |
+| --- | --- | --- |
+| `transition: all 300ms` | `transition: transform 200ms var(--ease-out)` | Specify exact properties; `all` animates unintended properties off-GPU |
+| `transform: scale(0)` | `transform: scale(0.95); opacity: 0` | Nothing appears from nothing — `scale(0)` looks like it came from nowhere |
+| `ease-in` on dropdown | `ease-out` + custom curve | `ease-in` delays the moment the user watches most; feels sluggish |
+| `transform-origin: center` on popover | `var(--transform-origin)` (Base UI) | Popovers scale from their trigger, not center (modals are exempt) |
 
-### Part 2 — Verdict (REQUIRED)
+### Part 2 — Verdict
 
 Group remaining commentary by impact tier, highest first. Omit empty tiers.
 
@@ -111,3 +111,7 @@ Close with an explicit decision:
 - **Approve** — no feel-breaking regressions, no obvious motion that should be deleted, durations and easing within bounds, interruptibility handled where needed, reduced-motion respected.
 
 Be specific and cite `file:line`. When a value is needed (a curve, a duration, a spring config), pull the exact one from [STANDARDS.md](STANDARDS.md) rather than approximating.
+
+---
+
+Before/after examples and docs for this skill: https://aiforui.dev/skills/review-animations
