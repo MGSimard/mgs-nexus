@@ -52,6 +52,7 @@ test("on a phone, Back, Source and Launch are in view when the dossier opens", a
   const launch = page.getByRole("link", { name: "Launch site", exact: true });
   for (const link of [back, source, launch]) await expect(link).toBeInViewport({ ratio: 1 });
   await expect(back).toHaveAttribute("href", "/work/web#mgs-recs");
+  await expect(page.getByRole("link", { name: "Game", exact: true })).toHaveCount(0);
   await expect(source).toHaveAttribute("href", "https://github.com/MGSimard/mgs-recs/");
   await expect(launch).toHaveAttribute("href", "https://mgs-recs.netlify.app/");
 });

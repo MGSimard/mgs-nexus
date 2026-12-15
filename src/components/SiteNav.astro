@@ -47,7 +47,7 @@ const backPage = back?.split("#")[0];
 const sections = SECTIONS.map(({ base, label, summary, pages }) => ({
   label,
   summary,
-  pages,
+  pages: base === "/work" && backPage ? pages.filter(({ href }) => href === backPage) : pages,
   href: pages[0]?.href ?? base,
   current: path === base || path.startsWith(`${base}/`),
 }));

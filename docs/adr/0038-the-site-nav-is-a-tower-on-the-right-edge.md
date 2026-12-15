@@ -1,6 +1,6 @@
 # The site nav is a tower on the right edge
 
-Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages: Web and Game in Work; Resources, Bookmarks and References in Intel. Those never change places or size between a section's pages.
+Every page except the landing page and the 404 page reserves one narrow column on the right, the Tower, and gives the rest of the window to its content. It replaces the header bar, the tabs on the Work pages and the rail on the Intel pages. The column holds the Menu button, then the section's pages. The Work lists show Web and Game. A Dossier shows only the link back to its own Discipline. Intel shows Resources, Bookmarks and References.
 
 Web and Game are solid icons (ADR-0029), a globe and a D-pad. They differ from the window and gamepad that mark Launch on a Dossier, because both can be in the column at once. Every icon in the column, including a Dossier's Launch and Source, shows its name in a ui-sdk Tooltip to the left of the column, 600ms after the pointer rests on them, or at once on keyboard focus or when moving from another one. On touch there is no tooltip, and the icons carry no captions.
 
