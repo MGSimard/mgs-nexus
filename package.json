@@ -32,7 +32,7 @@
     "@ui-sdk/web": "0.1.0-beta.25",
     "astro": "^7.5.1",
     "cheerio": "^1.2.0",
-    "fontkit": "^3.1.1",
+    "fontkit": "^3.0.0",
     "pagefind": "^1.6.0",
     "sharp": "^0.35.6"
   },
@@ -50,10 +50,10 @@
     "cf": "1.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "oxfmt": "^0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "1.97.0",
     "satteri": "0.11.7",
-    "typescript": "^7.2.0-dev.20261215.1",
+    "typescript": "^7.2.0-dev.20261214.1",
     "vgpu": "^0.6.0",
     "vitest": "^5.1.2"
   },
