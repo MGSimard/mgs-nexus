@@ -169,8 +169,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     )}
 
     {hasBody && (
-      <ScrollArea class="body">
-        <div class="prose" tabindex="0" role="region" aria-label="Write-up">
+      <ScrollArea class="body" label="Write-up">
+        <div class="prose">
           <Content />
         </div>
       </ScrollArea>
