@@ -2,7 +2,7 @@ import { defineConfig } from "cf/config";
 
 export default defineConfig({
   worker: {
-    name: "mgsimard-nexus",
+    name: "nexus",
     compatibilityDate: "2026-12-15",
     workersDev: false,
     previewUrls: false,

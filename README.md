@@ -51,7 +51,7 @@ export default defineConfig({
 
 Astro builds the static site into `dist/`, including the custom 404 page and generated `_redirects`. Use `pnpm dev` for local development.
 
-At launch, connect `MGSimard/mgs-nexus` to `mgsimard-nexus` in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Cloudflare will build and deploy each push to `master` from GitHub.
+Connect `MGSimard/mgs-nexus` to the existing `nexus` Worker in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Cloudflare will build and deploy each push to `master` from GitHub.
 
 | Workers Builds setting | Value                        |
 | ---------------------- | ---------------------------- |
@@ -62,7 +62,7 @@ At launch, connect `MGSimard/mgs-nexus` to `mgsimard-nexus` in [Workers Builds](
 | Build command          | `pnpm build`                 |
 | Deploy command         | `pnpm exec cf deploy ./dist` |
 
-The Worker has no domain configured and its `workers.dev` and preview URLs are disabled. Connect `mgsimard.dev` only at launch.
+Keep `mgsimard.dev` attached to `nexus` when switching repositories. The configuration disables `workers.dev` and preview URLs.
 
 ## Resources
 
