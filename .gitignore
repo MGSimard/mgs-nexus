@@ -1,6 +1,7 @@
 dist/
 
 .astro/
+.cloudflare/
 
 playwright-report/
 test-results/
