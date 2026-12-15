@@ -21,7 +21,7 @@
     },
     {
       "name": "Professional",
-      "projects": ["rogue-legacy"]
+      "projects": ["rogue", "rogue-legacy"]
     },
     {
       "name": "Frontend Mentor",

@@ -299,7 +299,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
         margin-top: 0.75em;
       }
       :global(em) {
-        font-style: normal;
         color: var(--foreground);
       }
       :global(a) {
@@ -374,6 +373,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       }
       .shot {
         position: relative;
+        object-fit: contain;
         width: auto;
         height: auto;
         max-width: 100%;
@@ -423,6 +423,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .slide {
       flex: 0 0 100%;
       height: 100%;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       -webkit-user-select: none;
       user-select: none;
     }
