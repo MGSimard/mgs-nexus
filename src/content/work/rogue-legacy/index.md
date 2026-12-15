@@ -1,9 +1,9 @@
 ---
-title: Rogue
-overview: Website built for Rogue Cybersecurity AS.
+title: Rogue (Legacy)
+overview: The original WordPress site for Rogue Cybersecurity AS.
 abilities: [Design, Fullstack]
 wip: false
-link: https://rogue.no/
+link: null
 source: null
 thumbnail: ./thumbnail.webp
 gallery: []
