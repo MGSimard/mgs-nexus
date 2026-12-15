@@ -18,53 +18,128 @@ jobs:
   check:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+          filter: blob:none
+          persist-credentials: false
+      - &pnpm
+        uses: pnpm/action-setup@v6
+      - &node
+        uses: actions/setup-node@v7
+        id: node
         with:
           node-version: 25
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm lint:tests
       - name: Testing rules change in their own pull request
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           BASE: origin/${{ github.base_ref }}
         run: |
-          if git cat-file -e "$BASE:scripts/check-rule-changes.ts" 2>/dev/null; then
-            git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
-            git diff --name-only "$BASE...HEAD" | xargs node "$RUNNER_TEMP/check-rule-changes.ts"
-          fi
+          git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
+          git diff --no-renames --name-only -z "$BASE...HEAD" > "$RUNNER_TEMP/changed-paths"
+          mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
+          node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
       - run: pnpm lint:docs
       - name: .claude/skills matches .agents/skills
         run: git diff --exit-code --stat HEAD:.agents/skills HEAD:.claude/skills
       - run: pnpm test
       - run: pnpm check
-      - run: pnpm build
 
   e2e:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
+    env:
+      ENGINE: ${{ matrix.browser }}
+      SHARD: ${{ matrix.shard }}
+      PLAYWRIGHT_HTML_OPEN: never
+      PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
         with:
-          node-version: 25
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test:e2e
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *install
+      - name: Identify compatible Astro assets
+        id: assets
+        env:
+          INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
+        run: |
+          echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        id: restore
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.assets.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.assets.outputs.prefix }}
+      - name: Build Astro and provision Playwright
+        shell: bash
+        env:
+          CACHE: ${{ steps.restore.outputs.cache-hit == 'true' && 'exact hit' || steps.restore.outputs.cache-matched-key && 'prefix hit' || 'miss' }}
+        run: |
+          echo "Astro asset cache: $CACHE" | tee -a "$GITHUB_STEP_SUMMARY"
+          start=$SECONDS
+          (
+            status=0
+            pnpm exec playwright install --with-deps --only-shell "$ENGINE" || status=$?
+            echo "Browser setup took $((SECONDS - start))s (exit $status)" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          ) &
+          install_pid=$!
+          build_status=0
+          pnpm build || build_status=$?
+          echo "Astro finished after $((SECONDS - start))s (exit $build_status)" | tee -a "$GITHUB_STEP_SUMMARY"
+          install_status=0
+          wait "$install_pid" || install_status=$?
+          echo "Both tasks finished after $((SECONDS - start))s (install exit $install_status)" >> "$GITHUB_STEP_SUMMARY"
+          (( build_status == 0 && install_status == 0 ))
+      - name: Run Playwright
+        id: playwright
+        run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4 --shard="$SHARD/3"
+      - name: Record Playwright timing and outcome
+        if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
+        env:
+          REPORT: results.json
+        run: |
+          echo "Revision $GITHUB_SHA · attempt $GITHUB_RUN_ATTEMPT · [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$REPORT" ]]; then
+            jq -r '"\(.config.workers) worker(s) · \(.stats.duration) ms · \(.stats.expected) expected · \(.stats.unexpected) unexpected · \(.stats.skipped) skipped · \(.stats.flaky) flaky"' "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Playwright report unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
+        with:
+          name: playwright-results-${{ matrix.browser }}-${{ matrix.shard }}
+          overwrite: true
+          path: results.json
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
+      - uses: actions/cache/save@v5
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/master' &&
+          matrix.browser == 'chromium' && matrix.shard == 1 && steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.restore.outputs.cache-primary-key }}
