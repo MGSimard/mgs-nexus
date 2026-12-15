@@ -8,6 +8,9 @@ source: null
 thumbnail: ./thumbnail.webp
 gallery:
   - ./rogue_1.webp
+  - ./rogue_12.webp
+  - ./rogue_13.webp
+  - ./rogue_14.webp
   - ./rogue_2.webp
   - ./rogue_3.webp
   - ./rogue_4.webp
