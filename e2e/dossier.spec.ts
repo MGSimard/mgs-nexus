@@ -64,7 +64,7 @@ test("on a phone, a tap on either side of the viewer's capture pages through it"
   await page.getByRole("button", { name: "View full size", exact: true }).click();
   const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
   const capture = (n: number) => viewer.getByRole("tab", { name: `Capture ${n}`, exact: true });
-  const shot = viewer.getByRole("img", { name: "DEATHRUN capture", exact: true });
+  const shot = viewer.getByRole("img", { name: /^DEATHRUN capture \d+$/ });
   const tap = async (across: number) => {
     const box = (await shot.boundingBox())!;
     await shot.click({ position: { x: box.width * across, y: box.height / 2 } });
@@ -82,12 +82,12 @@ test("in a short window the viewer shows the whole capture", async ({ page }) =>
   await page.goto("/work/deathrun");
   await page.getByRole("button", { name: "View full size", exact: true }).click();
   const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
-  await expect(viewer.getByRole("img", { name: "DEATHRUN capture", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(viewer.getByRole("img", { name: /^DEATHRUN capture \d+$/ })).toBeInViewport({ ratio: 1 });
 });
 
 test("clicking a capture opens the viewer and stops the slideshow", async ({ page }) => {
   await page.goto("/work/deathrun");
-  await page.getByRole("img", { name: "DEATHRUN capture", exact: true }).first().click();
+  await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first().click();
   const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
   await expect(viewer).toBeVisible();
   await viewer.getByRole("button", { name: "Close", exact: true }).click();

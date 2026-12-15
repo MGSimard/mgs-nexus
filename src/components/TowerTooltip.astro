@@ -1,4 +1,6 @@
 ---
+import TooltipContent from "@/components/TooltipContent.astro";
+
 interface Props {
   label: string;
 }
@@ -9,9 +11,7 @@ const { label } = Astro.props;
   <ui-tooltip-trigger>
     <slot />
   </ui-tooltip-trigger>
-  <ui-tooltip-content side="left" side-offset="2" hidden>
-    {label}
-  </ui-tooltip-content>
+  <TooltipContent>{label}</TooltipContent>
 </ui-tooltip>
 
 <script>
@@ -23,36 +23,6 @@ const { label } = Astro.props;
     ui-tooltip,
     ui-tooltip-trigger {
       display: contents;
-    }
-    ui-tooltip-content {
-      padding: 0.5rem 0.75rem;
-      font-family: var(--font-heading);
-      font-size: 0.875rem;
-      font-weight: 700;
-      line-height: 1;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: var(--background);
-      background: var(--foreground);
-      transition:
-        opacity 140ms ease-out,
-        translate 140ms var(--ease-out-quint);
-      &[hidden] {
-        display: none;
-      }
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-        translate: 0.25rem 0;
-      }
-      &[data-ending-style] {
-        transition-duration: 100ms;
-      }
-      &[data-instant] {
-        transition: none;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        translate: none !important;
-      }
     }
   }
 </style>

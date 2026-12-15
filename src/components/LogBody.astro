@@ -81,7 +81,7 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       position: relative;
       padding-inline-end: 2.75rem;
       font-weight: 700;
-      font-size: 1.2em;
+      font-size: 1em;
       line-height: 1.35;
       margin-top: 2em;
       scroll-margin-top: 3rem;
@@ -90,7 +90,7 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       font-size: 1.5em;
     }
     .prose :global(h2) {
-      font: 700 1rem/1.5 var(--font-prose);
+      font: 700 1.25rem/1.4 var(--font-prose);
       text-transform: uppercase;
       letter-spacing: 0.035em;
     }
@@ -155,7 +155,6 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       position: fixed;
       inset: 0;
       background: rgb(0 0 0 / 85%);
-      z-index: 1001;
     }
     ui-dialog-content {
       position: fixed;
@@ -163,7 +162,6 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       margin: auto;
       width: fit-content;
       height: fit-content;
-      z-index: 1002;
     }
     ui-dialog-close :global(button) {
       position: absolute;

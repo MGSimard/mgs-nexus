@@ -99,6 +99,9 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
       font-size: 0.8125rem;
       color: var(--foreground-muted);
       overflow-wrap: anywhere;
+      &:active {
+        color: var(--foreground);
+      }
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           color: var(--foreground);
@@ -130,6 +133,9 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
         touch-action: manipulation;
         &:focus-visible {
           outline-offset: -1px;
+        }
+        &:active {
+          opacity: 0.7;
         }
       }
       img {

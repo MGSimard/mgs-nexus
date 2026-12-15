@@ -6,6 +6,7 @@ import { firstOfEach, routeShape, sitemapURLs } from "./sitemap.ts";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const VARIANT_MARKS = [
   /aria-label="Capture 1"/,
+  /<carousel-position/,
   /aria-label="View full size"/,
   /> \(work in progress\)<\/span><\/h1>/,
   /aria-label="Launch (site|game)"/,
@@ -45,6 +46,12 @@ test("each route shape's canonical URL is the URL the sitemap lists for it", asy
   }
 });
 
+const scrollAreasMeasured = () =>
+  [...document.querySelectorAll("ui-scroll-area-viewport")].every(
+    (viewport) =>
+      viewport.scrollHeight <= viewport.clientHeight || viewport.closest("ui-scroll-area[data-overflow-y]") !== null
+  );
+
 for (const path of await samplePaths()) {
   test(`${path} passes the automated WCAG 2.1 AA checks`, async ({ page }) => {
     const response = await page.goto(path);
@@ -54,6 +61,7 @@ for (const path of await samplePaths()) {
     } else {
       expect(response?.status(), path).toBe(200);
     }
+    await page.waitForFunction(scrollAreasMeasured);
     const { violations } = await new AxeBuilder({ page })
       .withTags(WCAG_TAGS)
       .disableRules(["color-contrast"])

@@ -26,7 +26,7 @@ const { logs, current, headings } = Astro.props;
       </ui-input-clear>
     </ui-input-group>
   </search>
-  <p role="status"></p>
+  <p class="visually-hidden" role="status"></p>
   <ul>
     {logs.map((log) => (
       <li data-path={logPath(log)}>
@@ -134,12 +134,16 @@ const { logs, current, headings } = Astro.props;
   window.addEventListener("pageshow", scheduleChapter);
   scheduleChapter();
 
+  function setStatus(text: string, visible = false) {
+    status.textContent = text;
+    status.classList.toggle("visually-hidden", !visible);
+  }
+
   async function filter(restore?: number) {
     const request = ++generation;
     const term = query.trim();
     let matches: Set<string> | undefined;
     if (term) {
-      status.textContent = "Searching…";
       try {
         engine ??= import(new URL("/log-search/pagefind.js", location.origin).href);
         const { results } = await (await engine).search(term);
@@ -148,7 +152,7 @@ const { logs, current, headings } = Astro.props;
       } catch {
         if (request !== generation) return;
         engine = undefined;
-        status.textContent = "Search unavailable. Showing all logs.";
+        setStatus("Search unavailable. Showing all logs.", true);
         rows.forEach((row) => (row.hidden = false));
         offset = undefined;
         positionList();
@@ -160,7 +164,8 @@ const { logs, current, headings } = Astro.props;
       row.hidden = !!matches && !matches.has(row.dataset.path!);
     }
     const count = rows.filter((row) => !row.hidden).length;
-    status.textContent = !matches ? "" : count ? `${count} of ${rows.length}` : "No matches. Try another term.";
+    if (matches && !count) setStatus("No matches. Try another term.", true);
+    else setStatus(matches ? `${count} of ${rows.length}` : "");
     offset = restore;
     positionList();
   }
@@ -259,7 +264,7 @@ const { logs, current, headings } = Astro.props;
     input::placeholder {
       color: var(--foreground-muted);
     }
-    p:not(:empty) {
+    p {
       padding: 0.75rem 1.25rem;
       font-size: 0.8125rem;
     }
@@ -315,6 +320,13 @@ const { logs, current, headings } = Astro.props;
         width: 3px;
         background: var(--accent);
       }
+    }
+    a.entry:active {
+      background: #ffffff0e;
+      color: white;
+    }
+    .chapters a:active {
+      text-decoration: underline;
     }
     @media (hover: hover) and (pointer: fine) {
       a.entry:hover {

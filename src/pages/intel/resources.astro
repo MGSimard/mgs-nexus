@@ -121,6 +121,13 @@ const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE)
         height: 100%;
         border-inline-start: var(--edge);
       }
+      & > li:active {
+        border-color: var(--foreground);
+        .go {
+          color: var(--background);
+          background: var(--foreground);
+        }
+      }
       @media (hover: hover) and (pointer: fine) {
         & > li:hover {
           border-color: var(--foreground);

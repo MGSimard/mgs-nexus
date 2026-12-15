@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
 import ProgressLink from "@/components/ProgressLink.astro";
+import TooltipContent from "@/components/TooltipContent.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
@@ -21,11 +22,15 @@ const emptySlots = (n: number) => {
   return Array.from({ length: Math.max(in3, in4) }, (_, k) => ({ in3: k < in3, in4: k < in4 }));
 };
 const projectsOf = { web, game };
-const heroSrc = new Map(
-  await Promise.all(
-    all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: p.gallery.length ? 1920 : 512 })).src] as const)
-  )
-);
+const heroOf = async (p: Project) => {
+  const src = hero(p);
+  const widths = p.gallery.length ? [640, 960, 1440, 1920].filter((w) => w < src.width) : [];
+  const image = await getImage({ src, width: p.gallery.length ? Math.min(1920, src.width) : 512, widths });
+  return { src: image.src, srcset: image.srcSet.attribute };
+};
+const heroes = new Map(await Promise.all(all.map(async (p) => [p.id, await heroOf(p)] as const)));
+const heroSizes = "(width < 52rem) 100vw, max(100vw - 31rem, 178vh)";
+const blank = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const tinySrc = new Map(
   await Promise.all(
     all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
@@ -57,13 +62,18 @@ const first = items[0]!;
                   value={p.id}
                   label={p.title}
                   data-title={p.title}
-                  data-hero={heroSrc.get(p.id)}
+                  data-hero={heroes.get(p.id)!.src}
+                  data-hero-set={heroes.get(p.id)!.srcset}
                   data-tiny={tinySrc.get(p.id)}
                   data-emblem={p.gallery.length ? "" : "true"}
                   data-platform={p.platform}
                   data-overview={p.overview}
                   data-abilities={p.abilities.join("|")}>
-                  <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                  <ui-tooltip-trigger for="shell-name" payload={p.title}>
+                    <span class="art">
+                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                    </span>
+                  </ui-tooltip-trigger>
                   <span class="sr">{p.title}</span>
                 </ui-listbox-item>
               ))}
@@ -75,13 +85,27 @@ const first = items[0]!;
         </ui-listbox>
       </ScrollArea>
     </div>
+    <ui-tooltip id="shell-name" type="description" delay="300">
+      <TooltipContent side="top" />
+    </ui-tooltip>
   </aside>
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
     <div class="stage">
       <img class="backdrop" data-out="backdrop" src={tinySrc.get(first.id)} alt="" />
       <img class="hero blocks" data-out="blocks" src={tinySrc.get(first.id)} alt="" />
-      <img class="hero" data-out="hero" src={heroSrc.get(first.id)} alt="" fetchpriority="high" />
+      <picture>
+        <source media="(width < 52rem)" srcset={blank} data-until-open />
+        <img
+          class="hero"
+          data-out="hero"
+          src={heroes.get(first.id)!.src}
+          srcset={heroes.get(first.id)!.srcset || undefined}
+          sizes={heroSizes}
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
     </div>
 
     <article class="panel">
@@ -130,32 +154,49 @@ const first = items[0]!;
 <script>
   import "@ui-sdk/web/listbox";
   import "@ui-sdk/web/dialog";
+  import "@ui-sdk/web/tooltip";
   import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
-  const listbox = root.querySelector<HTMLElement & { value: string | null }>("ui-listbox")!;
+  const listbox = root.querySelector("ui-listbox")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+  let request = 0;
+  let swap = 0;
   const settle = () => {
     const viewer = root.querySelector<HTMLElement>(".viewer")!;
     const heroImg = out("hero") as HTMLImageElement;
-    const src = heroImg.getAttribute("src");
+    const current = ++request;
     viewer.toggleAttribute("data-loading", !heroImg.complete);
     heroImg
       .decode()
       .catch(() => {})
       .then(() => {
-        if (heroImg.getAttribute("src") === src) viewer.removeAttribute("data-loading");
+        if (request === current) viewer.removeAttribute("data-loading");
       });
   };
+  const showHero = (src: string, srcset: string, wait: number) => {
+    clearTimeout(swap);
+    const load = () => {
+      const heroImg = out("hero") as HTMLImageElement;
+      heroImg.srcset = srcset;
+      heroImg.src = src;
+      settle();
+    };
+    if (!wait) return load();
+    request++;
+    root.querySelector(".viewer")!.setAttribute("data-loading", "");
+    swap = window.setTimeout(load, wait);
+  };
   const shellOf = (id: string) => listbox.querySelector<HTMLElement>(`.shell[value="${CSS.escape(id)}"]`);
-  const show = (id: string, write: boolean) => {
+  const show = (id: string, write: boolean, wait = 0) => {
     const d = shellOf(id)?.dataset;
     if (!d) return;
     (out("blocks") as HTMLImageElement).src = d.tiny!;
     (out("backdrop") as HTMLImageElement).src = d.tiny!;
-    (out("hero") as HTMLImageElement).src = d.hero!;
-    root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
-    settle();
+    const viewer = root.querySelector<HTMLElement>(".viewer")!;
+    viewer.toggleAttribute("data-emblem", !!d.emblem);
+    viewer.scrollTop = 0;
+    showHero(d.hero!, d.heroSet ?? "", wait);
     out("title").textContent = d.title!;
     out("sheet-title").textContent = d.title!;
     root.querySelector<HTMLAnchorElement>(".panel > a")!.href = `/work/${id}`;
@@ -167,14 +208,34 @@ const first = items[0]!;
     if (write) history.replaceState(null, "", `#${id}`);
   };
   listbox.addEventListener("valuechange", (e) => {
-    const id = (e as CustomEvent<{ value: string | null }>).detail.value;
-    if (id) show(id, true);
+    const { value: id, event } = (e as CustomEvent<{ value: string | null; event?: Event }>).detail;
+    if (id) show(id, true, event instanceof KeyboardEvent ? 120 : 0);
   });
+  const shellAcross = (from: HTMLElement, down: boolean) => {
+    const start = from.getBoundingClientRect();
+    const placed = [...listbox.querySelectorAll<HTMLElement>(".shell")].map((shell) => ({
+      shell,
+      box: shell.getBoundingClientRect(),
+    }));
+    const ahead = placed.filter(({ box }) => (down ? box.top >= start.bottom : box.bottom <= start.top));
+    const row = (down ? Math.min : Math.max)(...ahead.map(({ box }) => box.top));
+    const away = ({ left }: DOMRect) => Math.abs(left - start.left);
+    return ahead.filter(({ box }) => box.top === row).sort((a, b) => away(a.box) - away(b.box))[0]?.shell;
+  };
   listbox.addEventListener("keydown", (e) => {
     const shell = (e.target as HTMLElement).closest<HTMLElement>(".shell");
-    if (e.key === "Enter" && shell && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-      location.assign(`/work/${shell.getAttribute("value")}`);
-    }
+    if (!shell || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === "Enter") location.assign(`/work/${shell.getAttribute("value")}`);
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const next = shellAcross(shell, e.key === "ArrowDown");
+    if (!next) return;
+    listbox.api.setValue(next.getAttribute("value"), { reason: "list-navigation", event: e });
+    next.focus();
+  });
+  const shellName = root.querySelector("ui-tooltip")!;
+  shellName.addEventListener("payloadchange", ({ detail }) => {
+    shellName.querySelector("ui-tooltip-content")!.textContent = String(detail.value);
   });
   const fromHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -201,7 +262,13 @@ const first = items[0]!;
   place();
   narrow.addEventListener("change", place);
   listbox.addEventListener("click", (e) => {
-    if (narrow.matches && (e.target as HTMLElement).closest(".shell")) sheet.api.open();
+    if (!narrow.matches || !(e.target as HTMLElement).closest(".shell")) return;
+    const untilOpen = root.querySelector("[data-until-open]");
+    if (untilOpen) {
+      untilOpen.remove();
+      settle();
+    }
+    sheet.api.open();
   });
   settle();
   fromHash();
@@ -251,7 +318,7 @@ const first = items[0]!;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.5rem;
-      padding: 2px;
+      padding: 3px;
     }
     .empty {
       display: none;
@@ -269,6 +336,14 @@ const first = items[0]!;
       &.in3 {
         display: block;
       }
+    }
+    ui-tooltip,
+    ui-tooltip-trigger {
+      display: contents;
+    }
+    .art {
+      display: block;
+      height: 100%;
     }
     .shell {
       position: relative;
@@ -289,7 +364,7 @@ const first = items[0]!;
         object-fit: cover;
         filter: grayscale(1);
       }
-      &:focus-visible img {
+      &:is(:focus-visible, :active) img {
         filter: none;
       }
       @media (hover: hover) and (pointer: fine) {
@@ -492,6 +567,21 @@ const first = items[0]!;
       }
       .shell {
         touch-action: manipulation;
+      }
+    }
+    @media (width >= 52rem) and (height < 38rem) {
+      .ss > .viewer {
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        .stage {
+          position: relative;
+          height: 45%;
+          overflow: hidden;
+        }
+        .panel {
+          position: static;
+          width: auto;
+        }
       }
     }
     .summary {

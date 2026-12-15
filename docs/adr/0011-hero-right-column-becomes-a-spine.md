@@ -1,6 +1,6 @@
 # The hero's right column becomes a spine on narrow upright screens
 
-On portrait screens below 48rem (`(width < 48rem) and (orientation: portrait)`) the landing page keeps its two columns, and the red column shrinks to a 4.5rem strip, sticky and one small viewport tall. The year and roles run up it bottom to top, with the year at the foot, the roles at the head, and a small planet between them. The region map keeps its positions but loses its full-bleed margin, so the regions stay clear of the screen edge. The wordmark scales with the screen width, and region links get a larger hit area.
+On portrait screens below 48rem (`(width < 48rem) and (orientation: portrait)`) the landing page keeps its two columns, and the red column shrinks to a 4.5rem strip, sticky and one small viewport tall. The year and roles run up it bottom to top, with the year at the foot, the roles at the head, and a small planet between them. The region map keeps its positions but loses its full-bleed margin, so the regions stay clear of the screen edge. The wordmark scales with the screen width, and region links get a larger hit area, as they do on every touch screen.
 
 Info cards ask ui-sdk for `side="bottom"` there instead of `right`, since a phone has no room beside a region. Everything else about placement is ui-sdk's: it flips a card to the other side when there isn't room and shifts it to stay on screen.
 
@@ -17,6 +17,6 @@ Every other screen keeps the split, including a phone held sideways, unchanged e
 
 - The year and roles read sideways on phones.
 - An open info card can overlap the spine.
-- A phone held sideways scrolls a little and keeps the smaller region hit areas.
+- A phone held sideways scrolls a little.
 - A narrow desktop window that is wider than it is tall also gets the split.
 - The current-role line stays at 40% white outside the spine layout by choice, below the 4.5:1 contrast minimum. The accessibility scan leaves contrast to design review (ADR-0026) and checks it under every other rule. In the spine layout it is brighter.

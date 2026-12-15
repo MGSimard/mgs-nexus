@@ -19,3 +19,4 @@ Where the relative size of a group helps someone choose, as with tags, show it a
 
 - A screen reader still hears the result count, since it sits in a `role="status"` element that is empty when no filter is on.
 - Resources and Bookmarks show their result count in the search panel, only while a filter is on (ADR-0038).
+- The Log archive search shows no count: the matching titles are right below the field. Screen readers still hear it. Only "No matches" and a failed search show a message.

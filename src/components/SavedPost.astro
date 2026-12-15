@@ -192,8 +192,17 @@ const shownText = (post: { text: string; cutOff?: boolean | undefined }) =>
           background-color 120ms ease-out;
       }
     }
+    article:active {
+      --ink: var(--plate-ink);
+      --soft: var(--plate-soft);
+      --inset: var(--plate-inset);
+      .body::before {
+        transform: none;
+        transition: none;
+      }
+    }
     @media (hover: hover) and (pointer: fine) {
-      article:hover {
+      article:hover:not(:active) {
         --ink: var(--plate-ink);
         --soft: var(--plate-soft);
         --inset: var(--plate-inset);

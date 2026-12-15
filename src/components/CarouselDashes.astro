@@ -7,24 +7,53 @@ interface Props extends Omit<HTMLAttributes<"div">, "aria-label"> {
 }
 
 const { label, names, class: className, ...attrs } = Astro.props;
+const MOST_DASHES = 20;
 ---
 
-<ui-carousel-indicator-group {...attrs} class:list={["carousel-dashes", className]} aria-label={label}>
-  {names.map((name) => (
-    <ui-carousel-indicator>
-      <button type="button" aria-label={name}>
-        <span />
-      </button>
-    </ui-carousel-indicator>
-  ))}
-</ui-carousel-indicator-group>
+{names.length > MOST_DASHES ? (
+  <carousel-position class={className}>
+    <span>1</span> of {names.length}
+  </carousel-position>
+) : (
+  <ui-carousel-indicator-group {...attrs} class:list={["carousel-dashes", className]} aria-label={label}>
+    {names.map((name) => (
+      <ui-carousel-indicator>
+        <button type="button" aria-label={name}>
+          <span />
+        </button>
+      </ui-carousel-indicator>
+    ))}
+  </ui-carousel-indicator-group>
+)}
 
 <script>
   import "@ui-sdk/web/carousel";
+  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+
+  class CarouselPosition extends HTMLElement {
+    connectedCallback() {
+      const carousel = this.closest<UiCarouselElement>("ui-carousel");
+      const current = this.querySelector("span");
+      if (!carousel || !current) return;
+      current.textContent = carousel.getAttribute("default-page") ?? "1";
+      carousel.addEventListener("pagechange", ({ detail }) => (current.textContent = String(detail.value)));
+    }
+  }
+
+  customElements.define("carousel-position", CarouselPosition);
 </script>
 
 <style>
   @layer components {
+    carousel-position {
+      display: flex;
+      align-items: center;
+      gap: 1ch;
+      margin-left: 1rem;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
     .carousel-dashes {
       --dash: 1.5rem;
       --dash-selected: 3.75rem;

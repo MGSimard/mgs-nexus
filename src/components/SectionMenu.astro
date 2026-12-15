@@ -290,7 +290,7 @@ const { sections } = Astro.props;
       color: var(--foreground);
       background: transparent;
       font-family: var(--font-mono);
-      transition: opacity 200ms ease-in;
+      transition: opacity 200ms var(--ease-out-quad);
       &[hidden] {
         display: none;
       }
@@ -389,7 +389,7 @@ const { sections } = Astro.props;
       min-height: 0;
       margin: 1px 0 0 1px;
       clip-path: inset(0);
-      transition: clip-path 420ms cubic-bezier(0.32, 0.72, 0, 1) calc(100ms + var(--i) * 60ms);
+      transition: clip-path 260ms cubic-bezier(0.32, 0.72, 0, 1) calc(var(--i) * 25ms);
     }
     ui-dialog-content[data-starting-style] li:not(:has(> [aria-current="page"])) {
       clip-path: inset(0 100% 0 0);
@@ -417,6 +417,9 @@ const { sections } = Astro.props;
           clip-path: inset(50%);
         }
       }
+      &:focus-visible {
+        outline-offset: -4px;
+      }
       &:not([aria-current="page"]):active {
         color: var(--background);
         background: var(--foreground);
@@ -430,6 +433,7 @@ const { sections } = Astro.props;
         &:not([aria-current="page"]):hover {
           color: var(--background);
           background: var(--foreground);
+          outline-color: var(--background);
           .summary {
             color: color-mix(in oklch, var(--background) 72%, transparent);
           }

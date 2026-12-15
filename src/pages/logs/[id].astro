@@ -162,6 +162,10 @@ const { Content, headings } = await render(log);
         border-top: var(--hairline);
       }
     }
+    nav a:active {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
     @media (hover: hover) and (pointer: fine) {
       nav a:hover {
         text-decoration: underline;

@@ -31,7 +31,7 @@ const worksOf = ({ sections }: Reference) =>
                     alt=""
                     widths={[480, 960]}
                     sizes="(width >= 64rem) 22vw, 45vw"
-                    loading="lazy"
+                    loading={i === 0 ? "eager" : "lazy"}
                     draggable="false"
                   />
                 </span>

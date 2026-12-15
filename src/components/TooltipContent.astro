@@ -1,0 +1,48 @@
+---
+interface Props {
+  side?: "top" | "left";
+}
+const { side = "left" } = Astro.props;
+---
+
+<ui-tooltip-content side={side} side-offset="2" hidden>
+  <slot />
+</ui-tooltip-content>
+
+<style>
+  @layer components {
+    ui-tooltip-content {
+      padding: 0.5rem 0.75rem;
+      font-family: var(--font-heading);
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--background);
+      background: var(--foreground);
+      transition:
+        opacity 140ms ease-out,
+        translate 140ms var(--ease-out-quint);
+      &[hidden] {
+        display: none;
+      }
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        translate: 0.25rem 0;
+      }
+      &[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+        translate: 0 0.25rem;
+      }
+      &[data-ending-style] {
+        transition-duration: 100ms;
+      }
+      &[data-instant] {
+        transition: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        translate: none !important;
+      }
+    }
+  }
+</style>

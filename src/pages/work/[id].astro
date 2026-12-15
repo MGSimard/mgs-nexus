@@ -78,7 +78,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
                 <Image src={src} alt="" width={480} class="blur" loading={i === 0 ? "eager" : "lazy"} />
                 <Image
                   src={src}
-                  alt={`${p.title} capture`}
+                  alt={`${p.title} capture ${i + 1}`}
                   widths={imageWidths(src.width)}
                   sizes="60vw"
                   loading={i === 0 ? "eager" : "lazy"}
@@ -162,15 +162,18 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       <ImageViewer
         id="viewer"
         title={`${p.title} captures`}
-        images={p.gallery.map((src) => ({ src, alt: `${p.title} capture` }))}
+        images={p.gallery.map((src, i) => ({
+          src,
+          alt: single ? `${p.title} capture` : `${p.title} capture ${i + 1}`,
+        }))}
         labels={captureLabels}
         finalFocus={`ui-dialog-trigger[for="viewer"] button`}
       />
     )}
 
     {hasBody && (
-      <ScrollArea class="body">
-        <div class="prose" tabindex="0" role="region" aria-label="Write-up">
+      <ScrollArea class="body" label="Write-up">
+        <div class="prose">
           <Content />
         </div>
       </ScrollArea>
@@ -456,6 +459,22 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       white-space: nowrap;
     }
 
+    @media (width >= 60rem) and (height < 38rem) {
+      .dossier-page {
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: 100dvh;
+      }
+      .ticker {
+        contain: size;
+      }
+      .media {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: calc(100dvh - 1rem);
+      }
+    }
     @media (width < 60rem) {
       .dossier-page {
         display: flex;
@@ -467,11 +486,11 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       .ticker {
         display: none;
       }
-      .media .pager {
+      .media .pager:not(:has(carousel-position)) {
         grid-template-columns: minmax(0, 1fr);
       }
       .media .dashes {
-        height: 1.5rem;
+        height: 2.75rem;
         margin-right: calc(1rem - var(--dash-gap) / 2);
       }
       .media .controls {
