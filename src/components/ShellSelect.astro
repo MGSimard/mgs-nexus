@@ -154,7 +154,9 @@ const first = items[0]!;
     (out("blocks") as HTMLImageElement).src = d.tiny!;
     (out("backdrop") as HTMLImageElement).src = d.tiny!;
     (out("hero") as HTMLImageElement).src = d.hero!;
-    root.querySelector<HTMLElement>(".viewer")!.toggleAttribute("data-emblem", !!d.emblem);
+    const viewer = root.querySelector<HTMLElement>(".viewer")!;
+    viewer.toggleAttribute("data-emblem", !!d.emblem);
+    viewer.scrollTop = 0;
     settle();
     out("title").textContent = d.title!;
     out("sheet-title").textContent = d.title!;
@@ -492,6 +494,21 @@ const first = items[0]!;
       }
       .shell {
         touch-action: manipulation;
+      }
+    }
+    @media (width >= 52rem) and (height < 38rem) {
+      .ss > .viewer {
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        .stage {
+          position: relative;
+          height: 45%;
+          overflow: hidden;
+        }
+        .panel {
+          position: static;
+          width: auto;
+        }
       }
     }
     .summary {
