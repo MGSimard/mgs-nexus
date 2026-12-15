@@ -10,7 +10,7 @@ Each tile shows its name and its summary. Only the current section's tile has a 
 
 The Menu no longer shows sector codes, `Enter sector` or the `No signal` placeholder. On a tile, the code repeated what the section name already said, and the placeholder repeated on three of the four tiles. The landing page's HeroNav keeps its sector codes as a stylistic choice; this decision covers only the Menu.
 
-The page still zooms into the current tile, and the other tiles still wipe in from the left, 60ms apart, as ADR-0028 describes. Only the target the zoom measures has changed: it is now the tile above its bar.
+The page still zooms into the current tile, and the other tiles still wipe in from the left, as ADR-0028 describes. Each wipe takes 260ms and they start 25ms apart. They used to take 420ms, starting 60ms apart after a 100ms wait, which left the last tile unreadable and unclickable until well after the Menu opened. Only the target the zoom measures has changed: it is now the tile above its bar.
 
 Chosen from an /emil-prototype run on the Menu. The run took cues from Marathon, Cyberpunk 2077 and neo-industrial references, without copying any of them.
 
