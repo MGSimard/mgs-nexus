@@ -4,7 +4,7 @@ import "@/css/global.css";
 import type { ImageMetadata } from "astro";
 import { LOGS_TITLE, SITE_TITLE } from "@/lib/consts";
 import { pagePath } from "@/lib/page-path";
-import { Font } from "astro:assets";
+import PreloadedFont from "@/components/PreloadedFont.astro";
 
 interface Props {
   title: string;
@@ -36,9 +36,9 @@ const imageAlt = image ? title : "MGSIMARD wordmark over two red slashes on a gr
 <link rel="apple-touch-icon" sizes="180x180" href="/metadata/apple-icon.png" />
 
 <link rel="preload" href="/assets/grain.webp" as="image" type="image/webp" />
-<Font cssVariable="--font-orbitron" preload />
-<Font cssVariable="--font-geist-mono" preload />
-<Font cssVariable="--font-geist-serif" preload />
+<PreloadedFont cssVariable="--font-orbitron" />
+<PreloadedFont cssVariable="--font-geist-mono" />
+<PreloadedFont cssVariable="--font-geist-serif" />
 
 <link rel="canonical" href={canonicalURL} />
 
