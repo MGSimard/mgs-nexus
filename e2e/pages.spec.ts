@@ -6,6 +6,7 @@ import { firstOfEach, routeShape, sitemapURLs } from "./sitemap.ts";
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const VARIANT_MARKS = [
   /aria-label="Capture 1"/,
+  /<carousel-position/,
   /aria-label="View full size"/,
   /> \(work in progress\)<\/span><\/h1>/,
   /aria-label="Launch (site|game)"/,
