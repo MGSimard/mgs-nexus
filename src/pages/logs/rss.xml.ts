@@ -3,6 +3,7 @@ import type { APIRoute } from "astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { render } from "astro:content";
 import { load } from "cheerio";
+import { LOGS_TITLE } from "@/lib/consts";
 import { logPath, publishedLogs } from "@/lib/logs";
 
 export const GET: APIRoute = async ({ site }) => {
@@ -26,7 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
     })
   );
   return rss({
-    title: "MGSimard — Logs",
+    title: LOGS_TITLE,
     description: "Writing by MGSimard.",
     site: site!,
     trailingSlash: false,

@@ -13,7 +13,7 @@ export type Ability = keyof typeof glyphs;
 
 export const abilities = Object.keys(glyphs) as [Ability, ...Ability[]];
 
-const icon = (name: Ability) =>
+export const abilityIcon = (name: Ability) =>
   `<svg class="ability-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">${glyphs[name]}</svg>`;
 
-export const abilityItem = (name: Ability) => `<li>${icon(name)}${name}</li>`;
+export const abilityItem = (name: Ability) => `<li>${abilityIcon(name)}${name}</li>`;

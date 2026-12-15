@@ -13,7 +13,9 @@ import { uiIcon } from "@/lib/ui-icons";
 const favoritesFirst = links.toSorted((a, b) => (a.favorite ?? Number.MAX_VALUE) - (b.favorite ?? Number.MAX_VALUE));
 ---
 
-<PageLayout title={`${intelPages.resources.name} | Intel | ${SITE_TITLE}`}>
+<PageLayout
+  title={`${intelPages.resources.name} | Intel | ${SITE_TITLE}`}
+  description="MGS_NEXUS // INTEL // SCOPE_RESOURCES">
   <ListFilterGate slot="head" />
   <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.resources.name}`}>
     <ListFilter tags={tags} />

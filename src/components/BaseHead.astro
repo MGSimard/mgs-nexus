@@ -2,7 +2,7 @@
 import "@/css/reset.css";
 import "@/css/global.css";
 import type { ImageMetadata } from "astro";
-import { SITE_TITLE } from "@/lib/consts";
+import { LOGS_TITLE, SITE_TITLE } from "@/lib/consts";
 import { pagePath } from "@/lib/page-path";
 import { Font } from "astro:assets";
 
@@ -15,10 +15,9 @@ interface Props {
 const canonicalURL = new URL(pagePath(Astro.url), Astro.site);
 const isLog = canonicalURL.pathname.startsWith("/logs/");
 const { title, description, image } = Astro.props;
-const ogImageURL = image ? new URL(image.src, Astro.site) : new URL("/metadata/opengraph-image.png", Astro.site);
-const twitterImageURL = image ? new URL(image.src, Astro.site) : new URL("/metadata/twitter-image.png", Astro.site);
-const ogImageWidth = image?.width ?? 1200;
-const ogImageHeight = image?.height ?? 630;
+const socialImage = (format: "opengraph" | "twitter") =>
+  new URL(image ? `/social/${format}${canonicalURL.pathname}.png` : `/metadata/${format}-image.png`, Astro.site);
+const imageAlt = image ? title : "MGSIMARD wordmark over two red slashes on a grainy dark background";
 ---
 
 <meta charset="utf-8" />
@@ -27,12 +26,12 @@ const ogImageHeight = image?.height ?? 630;
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="sitemap" href="/sitemap-index.xml" />
-<link rel="alternate" type="application/rss+xml" title="MGSimard — Logs" href="/logs/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={LOGS_TITLE} href="/logs/rss.xml" />
 <link rel="manifest" href="/metadata/manifest.webmanifest" />
 <meta name="generator" content={Astro.generator} />
 
-<link rel="icon" href="/metadata/favicon.ico" sizes="32x32" />
-<link rel="icon" type="image/svg+xml" href="/metadata/icon.svg" />
+<link rel="icon" href="/metadata/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/svg+xml" href="/metadata/icon.svg" sizes="any" />
 <link rel="icon" type="image/png" sizes="96x96" href="/metadata/icon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/metadata/apple-icon.png" />
 
@@ -48,34 +47,23 @@ const ogImageHeight = image?.height ?? 630;
 
 <meta name="application-name" content={SITE_TITLE} />
 <meta name="apple-mobile-web-app-title" content={SITE_TITLE} />
-<meta name="theme-color" content="#eeeef0" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0c0d0d" media="(prefers-color-scheme: dark)" />
-<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#131316" />
+<meta name="color-scheme" content="dark" />
 
 <meta property="og:type" content={isLog ? "article" : "website"} />
 <meta property="og:site_name" content={SITE_TITLE} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={ogImageURL} />
-<meta property="og:image:width" content={String(ogImageWidth)} />
-<meta property="og:image:height" content={String(ogImageHeight)} />
-<meta
-  property="og:image:alt"
-  content={
-    isLog ? title : "PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION"
-  }
-/>
+<meta property="og:image" content={socialImage("opengraph")} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content="@MGSimard" />
 <meta name="twitter:creator" content="@MGSimard" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={twitterImageURL} />
-<meta
-  name="twitter:image:alt"
-  content={
-    isLog ? title : "PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION_PLACEHOLDER_DESCRIPTION"
-  }
-/>
+<meta name="twitter:image" content={socialImage("twitter")} />
+<meta name="twitter:image:alt" content={imageAlt} />
