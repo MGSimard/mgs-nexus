@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 import Button from "@/components/ui/button/Button.astro";
 import ProgressLink from "@/components/ProgressLink.astro";
+import TooltipContent from "@/components/TooltipContent.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
 import { uiIcon } from "@/lib/ui-icons";
@@ -63,7 +64,11 @@ const first = items[0]!;
                   data-platform={p.platform}
                   data-overview={p.overview}
                   data-abilities={p.abilities.join("|")}>
-                  <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                  <ui-tooltip-trigger for="shell-name" payload={p.title}>
+                    <span class="art">
+                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                    </span>
+                  </ui-tooltip-trigger>
                   <span class="sr">{p.title}</span>
                 </ui-listbox-item>
               ))}
@@ -75,6 +80,9 @@ const first = items[0]!;
         </ui-listbox>
       </ScrollArea>
     </div>
+    <ui-tooltip id="shell-name" type="description" delay="300">
+      <TooltipContent side="top" />
+    </ui-tooltip>
   </aside>
 
   <div class="viewer" data-emblem={first.gallery.length ? undefined : ""} data-loading>
@@ -130,6 +138,7 @@ const first = items[0]!;
 <script>
   import "@ui-sdk/web/listbox";
   import "@ui-sdk/web/dialog";
+  import "@ui-sdk/web/tooltip";
   import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
@@ -177,6 +186,10 @@ const first = items[0]!;
     if (e.key === "Enter" && shell && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
       location.assign(`/work/${shell.getAttribute("value")}`);
     }
+  });
+  const shellName = root.querySelector("ui-tooltip")!;
+  shellName.addEventListener("payloadchange", ({ detail }) => {
+    shellName.querySelector("ui-tooltip-content")!.textContent = String(detail.value);
   });
   const fromHash = () => {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -271,6 +284,14 @@ const first = items[0]!;
       &.in3 {
         display: block;
       }
+    }
+    ui-tooltip,
+    ui-tooltip-trigger {
+      display: contents;
+    }
+    .art {
+      display: block;
+      height: 100%;
     }
     .shell {
       position: relative;
