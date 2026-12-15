@@ -290,7 +290,7 @@ const { sections } = Astro.props;
       color: var(--foreground);
       background: transparent;
       font-family: var(--font-mono);
-      transition: opacity 200ms ease-in;
+      transition: opacity 200ms var(--ease-out-quad);
       &[hidden] {
         display: none;
       }

@@ -139,7 +139,7 @@ const { label, title, named = false } = Astro.props;
       );
       opacity: 0;
       transition:
-        opacity 160ms ease-in,
+        opacity 160ms var(--ease-out-quad),
         visibility 0s 160ms;
     }
     ui-popover:has(ui-popover-content[data-open]) .scrim {
@@ -168,7 +168,7 @@ const { label, title, named = false } = Astro.props;
       }
       &[data-ending-style] {
         translate: 100% 0;
-        transition: translate 160ms ease-in;
+        transition: translate 160ms var(--ease-out-quad);
       }
       & :global([data-panel-row]) {
         flex: none;
