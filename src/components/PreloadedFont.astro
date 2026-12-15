@@ -1,0 +1,13 @@
+---
+import { Font, fontData, type CssVariable } from "astro:assets";
+
+interface Props {
+  cssVariable: CssVariable;
+}
+
+const { cssVariable } = Astro.props;
+const core = fontData[cssVariable][0]!.src[0]!.url;
+---
+
+<Font cssVariable={cssVariable} />
+<link rel="preload" href={core} as="font" type="font/woff2" crossorigin />

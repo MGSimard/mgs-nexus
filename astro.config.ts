@@ -5,6 +5,24 @@ import { saveBookmarks } from "./src/integrations/save-bookmarks.ts";
 import { logRedirect } from "./src/integrations/log-redirect.ts";
 import { intelPages } from "./src/lib/intel.ts";
 import { workLinks, workSubset } from "./src/lib/work-markdown.ts";
+import unicodeRanges from "./src/assets/fonts/unicode-ranges.json" with { type: "json" };
+
+const splitFont = (name: string, cssVariable: string, family: keyof typeof unicodeRanges, weight: string) => {
+  const variant = (part: "core" | "extended") => ({
+    src: [`./src/assets/fonts/${family}/${family}-${part}.woff2`] as [string],
+    unicodeRange: [unicodeRanges[family][part]] as [string],
+    weight,
+    style: "normal" as const,
+    display: "swap" as const,
+  });
+  const variants: [ReturnType<typeof variant>, ReturnType<typeof variant>] = [variant("core"), variant("extended")];
+  return {
+    provider: fontProviders.local(),
+    name,
+    cssVariable,
+    options: { variants },
+  };
+};
 
 export default defineConfig({
   site: "https://mgsimard.dev",
@@ -23,44 +41,9 @@ export default defineConfig({
     incrementalBuild: true,
   },
   fonts: [
-    {
-      provider: fontProviders.fontsource(),
-      name: "Orbitron",
-      styles: ["normal"],
-      weights: ["400 900"],
-      display: "swap",
-      cssVariable: "--font-orbitron",
-    },
-    {
-      provider: fontProviders.fontsource(),
-      name: "Geist",
-      styles: ["normal"],
-      weights: ["100 900"],
-      display: "swap",
-      cssVariable: "--font-geist-sans",
-    },
-    {
-      provider: fontProviders.fontsource(),
-      name: "Geist Mono",
-      styles: ["normal"],
-      weights: ["100 900"],
-      display: "swap",
-      cssVariable: "--font-geist-mono",
-    },
-    {
-      provider: fontProviders.local(),
-      name: "Geist Serif",
-      cssVariable: "--font-geist-serif",
-      options: {
-        variants: [
-          {
-            src: ["./src/assets/fonts/GeistSerif/GeistSerif.woff2"],
-            weight: "400",
-            style: "normal",
-            display: "swap",
-          },
-        ],
-      },
-    },
+    splitFont("Orbitron", "--font-orbitron", "Orbitron", "400 900"),
+    splitFont("Geist", "--font-geist-sans", "Geist", "100 900"),
+    splitFont("Geist Mono", "--font-geist-mono", "GeistMono", "100 900"),
+    splitFont("Geist Serif", "--font-geist-serif", "GeistSerif", "400"),
   ],
 });

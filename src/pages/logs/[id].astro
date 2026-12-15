@@ -1,8 +1,9 @@
 ---
-import { Font, Image } from "astro:assets";
+import { Image } from "astro:assets";
 import { render } from "astro:content";
 import LogArchive from "@/components/LogArchive.astro";
 import LogBody from "@/components/LogBody.astro";
+import PreloadedFont from "@/components/PreloadedFont.astro";
 import TowerActions from "@/components/TowerActions.astro";
 import TowerPanel from "@/components/TowerPanel.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
@@ -29,7 +30,7 @@ const { Content, headings } = await render(log);
 
 <PageLayout title={`${title} | Logs | ${SITE_TITLE}`} description={description} image={hero}>
   <Fragment slot="head">
-    <Font cssVariable="--font-geist-sans" preload />
+    <PreloadedFont cssVariable="--font-geist-sans" />
     <meta property="article:published_time" content={published.toISOString()} />
     {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
   </Fragment>
