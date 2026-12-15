@@ -43,6 +43,9 @@ const { Content, headings } = await render(log);
   <main data-logs>
     <article id="log-reader">
       <header>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        {hero && <Image src={hero} alt="" loading="eager" />}
         <div class="dates">
           <time datetime={published.toISOString()}>{logDate.format(published)}</time>
           {updated && (
@@ -51,9 +54,6 @@ const { Content, headings } = await render(log);
             </span>
           )}
         </div>
-        <h1>{title}</h1>
-        <p>{description}</p>
-        {hero && <Image src={hero} alt="" loading="eager" />}
       </header>
       <LogBody>
         <Content />
@@ -89,24 +89,22 @@ const { Content, headings } = await render(log);
       font: 1.0625rem/1.65 var(--font-prose);
       width: min(100% - 2 * var(--inset), 42rem);
       margin: 0 auto;
-      padding-block: var(--inset) 8rem;
+      padding-block: clamp(1.5rem, 4vw, 4rem) clamp(4rem, 10vw, 8rem);
       overflow-wrap: anywhere;
     }
     header {
       margin-bottom: 2rem;
-    }
-    header:not(:has(img)) {
       border-bottom: var(--hairline);
-      padding-bottom: 1.75rem;
+      padding-bottom: 1rem;
     }
     header p {
       color: var(--foreground-muted);
     }
     h1 {
-      font: 400 clamp(1.8rem, 3vw, 3.25rem)/1.07 var(--font-serif);
+      font: 400 clamp(1.875rem, 1.4rem + 1.8vw, 3.25rem)/1.1 var(--font-serif);
       color: #f0eeec;
       letter-spacing: -0.035em;
-      margin: 1rem 0 0.75rem;
+      margin-bottom: 0.75rem;
     }
     .dates,
     nav span {
@@ -117,6 +115,7 @@ const { Content, headings } = await render(log);
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 1rem;
+      margin-top: 1rem;
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
       text-transform: uppercase;
@@ -124,29 +123,48 @@ const { Content, headings } = await render(log);
     img {
       margin-top: 1.5rem;
       width: 100%;
-      height: clamp(9rem, 22vh, 16rem);
+      height: auto;
+      aspect-ratio: 2 / 1;
+      max-height: max(10rem, 45svh);
       object-fit: cover;
     }
     nav {
-      display: flex;
-      justify-content: space-between;
-      font: 0.9375rem/1.45 var(--font-mono);
+      display: grid;
+      font: 600 1.0625rem/1.4 var(--font-prose);
       border-top: var(--hairline);
       margin-top: 3rem;
-      padding-top: 1rem;
-      gap: 1rem;
+      column-gap: 2rem;
+    }
+    nav a {
+      padding-block: 1rem;
+      touch-action: manipulation;
+      text-wrap: pretty;
     }
     nav span {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       margin-bottom: 0.35rem;
     }
-    nav a:last-child:not(:only-child) {
-      text-align: right;
+    @media (width >= 42rem) {
+      nav {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+      }
+      nav a:last-child:not(:only-child) {
+        text-align: right;
+      }
     }
-    a:hover {
-      text-decoration: underline;
+    @media (width < 42rem) {
+      nav a + a {
+        border-top: var(--hairline);
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      nav a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
     }
   }
 </style>

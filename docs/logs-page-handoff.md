@@ -19,7 +19,7 @@ Lorem ipsum dolor sit amet.
 
 Remove `draft: true` to publish. Supply `updated` when revising a Log. Both dates accept an ISO date or a timestamp such as `2026-12-14T14:30:00-05:00`. Dates display in UTC. Same-day ties sort by slug. Set `hero` to a relative image path such as `./cover.webp` when needed.
 
-Visit `/logs` in development for the Lorem ipsum archive. The fixtures in `src/content/logs/fixtures/` never enter the public feed, index or archive. Drafts are excluded in both environments. The static build generates the search files under `/log-search/` and the feed at `/logs/rss.xml`.
+Visit `/logs` to read the latest published Log. When there are no published Logs, the page shows the empty state. Drafts are excluded in both development and production. The static build generates the search files under `/log-search/` and the feed at `/logs/rss.xml`.
 
 Use an Astro content collection with Markdown and local images. Give each Log a stable folder under `src/content/logs/`. Start with one chronological list without year groups, tags or categories.
 

@@ -53,8 +53,8 @@ const logDate = z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true }
 const logs = defineCollection({
   loader: glob({
     base: "./src/content/logs",
-    pattern: ["*/index.md", "fixtures/lorem-*.md"],
-    generateId: ({ entry }) => entry.replace(/^fixtures\/lorem-/, "lorem-").replace(/(\/index)?\.md$/, ""),
+    pattern: "*/index.md",
+    generateId: ({ entry }) => entry.replace(/\/index\.md$/, ""),
   }),
   schema: ({ image }) =>
     z.object({
