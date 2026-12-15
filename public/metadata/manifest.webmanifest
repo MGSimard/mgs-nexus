@@ -1,0 +1,39 @@
+{
+  "name": "MGSIMARD",
+  "short_name": "MGSIMARD",
+  "icons": [
+    {
+      "src": "/metadata/favicon.ico",
+      "sizes": "48x48 32x32 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/metadata/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/metadata/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/metadata/icon-any-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/metadata/icon-any-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "browser",
+  "theme_color": "#131316",
+  "background_color": "#131316"
+}

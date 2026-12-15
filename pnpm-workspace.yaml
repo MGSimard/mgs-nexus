@@ -1,6 +1,7 @@
 allowBuilds:
   "@vgpu/adapter-node": true
   webgpu: true
+  workerd: true
 overrides:
   "@modelcontextprotocol/server@>=2.0.0 <2.3.0": 2.3.0
   "css-what@<8.1.0": 8.1.0

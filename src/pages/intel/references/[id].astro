@@ -20,7 +20,10 @@ const titled = sections.length > 1 || sections[0]!.title !== "MISC";
 const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step < width).concat(width);
 ---
 
-<PageLayout title={`${name} | Intel | ${SITE_TITLE}`} back={intelPages.references.href}>
+<PageLayout
+  title={`${name} | Intel | ${SITE_TITLE}`}
+  description={`Visual references for ${name}.`}
+  back={intelPages.references.href}>
   {links.length > 0 && (
     <TowerPanel slot="panel" label={name} title={`${name} links`} named>
       <TowerLinks links={links} />

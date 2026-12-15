@@ -34,7 +34,11 @@ const captureLabels = {
 const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) }, () => p.title);
 ---
 
-<PageLayout title={`${p.title} | Work | ${SITE_TITLE}`} back={`/work/${p.discipline}#${p.id}`}>
+<PageLayout
+  title={`${p.title} | Work | ${SITE_TITLE}`}
+  description={p.overview}
+  image={p.gallery[0]}
+  back={`/work/${p.discipline}#${p.id}`}>
   {hasBody && <Font slot="head" cssVariable="--font-geist-sans" preload />}
   {actions.length > 0 && <TowerActions slot="panel" actions={actions} />}
   <main class="dossier-page">

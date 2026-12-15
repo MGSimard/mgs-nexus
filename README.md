@@ -47,6 +47,23 @@ export default defineConfig({
 });
 ```
 
+## Cloudflare Workers
+
+Astro builds the static site into `dist/`, including the custom 404 page and generated `_redirects`. Use `pnpm dev` for local development.
+
+At launch, connect `MGSimard/mgs-nexus` to `mgsimard-nexus` in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Cloudflare will build and deploy each push to `master` from GitHub.
+
+| Workers Builds setting | Value                        |
+| ---------------------- | ---------------------------- |
+| Production branch      | `master`                     |
+| Preview builds         | Disabled                     |
+| Root directory         | Repository root              |
+| Build variable         | `NODE_VERSION=26`            |
+| Build command          | `pnpm build`                 |
+| Deploy command         | `pnpm exec cf deploy ./dist` |
+
+The Worker has no domain configured and its `workers.dev` and preview URLs are disabled. Connect `mgsimard.dev` only at launch.
+
 ## Resources
 
 - [Marathon | Game UI Database](https://www.gameuidatabase.com/gameData.php?id=2605)

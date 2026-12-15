@@ -13,7 +13,9 @@ const worksOf = ({ sections }: Reference) =>
     .sort((a, b) => a.cover - b.cover);
 ---
 
-<PageLayout title={`${intelPages.references.name} | Intel | ${SITE_TITLE}`}>
+<PageLayout
+  title={`${intelPages.references.name} | Intel | ${SITE_TITLE}`}
+  description="MGS_NEXUS // INTEL // SCOPE_REFERENCES">
   <main>
     <h1 class="visually-hidden">{intelPages.references.name}</h1>
     <ul aria-label="References">

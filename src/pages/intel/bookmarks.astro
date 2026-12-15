@@ -23,7 +23,9 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
 ];
 ---
 
-<PageLayout title={`${intelPages.bookmarks.name} | Intel | ${SITE_TITLE}`}>
+<PageLayout
+  title={`${intelPages.bookmarks.name} | Intel | ${SITE_TITLE}`}
+  description="MGS_NEXUS // INTEL // SCOPE_BOOKMARKS">
   <ListFilterGate slot="head" />
   <TowerPanel slot="panel" label="Search" title={`Search ${intelPages.bookmarks.name}`}>
     <ListFilter tags={tags} />
