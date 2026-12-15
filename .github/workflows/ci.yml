@@ -35,14 +35,10 @@ jobs:
           cache: pnpm
       - &install
         run: pnpm install --frozen-lockfile
-      - &format
-        run: pnpm format:check
-      - &lint
-        run: pnpm lint
-      - &lint-tests
-        run: pnpm lint:tests
-      - &rules
-        name: Testing rules change in their own pull request
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm lint:tests
+      - name: Testing rules change in their own pull request
         if: github.event_name == 'pull_request'
         shell: bash
         env:
@@ -52,26 +48,28 @@ jobs:
           git diff --no-renames --name-only -z "$BASE...HEAD" > "$RUNNER_TEMP/changed-paths"
           mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
           node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
-      - &lint-docs
-        run: pnpm lint:docs
-      - &skills
-        name: .claude/skills matches .agents/skills
+      - run: pnpm lint:docs
+      - name: .claude/skills matches .agents/skills
         run: git diff --exit-code --stat HEAD:.agents/skills HEAD:.claude/skills
-      - &test
-        run: pnpm test
-      - &types
-        run: pnpm check
+      - run: pnpm test
+      - run: pnpm check
 
   e2e:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      attempt: ${{ steps.assets.outputs.attempt }}
-      assets: ${{ steps.restore.outputs.cache-hit == 'true' && 'exact hit' || steps.restore.outputs.cache-matched-key && 'prefix hit' || 'miss' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.event.pull_request.number == 51 && '["chromium","firefox","webkit"]' || '["all"]') }}
+        shard: ${{ fromJSON(github.event.pull_request.number == 51 && '[1,2,3]' || '[1]') }}
+    env:
+      ENGINE: ${{ matrix.browser }}
+      SHARD: ${{ matrix.shard }}
+      PLAYWRIGHT_HTML_OPEN: never
+      PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
     steps:
-      - &checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - *pnpm
@@ -83,26 +81,50 @@ jobs:
           INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
         run: |
           echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
-          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v5
         id: restore
         with:
           path: node_modules/.astro/assets
           key: ${{ steps.assets.outputs.prefix }}${{ github.sha }}
           restore-keys: ${{ steps.assets.outputs.prefix }}
-      - &build
-        run: pnpm build
-      - run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
-      - run: pnpm test:e2e --reporter=github,html,json
-        id: playwright
+      - name: Build Astro and provision Playwright
+        shell: bash
         env:
-          PLAYWRIGHT_HTML_OPEN: never
-          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
-      - &summary
-        name: Record Playwright timing and outcome
+          CACHE: ${{ steps.restore.outputs.cache-hit == 'true' && 'exact hit' || steps.restore.outputs.cache-matched-key && 'prefix hit' || 'miss' }}
+        run: |
+          browsers=("$ENGINE")
+          if [[ "$ENGINE" == all ]]; then
+            browsers=(chromium firefox webkit)
+          fi
+          echo "Astro asset cache: $CACHE" | tee -a "$GITHUB_STEP_SUMMARY"
+          start=$SECONDS
+          (
+            status=0
+            pnpm exec playwright install --with-deps --only-shell "${browsers[@]}" || status=$?
+            echo "Browser setup took $((SECONDS - start))s (exit $status)" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          ) &
+          install_pid=$!
+          build_status=0
+          pnpm build || build_status=$?
+          echo "Astro finished after $((SECONDS - start))s (exit $build_status)" | tee -a "$GITHUB_STEP_SUMMARY"
+          install_status=0
+          wait "$install_pid" || install_status=$?
+          echo "Both tasks finished after $((SECONDS - start))s (install exit $install_status)" >> "$GITHUB_STEP_SUMMARY"
+          (( build_status == 0 && install_status == 0 ))
+      - name: Run Playwright
+        id: playwright
+        shell: bash
+        run: |
+          args=(--reporter=github,html,json)
+          if [[ "$ENGINE" != all ]]; then
+            args+=(--project="$ENGINE" --fully-parallel --workers=4 --shard="$SHARD/3")
+          fi
+          pnpm test:e2e "${args[@]}"
+      - name: Record Playwright timing and outcome
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         env:
-          REPORT: ${{ github.job == 'control' && 'control.json' || 'results.json' }}
+          REPORT: results.json
         run: |
           echo "Revision $GITHUB_SHA · attempt $GITHUB_RUN_ATTEMPT · [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >> "$GITHUB_STEP_SUMMARY"
           if [[ -f "$REPORT" ]]; then
@@ -113,14 +135,15 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         with:
-          name: playwright-results-${{ github.run_attempt }}
+          name: playwright-results-${{ matrix.browser }}-${{ matrix.shard }}
+          overwrite: true
           path: results.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: playwright-report-${{ github.run_attempt }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
       - uses: actions/cache/save@v5
@@ -129,68 +152,29 @@ jobs:
           path: node_modules/.astro/assets
           key: ${{ steps.restore.outputs.cache-primary-key }}
 
-  control-check:
-    if: &benchmark github.event.pull_request.number == 51 && github.event.action == 'ready_for_review'
-    needs: [check, e2e]
+  coverage:
+    if: github.event.pull_request.number == 51 && !github.event.pull_request.draft
+    needs: e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    permissions:
+      actions: read
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - *pnpm
-      - *node
-      - *install
-      - *format
-      - *lint
-      - *lint-tests
-      - *rules
-      - *lint-docs
-      - *skills
-      - *test
-      - *types
-      - *build
-
-  control:
-    if: *benchmark
-    needs: [check, e2e]
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - *checkout
-      - *pnpm
-      - *node
-      - *install
-      - *build
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm test:e2e --reporter=github,html,json
-        id: playwright
-        env:
-          PLAYWRIGHT_HTML_OPEN: never
-          PLAYWRIGHT_JSON_OUTPUT_FILE: control.json
-      - *summary
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: control-${{ github.run_attempt }}
-          path: control.json
-          if-no-files-found: error
-          retention-days: 14
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: control-report-${{ github.run_attempt }}
-          path: playwright-report/
-          retention-days: 14
       - uses: actions/download-artifact@v8
         with:
-          name: playwright-results-${{ needs.e2e.outputs.attempt }}
+          run-id: 49424554124
+          github-token: ${{ github.token }}
+          name: control-1
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: playwright-results-*
+          path: shards
       - name: Compare executed cases by engine, file and title
         shell: bash
-        env:
-          ASSETS: ${{ needs.e2e.outputs.assets }}
         run: |
+          reports=(shards/playwright-results-*/results.json)
+          test "${#reports[@]}" -eq 9
+          jq -s '{suites: map(.suites) | add, stats: {expected: map(.stats.expected) | add, skipped: map(.stats.skipped) | add, unexpected: map(.stats.unexpected) | add, flaky: map(.stats.flaky) | add}}' "${reports[@]}" > results.json
           for report in control results; do
             jq -e '.stats | .expected > 0 and .skipped == 0 and .unexpected == 0 and .flaky == 0' "$report.json"
             jq -c '
@@ -207,4 +191,4 @@ jobs:
             test "$(wc -l < "$report.cases")" -eq "$(jq '.stats.expected' "$report.json")"
           done
           diff -u control.cases results.cases
-          echo "All cases passed once with identical case lists. Astro asset cache disabled for control, $ASSETS for candidate." >> "$GITHUB_STEP_SUMMARY"
+          echo "All $(wc -l < results.cases) cases passed exactly once across nine shards and matched the serial control." >> "$GITHUB_STEP_SUMMARY"
