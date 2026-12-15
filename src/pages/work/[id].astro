@@ -6,7 +6,7 @@ import ImageViewer from "@/components/ImageViewer.astro";
 import TowerActions from "@/components/TowerActions.astro";
 import WipMark from "@/components/WipMark.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
-import { Image } from "astro:assets";
+import { Font, Image } from "astro:assets";
 import { render } from "astro:content";
 import { abilityItem } from "@/lib/ability-icons";
 import { SITE_TITLE } from "@/lib/consts";
@@ -35,6 +35,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
 ---
 
 <PageLayout title={`${p.title} | Work | ${SITE_TITLE}`} back={`/work/${p.discipline}#${p.id}`}>
+  {hasBody && <Font slot="head" cssVariable="--font-geist-sans" preload />}
   {actions.length > 0 && <TowerActions slot="panel" actions={actions} />}
   <main class="dossier-page">
     {p.wip && <WipMark />}
