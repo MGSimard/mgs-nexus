@@ -131,7 +131,9 @@
     white-space: nowrap;
   }
   .flicker-in {
-    animation: flicker-in 260ms linear var(--flicker-delay, 0s) both;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: flicker-in 260ms linear var(--flicker-delay, 0s) both;
+    }
   }
   @keyframes flicker-in {
     0%,
