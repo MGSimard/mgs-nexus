@@ -31,7 +31,7 @@ jobs:
         uses: actions/setup-node@v7
         id: node
         with:
-          node-version: 26
+          node-version: 25
           cache: pnpm
       - &install
         run: pnpm install --frozen-lockfile
@@ -81,7 +81,7 @@ jobs:
           INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
         run: |
           echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v6
+      - uses: actions/cache/restore@v5
         id: restore
         with:
           path: node_modules/.astro/assets
@@ -136,7 +136,7 @@ jobs:
           name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
-      - uses: actions/cache/save@v6
+      - uses: actions/cache/save@v5
         if: >-
           github.event_name == 'push' && github.ref == 'refs/heads/master' &&
           matrix.browser == 'chromium' && matrix.shard == 1 && steps.restore.outputs.cache-hit != 'true'
