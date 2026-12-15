@@ -165,7 +165,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       position: relative;
       display: block;
       touch-action: manipulation;
-      @media (width < 48rem) and (orientation: portrait) {
+      @media (pointer: coarse), ((width < 48rem) and (orientation: portrait)) {
         &::before {
           content: "";
           position: absolute;
