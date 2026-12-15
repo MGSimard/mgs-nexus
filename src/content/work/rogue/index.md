@@ -8,9 +8,6 @@ source: null
 thumbnail: ./thumbnail.webp
 gallery:
   - ./rogue_1.webp
-  - ./rogue_12.webp
-  - ./rogue_13.webp
-  - ./rogue_14.webp
   - ./rogue_2.webp
   - ./rogue_3.webp
   - ./rogue_4.webp
@@ -21,6 +18,9 @@ gallery:
   - ./rogue_9.webp
   - ./rogue_10.webp
   - ./rogue_11.webp
+  - ./rogue_12.webp
+  - ./rogue_13.webp
+  - ./rogue_14.webp
 ---
 
 As Design Engineer, I established ROGUE's unique identity across the board – from creating the design system to building the entire frontend of our marketing site, our threat intel platform's [dashboard](https://app.rogue.no/) and user-facing [documentation](https://rogue.no/docs), internal tools and motion graphics studio _(which included a data microsound audio generation pipeline)_.
