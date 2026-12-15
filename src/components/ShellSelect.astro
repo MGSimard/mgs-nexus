@@ -364,7 +364,7 @@ const first = items[0]!;
         object-fit: cover;
         filter: grayscale(1);
       }
-      &:focus-visible img {
+      &:is(:focus-visible, :active) img {
         filter: none;
       }
       @media (hover: hover) and (pointer: fine) {

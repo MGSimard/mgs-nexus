@@ -234,7 +234,7 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
         }
       }
     }
-    a:is([data-open], :focus-visible) {
+    a:is([data-open], :focus-visible, :active) {
       .region-name {
         color: var(--background);
         background: var(--foreground);
@@ -249,7 +249,8 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
         }
       }
     }
-    a:focus-visible .brackets {
+    a:active .region-name,
+    a:is(:focus-visible, :active) .brackets {
       transition: none;
     }
   }
