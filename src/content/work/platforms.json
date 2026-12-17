@@ -3,6 +3,7 @@
     {
       "name": "Personal",
       "projects": [
+        "sonata-v2",
         "portfolio-v4",
         "mgs-recs",
         "simdraft",
@@ -59,6 +60,10 @@
     }
   ],
   "game": [
+    {
+      "name": "Three.js",
+      "projects": ["sonata-v2"]
+    },
     {
       "name": "Unreal Engine 5",
       "projects": ["terminal"]
