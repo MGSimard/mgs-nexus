@@ -1,6 +1,6 @@
 ---
 title: Sonata V2
-overview: An elegant piano you play in your browser, set inside a 3D scene.
+overview: An elegant piano you play in your browser.
 abilities: [Design, Frontend]
 wip: false
 link: https://sonata.mgsimard.dev/
