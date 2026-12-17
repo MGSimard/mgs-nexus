@@ -22,18 +22,20 @@ const platformsSchema = z.strictObject({ web: platformList, game: platformList }
 const assemble = (platforms: unknown, entries: CollectionEntry<"work">[]) => {
   const parsed = platformsSchema.parse(platforms);
   const byId = new Map(entries.map((e) => [e.id, e]));
-  const seen = new Map<string, string>();
+  const seen = new Set<string>();
   const errors: string[] = [];
-  const build = (discipline: Discipline) =>
-    parsed[discipline].flatMap(({ name, projects }) =>
+  const build = (discipline: Discipline) => {
+    const placed = new Map<string, string>();
+    return parsed[discipline].flatMap(({ name, projects }) =>
       projects.flatMap((id) => {
         const where = `${discipline} › ${name}`;
-        const before = seen.get(id);
+        const before = placed.get(id);
         if (before) {
           errors.push(`platforms.json lists "${id}" twice: ${before} and ${where}.`);
           return [];
         }
-        seen.set(id, where);
+        placed.set(id, where);
+        seen.add(id);
         const entry = byId.get(id);
         if (!entry) {
           errors.push(
@@ -44,6 +46,7 @@ const assemble = (platforms: unknown, entries: CollectionEntry<"work">[]) => {
         return [{ id, discipline, platform: name, entry, ...entry.data } satisfies Project];
       })
     );
+  };
   const web = build("web");
   const game = build("game");
   for (const id of byId.keys()) {
@@ -54,6 +57,6 @@ const assemble = (platforms: unknown, entries: CollectionEntry<"work">[]) => {
 };
 
 export const { web, game } = assemble(rawPlatforms, await getCollection("work"));
-export const all = [...web, ...game];
+export const all = [...web, ...game.filter((g) => !web.some((w) => w.id === g.id))];
 
 export const hero = (p: Project) => p.gallery[0] ?? p.thumbnail;
