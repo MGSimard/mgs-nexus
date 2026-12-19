@@ -117,7 +117,7 @@ export const stack: readonly SavedSection[] = [
     tools: [
       {
         name: "T3 Code",
-        use: "Agent Orchestration",
+        use: "AI Orchestrator",
         logo: "./logos/t3-code.svg",
         ground: "oklch(0 0 0)",
         url: "https://t3.codes/",
