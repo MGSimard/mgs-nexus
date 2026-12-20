@@ -1,0 +1,8 @@
+{
+  "name": "Aiden Bai",
+  "handle": "aidenybai",
+  "avatar": "./avatar.webp",
+  "text": "Bug finding prompt for agents:\n\nRead https://tla-ts.com/llms.txt, then use TLA-ts to formally verify the TypeScript code in this project. Show me each violation it finds with the steps that cause it, and ask before you change any code. \n\nhttps://github.com/aidenybai/tla-ts",
+  "date": "2026-12-18T16:45:00.000Z",
+  "images": []
+}

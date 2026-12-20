@@ -6,6 +6,7 @@ export const tags = [
   "Blog",
   "CI/CD",
   "Design",
+  "Formal Verification",
   "Inspiration",
   "Learn",
   "Observability",
@@ -30,6 +31,11 @@ type SavedLink = {
 };
 
 export const links: readonly SavedLink[] = [
+  {
+    title: "TLA-ts",
+    url: "https://www.tla-ts.com/",
+    tags: ["Agents", "Formal Verification", "Tool"],
+  },
   {
     title: "Prompts for Building Better Interfaces (Emil Kowalski)",
     url: "https://aiforui.dev/prompts",
