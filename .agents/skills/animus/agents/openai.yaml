@@ -1,0 +1,5 @@
+interface:
+  display_name: "Animus"
+  short_description: "Find the right Animus skill"
+policy:
+  allow_implicit_invocation: false

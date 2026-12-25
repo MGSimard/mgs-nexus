@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus Write"
+  short_description: "Write instructions for agents"

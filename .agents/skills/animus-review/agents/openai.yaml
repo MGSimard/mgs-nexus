@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus Review"
+  short_description: "Review a change on intent and rules"

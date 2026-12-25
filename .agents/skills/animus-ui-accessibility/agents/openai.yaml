@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus UI Accessibility"
+  short_description: "Keyboard, screen reader and large text"

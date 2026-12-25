@@ -62,6 +62,7 @@ const addToGallery = (id: string, file: string) => {
 type Target = { type: string; url: string; webSocketDebuggerUrl: string };
 type Cdp = Awaited<ReturnType<typeof connect>>;
 
+// Talks to Chrome directly, because Playwright's emulation forced pages into light mode.
 const connect = async (url: string) => {
   const ws = new WebSocket(url);
   await new Promise((resolve, reject) => {

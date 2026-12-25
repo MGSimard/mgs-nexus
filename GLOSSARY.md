@@ -19,11 +19,11 @@ The landing page's navigation, which draws each section as a region on a map.
 _Avoid_: hero nav, region map, menu
 
 **Tower**:
-The site's navigation: a column along the right edge of every page except the landing page and the 404 page. It holds the Menu, the pages of the current section, and the page's own main controls (ADR-0038).
+The site's navigation: a column along the right edge of every page except the landing page and the 404 page. It holds the Menu, the pages of the current section, and the page's own main controls.
 _Avoid_: header, navbar, sidebar, rail, dock, HUD
 
 **Menu**:
-The full-screen view opened from the **Tower**, which shows a tile for each section and zooms the page into its own tile (ADR-0028). Its title links to the landing page.
+The full-screen view opened from the **Tower**, which shows a tile for each section and zooms the page into its own tile. Its title links to the landing page.
 _Avoid_: section list, top sheet, drawer
 
 ### Sections
@@ -62,8 +62,20 @@ _Avoid_: Blog, Transmissions
 
 ### Design System
 
+**Neo-Derelict**:
+The look of the **Nexus**: something built with total precision, then abandoned with the power still on. Its **Surface** still holds, and its **Scenes** show what it was built to hide.
+_Avoid_: industrial, cyberpunk, dystopian
+
+**Surface**:
+The pages people read or browse, which is all of the **Nexus** except its **Scenes**. It is intact, and everything on it works.
+_Avoid_: facade, shell, front
+
+**Scene**:
+A page that shows what is behind the **Surface**: the landing page, the **Stack** or the 404 page.
+_Avoid_: set piece, backdrop, easter egg
+
 **Maintenance Tunnel**:
-The blueprint visible behind the site's surface. It marks a view behind the scenes, such as the tools that make up the **Stack** (ADR-0042).
+The blueprint visible behind the **Surface**. It marks a view behind the scenes, such as the tools that make up the **Stack**.
 
 **Variant**:
 A design choice fixed when a component is authored, such as its intent or size.

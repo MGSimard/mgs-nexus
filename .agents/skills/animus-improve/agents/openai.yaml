@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus Improve"
+  short_description: "Judge a page by its intent, then fix it"

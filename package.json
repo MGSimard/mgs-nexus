@@ -12,15 +12,14 @@
     "astro": "astro",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "node scripts/lint-comments.ts",
-    "lint:tests": "oxlint",
+    "lint": "oxlint",
     "lint:docs": "node scripts/lint-doc-paths.ts",
     "images": "node scripts/images.ts",
     "capture": "node scripts/capture.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/link-skills.ts",
     "refs": "node scripts/ref-sheets.ts"
   },
   "dependencies": {

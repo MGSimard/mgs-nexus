@@ -83,7 +83,7 @@ Don't use MDX, Markdoc, YAML/JSON data files or a TS module (see 1).
   - Mdast plugins have per-node visitors such as `image`, `html`, `code`, `table`, `list`, `blockquote` and `heading` (satteri `dist/mdast/mdast-visitor.d.ts`).
   - So a `satteri({ mdastPlugins: [factory] })` in astro.config could throw on those nodes, but only for files under src/content/work/. A future blog would not be affected.
   - That a thrown error inside a visitor fails the build with a clear message is not verified.
-- **Simpler fallback:** a repo script in the style of `scripts/lint-comments.ts` that rejects `![`, `<`, fences, tables and lists in src/content/work/\*/index.md.
+- **Simpler fallback:** a repo script in the style of `scripts/lint-doc-paths.ts` that rejects `![`, `<`, fences, tables and lists in src/content/work/\*/index.md.
 - `features.gfm: false` turns off tables, footnotes, strikethrough and task lists for the whole site (satteri `dist/compile-types.d.ts`). Images and raw HTML have no feature switch.
 - Raw HTML in Markdown is kept as opaque raw nodes by default (satteri `dist/compile-types.d.ts`, `rawHtml`).
 - **What the current write-ups need:** Junk Flea uses `#### Gameplay` headings, and other entries use `_emphasis_` and `[links](…)`. The subset should therefore allow paragraphs, links, emphasis and one heading level, and reject images, HTML, code, tables, lists and blockquotes.

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus UI Launch"
+  short_description: "Check the whole site before it goes public"
