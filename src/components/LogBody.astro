@@ -1,26 +1,28 @@
 ---
-import { load } from "cheerio";
 import Button from "@/components/ui/button/Button.astro";
+import { elements, parseHtml, textOf, toHtml } from "@/lib/html";
 import { uiIcon } from "@/lib/ui-icons";
 
-const $ = load(await Astro.slots.render("default"), null, false);
-$("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
-  const heading = $(node);
-  heading.append(
-    $("<a>")
-      .attr({
-        class: "permalink",
-        href: "#" + encodeURIComponent(heading.attr("id")!),
-        "aria-label": "Link to " + heading.text(),
-      })
-      .html(
-        '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>'
-      )
-  );
-});
+const linkIcon =
+  '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>';
+const body = parseHtml(await Astro.slots.render("default"));
+for (const heading of elements(body)) {
+  const { id } = heading.properties;
+  if (!id || !/^h[1-6]$/.test(heading.tagName)) continue;
+  heading.children.push({
+    type: "element",
+    tagName: "a",
+    properties: {
+      className: ["permalink"],
+      href: "#" + encodeURIComponent(id),
+      ariaLabel: "Link to " + textOf(heading),
+    },
+    children: [{ type: "raw", value: linkIcon }],
+  });
+}
 ---
 
-<div class="prose" data-log-body set:html={$.html()} />
+<div class="prose" data-log-body set:html={toHtml(body)} />
 
 <template id="inspect-log-image">
   <ui-dialog-trigger for="log-image">
@@ -110,9 +112,6 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
       height: 2.75rem;
       color: var(--foreground-muted);
     }
-    .prose :global(.permalink:focus-visible) {
-      outline-offset: -2px;
-    }
     @media (hover: hover) and (pointer: fine) {
       .prose :global(:not(:hover, :target) > .permalink:not(:focus)) {
         opacity: 0;
@@ -154,7 +153,7 @@ $("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]").each((_, node) => {
     ui-dialog-backdrop {
       position: fixed;
       inset: 0;
-      background: rgb(0 0 0 / 85%);
+      background: rgb(from var(--background) r g b / 0.96);
     }
     ui-dialog-content {
       position: fixed;

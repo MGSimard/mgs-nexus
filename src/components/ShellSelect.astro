@@ -187,6 +187,7 @@ const first = items[0]!;
     root.querySelector(".viewer")!.setAttribute("data-loading", "");
     swap = window.setTimeout(load, wait);
   };
+  // A shell carries its project's id in `value`. As an `id` attribute, the browser would scroll to it for the hash.
   const shellOf = (id: string) => listbox.querySelector<HTMLElement>(`.shell[value="${CSS.escape(id)}"]`);
   const show = (id: string, write: boolean, wait = 0) => {
     const d = shellOf(id)?.dataset;
@@ -205,6 +206,7 @@ const first = items[0]!;
     const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
     out("abilities").hidden = abilities.length === 0;
     out("abilities").innerHTML = abilities.map(abilityItem).join("");
+    // Replaces the entry, so Back leaves the page and doesn't step through every project looked at.
     if (write) history.replaceState(null, "", `#${id}`);
   };
   listbox.addEventListener("valuechange", (e) => {

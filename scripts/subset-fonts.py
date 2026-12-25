@@ -1,3 +1,5 @@
+# Splits each font into a core file, which is preloaded, and an extended one that loads only when a page needs it.
+# Needs Python with fonttools and brotli. Run it after updating Geist, or when the site uses a new character.
 import io
 import json
 from pathlib import Path
@@ -9,6 +11,7 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "src/assets/fonts"
 PACKAGES = ROOT / "node_modules/@fontsource-variable"
+# The social images draw text with the uncut Geist Serif, Geist and Geist Mono files, so keep them all.
 SOURCES = {
     "Orbitron": FONTS / "Orbitron/Orbitron.woff2",
     "Geist": PACKAGES / "geist/files/geist-latin-wght-normal.woff2",
@@ -20,9 +23,12 @@ LATIN = {
     *range(0x2000, 0x2070), 0x20AC, 0x2122, 0x2191, 0x2193, 0x2212, 0x2215,
 }
 EVERY_CHARACTER = {"GeistSerif"}
+# Kerning doesn't work across two files, so a character the site uses belongs in the core.
 CORE = {*range(0x20, 0x7F), 0xA0, *map(ord, "×ÉáéĐạ–—‘’“”•…↓")}
+# No rule asks for tnum on Geist, but browsers use it to number lists.
 FEATURES = ["calt", "ccmp", "kern", "liga", "locl", "mark", "mkmk", "rlig", "tnum"]
 COPYRIGHT_AND_LICENSE = [0, 13, 14]
+# 900, because <strong> inside a bold heading reaches it.
 WEIGHTS = (400, 900)
 
 

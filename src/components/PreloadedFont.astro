@@ -6,6 +6,7 @@ interface Props {
 }
 
 const { cssVariable } = Astro.props;
+// Only the core file. Setting `preload` on Astro's Font would load the extended one as well.
 const core = fontData[cssVariable][0]!.src[0]!.url;
 ---
 

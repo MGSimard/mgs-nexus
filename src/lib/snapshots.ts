@@ -77,6 +77,7 @@ const request = async (url: string) => {
   return response;
 };
 
+// X's public embed endpoint. It's unofficial and may stop working, which would only stop new saves.
 const fetchPost = async (id: string): Promise<Post> => {
   const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/0+|\./g, "");
   const response = await request(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=${token}&lang=en`);
@@ -115,6 +116,7 @@ const fetchFrame = (media: Media, at: number) => {
 
 const isVideo = ({ type }: Media) => type !== "photo";
 
+// X's own picture for a video is often an almost blank first frame. A GIF comes without a length, so it keeps X's.
 const halfway = ({ video_info }: Media) => video_info?.duration_millis && video_info.duration_millis / 2000;
 
 const fetchMedia = async (media: Media, at = halfway(media)) =>
@@ -139,6 +141,7 @@ const readableText = ({ text, entities, quoted_tweet }: Post, showsQuote: boolea
 
 const filePrefix = (isQuote: boolean) => (isQuote ? "quote-" : "");
 
+// The timestamp is in the name so that a new still never shows the browser's saved copy of the old one.
 const fileName = (isQuote: boolean, position: number, at?: number) =>
   `${filePrefix(isQuote)}${position}${at === undefined ? "" : `-${at}s`}.webp`;
 
@@ -177,6 +180,7 @@ const writeSnapshot = (folder: string, snapshot: Snapshot) =>
 
 const save = async (folder: string, id: string, bookmark: Bookmark) => {
   const post = await fetchPost(id);
+  // Asked for on its own, because the copy inside the post doesn't say whether X cut it short.
   const quoted = post.quoted_tweet && (await fetchPost(post.quoted_tweet.id_str));
   const ownVideos = post.mediaDetails.filter(isVideo).length;
   const stills = stillsOf(bookmark, ownVideos + (quoted?.mediaDetails.filter(isVideo).length ?? 0));
@@ -194,6 +198,7 @@ const save = async (folder: string, id: string, bookmark: Bookmark) => {
     await mkdir(folder, { recursive: true });
     const files = [...own.files, ...(quote?.files ?? [])];
     await Promise.all(files.map(({ file, data }) => writeFile(join(folder, file), data)));
+    // Last, because a folder without snapshot.json counts as not saved, so an interrupted save is done again.
     await writeSnapshot(folder, snapshot);
   } catch (error) {
     await rm(folder, { recursive: true, force: true });
@@ -238,6 +243,8 @@ const replaceStills = async (folder: string, id: string, bookmark: Bookmark) => 
   await Promise.all(replaced.map((src) => rm(join(folder, src), { force: true })));
 };
 
+// The only code that contacts X, and only the dev server calls it. The build reads what's already saved, so X being
+// down can't stop a deploy.
 export const saveMissing = async (dir: string, bookmarks: readonly Bookmark[]): Promise<string[]> => {
   const problems: string[] = [];
   for (const bookmark of bookmarks) {

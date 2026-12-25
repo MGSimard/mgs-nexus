@@ -10,8 +10,20 @@ import { stack } from "@/lib/stack";
   <TowerAnchors slot="panel" label="Stack sections" anchors={stack} />
   <main>
     <MaintenanceTunnel />
-    <svg class="shell" aria-hidden="true">
-      <path class="skin"></path>
+    <svg class="torn slats" aria-hidden="true">
+      <pattern id="slats" width="1" height={4 / 3} patternUnits="userSpaceOnUse">
+        <path d="M0 0H1V1H0z"></path>
+      </pattern>
+      <path class="tear" fill="url(#slats)"></path>
+    </svg>
+    <svg class="torn mesh" aria-hidden="true">
+      <pattern id="mesh" width="2" height="2" patternUnits="userSpaceOnUse">
+        <path d={`M${2 / 3} 0H2V2H0V${2 / 3}H${2 / 3}z`}></path>
+      </pattern>
+      <path class="tear" fill="url(#mesh)"></path>
+    </svg>
+    <svg class="torn surface" aria-hidden="true">
+      <path class="tear"></path>
     </svg>
     <h1 class="visually-hidden">Stack</h1>
     {stack.map(({ name: title, id, tools }) => (
@@ -46,19 +58,26 @@ import { stack } from "@/lib/stack";
 </PageLayout>
 
 <script>
+  import { drawShell } from "@/lib/shell";
   import { drawStack } from "@/lib/wreck";
 
   const main = document.querySelector("main");
   if (main) {
     let width = innerWidth;
-    let redraw = 0;
-    drawStack(main);
-    document.fonts.ready.then(() => drawStack(main));
+    let timer = 0;
+    let stop = drawStack(main);
+    const redraw = () => {
+      stop();
+      stop = drawStack(main);
+    };
+    document.fonts.ready.then(() => drawShell(main));
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", redraw);
     addEventListener("resize", () => {
+      // On a phone, scrolling hides the address bar and fires a resize. Redrawing then would stutter the scroll.
       if (innerWidth === width) return;
       width = innerWidth;
-      clearTimeout(redraw);
-      redraw = window.setTimeout(() => drawStack(main), 100);
+      clearTimeout(timer);
+      timer = window.setTimeout(redraw, 100);
     });
   }
 </script>
@@ -69,10 +88,12 @@ import { stack } from "@/lib/stack";
       --night: oklch(0.155 0.024 27);
       --ink: oklch(0.93 0.006 27);
       --spent: oklch(0.61 0.006 27);
-      --steel: oklch(0.64 0.2 26.17);
+      --slats: oklch(0.251 0.067 26);
+      --mesh: oklch(0.238 0.026 23);
       --half: 9.1875rem;
       position: relative;
       isolation: isolate;
+      overflow: clip;
       min-height: 100svh;
       padding: 11.5rem 1.5rem;
       color: var(--ink);
@@ -82,15 +103,47 @@ import { stack } from "@/lib/stack";
         padding: 7.5rem 1rem 7.5rem 0;
       }
     }
-    .shell {
+    .torn {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+      top: 0;
+      left: 0;
       z-index: 1;
-      fill: var(--background);
+      max-width: none;
+      fill: currentColor;
       shape-rendering: crispedges;
+      pointer-events: none;
+    }
+    main :global(maintenance-tunnel > .marks) {
+      --speed: 0.55;
+    }
+    main :global(maintenance-tunnel > .grid) {
+      --speed: 0.82;
+    }
+    .slats {
+      --speed: 1.08;
+      color: var(--slats);
+    }
+    .mesh {
+      --speed: 1.16;
+      color: var(--mesh);
+    }
+    .surface {
+      --speed: 1.26;
+      color: var(--background);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        .torn,
+        main :global(maintenance-tunnel > svg) {
+          animation: drift linear both;
+          animation-timeline: scroll();
+        }
+      }
+    }
+    @keyframes drift {
+      to {
+        transform: translateY(calc((1 - var(--speed)) * var(--travel)));
+      }
     }
     section {
       max-width: 84rem;
@@ -112,7 +165,7 @@ import { stack } from "@/lib/stack";
     .field {
       position: relative;
     }
-    canvas {
+    .field canvas {
       position: absolute;
       top: 0;
       left: calc(50% - var(--half));
@@ -213,7 +266,7 @@ import { stack } from "@/lib/stack";
       color: var(--spent);
       .logo {
         background: var(--night);
-        box-shadow: inset 0 0 0 1px oklch(0.32 0.006 27);
+        box-shadow: inset 0 0 0 1px oklch(from var(--spent) l c h / 0.33);
         img {
           filter: brightness(0) invert(0.4);
         }

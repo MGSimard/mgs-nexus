@@ -32,6 +32,7 @@ const { logs, current, headings } = Astro.props;
       <li data-path={logPath(log)}>
         {current === log.id ? (
           <Fragment>
+            {/* A heading, not a link, so a near miss on a chapter can't reload the Log and lose the reader's place. */}
             <h3 class="entry" aria-current="page">
               {log.data.title}
             </h3>
@@ -212,14 +213,13 @@ const { logs, current, headings } = Astro.props;
   @layer components {
     nav {
       --panel: color-mix(in oklch, var(--background), white 6%);
-      --hairline: 1px solid color-mix(in srgb, var(--foreground) 17%, transparent);
       width: min(100%, clamp(18rem, 26vw, 26rem));
       height: 100%;
       pointer-events: auto;
       display: flex;
       flex-direction: column;
-      background: #101012;
-      border-left: var(--hairline);
+      background: var(--background);
+      border-left: 1px solid var(--border);
       min-width: 0;
       @media (width < 32rem) {
         width: 100%;
@@ -243,7 +243,7 @@ const { logs, current, headings } = Astro.props;
     ui-input-group {
       display: flex;
       align-items: center;
-      border-bottom: var(--hairline);
+      border-bottom: 1px solid var(--border);
       background: var(--panel);
     }
     ui-input-clear :global(button) {
@@ -255,7 +255,7 @@ const { logs, current, headings } = Astro.props;
       height: var(--tower-width);
       padding-inline: 1.25rem 0.5rem;
       font: 1rem/1.4 var(--font-mono);
-      outline-offset: -2px;
+      outline-offset: -4px;
     }
     input::-webkit-search-cancel-button {
       appearance: none;
@@ -275,12 +275,8 @@ const { logs, current, headings } = Astro.props;
       scrollbar-color: var(--border) transparent;
     }
     li {
-      border-bottom: var(--hairline);
+      border-bottom: 1px solid var(--border);
       overflow-wrap: anywhere;
-    }
-    li a:focus-visible {
-      outline: 2px solid var(--foreground);
-      outline-offset: -3px;
     }
     .entry {
       display: block;
@@ -311,8 +307,8 @@ const { logs, current, headings } = Astro.props;
       padding-inline-start: 3.25rem;
     }
     .chapters a[aria-current="location"] {
-      background: #ffffff08;
-      color: #f0eeec;
+      background: color-mix(in oklch, var(--background), white 9%);
+      color: var(--foreground);
       &::before {
         content: "";
         position: absolute;
@@ -322,16 +318,17 @@ const { logs, current, headings } = Astro.props;
       }
     }
     a.entry:active {
-      background: #ffffff0e;
-      color: white;
+      color: var(--background);
+      background: var(--foreground);
     }
     .chapters a:active {
       text-decoration: underline;
     }
     @media (hover: hover) and (pointer: fine) {
       a.entry:hover {
-        background: #ffffff0e;
-        color: white;
+        color: var(--background);
+        background: var(--foreground);
+        outline-color: var(--background);
       }
       .chapters a:hover {
         text-decoration: underline;

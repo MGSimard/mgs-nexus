@@ -1,21 +1,23 @@
 # MGSIMARD NEXUS
 
-`grill-with-docs → to-spec → to-tickets → implement → code-review → retro`
+`animus-intent → animus-build → animus-review → animus-pr`
+
+For the interface: `animus-intent → animus-ui-prototype → animus-ui-design → animus-ui-polish → animus-ui-review → animus-pr`
 
 ## Task list
 
-- [ ] Build a Design System (Marathon, Neo-Industrialism)
-- [ ] Custom Components using UI SDK
+- [x] Build a Design System (Neo-Derelict)
+- [x] Custom Components using UI SDK
 - [ ] Pages
-  - [ ] Home
-  - [ ] Projects (WORK)
-  - [ ] mgs-recs (LOADOUT)
-  - [ ] mgs-exps (INTEL)
+  - [x] Home
+  - [x] Work
+  - [x] Stack
+  - [x] Intel
   - [ ] Design System (???)
   - [ ] Logs (reader and archive prototypes)
-  - [ ] 404
+  - [x] 404
 - [ ] Metadata Pass
-- [ ] Deploy to Cloudflare Workers
+- [x] Deploy to Cloudflare Workers
 
 ---
 

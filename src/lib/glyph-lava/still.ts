@@ -19,6 +19,7 @@ export const renderStill = (): string => {
   }).join("");
 
   const uses: string[] = [];
+  // Counted from the centre, like the live canvas, so the still lines up with the first frame that replaces it.
   for (let row = -STILL_ROWS / 2; row < STILL_ROWS / 2; row++) {
     for (let col = -STILL_COLS / 2; col < STILL_COLS / 2; col++) {
       const index = glyphIndex(col, row, 0);

@@ -39,6 +39,7 @@ const { label, bar = "end", ...attrs } = Astro.props;
     ui-scroll-area-viewport {
       min-height: 0;
       overflow: auto;
+      /* ui-sdk hides the browser's own scrollbar too, but only after it loads, so without this one flashes first. */
       scrollbar-width: none;
       &::-webkit-scrollbar {
         display: none;
@@ -66,6 +67,8 @@ const { label, bar = "end", ...attrs } = Astro.props;
         opacity: 1;
       }
     }
+    /* The gutter is always reserved on this side. The Work list's tiles are square, so a gutter that comes and goes
+       changes the list's height, and the scrollbar would appear and vanish on every frame. */
     ui-scroll-area[data-bar-side="start"] {
       &,
       &[data-overflow-y] {
@@ -74,6 +77,7 @@ const { label, bar = "end", ...attrs } = Astro.props;
         }
       }
       ui-scroll-area-scrollbar {
+        /* ui-sdk places the bar with inline styles. */
         left: 0 !important;
         right: auto !important;
       }

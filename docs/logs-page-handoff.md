@@ -1,6 +1,6 @@
 # Logs design handoff
 
-Keep the base headless until MGSimard starts each prototype pass. Keep the Tower and the site's visual language. See [ADR-0044](adr/0044-a-log-opens-in-its-archive.md) for navigation and [the glossary](../GLOSSARY.md#content) for the Log fields.
+Keep the base headless until MGSimard starts each prototype pass. Keep the Tower and the site's visual language. See [the intent](intent/logs.md) for what the section is for and [the glossary](../GLOSSARY.md#content) for the Log fields.
 
 ## Foundation
 

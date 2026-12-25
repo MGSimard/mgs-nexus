@@ -127,6 +127,8 @@ const { label, title, named = false } = Astro.props;
       overflow: hidden;
       clip-path: inset(50%);
     }
+    /* Catches presses beside the panel. Its bars have different lengths, so a near miss next to a short one would
+       otherwise open a link on the page underneath. */
     .scrim {
       position: fixed;
       inset: 0;

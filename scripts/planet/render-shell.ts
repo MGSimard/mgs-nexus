@@ -23,7 +23,7 @@ const params = {
   lift: 0.02,
 };
 
-const output = fileURLToPath(new URL("../../public/assets/planet-shell.webp", import.meta.url));
+const output = fileURLToPath(new URL("../../src/assets/planet-shell.webp", import.meta.url));
 const entry = fileURLToPath(new URL("./shell.wgsl", import.meta.url));
 const prepared = prepareShader(await resolveShader({ entry }), entry);
 

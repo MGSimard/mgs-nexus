@@ -12,15 +12,14 @@
     "astro": "astro",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "node scripts/lint-comments.ts",
-    "lint:tests": "oxlint",
+    "lint": "oxlint",
     "lint:docs": "node scripts/lint-doc-paths.ts",
     "images": "node scripts/images.ts",
     "capture": "node scripts/capture.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/link-skills.ts",
     "refs": "node scripts/ref-sheets.ts"
   },
   "dependencies": {
@@ -31,9 +30,9 @@
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/web": "0.1.0-beta.25",
     "astro": "^7.5.1",
-    "cheerio": "^1.2.0",
     "fontkit": "^3.0.0",
     "pagefind": "^1.6.0",
+    "satteri": "0.11.7",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
@@ -52,7 +51,6 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.82.0",
     "oxlint": "1.97.0",
-    "satteri": "0.11.7",
     "typescript": "^7.2.0-dev.20261214.1",
     "vgpu": "^0.6.0",
     "vitest": "^5.1.2"

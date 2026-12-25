@@ -23,3 +23,6 @@ pnpm-debug.log*
 docs/references/
 
 _inbox/
+
+# A link to .agents/skills, made by pnpm install (scripts/link-skills.ts)
+/.claude/skills

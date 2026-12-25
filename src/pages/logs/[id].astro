@@ -84,7 +84,6 @@ const { Content, headings } = await render(log);
   @layer components {
     main {
       --inset: clamp(1rem, 2.5vw, 3rem);
-      --hairline: 1px solid color-mix(in srgb, var(--foreground) 17%, transparent);
       min-height: 100dvh;
     }
     article {
@@ -96,7 +95,7 @@ const { Content, headings } = await render(log);
     }
     header {
       margin-bottom: 2rem;
-      border-bottom: var(--hairline);
+      border-bottom: 1px solid var(--border);
       padding-bottom: 1rem;
     }
     header p {
@@ -104,7 +103,6 @@ const { Content, headings } = await render(log);
     }
     h1 {
       font: 400 clamp(1.875rem, 1.4rem + 1.8vw, 3.25rem)/1.1 var(--font-serif);
-      color: #f0eeec;
       letter-spacing: -0.035em;
       margin-bottom: 0.75rem;
     }
@@ -133,7 +131,7 @@ const { Content, headings } = await render(log);
     nav {
       display: grid;
       font: 600 1.0625rem/1.4 var(--font-prose);
-      border-top: var(--hairline);
+      border-top: 1px solid var(--border);
       margin-top: 3rem;
       column-gap: 2rem;
     }
@@ -159,7 +157,7 @@ const { Content, headings } = await render(log);
     }
     @media (width < 42rem) {
       nav a + a {
-        border-top: var(--hairline);
+        border-top: 1px solid var(--border);
       }
     }
     nav a:active {

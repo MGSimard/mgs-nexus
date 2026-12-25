@@ -21,6 +21,8 @@ const imageAlt = image ? title : "MGSIMARD wordmark over two red slashes on a gr
 ---
 
 <meta charset="utf-8" />
+{/* Has to come before any other style. Astro puts a page's scoped styles ahead of global.css, and without this
+    line that would make `components` the weakest layer. Keep it the same as the line in global.css. */}
 <style is:inline>
   @layer reset, debug, ui-sdk, base, components;
 </style>

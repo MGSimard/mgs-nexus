@@ -1,3 +1,6 @@
+/* The order matters. `reset` stays first, because the build folds this line into the reset's own layer.
+   `ui-sdk` has to be named here: @ui-sdk/web adds its CSS at runtime, and an unnamed layer would land on top of ours.
+   It sits above `reset` so the reset can't undo ui-sdk's display rules. */
 @layer reset, debug, ui-sdk, base, components;
 
 /* @layer debug {

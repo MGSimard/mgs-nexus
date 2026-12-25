@@ -1,4 +1,5 @@
 ---
+import planetShell from "@/assets/planet-shell.webp";
 import MaintenanceTunnel from "@/components/MaintenanceTunnel.astro";
 import ProgressLink from "@/components/ProgressLink.astro";
 import Layout from "@/layouts/Layout.astro";
@@ -37,7 +38,7 @@ const REPEATS = 24;
             ))}
             <path d="M0 50H100M50 0V100" stroke-dasharray="3 1 .5 1" />
           </svg>
-          <img src="/assets/planet-shell.webp" alt="" />
+          <img src={planetShell.src} alt="" />
         </div>
         <div class="message">
           <h1>
@@ -151,6 +152,7 @@ const REPEATS = 24;
       height: 100%;
     }
     .orbit img {
+      /* The tint is part of the picture, which keeps its soft edge. A red layer masked over it left a bright fringe. */
       filter: grayscale(1) brightness(1.75) contrast(1.5) url("#orbit-tint");
     }
     .orbit svg {
@@ -173,6 +175,7 @@ const REPEATS = 24;
     }
     h1 svg {
       flex: none;
+      /* The skull fills 26 of its 32 units, so this makes it as tall as the capitals. */
       width: calc(32cap / 26);
       height: calc(32cap / 26);
       translate: 0 0.04cap;

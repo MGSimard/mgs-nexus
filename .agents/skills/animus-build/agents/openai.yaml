@@ -1,0 +1,5 @@
+interface:
+  display_name: "Animus Build"
+  short_description: "Build from an intent, ticket by ticket"
+policy:
+  allow_implicit_invocation: false

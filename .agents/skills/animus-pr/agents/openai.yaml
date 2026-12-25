@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus PR"
+  short_description: "Write a pull request description"

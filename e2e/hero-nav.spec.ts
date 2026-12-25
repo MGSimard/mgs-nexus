@@ -12,6 +12,8 @@ test("focusing a region with the keyboard opens its card with the Enter hint, an
   page,
 }) => {
   const work = nav(page).getByRole("link", { name: "work" });
+  // Playwright's WebKit reaches links with neither Tab nor Option+Tab. So Tab is pressed without its effect, to count as
+  // keyboard use, and the link is focused directly.
   await page.evaluate(() => {
     document.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
   });

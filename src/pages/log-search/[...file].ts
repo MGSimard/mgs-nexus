@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { load } from "cheerio";
 import { createIndex } from "pagefind";
+import { parseHtml, removeElements, textOf } from "@/lib/html";
 import { logPath, publishedLogs } from "@/lib/logs";
 
 export async function getStaticPaths() {
@@ -11,13 +11,12 @@ export async function getStaticPaths() {
   try {
     for (const log of logs) {
       const { title, description } = log.data;
-      const $ = load(log.rendered!.html, null, false);
-      $("script, style").remove();
-      $("*").after(" ");
+      const body = parseHtml(log.rendered!.html);
+      removeElements(body, ["script", "style"]);
       const result = await index.addCustomRecord({
         url: logPath(log),
         language: "en",
-        content: [title, description, $.text()].join("\n"),
+        content: [title, description, textOf(body, " ")].join("\n"),
         meta: { title },
       });
       if (result.errors.length) throw new Error(result.errors.join("\n"));

@@ -4,6 +4,8 @@ import { BASE_URL } from "./base-url.ts";
 import { firstOfEach, routeShape, sitemapURLs } from "./sitemap.ts";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+// One mark for each branch a template can render. A new branch needs its mark here, or its pages count as the same as
+// the others and are never checked.
 const VARIANT_MARKS = [
   /aria-label="Capture 1"/,
   /<carousel-position/,
@@ -52,6 +54,8 @@ const scrollAreasMeasured = () =>
       viewport.scrollHeight <= viewport.clientHeight || viewport.closest("ui-scroll-area[data-overflow-y]") !== null
   );
 
+// This list comes from the running site while the file loads, so `playwright test --list` fails unless
+// `pnpm preview --host 127.0.0.1` is already running.
 for (const path of await samplePaths()) {
   test(`${path} passes the automated WCAG 2.1 AA checks`, async ({ page }) => {
     const response = await page.goto(path);
@@ -64,6 +68,7 @@ for (const path of await samplePaths()) {
     await page.waitForFunction(scrollAreasMeasured);
     const { violations } = await new AxeBuilder({ page })
       .withTags(WCAG_TAGS)
+      // Contrast is judged by eye, see docs/design/colors.md.
       .disableRules(["color-contrast"])
       .analyze();
     expect(violations).toEqual([]);

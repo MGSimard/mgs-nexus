@@ -2,6 +2,8 @@ import { GLYPHS } from "./glyphs";
 import { CELL_TO_NOISE, GLYPH_COUNT, LOOK } from "./look";
 import { GLYPH_SHADER, NOISE_SHADER, VERTEX_SHADER } from "./shaders";
 
+// Plain WebGL2 on purpose. In a benchmark in November 2026, WebGPU was no faster and reaches fewer visitors, and
+// three.js shipped 26 times the JavaScript for the same picture.
 type Gl = WebGL2RenderingContext;
 
 const compile = (gl: Gl, type: GLenum, source: string) => {

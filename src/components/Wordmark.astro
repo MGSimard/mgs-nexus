@@ -5,6 +5,8 @@ interface Props {
 
 const tracking = Astro.props.spaced ? 54 : 0;
 const width = 3060 + tracking * 8;
+// Maratype's own outlines, so the site never has to load the font. The font and its license stay in
+// src/assets/fonts/maratype in case these need redrawing.
 const paths = [
   "M315 0 282 33V57H258V33L225 0H105L30 75V900H150V105H210V900H330V105H390V900H510V75L435 0Z",
   "M645 0 570 75V825L645 900H795L870 825V495H720V585H750V795H690V105H750V405H870V75L795 0Z",

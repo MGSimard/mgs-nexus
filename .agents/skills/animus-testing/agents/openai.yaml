@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus Testing"
+  short_description: "Write, review and prune tests"

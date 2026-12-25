@@ -102,6 +102,7 @@ const { sections } = Astro.props;
         });
         return;
       }
+      // Places four tiles in a 2×2. A fifth section needs its own layout here.
       const c1 = Math.floor((ic - 1) / 2);
       const r1 = compact ? 1 : Math.floor((ir - 1) / 2);
       const r2 = compact ? 1 : ir - r1 - 1;
@@ -186,6 +187,9 @@ const { sections } = Astro.props;
         transition: opacity 340ms var(--ease-out-quart);
       }
     }
+    /* Scaling the page makes it the box its `position: fixed` children sit in, so on a scrolled page they would jump
+       to the top. While the Menu is open, the stage is held at the size of the window and the scrolling moves to
+       [data-page-scroll], which keeps them in place. */
     :global([data-page-stage][data-held]) {
       position: fixed;
       inset: 0;
@@ -319,6 +323,7 @@ const { sections } = Astro.props;
       justify-content: space-between;
     }
     ui-dialog-title {
+      /* Maratype leaves 30 of its 900 units empty before the M. */
       margin-left: calc(1px - 1em / 30);
       font-size: 2rem;
     }
