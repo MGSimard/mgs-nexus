@@ -61,7 +61,7 @@
   ],
   "game": [
     {
-      "name": "Three.js",
+      "name": "Web",
       "projects": ["sonata-v2"]
     },
     {
