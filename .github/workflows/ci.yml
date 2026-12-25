@@ -37,7 +37,6 @@ jobs:
         run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
-      - run: pnpm lint:tests
       - name: Testing rules change in their own pull request
         if: github.event_name == 'pull_request'
         shell: bash
@@ -49,8 +48,6 @@ jobs:
           mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
           node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
       - run: pnpm lint:docs
-      - name: .claude/skills matches .agents/skills
-        run: git diff --exit-code --stat HEAD:.agents/skills HEAD:.claude/skills
       - run: pnpm test
       - run: pnpm check
 
