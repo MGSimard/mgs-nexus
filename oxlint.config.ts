@@ -5,6 +5,7 @@ const testingRules = Object.fromEntries(
   Object.keys(plugin.rules).map((rule) => [`${plugin.meta.name}/${rule}`, "error" as const])
 );
 
+// Oxlint is pinned to one exact version in package.json, because JS plugins are alpha and can break in any release.
 export default defineConfig({
   categories: { correctness: "off" },
   plugins: ["vitest"],
