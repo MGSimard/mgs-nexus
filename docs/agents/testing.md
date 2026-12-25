@@ -1,8 +1,8 @@
 # Testing
 
-The rules every test follows. They take priority over the `tdd` skill where the two differ.
+The rules every test follows.
 
-Rules a machine can check are enforced by the `mgs-testing` Oxlint plugin in `scripts/lint-tests/` (`pnpm lint:tests`). The rest take judgment and are applied by the `mgs-testing-conventions` skill whenever a test is written, changed, reviewed or pruned. The stack and its trade-offs are recorded in `docs/adr/0005-test-layers.md`.
+Rules a machine can check are enforced by the `mgs-testing` Oxlint plugin in `scripts/lint-tests/` (`pnpm lint`). The rest take judgment and are applied by the `animus-testing` skill whenever a test is written, changed, reviewed or pruned.
 
 ## 1. Pick the layer by what the behavior needs
 
@@ -11,6 +11,8 @@ Rules a machine can check are enforced by the `mgs-testing` Oxlint plugin in `sc
 - **Playwright against the built site**: anything that needs the shipped bundle or a browser (interaction, ui-sdk components, focus, keyboard, build-time URL rewriting, accessibility). Specs live in `e2e/` as `*.spec.ts` and run against `astro preview`.
 
 Behavior that changes with inputs no page exercises goes to the Container layer; behavior that needs the bundle or a browser goes to Playwright. When both could hold a test, use Playwright: the Container API is experimental and may change in a minor release. Behavior that needs neither is already covered by the page it renders on.
+
+Vitest Browser Mode isn't used. It would mount a component without the bundled `<script>` that registers ui-sdk, so the test would have to register it, and would still pass if the component lost its script.
 
 ## 2. Tie a test to behavior
 
@@ -24,7 +26,7 @@ One test owns each behavior. Overlapping tests are merged into the strongest one
 
 ## 4. Mocks
 
-A mock never supplies the result the test asserts, and the module under test is real. The site makes no network calls, so nothing fakes the network; the first feature that does make one decides how in an ADR.
+A mock never supplies the result the test asserts, and the module under test is real. Only the dev server makes network calls, to save Snapshots. Its tests fake what lies outside our code, `fetch` and `ffmpeg`, and keep everything inside it real: requests, parsing, image conversion and files. A new feature that calls out is faked at the same place.
 
 Lint: `mgs-testing/no-mocking-subject`.
 
@@ -62,7 +64,7 @@ Prefer the rendered page or component over a helper on its own. In Playwright, f
 
 Playwright runs every spec on Chromium, Firefox and WebKit. Their layout, events, focus and CSS differ, and a fix for one engine is checked on all three.
 
-Native browser UI (Safari's own tooltip on truncated text, autofill, scrollbars) is outside the page, so no test can see it. A fix for it ships as the CSS workaround with an ADR or an issue saying why, and is checked by hand in the real browser.
+Native browser UI (Safari's own tooltip on truncated text, autofill, scrollbars) is outside the page, so no test can see it. A fix for it ships as the CSS workaround with a comment saying why, and is checked by hand in the real browser.
 
 ## 11. Accessibility
 
@@ -77,7 +79,7 @@ Deleting tests is a deliverable, not a side effect. When an area changes, read i
 Before opening a PR, run the lint and the tests affected by the change locally. CI still runs everything.
 
 ```sh
-pnpm lint:tests
+pnpm lint
 pnpm exec vitest related --run <changed files>
 pnpm build && pnpm test:e2e
 ```
