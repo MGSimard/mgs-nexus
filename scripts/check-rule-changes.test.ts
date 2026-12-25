@@ -13,8 +13,8 @@ test("fails a change that edits a testing rule together with other files", () =>
 });
 
 test.each([
-  ["only testing rules", [".agents/skills/mgs-testing-conventions/SKILL.md", "docs/agents/testing.md"]],
-  ["only other files", ["src/pages/index.astro", "scripts/lint-comments.ts", "docs/agents/domain.md"]],
+  ["only testing rules", [".agents/skills/animus-testing/SKILL.md", "docs/agents/testing.md"]],
+  ["only other files", ["src/pages/index.astro", "scripts/images.ts", "docs/agents/issue-tracker.md"]],
   ["nothing", []],
 ])("passes a change that touches %s", (_, changed) => {
   const { code, out } = run(...changed);

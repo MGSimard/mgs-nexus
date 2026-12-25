@@ -1,7 +1,6 @@
 const PROTECTED = [
   "docs/agents/testing.md",
-  ".agents/skills/mgs-testing-conventions/",
-  ".claude/skills/mgs-testing-conventions/",
+  ".agents/skills/animus-testing/",
   "scripts/lint-tests/",
   "scripts/check-rule-changes.ts",
   "scripts/check-rule-changes.test.ts",
