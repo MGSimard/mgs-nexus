@@ -40,6 +40,7 @@ export default defineConfig({
   experimental: {
     incrementalBuild: true,
   },
+  // Geist's files start at weight 400, but Astro builds the fallback fonts from these ranges, so they stay at 100.
   fonts: [
     splitFont("Orbitron", "--font-orbitron", "Orbitron", "400 900"),
     splitFont("Geist", "--font-geist-sans", "Geist", "100 900"),

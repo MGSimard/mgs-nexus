@@ -3,5 +3,6 @@ allowBuilds:
   webgpu: true
   workerd: true
 overrides:
-  "@modelcontextprotocol/server@>=2.0.0 <2.3.0": 2.3.0
-  "css-what@<8.1.0": 8.1.0
+  # Left out because this site never loads them: Astro's SVG optimizer is off, and the MCP server is only for `vgpu mcp`.
+  "astro>svgo": "-"
+  "vgpu>@modelcontextprotocol/server": "-"

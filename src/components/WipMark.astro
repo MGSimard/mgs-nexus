@@ -38,6 +38,8 @@ const rows = Array.from({ length: 36 }, (_, i) => (i * 7) % 5);
     span {
       translate: calc(var(--x) * -0.55em) 0;
       &::before {
+        /* Text from CSS, because accessibility audits skip it and this is faint on purpose. The Dossier's title says
+           "work in progress" for screen readers. */
         content: "WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP_WIP";
       }
       &:nth-child(odd) {

@@ -31,7 +31,7 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
   )}
   <main>
     <h1 class="visually-hidden">{name}</h1>
-    {weave(reference).map((section) => (
+    {weave(reference).map((section, s) => (
       <section>
         {titled && (
           <div class="title">
@@ -44,13 +44,19 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
             ))}
           </div>
         )}
-        {section.blocks.map((block) => (
+        {section.blocks.map((block, b) => (
           <ul class="block" style={block.style}>
-            {block.images.map(({ src, alt, position, style, sizes }) => (
+            {block.images.map(({ src, alt, position, style, sizes }, i) => (
               <li style={style}>
                 <ui-dialog-trigger for="viewer" payload={String(position)}>
                   <button type="button">
-                    <Image src={src} alt={alt} widths={widthsOf(src.width)} sizes={sizes} loading="lazy" />
+                    <Image
+                      src={src}
+                      alt={alt}
+                      widths={widthsOf(src.width)}
+                      sizes={sizes}
+                      loading={s + b + i === 0 ? "eager" : "lazy"}
+                    />
                   </button>
                 </ui-dialog-trigger>
               </li>

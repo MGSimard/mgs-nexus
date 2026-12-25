@@ -4,6 +4,7 @@ import astroConfig from "../../astro.config.ts";
 import BaseHead from "./BaseHead.astro";
 
 const { site } = astroConfig;
+// The container doesn't read `site` by itself. `astroConfig` is typed but isn't in Astro's docs.
 const container = await AstroContainer.create({ astroConfig: site === undefined ? {} : { site } });
 
 const renderAt = (url: string) =>
