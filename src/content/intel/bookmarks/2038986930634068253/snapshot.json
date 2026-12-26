@@ -2,8 +2,7 @@
   "name": "Ben Dicken",
   "handle": "BenjDicken",
   "avatar": "./avatar.webp",
-  "text": "There's many ways to execute the same query in Postgres.\n\n- Search with a sequential scan or an index?\n- Which indexes to use?\n- What's the optimal order to join tables?\n- Best algorithm for sorting results?\n\nThese decisions are made by the query planner. It's whole job it to",
-  "cutOff": true,
+  "text": "There's many ways to execute the same query in Postgres.\n\n- Search with a sequential scan or an index?\n- Which indexes to use?\n- What's the optimal order to join tables?\n- Best algorithm for sorting results?\n\nThese decisions are made by the query planner. It's whole job it to receive queries, determine the best way to execute, then pass it off to the execution engine.\n\nPostgres tracks stats about each table (size, column cardinality estimations, etc) which feeds in to the planner, helping it make better decisions.\n\nThere's a risk here though: As stats update, the planner can change a plan for existing queries. It *usually* makes good decisions, but sometimes will change a plan and make performance worse!\n\nWhen this happens, you can either tune features like enable_seqscan=off, manually update statistics, or even use an extension like pg_hint_plan to guide the planner into making better choices.",
   "date": "2026-03-31T14:29:01.000Z",
   "images": [
     {

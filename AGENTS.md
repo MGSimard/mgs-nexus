@@ -16,6 +16,7 @@ Open the matching skill before you start:
 - Reviewing a branch, a pull request or uncommitted work: `animus-review`
 - Adding, changing, reviewing or cleaning up a test: `animus-testing`
 - Writing a pull request description: `animus-pr`
+- Saving a post from X to Bookmarks: `animus-bookmark`
 - Editing a skill, this file or anything in `docs/agents/`: `animus-write`
 
 For the interface:

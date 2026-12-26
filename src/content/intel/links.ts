@@ -8,6 +8,7 @@ export const tags = [
   "Design",
   "Formal Verification",
   "Inspiration",
+  "Language",
   "Learn",
   "Observability",
   "Performance",
@@ -17,6 +18,7 @@ export const tags = [
   "shadcn",
   "Startups",
   "TanStack",
+  "Testing",
   "Tool",
   "UI/UX",
   "UI Library",
@@ -31,6 +33,36 @@ type SavedLink = {
 };
 
 export const links: readonly SavedLink[] = [
+  {
+    title: "VoidZero Performance Playbook",
+    url: "https://perf.voidzero.dev/",
+    tags: ["Agents", "CI/CD", "Performance", "Testing"],
+  },
+  {
+    title: "Stop Loading Code Your Tests Don't Need (VoidZero)",
+    url: "https://perf.voidzero.dev/prompts/vitest-imports",
+    tags: ["Agents", "CI/CD", "Performance", "Testing"],
+  },
+  {
+    title: "TanStack Oracles",
+    url: "https://tanstack.com/oracles/latest",
+    tags: ["Agents", "TanStack", "Testing", "Tool"],
+  },
+  {
+    title: "Prompts for Improving Your Codebase (Theo)",
+    url: "https://x.com/theo/status/2136193752117252340",
+    tags: ["Agents", "CI/CD", "Performance", "Testing"],
+  },
+  {
+    title: "Blood",
+    url: "https://blood-lang.org/",
+    tags: ["Formal Verification", "Language", "Performance", "Testing"],
+  },
+  {
+    title: "zerolang",
+    url: "https://zerolang.ai/",
+    tags: ["Agents", "Formal Verification", "Language"],
+  },
   {
     title: "TLA-ts",
     url: "https://www.tla-ts.com/",
