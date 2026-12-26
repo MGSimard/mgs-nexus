@@ -26,7 +26,7 @@ const { side = "left" } = Astro.props;
          once it leaves the trigger. */
       pointer-events: none;
       transition:
-        opacity 140ms ease-out,
+        opacity 140ms var(--ease-out-quint),
         translate 140ms var(--ease-out-quint);
       &[hidden] {
         display: none;

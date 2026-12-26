@@ -1,7 +1,5 @@
 # Navigation
 
-Draft, not confirmed yet.
-
 Get from any page to any other without taking room from the content. This covers the Tower and the Menu.
 
 - You always know which section and page you're on.

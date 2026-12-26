@@ -9,14 +9,14 @@ const REGIONS = [
     sector: "SEC.01",
     x: 64,
     y: 10,
-    summary: "Finished and ongoing web & gamedev projects.",
+    summary: "Finished & ongoing web & gamedev projects.",
   },
   {
     href: "stack",
     sector: "SEC.02",
     x: 42,
     y: 28,
-    summary: "Tools and services in use, and a few retired.",
+    summary: "Tools & services in use, and a few retired.",
   },
   {
     href: "intel",
@@ -179,10 +179,10 @@ const ROUTE = REGIONS.map((r) => `${r.x},${r.y}`).join(" ");
       font-size: clamp(0.95rem, 1.25vw, 1.35rem);
       font-weight: 600;
       letter-spacing: 0.06em;
-      background: oklch(0.1881 0.006 285.81 / 0.88);
+      background: oklch(from var(--background) l c h / 0.88);
       transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
+        color 120ms var(--ease-out-quad),
+        background-color 120ms var(--ease-out-quad);
     }
     .region-sector {
       position: absolute;

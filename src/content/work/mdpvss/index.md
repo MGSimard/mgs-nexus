@@ -1,6 +1,6 @@
 ---
 title: MDPVSS
-overview: Markdown preview and screenshot tool with styled Cyberpunk 2077 UI.
+overview: Markdown preview & screenshot tool with styled Cyberpunk 2077 UI.
 abilities: [Design, Frontend]
 wip: false
 link: https://mdpvss.pages.dev/

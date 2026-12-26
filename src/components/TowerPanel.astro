@@ -87,8 +87,7 @@ const { label, title, named = false } = Astro.props;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      view-transition-name: tower-shaft;
-      transition: background-color 120ms ease-out;
+      transition: background-color 120ms var(--ease-out-quad);
       & :global(svg) {
         flex: none;
         rotate: 180deg;
@@ -147,7 +146,7 @@ const { label, title, named = false } = Astro.props;
     ui-popover:has(ui-popover-content[data-open]) .scrim {
       visibility: visible;
       opacity: 1;
-      transition: opacity 180ms ease-out;
+      transition: opacity 180ms var(--ease-out-quint);
     }
     ui-popover-content {
       position: fixed;

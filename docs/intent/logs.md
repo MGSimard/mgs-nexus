@@ -1,7 +1,5 @@
 # Logs
 
-Draft, not confirmed yet.
-
 Publish my own writing, and make it easy to read to the end.
 
 - While you read, nothing competes with the text.

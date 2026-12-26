@@ -73,8 +73,8 @@ These are the only raw colours in components. Anything else is a token.
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `rgb(255 255 255 / 0.1)`, as a 1px outline at `-1px` | the hairline on images (`docs/design/icons-and-images.md`)                                   |
 | `oklch(0 0 0 / 0.6)`                                 | the backdrop behind a sheet                                                                  |
-| `rgb(from var(--background) r g b / 0.96)`           | the backdrop behind a full-size image, on Logs too                                           |
-| Black at 35% to 72% opacity                          | the page dimmed behind the Menu, `InfoCard`'s footer and shadow                              |
+| `--background` at 88% or 96% opacity                 | behind a full-size image, an open Tower panel and the names on the Map                       |
+| Black at 35% to 72% opacity                          | the page dimmed behind the Menu, `InfoCard`'s footer and shadow, the Map brackets' shadow    |
 | White at 2% to 65% opacity                           | the Map's grid, crosses and sector codes, the WIP mark, the landing page's current-role line |
 | `--ink: oklch(0.11 0.012 27)`                        | near-black on red, on the landing and 404 pages                                              |
 | `--night: oklch(0.155 0.024 27)` and hues 23 to 27   | the Maintenance Tunnel and Stack's scene                                                     |

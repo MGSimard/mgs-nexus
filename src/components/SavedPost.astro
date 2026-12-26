@@ -187,8 +187,8 @@ const shownText = (full: string) => full.replace(/https?:\/\/\S+/g, shortUrl);
       footer,
       li {
         transition:
-          color 120ms ease-out,
-          background-color 120ms ease-out;
+          color 120ms var(--ease-out-quad),
+          background-color 120ms var(--ease-out-quad);
       }
     }
     article:active {

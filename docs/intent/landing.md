@@ -1,7 +1,5 @@
 # Landing page
 
-Draft, not confirmed yet.
-
 Introduce me, and get people to any part of the site in one press.
 
 - You see who I am and what I do at a glance.

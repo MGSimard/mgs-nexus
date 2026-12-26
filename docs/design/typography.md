@@ -73,7 +73,7 @@ Titles use a line height of 1 to 1.1.
 
 Uppercase comes from `text-transform` in CSS. The markup keeps normal case (`Open dossier`), so screen readers and copied text get words, not capitals.
 
-- **Uppercase**: project titles, Abilities, Platform labels, the Discipline / Platform line, dates on a Log, and everything in `--font-heading` except a reference page's section titles.
+- **Uppercase**: project titles, Abilities, Platform labels, the Discipline / Platform line, dates and `##` headings on a Log, and everything in `--font-heading` except a reference page's section titles.
 - **As written**: sentences, people, references, Log titles, saved links, tools, tags, text buttons.
 
 ## Tracking

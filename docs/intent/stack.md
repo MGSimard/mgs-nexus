@@ -1,7 +1,5 @@
 # Stack
 
-Draft, not confirmed yet.
-
 Show the tools I actually use to make things, and what I use each one for.
 
 - You can tell at a glance what I use now and what I've dropped.

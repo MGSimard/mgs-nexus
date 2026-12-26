@@ -88,7 +88,7 @@ It has no variants. Compose the content from `InfoCardBody` and `InfoCardFooter`
     work
   </a>
   <InfoCardBody>
-    <p>Finished and ongoing web & gamedev projects.</p>
+    <p>Finished & ongoing web & gamedev projects.</p>
   </InfoCardBody>
   <InfoCardFooter>Navigate</InfoCardFooter>
 </InfoCard>

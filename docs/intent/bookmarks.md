@@ -1,7 +1,5 @@
 # Bookmarks
 
-Draft, not confirmed yet.
-
 Keep the posts worth saving from X, so they're still here when the originals are gone.
 
 - You recognize a post by its picture, then by who wrote it.
