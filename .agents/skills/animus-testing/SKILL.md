@@ -39,7 +39,7 @@ Rewrite instead of deleting when the test also covers a behavior something relie
 
 ## Flaky tests
 
-Find the root cause and fix it. If the cause can't be found, delete the test and write the reason in the PR description.
+Find out which one is broken, the site or the test. If it's the site, fix the site. If the site works, delete the test and write the reason in the PR description. Never change the site only to make a test pass.
 
 ## Lint
 

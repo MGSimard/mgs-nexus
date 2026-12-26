@@ -113,6 +113,15 @@ jobs:
           wait "$install_pid" || install_status=$?
           echo "Both tasks finished after $((SECONDS - start))s (install exit $install_status)" >> "$GITHUB_STEP_SUMMARY"
           (( build_status == 0 && install_status == 0 ))
+      # Saved before the tests, so a failing one doesn't make the next push convert every image again. A pull request saves
+      # only when it found nothing to start from, since each copy is about 160 MB.
+      - uses: actions/cache/save@v6
+        if: >-
+          matrix.browser == 'chromium' && matrix.shard == 1 && steps.restore.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.restore.outputs.cache-matched-key == '')
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.restore.outputs.cache-primary-key }}
       - name: Run Playwright
         id: playwright
         run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4 --shard="$SHARD/3"
@@ -141,10 +150,3 @@ jobs:
           name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
-      - uses: actions/cache/save@v6
-        if: >-
-          github.event_name == 'push' && github.ref == 'refs/heads/master' &&
-          matrix.browser == 'chromium' && matrix.shard == 1 && steps.restore.outputs.cache-hit != 'true'
-        with:
-          path: node_modules/.astro/assets
-          key: ${{ steps.restore.outputs.cache-primary-key }}
