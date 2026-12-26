@@ -13,6 +13,8 @@ const openStill = async (page: Page) => {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/work/deathrun");
+  // The page finds out in its first frame whether it has WebGL 2, and CI's Firefox doesn't. Used before that, it does nothing.
+  await page.clock.fastForward(50);
 };
 
 /**
