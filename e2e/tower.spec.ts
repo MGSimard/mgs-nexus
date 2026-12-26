@@ -18,6 +18,7 @@ test("the landing page and the 404 page have no Tower, and on other pages its Me
   await expect(menu(page).getByRole("link", { name: "MGSIMARD home", exact: true })).toHaveAttribute("href", "/");
 });
 
+// Good test: it caught a Dossier jumping by the height of its picture the first time its capture changed.
 test("on a phone, closing the Menu on a scrolled Dossier keeps the page where it was", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/work/deathrun");
