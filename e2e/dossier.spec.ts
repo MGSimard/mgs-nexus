@@ -1,18 +1,29 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const pressAcross = async (picture: Locator, across: number) => {
   const box = (await picture.boundingBox())!;
   await picture.page().mouse.click(box.x + box.width * across, box.y + box.height / 2);
 };
 
-test("a slideshow that was used starts again once it is left alone", async ({ page }) => {
-  await page.clock.install();
+/**
+ * Opens a Dossier with page time standing still. CI draws the captures without a graphics card, so slowly that the
+ * slideshow would walk on by itself before the test gets to use it.
+ */
+const openStill = async (page: Page) => {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.goto("/work/deathrun");
+};
+
+test("a slideshow that was used starts again once it is left alone", async ({ page }) => {
+  await openStill(page);
   const capture = (n: number) => page.getByRole("tab", { name: `Capture ${n}`, exact: true });
   await pressAcross(page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first(), 0.9);
   await expect(capture(2)).toHaveAttribute("aria-selected", "true");
   await page.getByRole("heading", { level: 1 }).hover();
-  await page.clock.runFor(11_000);
+  // The first jump starts the slideshow again, and the second lets it walk on.
+  await page.clock.fastForward(6000);
+  await page.clock.fastForward(6000);
   await expect(capture(3)).toHaveAttribute("aria-selected", "true");
 });
 
@@ -23,16 +34,18 @@ test("a press on either side of a capture pages through the captures", async ({ 
   const picture = (n: number) => page.getByRole("img", { name: `DEATHRUN capture ${n}`, exact: true }).first();
   await pressAcross(picture(1), 0.9);
   await expect(capture(2)).toHaveAttribute("aria-selected", "true");
-  await expect(picture(2)).toBeInViewport({ ratio: 1 });
+  // Safari rounds the frame's edges to whole pixels, so a fraction of a pixel counts as out of view.
+  await expect(picture(2)).toBeInViewport({ ratio: 0.99 });
   await pressAcross(picture(2), 0.1);
   await expect(capture(1)).toHaveAttribute("aria-selected", "true");
 });
 
 test("dragging a capture aside moves to the next one and doesn't open the viewer", async ({ page }) => {
-  await page.goto("/work/deathrun");
+  await openStill(page);
   const box = (await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).boundingBox())!;
   const middle = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width * 0.85, middle);
+  await page.clock.resume();
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.1, middle, { steps: 12 });
   await page.mouse.up();
@@ -41,8 +54,9 @@ test("dragging a capture aside moves to the next one and doesn't open the viewer
 });
 
 test("the wheel over the captures moves to the next one", async ({ page }) => {
-  await page.goto("/work/deathrun");
+  await openStill(page);
   await page.getByRole("region", { name: "DEATHRUN captures", exact: true }).hover();
+  await page.clock.resume();
   await page.mouse.wheel(0, 480);
   await expect(page.getByRole("tab", { name: "Capture 2", exact: true })).toHaveAttribute("aria-selected", "true");
 });
@@ -123,6 +137,7 @@ test("in a short window the viewer shows the whole capture", async ({ page }) =>
 });
 
 test("clicking the middle of a capture opens the viewer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/work/deathrun");
   await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first().click();
   const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
