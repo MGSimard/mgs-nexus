@@ -17,7 +17,7 @@ Look at where the user is, name the one skill to run next, and say why in a sent
 | Knows what they want and it's too big for one session | `animus-build` | User |
 | Has a change that needs a second look | `animus-review` | User or agent |
 | Is adding, changing or cleaning up tests | `animus-testing` | User or agent |
-| Is opening a pull request | `animus-pr` | Agent |
+| Is opening or merging a pull request | `animus-pr` | Agent |
 | Is changing a skill or `AGENTS.md` | `animus-write` | Agent |
 | Wants a post from X kept in Bookmarks | `animus-bookmark` | User or agent |
 

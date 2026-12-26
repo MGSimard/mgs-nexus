@@ -31,6 +31,7 @@ Which page?
 ```
 
 - **List pages have no visible header.** The Tower already shows where you are, so the content starts at the top edge and the `<h1>` is `visually-hidden`. A visible `<h1>` is for a page about one thing: a Dossier, a Log.
+- **A Dossier's text has its own space beside the captures.** It never lies over one, and in a wide window it stays in view while they change, so it can always be read.
 - **No second bar, breadcrumb, footer or sidebar.** Page controls go in the Tower.
 - Hidden text uses the global `.visually-hidden` class. Don't redefine it in a component.
 

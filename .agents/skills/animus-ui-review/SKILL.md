@@ -7,7 +7,7 @@ description: Use a page the way visitors do and report what's wrong with it. Use
 
 A review looks and reports. Change code only if the user asked for fixes too.
 
-If you built the page in this session, give the review to a subagent with a fresh context, because you'd see what you meant instead of what's there. For a whole site, give each section its own.
+If you built the page in this session, give the review to a subagent with a fresh context, because you'd see what you meant instead of what's there. For a whole site, give each section its own, one after the other, because each opens a browser.
 
 ## 1. Know what's settled
 

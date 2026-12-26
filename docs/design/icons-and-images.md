@@ -39,7 +39,7 @@ Never use emoji, Unicode symbols or an icon package. `×` and `/` between words 
 
 - Show an image with `Image` from `astro:assets`, with `widths` and `sizes`. `src/lib/image-widths.ts` gives the widths for a large image, and `src/lib/planet.ts` the landing page's planet.
 - **`sizes` is the width the image really gets**, after the Tower, the gaps and the columns: `calc(50vw - 3.875rem)` for a cover on a phone, not `50vw`. The browser takes the next width up, so a guess that's a little too wide often sends a file twice as heavy.
-- The biggest image on the first screen gets `fetchpriority="high"`, and no other image on the page does. Only the landing page has two: the background behind the Map, then the planet.
+- The biggest image on the first screen gets `fetchpriority="high"`, and no other image on the page does. The landing page has two: the background behind the Map, then the planet. On Bookmarks the first two posts get it, because every image there starts loading at once.
 - **An image on a dark surface gets a hairline**, so a dark picture doesn't melt into the page:
 
 ```css

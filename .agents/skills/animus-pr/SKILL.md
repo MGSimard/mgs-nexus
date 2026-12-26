@@ -1,12 +1,12 @@
 ---
 name: animus-pr
-description: Write a pull request description. Use when opening a pull request or rewriting its description.
+description: Describe a pull request and merge it. Use when opening or merging a pull request, or rewriting its description.
 user-invocable: false
 ---
 
-# Pull request description
+# Pull request
 
-Write for someone who wasn't there. They should understand the change, believe it works and know what merging it risks, all within a minute.
+Write the description for someone who wasn't there. They should understand the change, believe it works and know what merging it risks, all within a minute.
 
 ```markdown
 ## What changes
@@ -29,13 +29,18 @@ What was checked, and what it showed.
 
 - how it looks: before and after screenshots
 - how the code is put together: a few lines of diff, cut down to the shape
+- how fast it is: a table of before and after, with what got slower in it too
 - files that moved: a small tree
 - parts that talk to each other: a Mermaid diagram
 
-**Proof.** List only checks that were really run, with their results. If nothing was run, write "Not checked". Don't start a check just to fill this in.
+**Proof.** List only checks that were really run, with their results. A result only holds for the version it came from, so if the code changed after that, say so. If nothing was run, write "Not checked". Don't start a check just to fill this in.
 
 **Risk.** Merging to `master` puts the change live straight away. A revert brings back code, but not a URL people have saved, or anything feeds, search engines and link previews have already copied.
 
 Close the issues it finishes with `Closes #12`.
 
 CI rejects a pull request that mixes the testing rules with anything else. `scripts/check-rule-changes.ts` lists those files. Split them out before opening, or tell the user the check will fail.
+
+## Merging
+
+Merge when the user asked for it and every check has passed. GitHub only requires `check`, so auto-merge wouldn't wait for the browser tests.

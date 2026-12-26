@@ -35,7 +35,7 @@ This makes local commits, and commits run hooks, so get the user's yes before yo
 Worktrees see only committed work. Check `git status` first and tell the user about anything uncommitted that the tickets rely on.
 
 1. Create one branch for the whole job.
-2. Give every unblocked ticket to its own fresh subagent, in its own worktree cut from that branch. Independent tickets run at the same time. Point each one at the intent and its ticket, and let it read them itself.
+2. Give each unblocked ticket to its own fresh subagent, in its own worktree cut from that branch. Run one ticket at a time, because each one builds and opens a browser. Point each one at the intent and its ticket, and let it read them itself.
 3. Merge each ticket into the branch as it finishes, then start the ones it unblocked.
 4. When all of them are in, run `animus-review` once over the whole branch and fix what holds up.
 5. Remove the worktrees.

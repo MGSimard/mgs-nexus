@@ -111,6 +111,10 @@ _Avoid_: badge, draft, unfinished
 The page for a single Work project, at its own URL, holding its write-up and gallery. When a project rebuilds a place that already exists, such as a map from a game, a film or a show, its write-up says so; nothing else marks it.
 _Avoid_: detail page, project page, case study
 
+**Capture**:
+A picture of a project on its **Dossier**, such as a screenshot of a map, a site or a script. Pictures in **References** and **Bookmarks** are images.
+_Avoid_: screenshot, shot, slide
+
 ### Content
 
 **Log**:

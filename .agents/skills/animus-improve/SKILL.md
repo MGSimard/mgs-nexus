@@ -27,6 +27,8 @@ Then go ahead, whether it's a fix or a replacement. Wait for a yes only if the c
 
 Read `DESIGN.md` as `AGENTS.md` asks. Comments in the code mark traps: carry each one into the new version, or make sure it no longer applies. Git history explains how the page got here, and doesn't limit where it goes.
 
+Replacing the code doesn't replace the look. Keep the style the user settled on and build on it, because to them a plainer page is a step back even when every line of the intent holds.
+
 Delete what you replaced in the same change.
 
 This is done when you've gone back through the intent and every line holds, or you've told the user which ones don't.
