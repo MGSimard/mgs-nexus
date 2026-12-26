@@ -402,6 +402,8 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       grid-area: 1 / 1;
     }
     .frame {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       min-height: 0;
       overflow: hidden;
       background: var(--background);
@@ -496,6 +498,9 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       }
     }
     .slide {
+      /* All in one place. ui-tabs can show the next slide before it hides this one, and stacked slides would then move and
+         take the page's scroll position with them. */
+      grid-area: 1 / 1;
       height: 100%;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       /* Its blur costs frames, even under the stage. visibility would also hide its name. */
