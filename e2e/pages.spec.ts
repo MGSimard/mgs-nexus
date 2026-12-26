@@ -56,7 +56,7 @@ const scrollAreasMeasured = () =>
 // This list comes from the running site while the file loads, so `playwright test --list` fails unless
 // `pnpm preview --host 127.0.0.1` is already running.
 for (const path of await samplePaths()) {
-  test(`${path} passes the automated WCAG 2.1 AA checks`, async ({ page }) => {
+  test(`${path} passes the automated WCAG 2.1 AA checks`, { tag: "@one-engine" }, async ({ page }) => {
     const response = await page.goto(path);
     if (path === "/404") {
       expect([200, 404]).toContain(response?.status());

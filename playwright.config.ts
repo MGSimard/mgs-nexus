@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 import { BASE_URL } from "./e2e/base-url.ts";
 
 const CI = Boolean(process.env["CI"]);
+// Tests that read only the HTML, which is the same in every engine, run in Chromium alone.
+const grepInvert = /@one-engine/;
 
 export default defineConfig({
   testDir: "e2e",
@@ -12,8 +14,8 @@ export default defineConfig({
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", grepInvert, use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", grepInvert, use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
     command: "pnpm preview --host 127.0.0.1",
