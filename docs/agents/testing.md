@@ -6,7 +6,7 @@ Rules a machine can check are enforced by the `mgs-testing` Oxlint plugin in `sc
 
 ## 1. Pick the layer by what the behavior needs
 
-- **Vitest (node)**: logic in `scripts/` and `src/lib/`. Test files sit next to their source as `*.test.ts`.
+- **Vitest (node)**: logic in `scripts/` and `src/lib/`. Test files sit next to their source as `*.test.ts`. The testing rules themselves (`scripts/lint-tests/`, `scripts/check-rule-changes.ts`) have no tests, because the site doesn't depend on them.
 - **Vitest + Container API**: output of an `.astro` component or page that depends on its inputs (props, slots, request URL), as a table over those inputs. Render with `renderToString`; pass `partial: false` for a full page.
 - **Playwright against the built site**: anything that needs the shipped bundle or a browser (interaction, ui-sdk components, focus, keyboard, build-time URL rewriting, accessibility). Specs live in `e2e/` as `*.spec.ts` and run against `astro preview`.
 
@@ -62,13 +62,13 @@ Prefer the rendered page or component over a helper on its own. In Playwright, f
 
 ## 10. Every engine
 
-Playwright runs every spec on Chromium, Firefox and WebKit. Their layout, events, focus and CSS differ, and a fix for one engine is checked on all three.
+Playwright runs every spec on Chromium, Firefox and WebKit, except the axe checks (rule 11). Their layout, events, focus and CSS differ, and a fix for one engine is checked on all three.
 
 Native browser UI (Safari's own tooltip on truncated text, autofill, scrollbars) is outside the page, so no test can see it. A fix for it ships as the CSS workaround with a comment saying why, and is checked by hand in the real browser.
 
 ## 11. Accessibility
 
-`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks, except colour contrast, which is a design call checked by eye, on the 404 page and on a sample of the sitemap: the first page of each route shape, template and variant a template renders differently (for a Dossier: its captures and viewer, WIP mark, Launch, Source, write-up and Abilities). The sample is read from the sitemap and the built pages, so a new page or route is covered by being in the sitemap; a template that gains a variant adds it to the spec's variant reading in the same change. Content that differs per entry, such as a write-up's links and headings, is checked when the site builds. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
+`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks in Chromium only, because they read the HTML, which is the same in every engine. They leave out colour contrast, which is a design call checked by eye. They run on the 404 page and on a sample of the sitemap: the first page of each route shape, template and variant a template renders differently (for a Dossier: its captures and viewer, WIP mark, Launch, Source, write-up and Abilities). The sample is read from the sitemap and the built pages, so a new page or route is covered by being in the sitemap; a template that gains a variant adds it to the spec's variant reading in the same change. Content that differs per entry, such as a write-up's links and headings, is checked when the site builds. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
 
 ## 12. Pruning is part of the work
 

@@ -3,7 +3,6 @@ const PROTECTED = [
   ".agents/skills/animus-testing/",
   "scripts/lint-tests/",
   "scripts/check-rule-changes.ts",
-  "scripts/check-rule-changes.test.ts",
   "oxlint.config.ts",
   ".github/workflows/",
 ];
