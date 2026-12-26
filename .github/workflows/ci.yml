@@ -91,6 +91,16 @@ jobs:
           path: node_modules/.astro/assets
           key: ${{ steps.assets.outputs.prefix }}${{ github.sha }}
           restore-keys: ${{ steps.assets.outputs.prefix }}
+      # The finished social cards, which are most of a build. Astro makes one again when its picture, its text or the code
+      # that draws it changes. They have their own cache, because adding a path to the one above would empty it.
+      - uses: actions/cache/restore@v6
+        id: cards
+        with:
+          path: |
+            node_modules/.astro/dist
+            node_modules/.astro/incremental-build.json
+          key: cards-${{ steps.assets.outputs.prefix }}${{ github.sha }}
+          restore-keys: cards-${{ steps.assets.outputs.prefix }}
       - name: Build Astro and provision Playwright
         shell: bash
         env:
@@ -125,6 +135,15 @@ jobs:
         with:
           path: node_modules/.astro/assets
           key: ${{ steps.restore.outputs.cache-primary-key }}
+      - uses: actions/cache/save@v6
+        if: >-
+          matrix.browser == 'chromium' && steps.cards.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.cards.outputs.cache-matched-key == '')
+        with:
+          path: |
+            node_modules/.astro/dist
+            node_modules/.astro/incremental-build.json
+          key: ${{ steps.cards.outputs.cache-primary-key }}
       - name: Run Playwright
         id: playwright
         run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4

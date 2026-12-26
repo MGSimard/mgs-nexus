@@ -32,7 +32,7 @@ Lint: `mgs-testing/no-mocking-subject`.
 
 ## 5. Flaky tests
 
-Await the operation or a signal it emits: a returned promise, an event, a Playwright web-first assertion (`await expect(locator).toBeVisible()`). Fixed sleeps, retries, raised timeouts and skipped tests hide flakes, so they never ship. A test that fails while the site works is deleted, and the reason written in the PR description. Repairing it costs a full run per try, and changing the site to please it is never the answer.
+Await the operation or a signal it emits: a returned promise, an event, a Playwright web-first assertion (`await expect(locator).toBeVisible()`). Fixed sleeps, retries, raised timeouts and skipped tests hide flakes, so they never ship. A test that fails while the site works is deleted, and the reason written in the PR description. Repairing it costs a full run per try, and changing the site to please it is never the answer. Only a good test (rule 12) is worth the repair.
 
 `globalTimeout` in `playwright.config.ts` caps a whole CI run and is not a per-test timeout.
 
@@ -62,17 +62,19 @@ Prefer the rendered page or component over a helper on its own. In Playwright, f
 
 ## 10. Every engine
 
-Playwright runs every spec on Chromium, Firefox and WebKit, except the axe checks (rule 11). Their layout, events, focus and CSS differ, and a fix for one engine is checked on all three.
+Playwright runs every spec on Chromium, Firefox and WebKit, because their layout, events, focus and CSS differ, and a fix for one engine is checked on all three. A test that reads only the HTML, which is the same in every engine, is tagged `@one-engine` and runs in Chromium alone: the axe checks (rule 11) and the canonical URLs.
 
 Native browser UI (Safari's own tooltip on truncated text, autofill, scrollbars) is outside the page, so no test can see it. A fix for it ships as the CSS workaround with a comment saying why, and is checked by hand in the real browser.
 
 ## 11. Accessibility
 
-`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks in Chromium only, because they read the HTML, which is the same in every engine. They leave out colour contrast, which is a design call checked by eye. They run on the 404 page and on a sample of the sitemap: the first page of each route shape, template and variant a template renders differently (for a Dossier: its captures and viewer, WIP mark, Launch, Source, write-up and Abilities). The sample is read from the sitemap and the built pages, so a new page or route is covered by being in the sitemap; a template that gains a variant adds it to the spec's variant reading in the same change. Content that differs per entry, such as a write-up's links and headings, is checked when the site builds. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
+`e2e/pages.spec.ts` runs the axe WCAG 2.1 A/AA checks in Chromium only (rule 10). They leave out colour contrast, which is a design call checked by eye. They run on the 404 page and on a sample of the sitemap: every page that shows a route shape, a template or a variant that no page before it does (for a Dossier: its captures and viewer, WIP mark, Launch, Source, write-up and Abilities). The sample is read from the sitemap and the built pages, so a new page or route is covered by being in the sitemap; a template that gains a variant adds it to the spec's variant reading in the same change. Content that differs per entry, such as a write-up's links and headings, is checked when the site builds. Automated checks find only part of the problems, so keyboard and screen-reader behavior still gets a manual pass.
 
 ## 12. Pruning is part of the work
 
-Deleting tests is a deliverable, not a side effect. When an area changes, read its code, name its behaviors, keep the strongest test for each and delete the rest. Never delete the only test guarding a behavior.
+Deleting tests is a deliverable, not a side effect. When an area changes, read its code, name its behaviors, keep the strongest test for each and delete the rest. Never delete the only test guarding a behavior, unless it's flaky (rule 5).
+
+A good test has caught a real bug. When one does, add a comment above it that starts with `Good test:` and names the bug. It has proved its worth, so pruning leaves it in.
 
 ## 13. Cheap checks run before the PR
 
