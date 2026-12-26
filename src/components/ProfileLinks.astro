@@ -1,0 +1,58 @@
+---
+import TowerTooltip from "@/components/TowerTooltip.astro";
+import { uiIcon } from "@/lib/ui-icons";
+
+const profiles = [
+  { label: "MGSimard on GitHub", href: "https://github.com/MGSimard", icon: "github" },
+  { label: "MGSimard on X", href: "https://x.com/MGSimard", icon: "x" },
+] as const;
+---
+
+<div class="profiles">
+  {profiles.map(({ label, href, icon }) => (
+    <TowerTooltip label={label} side="top">
+      <a href={href} target="_blank" rel="noreferrer" aria-label={label}>
+        <Fragment set:html={uiIcon(icon)} />
+      </a>
+    </TowerTooltip>
+  ))}
+</div>
+
+<style>
+  @layer components {
+    .profiles {
+      display: flex;
+      margin-inline-start: -0.75rem;
+    }
+    a {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: 1.25rem;
+      color: inherit;
+      touch-action: manipulation;
+      user-select: none;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: color 120ms var(--ease-out-quad);
+      }
+      &:focus-visible,
+      &:active {
+        color: var(--foreground);
+        transition: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--foreground);
+        }
+      }
+    }
+    :global(ui-dialog-content) .profiles {
+      margin-inline-start: 0;
+      color: var(--foreground-muted);
+      a:focus-visible {
+        outline-offset: -4px;
+      }
+    }
+  }
+</style>

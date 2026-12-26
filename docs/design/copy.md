@@ -1,13 +1,13 @@
 # Copy
 
-Use the names in `GLOSSARY.md`, and none of the words it says to avoid: Work, not Projects. Logs, not Blog.
+For interface text, follow [Language](../../DESIGN.md#language) and use the names in the [glossary](../../GLOSSARY.md).
 
 ## Labels
 
 - A command is a verb and its object, in sentence case: `Open dossier`, `Clear search`, `Return to Map`, `View full size`. One word is enough when the object is obvious: `Clear`, `Close`.
 - A Tower button is one word: `Search`, `Links`.
-- A summary of a section is one short sentence with a full stop: `Finished & ongoing web & gamedev projects.`
-- Labels, summaries and overviews join two words with `&`, because it's shorter. `and` stays after a comma, between clauses and in running text: `Tools & services in use, and a few retired.`
+- A section summary is a short phrase with a full stop, such as `Tool inventory.`
+- Labels and section summaries join two words with `&`, as in `Finished & ongoing web & gamedev projects.` Keep `and` after a comma, between clauses and in running text.
 - A link says where it goes, even under an in-world heading. The 404 page's heading is `Signal Lost`, and its link is:
 
 ```
@@ -36,7 +36,7 @@ Add separators in CSS (`::before`, `::after`) so they stay out of copied text. T
 
 - Title: `Name | Section | MGSIMARD`, from `SITE_TITLE`.
 - Description of a list or system page: `MGS_NEXUS // INTEL // SCOPE_RESOURCES`.
-- Description of a page about one thing: its own overview or summary, in plain words.
+- For a page about one thing, reuse its own overview or summary.
 
 ## Accessible names
 
@@ -45,4 +45,4 @@ Add separators in CSS (`::before`, `::after`) so they stay out of copied text. T
 - Numbered items count from 1: `Capture 3`, `Image 3`.
 - State that is only visible gets hidden text: ` (work in progress)` after a WIP project's title.
 
-Links to other sites open in a new tab with `target="_blank" rel="noreferrer"`. Rows, panel bars and credit links show it with the `external` icon.
+Links to other sites open in a new tab with `target="_blank" rel="noreferrer"`. Rows, panel bars and credit links show it with the `external` icon. Profile links show the platform logo alone.

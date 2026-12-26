@@ -37,8 +37,10 @@ test("focusing a region with the keyboard opens its card with the Enter hint, an
   await expect(work).toBeFocused();
 
   // Once the code is there, another part of it gives the card its hint.
-  await nav(page).getByRole("link", { name: "stack" }).focus();
-  const stackRegion = nav(page).getByRole("listitem").filter({ hasText: "Tools & services in use" });
+  const stackRegion = nav(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "stack" }) });
+  await stackRegion.getByRole("link").focus();
   await expect(stackRegion.getByText("Enter", { exact: true })).toBeVisible();
 });
 

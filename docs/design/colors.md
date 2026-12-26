@@ -69,17 +69,17 @@ Hover never turns an item red. It inverts to `--foreground`, so red keeps meanin
 
 These are the only raw colours in components. Anything else is a token.
 
-| Value                                                | Where                                                                                        |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `rgb(255 255 255 / 0.1)`, as a 1px outline at `-1px` | the hairline on images (`docs/design/icons-and-images.md`)                                   |
-| `oklch(0 0 0 / 0.6)`                                 | the backdrop behind a sheet                                                                  |
-| `--background` at 88% or 96% opacity                 | behind a full-size image, an open Tower panel and the names on the Map                       |
-| Black at 35% to 72% opacity                          | the page dimmed behind the Menu, `InfoCard`'s footer and shadow, the Map brackets' shadow    |
-| White at 2% to 65% opacity                           | the Map's grid, crosses and sector codes, the WIP mark, the landing page's current-role line |
-| `--ink: oklch(0.11 0.012 27)`                        | near-black on red, on the landing and 404 pages                                              |
-| `--night: oklch(0.155 0.024 27)` and hues 23 to 27   | the Maintenance Tunnel and Stack's scene                                                     |
-| The shades in `src/lib/wreck.ts`                     | Stack's ship, which is drawn pixel by pixel on a canvas                                      |
-| Colours from content                                 | a bookmark's tint, a reference's `ground` and `ink`, a Stack logo's `ground`                 |
+| Value                                                | Where                                                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `rgb(255 255 255 / 0.1)`, as a 1px outline at `-1px` | the hairline on images (`docs/design/icons-and-images.md`)                                |
+| `oklch(0 0 0 / 0.6)`                                 | the backdrop behind a sheet                                                               |
+| `--background` at 88% or 96% opacity                 | behind a full-size image, an open Tower panel and the names on the Map                    |
+| Black at 35% to 72% opacity                          | the page dimmed behind the Menu, `InfoCard`'s footer and shadow, the Map brackets' shadow |
+| White at 2% to 65% opacity                           | the Map's grid, crosses and sector codes, the WIP mark, the landing page's role and icons |
+| `--ink: oklch(0.11 0.012 27)`                        | near-black on red, on the landing and 404 pages                                           |
+| `--night: oklch(0.155 0.024 27)` and hues 23 to 27   | the Maintenance Tunnel and Stack's scene                                                  |
+| The shades in `src/lib/wreck.ts`                     | Stack's ship, which is drawn pixel by pixel on a canvas                                   |
+| Colours from content                                 | a bookmark's tint, a reference's `ground` and `ink`, a Stack logo's `ground`              |
 
 A scene declares its colours as custom properties on its `<main>` or on the column they fill, and uses only those names below it. A colour used by one page stays there. A colour a second component needs becomes a token in `src/css/global.css`.
 
@@ -87,4 +87,4 @@ Write new colours in `oklch()`.
 
 ## Contrast
 
-Contrast is judged by eye when a design settles, not by a ratio. These sit low on purpose, so leave them alone: the landing page's current-role line, the Dossier's title ticker, the Discipline / Platform lines and the Platform labels.
+Judge contrast by eye when a design settles. Keep the landing page's current-role line and profile icons, the Dossier's title ticker, the Discipline / Platform lines and the Platform labels deliberately subdued.

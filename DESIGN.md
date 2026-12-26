@@ -18,6 +18,12 @@ Judge new work by these:
 - **Breakage stays in the scenes.** On a page people read, it would stop meaning anything.
 - **Nothing is there to look technical.** No made-up codes, serials or readouts. The Map's sector codes are the one exception.
 
+## Language
+
+**Interface.** Neo-Derelict borrows the precision of aerospace technical manuals. Name the item, report the state or give the command. Keep the wording impersonal and as short as clarity allows.
+
+**Write-ups.** MGSimard sets the voice and wording of all authored text, including project overviews, write-ups and Logs. When helping with a draft, follow MGSimard's direction and use the [existing project write-ups](src/content/work/) as a reference.
+
 ## Rules for every change
 
 1. **Colours, fonts, easings, edges and focus rings come from the tokens in `src/css/global.css`.** The only raw colours allowed are the ones listed in `docs/design/colors.md`. A raw copy of a token stays behind when the token changes.
@@ -48,7 +54,7 @@ Read the file for each kind of work your change includes, before you write the c
 | `docs/design/components.md`       | need a button, link, tooltip, card, scroll area, carousel or image viewer    |
 | `docs/design/tower.md`            | add navigation, page controls, search, tags, or a section                    |
 | `docs/design/icons-and-images.md` | add or draw an icon, or show an image                                        |
-| `docs/design/copy.md`             | write a label, message, page title or accessible name                        |
+| `docs/design/copy.md`             | write interface text, including section summaries and accessible names       |
 
 `GLOSSARY.md` names the parts of the site, and `docs/intent/` says what each page is for.
 
