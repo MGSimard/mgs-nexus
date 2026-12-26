@@ -25,15 +25,42 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - &pnpm
-        uses: pnpm/action-setup@v6
       - &node
         uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
+          package-manager-cache: false
+      # The finished install and the pnpm that made it. Making them again took about 10 seconds in every job, and gave the same
+      # files each time until the lockfile changed.
+      - &saved
+        uses: actions/cache/restore@v6
+        id: saved
+        with:
+          path: &saved-paths |
+            node_modules
+            ~/setup-pnpm/node_modules/.bin/bin
+            ~/setup-pnpm/node_modules/.bin/global
+          key: install-${{ runner.os }}-${{ runner.arch }}-node26-${{ hashFiles('package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
+      - &pnpm
+        uses: pnpm/action-setup@v6
+        if: steps.saved.outputs.cache-hit != 'true'
       - &install
+        if: steps.saved.outputs.cache-hit != 'true'
         run: pnpm install --frozen-lockfile
+      - &use-saved
+        name: Use the saved install
+        if: steps.saved.outputs.cache-hit == 'true'
+        # `pnpm install` would also have linked the skills folder, which the docs mention.
+        run: |
+          echo "$HOME/setup-pnpm/node_modules/.bin/bin" >> "$GITHUB_PATH"
+          node scripts/link-skills.ts
+      # Right after the install, before the build adds 330 MB of images to node_modules. Only this job saves, or four would
+      # pack the same files.
+      - uses: actions/cache/save@v6
+        if: steps.saved.outputs.cache-hit != 'true'
+        with:
+          path: *saved-paths
+          key: ${{ steps.saved.outputs.cache-primary-key }}
       - run: pnpm format:check
       - run: pnpm lint
       - name: Testing rules change in their own pull request
@@ -67,9 +94,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - *pnpm
       - *node
+      - *saved
+      - *pnpm
       - *install
+      - *use-saved
       - name: Identify compatible Astro assets
         id: assets
         # Astro names each cached image after its source and its size, format and quality. That name leaves out the
