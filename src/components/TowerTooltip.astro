@@ -3,15 +3,16 @@ import TooltipContent from "@/components/TooltipContent.astro";
 
 interface Props {
   label: string;
+  side?: "left" | "top";
 }
-const { label } = Astro.props;
+const { label, side = "left" } = Astro.props;
 ---
 
 <ui-tooltip type="label" delay="600">
   <ui-tooltip-trigger>
     <slot />
   </ui-tooltip-trigger>
-  <TooltipContent>{label}</TooltipContent>
+  <TooltipContent side={side}>{label}</TooltipContent>
 </ui-tooltip>
 
 <script>

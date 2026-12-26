@@ -69,6 +69,7 @@ Props: `href`, and `back` for a link that returns, which moves the arrow to the 
 Use to name an icon or a thumbnail. For a sentence about a destination use `InfoCard`. For anything the reader must know, put it on the page, because touch never shows a tooltip.
 
 - **An icon in the Tower**: wrap it in `<TowerTooltip label="…">`. It opens on the left after 600ms. The icon keeps its own `aria-label`.
+- **Profile links** on the landing page and in the Menu use `<TowerTooltip label="…" side="top">`. The tooltip and the link's accessible name both identify the account and platform.
 - **Items in a list**: one `ui-tooltip` for the whole list, with `<TooltipContent side="top" />`, `delay="300"`, and a `ui-tooltip-trigger for="…" payload="…"` around each item's art. See `ShellSelect.astro`.
 
 `TooltipContent` takes `side`: `left` (default) or `top`. Nothing else exists.

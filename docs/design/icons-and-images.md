@@ -31,7 +31,7 @@ Never use emoji, Unicode symbols or an icon package. `×` and `/` between words 
 | Paint | `fill="currentColor"`, `evenodd` cut-outs | `stroke="currentColor"`, width 2, square caps, no fill |
 | Size  | `1em`                                     | `32px` for an Ability, set in CSS for anything else    |
 
-- **Size a solid icon with `font-size` on its parent**, never with `width` and `height`. In use: `1.25rem` in `Button` and `TowerActions`, `1.5rem` in `TowerAnchors`, `2rem` for the section's pages. In a row, a panel bar or a credit link the icon takes the size of the text, so set nothing.
+- **Size a solid icon with `font-size` on its parent**, never with `width` and `height`. Use `1.25rem` in `Button`, `TowerActions` and `ProfileLinks`, `1.5rem` in `TowerAnchors`, `2rem` for the section's pages. In a row, a panel bar or a credit link the icon takes the size of the text, so set nothing.
 - Icons are `aria-hidden`. The button or link around them carries the name.
 - Add a new control icon to `src/lib/ui-icons.ts` before you use it. An Ability needs its icon in `src/lib/ability-icons.ts` before any project can list it.
 
