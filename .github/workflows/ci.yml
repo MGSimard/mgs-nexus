@@ -29,7 +29,6 @@ jobs:
         uses: pnpm/action-setup@v6
       - &node
         uses: actions/setup-node@v7
-        id: node
         with:
           node-version: 26
           cache: pnpm
@@ -74,10 +73,19 @@ jobs:
       - *install
       - name: Identify compatible Astro assets
         id: assets
-        env:
-          INPUTS: ${{ hashFiles('pnpm-lock.yaml', 'package.json', 'astro.config.*') }}
+        # Astro names each cached image after its source and its size, format and quality. That name leaves out the
+        # Sharp and Astro versions and the `image` settings, so they go in the key, or CI would test outdated images.
+        # The Node version stays out: runners don't all have the same one, so some jobs would miss.
         run: |
-          echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-${{ steps.node.outputs.node-version }}-$INPUTS-" >> "$GITHUB_OUTPUT"
+          inputs=$(node --input-type=module -e '
+            import { createHash } from "node:crypto";
+            import { readFileSync } from "node:fs";
+            const { default: config } = await import("./astro.config.ts");
+            const version = (name) => JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")).version;
+            const settings = createHash("sha256").update(JSON.stringify(config.image ?? null)).digest("hex").slice(0, 16);
+            console.log(`sharp${version("sharp")}-astro${version("astro")}-${settings}`);
+          ')
+          echo "prefix=astro-assets-$RUNNER_OS-$RUNNER_ARCH-$inputs-" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v6
         id: restore
         with:
