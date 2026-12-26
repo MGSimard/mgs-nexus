@@ -32,7 +32,7 @@ Lint: `mgs-testing/no-mocking-subject`.
 
 ## 5. Flaky tests
 
-Await the operation or a signal it emits: a returned promise, an event, a Playwright web-first assertion (`await expect(locator).toBeVisible()`). Fixed sleeps, retries, raised timeouts and skipped tests hide flakes, so they never ship. A flaky test is fixed at its root cause; if the cause can't be found, the test is deleted and the reason written in the PR description.
+Await the operation or a signal it emits: a returned promise, an event, a Playwright web-first assertion (`await expect(locator).toBeVisible()`). Fixed sleeps, retries, raised timeouts and skipped tests hide flakes, so they never ship. A test that fails while the site works is deleted, and the reason written in the PR description. Repairing it costs a full run per try, and changing the site to please it is never the answer.
 
 `globalTimeout` in `playwright.config.ts` caps a whole CI run and is not a per-test timeout.
 
