@@ -1,0 +1,36 @@
+{
+  "myth-war-archive-legacy_1": [
+    { "box": [0, 0, 36, 540], "near": 0.15, "as": "panel" },
+    { "box": [222, 19, 785, 47], "near": 0.95, "as": "panel" },
+    { "box": [222, 56, 785, 96], "near": 0.4, "as": "panel" },
+    { "box": [222, 106, 785, 540], "near": 0.25, "as": "panel" },
+    { "box": [232, 116, 775, 299], "near": 0.45, "as": "panel" },
+    { "box": [232, 304, 775, 540], "near": 0.7, "as": "panel" }
+  ],
+  "myth-war-archive-legacy_2": [
+    { "box": [0, 0, 37, 540], "near": 0.15, "as": "panel" },
+    { "box": [5, 46, 33, 74], "near": 0.6, "as": "panel" },
+    { "box": [222, 20, 785, 59], "near": 0.4, "as": "panel" },
+    { "box": [222, 68, 785, 540], "near": 0.2, "as": "panel" },
+    { "box": [232, 103, 775, 540], "near": 0.35, "as": "panel" },
+    { "box": [232, 78, 775, 99], "near": 0.6, "as": "panel" },
+    { "box": [316, 157, 691, 457], "near": 0.6, "as": "panel" },
+    { "box": [317, 158, 690, 437], "near": 0.6, "as": "scene", "deep": 0.35 },
+    { "box": [316, 467, 691, 540], "near": 0.75, "as": "scene", "deep": 0.25 }
+  ],
+  "myth-war-archive-legacy_3": [
+    { "box": [0, 0, 37, 540], "near": 0.15, "as": "panel" },
+    { "box": [5, 46, 33, 74], "near": 0.6, "as": "panel" },
+    { "box": [222, 0, 785, 540], "near": 0.15, "as": "panel" },
+    { "box": [232, 0, 775, 540], "near": 0.25, "as": "panel" },
+    { "box": [242, 0, 411, 185], "near": 0.38, "as": "panel", "repeat": [2, 1, 177, 0] },
+    { "box": [243, 0, 410, 156], "near": 0.38, "as": "scene", "deep": 0.25, "repeat": [2, 1, 177, 0] },
+    { "box": [242, 225, 411, 422], "near": 0.38, "as": "panel", "repeat": [3, 1, 177, 0] },
+    { "box": [243, 226, 410, 393], "near": 0.38, "as": "scene", "deep": 0.25, "repeat": [3, 1, 177, 0] },
+    { "box": [243, 463, 410, 540], "near": 0.38, "as": "scene", "deep": 0.25, "repeat": [3, 1, 177, 0] }
+  ],
+  "myth-war-archive-legacy_4": [
+    { "box": [72, 40, 888, 499], "near": 0.3, "as": "scene", "deep": 0.7 },
+    { "box": [936, 4, 956, 23], "near": 1, "as": "panel" }
+  ]
+}

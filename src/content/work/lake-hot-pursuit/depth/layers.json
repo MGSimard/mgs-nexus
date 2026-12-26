@@ -1,0 +1,38 @@
+{
+  "lake-hot-pursuit_script1": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [770, 18, 905, 48], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ],
+  "lake-hot-pursuit_script2": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [750, 18, 925, 48], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ],
+  "lake-hot-pursuit_script3": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [765, 18, 910, 48], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ],
+  "lake-hot-pursuit_script4": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [745, 18, 930, 48], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ],
+  "lake-hot-pursuit_script5": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [800, 18, 875, 48], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ],
+  "lake-hot-pursuit_script6": [
+    { "box": [0, 0, 716, 540], "near": [0.15, 1], "as": "nodes" },
+    { "box": [716, 0, 960, 540], "near": 0.55, "as": "panel" },
+    { "box": [795, 18, 880, 78], "near": 0.8 },
+    { "box": [24, 460, 234, 522], "near": 0.55, "as": "panel" }
+  ]
+}

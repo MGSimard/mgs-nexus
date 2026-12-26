@@ -27,6 +27,14 @@ Judge new work by these:
 5. **Show a number only when it answers a question the reader has at that moment**: "14 of 57" while a filter is on, or a position in a sequence. Headers, navs, tabs, tiles and tags show their names alone.
 6. **When existing code breaks a rule here, the rule wins.** Don't copy the code. Tell the user where it is.
 
+## Form over function
+
+The user can call "form over function" on something. Then how it looks or feels wins over the rule it breaks, accessibility included. Build it, tell the user in one line what it costs, and add it to this list. Only the user makes this call, and each one covers only what it names.
+
+- **A Dossier's slideshow has no pause button.** It stops while someone uses it and starts again after 5 seconds, although WCAG 3.0 allows 5 seconds of motion in all.
+- **The captures on a Dossier and in the image viewer show no Previous, Next, View full size or Zoom button.** The picture is pressed instead, and the mouse becomes the button's icon. The buttons are still there for a keyboard and a screen reader.
+- **Stack's ship never stops drifting**, which is also longer than WCAG 3.0 allows.
+
 ## Topic files
 
 Read the file for each kind of work your change includes, before you write the code.

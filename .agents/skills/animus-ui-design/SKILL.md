@@ -26,6 +26,7 @@ Read the page's intent, then `DESIGN.md` and its topic files for the work. They 
 Make the change they described, say in a line where to look, and end your turn.
 
 - They're waiting on every round. Performance, edge cases and docs come after they say it looks right.
+- When a round changes several things, go through them one at a time, each with a picture before and after and a link to try it. A list of changes shows them nothing.
 - Mention anything else you notice in one line, and leave it as it is.
 - Let CSS do the layout, with grid, flex and container units. Hand-measured positions break at the next window size.
 - If the third try at the same thing still doesn't land, small changes won't find it. Offer a prototype.

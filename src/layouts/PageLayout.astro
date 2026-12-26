@@ -9,7 +9,30 @@ const { back, ...layout } = Astro.props;
 ---
 
 <Layout {...layout}>
-  <slot name="head" slot="head" />
+  <Fragment slot="head">
+    <slot name="head" />
+    <script is:inline>
+      // The page shows before the Menu and the panels can open. A press in between is done again once they can, unless
+      // the visitor did something else first. As a module, this would load after them and miss the press.
+      {
+        let last;
+        const press = (event) => {
+          last = event;
+          const trigger = event.target.closest("ui-dialog-trigger:not(:defined), ui-popover-trigger:not(:defined)");
+          if (!trigger) return;
+          customElements.whenDefined(trigger.localName).then(() =>
+            requestAnimationFrame(() => {
+              if (last === event) event.target.dispatchEvent(new PointerEvent("click", event));
+            })
+          );
+        };
+        addEventListener("click", press, { capture: true });
+        for (const type of ["keydown", "wheel", "touchmove"]) {
+          addEventListener(type, (event) => (last = event), { capture: true, passive: true });
+        }
+      }
+    </script>
+  </Fragment>
   <div data-page-stage>
     <div data-page-scroll>
       <SiteNav back={back}>

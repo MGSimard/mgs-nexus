@@ -7,89 +7,76 @@ interface Props extends Omit<HTMLAttributes<"div">, "aria-label"> {
 }
 
 const { label, names, class: className, ...attrs } = Astro.props;
-const MOST_DASHES = 20;
 ---
 
-{names.length > MOST_DASHES ? (
-  <carousel-position class={className}>
-    <span>1</span> of {names.length}
-  </carousel-position>
-) : (
-  <ui-carousel-indicator-group {...attrs} class:list={["carousel-dashes", className]} aria-label={label}>
-    {names.map((name) => (
-      <ui-carousel-indicator>
-        <button type="button" aria-label={name}>
-          <span />
-        </button>
-      </ui-carousel-indicator>
-    ))}
-  </ui-carousel-indicator-group>
-)}
+<ui-tabs-list
+  {...attrs}
+  class:list={["carousel-dashes", className]}
+  style={`--dashes: ${names.length}`}
+  aria-label={label}>
+  {names.map((name, i) => (
+    <ui-tabs-tab value={String(i + 1)}>
+      <button type="button" aria-label={name}>
+        <span />
+      </button>
+    </ui-tabs-tab>
+  ))}
+</ui-tabs-list>
 
 <script>
-  import "@ui-sdk/web/carousel";
-  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+  import "@ui-sdk/web/tabs";
 
-  class CarouselPosition extends HTMLElement {
-    connectedCallback() {
-      const carousel = this.closest<UiCarouselElement>("ui-carousel");
-      const current = this.querySelector("span");
-      if (!carousel || !current) return;
-      current.textContent = carousel.getAttribute("default-page") ?? "1";
-      carousel.addEventListener("pagechange", ({ detail }) => (current.textContent = String(detail.value)));
+  const measure = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      (target as HTMLElement).style.setProperty("--width", `${contentRect.width}px`);
+      target.toggleAttribute("data-measured", true);
     }
-  }
-
-  customElements.define("carousel-position", CarouselPosition);
+  });
+  for (const dashes of document.querySelectorAll(".carousel-dashes")) measure.observe(dashes);
 </script>
 
 <style>
   @layer components {
-    carousel-position {
-      display: flex;
-      align-items: center;
-      gap: 1ch;
-      margin-left: 1rem;
-      font-size: 0.875rem;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
     .carousel-dashes {
-      --dash: 1.5rem;
-      --dash-selected: 3.75rem;
       --dash-height: 0.625rem;
-      --dash-gap: 4px;
+      /* The gap shrinks with the dashes, so they stay visible however many there are. */
+      --dash-gap: min(4px, 0.3 * var(--width) / (var(--dashes) + 1.5));
+      --dash-width: calc((var(--width) - (var(--dashes) - 1) * var(--dash-gap)) / (var(--dashes) + 1.5));
+      --dash-step: calc(var(--dash-width) + var(--dash-gap));
       --dash-radius: 2px;
+      --width: 100cqi;
+      container-type: inline-size;
       display: flex;
       align-self: stretch;
       min-width: 0;
-      margin-left: calc(1rem - var(--dash-gap) / 2);
-      ui-carousel-indicator {
+      /* Container units are only for the first paint. With them, each step to another image takes up to 50ms of layout in
+         the image viewer, and the walk stutters. */
+      &[data-measured] {
+        container-type: normal;
+        contain: inline-size;
+      }
+      ui-tabs-tab {
         display: contents;
       }
-      &:not(:has([data-selected])) ui-carousel-indicator:first-child button {
-        flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
-        span {
-          background: var(--foreground);
-        }
-      }
+      /* Dashes and gaps are borders because browsers round a border down to whole screen pixels. Any other size keeps
+         its fraction, and some dashes come out a pixel wider than others. The current dash takes the pixels left over. */
       button {
-        flex: 0 1 calc(var(--dash) + var(--dash-gap));
+        flex: 0 0 0;
         display: grid;
+        grid-template-columns: 0;
         align-items: center;
+        justify-items: end;
+        box-sizing: content-box;
         min-width: 0;
-        padding: 0 calc(var(--dash-gap) / 2);
+        padding: 0;
+        border: 0 solid transparent;
+        border-inline-start-width: var(--dash-step);
         cursor: pointer;
         span {
           height: var(--dash-height);
+          border: 0 solid var(--foreground-ghosted);
+          border-inline-start-width: var(--dash-width);
           border-radius: var(--dash-radius);
-          background: var(--foreground-ghosted);
-        }
-        &[data-selected] {
-          flex: 0 0 calc(var(--dash-selected) + var(--dash-gap));
-          span {
-            background: var(--foreground);
-          }
         }
         &:focus-visible {
           outline: none;
@@ -97,6 +84,21 @@ const MOST_DASHES = 20;
             outline: var(--focus-outline);
             outline-offset: var(--focus-offset);
           }
+        }
+      }
+      ui-tabs-tab:has(~ ui-tabs-tab [data-selected]) button {
+        justify-items: start;
+        border-inline-width: 0 var(--dash-step);
+      }
+      button[data-selected],
+      &:not(:has([data-selected])) ui-tabs-tab:first-child button {
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: stretch;
+        border-width: 0;
+        span {
+          border-width: 0;
+          background: var(--foreground);
         }
       }
     }

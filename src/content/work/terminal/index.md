@@ -22,7 +22,7 @@ gallery:
   - ./terminal_13.webp
 ---
 
-Jumped into experimenting with UE5's built-in modeling tools and some blueprint-based tools through Lyra. Drew up a couple sections and then started mapping them out in low detail. Geo dimensions is partly based on Unreal documentation's recommendations, real world scale, ADA standards and whatever else I could find.
+Jumped into experimenting with UE5's built-in modeling tools and some blueprint-based tools through Lyra. Drew up a couple sections and then started mapping them out in low detail. Geo dimensions are partly based on Unreal documentation's recommendations, real world scale, ADA standards and whatever else I could find.
 
 So far I've utilized the modeling tools, Lyra's procedural BP tools, Spline-based mesh generation for curved roads, material related stuff and basic things like transforms. Not much scripting as of yet for what you would consider a proper level.
 

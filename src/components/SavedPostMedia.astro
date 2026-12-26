@@ -1,23 +1,30 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
+import { tinyUnder } from "@/lib/tiny";
 
 interface Props {
   images: CollectionEntry<"bookmarks">["data"]["images"];
 }
 const { images } = Astro.props;
+const sizes =
+  images.length > 1 ? "(width < 52rem) calc(50vw - 2rem), 13rem" : "(width < 52rem) calc(100vw - 4rem), 24rem";
+const tinies = await Promise.all(images.map(({ src }) => tinyUnder(src, 12)));
 ---
 
 {images.length > 0 && (
   <div data-many={images.length > 1 ? "" : undefined}>
-    {images.map(({ src, alt }) => (
-      <Image
-        src={src}
-        alt={alt ?? ""}
-        widths={[480, 960].filter((w) => w < src.width).concat(Math.min(src.width, 1440))}
-        sizes="(width < 52rem) 100vw, 28rem"
-        loading="lazy"
-      />
+    {images.map(({ src, alt }, i) => (
+      <span class="picture">
+        {tinies[i] && <span class="blocks" style={`background-image: url(${tinies[i]})`} />}
+        <Image
+          src={src}
+          alt={alt ?? ""}
+          widths={[360, 480, 720, 960].filter((w) => w < src.width).concat(Math.min(src.width, 1440))}
+          sizes={sizes}
+          loading="lazy"
+        />
+      </span>
     ))}
   </div>
 )}
@@ -33,6 +40,18 @@ const { images } = Astro.props;
           aspect-ratio: 16 / 10;
         }
       }
+    }
+    /* Stacked by the grid. With `position` the picture would cover the first line of the author's bar below it. */
+    .picture {
+      display: grid;
+      > * {
+        grid-area: 1 / 1;
+      }
+    }
+    .blocks {
+      margin: 2px;
+      background: top / cover;
+      image-rendering: pixelated;
     }
     img {
       width: 100%;

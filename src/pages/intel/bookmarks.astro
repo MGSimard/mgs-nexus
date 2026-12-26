@@ -40,36 +40,49 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
           </li>
         ))}
       </ul>
+      {/* In the page, right after the posts. In a module they would stay hidden until all the other scripts have loaded. */}
+      <script is:inline>
+        {
+          const wall = document.querySelector(".wall");
+          const items = [...wall.children];
+
+          const place = () => {
+            wall.dataset.placed = "";
+            const { columnWidth, columnGap } = getComputedStyle(wall);
+            const gap = parseFloat(columnGap);
+            const count = Math.max(1, Math.floor((wall.clientWidth + gap) / (parseFloat(columnWidth) + gap)));
+            const width = (wall.clientWidth - gap * (count - 1)) / count;
+            wall.style.setProperty("--column", `${width}px`);
+            const shown = items.filter((item) => !item.hidden).map((item) => ({ item, height: item.offsetHeight }));
+            const bottoms = Array(count).fill(0);
+            for (const { item, height } of shown) {
+              const top = Math.min(...bottoms);
+              const column = bottoms.indexOf(top);
+              item.style.translate = `${column * (width + gap)}px ${top}px`;
+              bottoms[column] = top + height + gap;
+            }
+            wall.style.height = `${Math.max(0, Math.max(...bottoms) - gap)}px`;
+          };
+
+          // Posts change height with the real fonts, so the wall is only laid out once those are in. If they are slow, it
+          // stops waiting when the rest of the page is ready.
+          const root = getComputedStyle(document.documentElement);
+          const fonts = ["--font-mono", "--font-serif"].map((name) =>
+            document.fonts.load(`1em ${root.getPropertyValue(name)}`)
+          );
+          const ready = new Promise((resolve) => addEventListener("DOMContentLoaded", resolve, { once: true }));
+          Promise.race([Promise.allSettled(fonts), ready]).then(() => {
+            // Showing the wall starts every image from several screens down at once. The posts at the top come first.
+            for (const image of wall.querySelectorAll("li:nth-child(-n + 2) img")) image.fetchPriority = "high";
+            place();
+            const observer = new ResizeObserver(place);
+            for (const element of [wall, ...items]) observer.observe(element);
+          });
+        }
+      </script>
     </ListResults>
   </main>
 </PageLayout>
-
-<script>
-  const wall = document.querySelector<HTMLElement>(".wall")!;
-  const items = [...wall.children] as HTMLElement[];
-
-  const place = () => {
-    wall.dataset["placed"] = "";
-    const { columnWidth, columnGap } = getComputedStyle(wall);
-    const gap = parseFloat(columnGap);
-    const count = Math.max(1, Math.floor((wall.clientWidth + gap) / (parseFloat(columnWidth) + gap)));
-    const width = (wall.clientWidth - gap * (count - 1)) / count;
-    wall.style.setProperty("--column", `${width}px`);
-    const shown = items.filter((item) => !item.hidden).map((item) => ({ item, height: item.offsetHeight }));
-    const bottoms = Array<number>(count).fill(0);
-    for (const { item, height } of shown) {
-      const top = Math.min(...bottoms);
-      const column = bottoms.indexOf(top);
-      item.style.translate = `${column * (width + gap)}px ${top}px`;
-      bottoms[column] = top + height + gap;
-    }
-    wall.style.height = `${Math.max(0, Math.max(...bottoms) - gap)}px`;
-  };
-
-  const observer = new ResizeObserver(place);
-  for (const element of [wall, ...items]) observer.observe(element);
-  place();
-</script>
 
 <style>
   @layer components {
@@ -82,7 +95,7 @@ const searchedText = ({ name, handle, text }: { name: string; handle: string; te
       column-gap: 1rem;
       @media (scripting: enabled) {
         &:not([data-placed]) {
-          visibility: hidden;
+          display: none;
         }
       }
     }

@@ -21,4 +21,4 @@ gallery:
   - ./exploded-cinema_12.webp
 ---
 
-Not much to say about this creation other than the fact that it is a simple condo intended to be utilized as a movie theater. The overall look takes a few stylistic choices from a chinese theater, such as its exploded foam block walls and light fixtures, along with the design of columns protruding through surfaces.
+Not much to say about this creation other than the fact that it is a simple condo intended to be utilized as a movie theater. The overall look takes a few stylistic choices from a Chinese theater, such as its exploded foam block walls and light fixtures, along with the design of columns protruding through surfaces.

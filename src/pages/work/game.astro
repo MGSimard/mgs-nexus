@@ -1,15 +1,12 @@
 ---
 import ShellSelect from "@/components/ShellSelect.astro";
+import ShellSelectHead from "@/components/ShellSelectHead.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 ---
 
 <PageLayout title={`Game | Work | ${SITE_TITLE}`} description="MGS_NEXUS // WORK // SCOPE_GAME">
-  {/* In the head so that it runs before the first paint. It hides the viewer until ShellSelect has picked the project
-      in the hash, so the wrong project never shows. */}
-  <script is:inline slot="head">
-    if (location.hash.length > 1) document.documentElement.dataset.pick = "";
-  </script>
+  <ShellSelectHead slot="head" />
   <main>
     <ShellSelect discipline="game" />
   </main>

@@ -26,6 +26,6 @@ The mannequin at the piano was inspired by _Death Parade_, same as [Quindecim](/
 
 There's also a sheet reader with a collection of my favorite songs written as the keys to press, some of which I transcribed myself.
 
-Sonata V2 was originally built with Three.js, but the camera barely moves while you play and it was redrawing the entire frame every time regardless. I ended up replacing it with a custom WebGPU engine that skips most of that work. Firefox & browsers without WebGPU get a WebGL2 version. Rendering runs in a worker so it doesn't slow down input & audio. Tone.js is also gone since most of it went unused in the original, audio now uses the native Web Audio API. The user interface is built with Solid & ui-sdk.
+Sonata V2 was originally built with Three.js, but the camera barely moves while you play and it was redrawing the entire frame every time regardless. I ended up replacing it with a custom WebGPU engine that skips most of that work. Firefox & browsers without WebGPU get a WebGL2 version. Rendering runs in a worker so it doesn't slow down input & audio. Tone.js is also gone since most of it went unused in the original, audio now uses the native Web Audio API. The user interface is built with Solid & UI SDK.
 
 The piano model & sound libraries used are credited [in the repo](https://github.com/MGSimard/sonata-v2#licence).

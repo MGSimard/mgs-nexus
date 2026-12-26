@@ -21,6 +21,10 @@ const { side = "left" } = Astro.props;
       white-space: nowrap;
       color: var(--background);
       background: var(--foreground);
+      /* ui-sdk keeps a tooltip open while the pointer is over it. These only
+         repeat a name, so the pointer passes through and the tooltip closes
+         once it leaves the trigger. */
+      pointer-events: none;
       transition:
         opacity 140ms ease-out,
         translate 140ms var(--ease-out-quint);

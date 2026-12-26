@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import BlockyCopy from "@/components/BlockyCopy.astro";
 import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
@@ -26,11 +27,13 @@ const worksOf = ({ sections }: Reference) =>
               {worksOf(reference).map(({ src, credit }, i) => (
                 <span class="work" data-on={i === 0 ? "" : undefined}>
                   <span class="credit">{credit}</span>
+                  {/* Only for the one that shows before anybody hovers. */}
+                  {i === 0 && <BlockyCopy src={src} width={12} />}
                   <Image
                     src={src}
                     alt=""
-                    widths={[480, 960]}
-                    sizes="(width >= 64rem) 22vw, 45vw"
+                    widths={[360, 480, 600, 720, 960]}
+                    sizes="(width >= 64rem) calc(25vw - 3.3125rem), calc(50vw - 3.875rem)"
                     loading={i === 0 ? "eager" : "lazy"}
                     draggable="false"
                   />
@@ -71,6 +74,8 @@ const worksOf = ({ sections }: Reference) =>
       min-height: 28rem;
     }
     li {
+      /* The grid already stretches it, but Safari forgets that height on hover and the picture collapses. */
+      height: 100%;
       container-type: inline-size;
     }
     a {
@@ -102,6 +107,10 @@ const worksOf = ({ sections }: Reference) =>
     img {
       position: absolute;
       inset-inline: 0;
+    }
+    .credit,
+    img,
+    .work :global(.blocky-copy) {
       visibility: hidden;
     }
     .credit {
@@ -115,7 +124,11 @@ const worksOf = ({ sections }: Reference) =>
       height: calc(100% - 2.125rem);
       object-fit: contain;
     }
-    .work[data-on] img {
+    .work :global(.blocky-copy) {
+      top: 2.125rem;
+    }
+    .work[data-on] img,
+    .work[data-on] :global(.blocky-copy) {
       visibility: visible;
     }
     ul:not(:hover, :focus-within) .work:not([data-on]) img {
@@ -144,6 +157,9 @@ const worksOf = ({ sections }: Reference) =>
         &:nth-child(n + 5) {
           display: none;
         }
+      }
+      .work :global(.blocky-copy) {
+        display: none;
       }
       img {
         position: static;

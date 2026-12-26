@@ -11,4 +11,4 @@ gallery:
   - ./emerald_2.webp
 ---
 
-Emerald is a local-first web app meant for tracking & managed progress of capturing wanted NPCs in Dofus. The user interface follows Dofus' core branding & UI styles, and contains image assets for each of the capturable NPCs in the game. Progress is tracked locally in the browser's IndexedDB database using Dexie.js, and is consistently validated against the app's database schema.
+Emerald is a local-first web app meant for tracking & managing progress of capturing wanted NPCs in Dofus. The user interface follows Dofus' core branding & UI styles, and contains image assets for each of the capturable NPCs in the game. Progress is tracked locally in the browser's IndexedDB database using Dexie.js, and is consistently validated against the app's database schema.

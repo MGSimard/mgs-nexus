@@ -73,4 +73,4 @@ Logs use `LogArchive` in the panel instead, because it searches full text.
 ## Adding a page or a section
 
 - **A page in a section**: add it to that section's `pages` in `src/components/SiteNav.astro`, with a solid icon. Intel's pages are in `src/lib/intel.ts`.
-- **A section**: add it to `SECTIONS` in `src/components/SiteNav.astro`, which also gives it a Menu tile, and to `REGIONS` in `src/components/HeroNav.astro` for the Map. The Menu's script places four tiles, so a fifth needs a new layout.
+- **A section**: add it to `SECTIONS` in `src/components/SiteNav.astro`, which also gives it a Menu tile, with its picture from `pnpm menu-pictures` (`docs/design/icons-and-images.md`), and to `REGIONS` in `src/components/HeroNav.astro` for the Map. The Menu's script places four tiles, so a fifth needs a new layout.

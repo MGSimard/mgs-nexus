@@ -22,6 +22,7 @@ These are the mistakes past reviews found again and again, on finished pages. `D
 - The page works in a short window too. A phone on its side, around 800 by 360, is the size that gets forgotten: the title is out of reach, controls shrink and labels vanish.
 - The longest real content fits, and so do the shortest and none at all. Check at 320px wide, because a fixed height overlaps its neighbour as soon as text wraps.
 - Nothing jumps when something arrives late. Images, results and messages have their space from the start.
+- Repeated bars and the gaps between them are whole screen pixels. On a screen scaled to 125%, a fraction makes some of them wider than others.
 - A label sits closer to its own control than to the one before it.
 - A heading looks bigger or heavier than what's under it.
 
@@ -35,7 +36,7 @@ These are the mistakes past reviews found again and again, on finished pages. `D
 
 - Images on the first screen load right away and the rest load late, each at the size it's shown.
 - An image hidden with CSS can still download. Check that the phone layout doesn't load the desktop picture.
-- The next image in a carousel is ready before anyone asks for it.
+- The next image in a carousel is ready before anyone asks for it, and that means unpacked too. Unpacking a big one at the last moment drops frames.
 
 ## Messages
 

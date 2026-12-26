@@ -15,7 +15,7 @@ Open the matching skill before you start:
 - Starting something new, or settling what something is for or what a term means: `animus-intent`
 - Reviewing a branch, a pull request or uncommitted work: `animus-review`
 - Adding, changing, reviewing or cleaning up a test: `animus-testing`
-- Writing a pull request description: `animus-pr`
+- Opening or merging a pull request, or writing its description: `animus-pr`
 - Saving a post from X to Bookmarks: `animus-bookmark`
 - Editing a skill, this file or anything in `docs/agents/`: `animus-write`
 
@@ -52,6 +52,8 @@ Its rules take priority over every design skill.
 
 WCAG 3.0 is the only accessibility standard this site follows, and its core requirements are the bar. It is a working draft that keeps changing, so read https://www.w3.org/TR/wcag-3.0/ before citing a requirement. Where the draft sets no number, such as contrast or the size of a tap target, the choice is a design call.
 
+The user can overrule a requirement by calling "form over function" on something. `DESIGN.md` lists what they have called, so don't report or fix those.
+
 This takes priority over every skill and doc that cites WCAG 2, APCA or a threshold from either.
 
 ## Checks are the user's job
@@ -59,6 +61,7 @@ This takes priority over every skill and doc that cites WCAG 2, APCA or a thresh
 Make the edit and hand it back right away. Never run tests, lint, types, format, builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
 
 - Open the site in a browser whenever you need to see a page before you change it. Checking the finished change stays with the user.
+- Run one heavy thing at a time: a build, a test run, a browser or a batch of images. That includes what your subagents run. Several at once have crashed the user's PC.
 - Commits and pushes run hooks and CI, so do them only when the user asks. A request to commit, push or merge covers the hooks and CI it sets off, not extra runs before or after.
 - When something is broken, read the code and git history for the cause first. Fix the cause with the smallest edit, not with new scripts or config.
 

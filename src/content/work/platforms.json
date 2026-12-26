@@ -4,6 +4,7 @@
       "name": "Personal",
       "projects": [
         "sonata-v2",
+        "mgs-nexus",
         "portfolio-v4",
         "mgs-recs",
         "simdraft",
@@ -46,7 +47,7 @@
       "projects": [
         "pokemon-search-app",
         "video-game-sales",
-        "cloropleth-map",
+        "choropleth-map",
         "heat-map",
         "javascript-calculator",
         "markdown-previewer",

@@ -16,7 +16,7 @@ const canonicalURL = new URL(pagePath(Astro.url), Astro.site);
 const isLog = canonicalURL.pathname.startsWith("/logs/");
 const { title, description, image } = Astro.props;
 const socialImage = (format: "opengraph" | "twitter") =>
-  new URL(image ? `/social/${format}${canonicalURL.pathname}.png` : `/metadata/${format}-image.png`, Astro.site);
+  new URL(image ? `/social/${format}${canonicalURL.pathname}.jpg` : `/metadata/${format}-image.jpg`, Astro.site);
 const imageAlt = image ? title : "MGSIMARD wordmark over two red slashes on a grainy dark background";
 ---
 

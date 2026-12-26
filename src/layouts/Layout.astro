@@ -10,6 +10,20 @@ const { title = SITE_TITLE, description = SITE_DESCRIPTION, image } = Astro.prop
   <head>
     <BaseHead title={title} description={description} image={image} />
     <slot name="head" />
+    <script is:inline>
+      {
+        // Fetches the next page's HTML while the mouse rests on a link. On a phone "moderate" would fetch every link that
+        // scrolls into view, so there it waits for a finger.
+        const where = {
+          and: [{ href_matches: "/*" }, { selector_matches: ':not([target], [href^="#"], [aria-current="page"])' }],
+        };
+        const eagerness = matchMedia("(hover: hover)").matches ? "moderate" : "conservative";
+        const script = document.createElement("script");
+        script.type = "speculationrules";
+        script.textContent = JSON.stringify({ prefetch: [{ where, eagerness }] });
+        document.head.append(script);
+      }
+    </script>
   </head>
   <body>
     <slot />

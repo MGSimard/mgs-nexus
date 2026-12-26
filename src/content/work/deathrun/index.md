@@ -35,7 +35,7 @@ This project, like others such as the planned improved sequel to the popular Lak
 
 At this point, the map is roughly 70% done. All traps and their core functions have been finished along with the required scripting. Lighting and environmental art is nearly halfway there - and the ending sequence has yet to be implemented.
 
-Runners would need to pass through every trap until they eventually reach the end. Upon reaching the end, the winning player(s) would either get to kill the trap master(s) or choose a some form of a duel minigame, as sometimes seen in Gmod deathrun maps.
+Runners would need to pass through every trap until they eventually reach the end. Upon reaching the end, the winning player(s) would either get to kill the trap master(s) or choose some form of a duel minigame, as sometimes seen in Gmod deathrun maps.
 
 The environment is based on a mix of forerunner and banished architecture embedded within a mountain, set underground. A large part of the map is very dark, as lighting work hadn't been started for those sections yet.
 

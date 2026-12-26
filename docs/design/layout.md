@@ -31,6 +31,7 @@ Which page?
 ```
 
 - **List pages have no visible header.** The Tower already shows where you are, so the content starts at the top edge and the `<h1>` is `visually-hidden`. A visible `<h1>` is for a page about one thing: a Dossier, a Log.
+- **A Dossier's text has its own space beside the captures.** It never lies over one, and in a wide window it stays in view while they change, so it can always be read.
 - **No second bar, breadcrumb, footer or sidebar.** Page controls go in the Tower.
 - Hidden text uses the global `.visually-hidden` class. Don't redefine it in a component.
 
@@ -63,16 +64,16 @@ Drop shadows exist only on the landing page, where `InfoCard` and the region bra
 
 `52rem` is the site's breakpoint: the Tower narrows from `4rem` to `3rem` there. Start with it, and use another only when your content breaks at a different width.
 
-| Query                                         | Where                           |
-| --------------------------------------------- | ------------------------------- |
-| `(width < 52rem)`                             | the default                     |
-| `(width < 60rem)`                             | Dossier, image viewer           |
-| `(width < 64rem)`                             | References, Stack               |
-| `(width < 48rem) and (orientation: portrait)` | the landing page                |
-| `(width < 46rem)`                             | the Menu                        |
-| `(width < 42rem)`, `(width < 35rem)`          | Logs                            |
-| `(width < 32rem)`                             | the Log archive                 |
-| `(height < 38rem)`, with a minimum width      | short windows on the Work pages |
+| Query                                         | Where                                   |
+| --------------------------------------------- | --------------------------------------- |
+| `(width < 52rem)`                             | the default                             |
+| `(width < 60rem)`                             | Dossier, image viewer                   |
+| `(width < 64rem)`                             | References, Stack, the Menu's summaries |
+| `(width < 48rem) and (orientation: portrait)` | the landing page                        |
+| `(width < 46rem)`                             | the Menu                                |
+| `(width < 42rem)`, `(width < 35rem)`          | Logs                                    |
+| `(width < 32rem)`                             | the Log archive                         |
+| `(height < 38rem)`, with a minimum width      | short windows on the Work pages         |
 
 Write queries in rem and range syntax. Nest one inside the rule it changes, or group it at the end of the `<style>` when it changes several:
 

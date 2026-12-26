@@ -1,12 +1,13 @@
 ---
-import planetShell from "@/assets/planet-shell.webp";
 import MaintenanceTunnel from "@/components/MaintenanceTunnel.astro";
 import ProgressLink from "@/components/ProgressLink.astro";
 import Layout from "@/layouts/Layout.astro";
 import { SITE_TITLE } from "@/lib/consts";
+import { planet } from "@/lib/planet";
 
 const FRAMES = [96, 82, 70, 60, 52];
 const REPEATS = 24;
+const planetSizes = "((width < 48rem) and ((orientation: portrait) or (height >= 32rem))) 100vw, max(60vw, 36rem)";
 ---
 
 <Layout title={`Page Not Found | ${SITE_TITLE}`} description="MGS_NEXUS // ERROR // NOT_FOUND">
@@ -38,7 +39,7 @@ const REPEATS = 24;
             ))}
             <path d="M0 50H100M50 0V100" stroke-dasharray="3 1 .5 1" />
           </svg>
-          <img src={planetShell.src} alt="" />
+          <img {...planet} sizes={planetSizes} alt="" fetchpriority="high" />
         </div>
         <div class="message">
           <h1>

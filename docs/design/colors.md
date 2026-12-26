@@ -29,13 +29,13 @@ What are you filling?
 
 `N` is one of these steps:
 
-| Step | Used for                                                               |
-| ---- | ---------------------------------------------------------------------- |
-| 4%   | Menu tiles                                                             |
-| 6%   | the Log archive's search and open entry                                |
-| 9%   | Menu grid lines, Close when hovered, the Log archive's current chapter |
-| 11%  | Tower squares, the shortest tag bar                                    |
-| 22%  | the search row in a Tower panel                                        |
+| Step | Used for                                                                             |
+| ---- | ------------------------------------------------------------------------------------ |
+| 4%   | Menu tiles                                                                           |
+| 6%   | the Log archive's search and open entry                                              |
+| 9%   | Menu grid lines and tile bars, Close when hovered, the Log archive's current chapter |
+| 11%  | Tower squares, the shortest tag bar                                                  |
+| 22%  | the search row in a Tower panel                                                      |
 
 ```css
 /* Correct */

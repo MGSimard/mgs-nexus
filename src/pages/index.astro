@@ -1,18 +1,17 @@
 ---
-import { getImage } from "astro:assets";
-import planetShell from "@/assets/planet-shell.webp";
 import HeroNav from "@/components/HeroNav.astro";
 import Wordmark from "@/components/Wordmark.astro";
+import { planet } from "@/lib/planet";
 import Layout from "../layouts/Layout.astro";
 const FRAMES = [96, 82, 70, 60, 52];
 const ROLES = ["FULLSTACK", "DESIGN ENGINEER", "LEVEL DESIGN"];
-const smallPlanet = await getImage({ src: planetShell, width: 672, quality: 90 });
+const planetSizes = "((width < 48rem) and (orientation: portrait)) min(14rem, 22vh), max(142vh, 50vw)";
 ---
 
 <Layout>
   <main>
     <div id="col-left">
-      <img id="backdrop" src="/assets/nexus.webp" alt="" decoding="async" />
+      <img id="backdrop" src="/assets/nexus.webp" alt="" fetchpriority="high" decoding="async" />
       <div id="backdrop-glow" aria-hidden="true">
         <div id="backdrop-accent"></div>
       </div>
@@ -33,16 +32,17 @@ const smallPlanet = await getImage({ src: planetShell, width: 672, quality: 90 }
               <rect x={50 - size / 2} y={50 - size / 2.6} width={size} height={size / 1.3} />
             ))}
           </svg>
-          <picture>
-            <source media="(width < 48rem) and (orientation: portrait)" srcset={smallPlanet.src} />
-            <img src={planetShell.src} alt="" fetchpriority="high" decoding="sync" />
-          </picture>
+          <img {...planet} sizes={planetSizes} alt="" fetchpriority="high" decoding="sync" />
         </div>
       </div>
       <div id="type">
         <p id="date-range">
           <span>YR. ??? &ndash;</span>
-          <time>2026</time>
+          <time>{new Date().getFullYear()}</time>
+          {/* The page is only built when the site is pushed, so without this it would still say last year in January. */}
+          <script is:inline>
+            document.currentScript.previousElementSibling.textContent = new Date().getFullYear();
+          </script>
         </p>
         <ul id="roles">
           {ROLES.map((role) => (
@@ -286,7 +286,7 @@ const smallPlanet = await getImage({ src: planetShell, width: 672, quality: 90 }
     }
     #type {
       padding: 1rem;
-      /* 9.9 is the width of "2026" in ems plus a margin, so the year always fits its column. */
+      /* 9.9 is the width of a four-digit year in ems plus a margin, so the year always fits its column. */
       font-size: min(2.75rem, (100cqw - 2rem) / 9.9);
       font-weight: 700;
       z-index: 1;
