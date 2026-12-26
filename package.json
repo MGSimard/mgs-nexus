@@ -12,7 +12,7 @@
     "astro": "astro",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint",
+    "lint": "oxlint && stylelint \"src/**/*.{astro,css}\"",
     "lint:docs": "node scripts/lint-doc-paths.ts",
     "bookmark": "node scripts/bookmark.ts",
     "images": "node scripts/images.ts",
@@ -53,6 +53,8 @@
     "lint-staged": "^17.7.1",
     "oxfmt": "^0.84.0",
     "oxlint": "1.99.0",
+    "postcss-html": "^2.0.1",
+    "stylelint": "^18.3.0",
     "typescript": "^7.2.0-dev.20261217.1",
     "vgpu": "^0.7.1",
     "vitest": "^5.1.2"

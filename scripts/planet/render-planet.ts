@@ -29,6 +29,8 @@ const planet = effect(gpu, prepared, {
 });
 planet.draw(idTarget);
 const ids = await idTarget.color.read({ mipLevel: 0, region: "all" });
+// The spread stays: `ids` is a Uint8Array, and its own `map` would wrap the negative numbers around.
+// oxlint-disable-next-line unicorn/no-useless-spread
 const shardId = (offset: number) => [...ids.slice(offset, offset + 3)].map((v) => v - 128).concat(0);
 
 const colorTarget = target(gpu, { size: [size, size] });

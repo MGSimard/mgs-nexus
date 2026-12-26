@@ -20,5 +20,6 @@ const chunked = (command: string, files: readonly string[]) => {
 
 export default {
   "*": (files) => chunked("oxfmt --no-error-on-unmatched-pattern", files),
-  "*.{ts,js,mjs,cjs}": "oxlint --no-error-on-unmatched-pattern",
+  "*.{ts,js,mjs,cjs,astro}": "oxlint --no-error-on-unmatched-pattern",
+  "src/**/*.{astro,css}": "stylelint",
 } satisfies Configuration;

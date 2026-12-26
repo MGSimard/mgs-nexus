@@ -50,7 +50,7 @@ const nextName = (id: string) => {
 const addToGallery = (id: string, file: string) => {
   const path = join(work, id, "index.md");
   const lines = readFileSync(path, "utf8").split("\n");
-  const at = lines.findIndex((l) => /^gallery:/.test(l));
+  const at = lines.findIndex((l) => l.startsWith("gallery:"));
   if (at < 0) throw new Error(`${path} has no gallery key.`);
   lines[at] = "gallery:";
   let end = at + 1;

@@ -209,7 +209,10 @@ const findNodes = ({ data, width }: Picture, [left, top, right, bottom]: Box) =>
       const y = Math.floor(at / wide);
       [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
       for (const next of [x > 0 ? at - 1 : at, x < wide - 1 ? at + 1 : at, at - wide, at + wide])
-        if (solid[next] && !seen[next]) queue.push(next) && (seen[next] = 1);
+        if (solid[next] && !seen[next]) {
+          seen[next] = 1;
+          queue.push(next);
+        }
     }
     if (x1 - x0 < HEADER * 2.5 || y1 - y0 < HEADER / 2) continue;
     // The body goes on for as long as most of the line under it is black.
