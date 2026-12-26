@@ -43,15 +43,15 @@ Mono is the default because most of the site is labels, lists and data. A name i
 
 ## Sizes
 
-| Size        | Use                                                         |
-| ----------- | ----------------------------------------------------------- |
-| `0.75rem`   | dates on a Log                                              |
-| `0.8125rem` | credits, filter status, Menu summaries                      |
-| `0.875rem`  | tags, handles, tooltips, bars in a Tower panel, code blocks |
-| `0.9375rem` | a write-up's body and headings, a tool's use on Stack       |
-| `1rem`      | the default, and every text input                           |
-| `1.0625rem` | a Log's body                                                |
-| `1.4rem`    | `ProgressLink`                                              |
+| Size        | Use                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| `0.75rem`   | dates on a Log                                                                               |
+| `0.8125rem` | credits, filter status, Menu summaries, a Dossier's Discipline / Platform line and Abilities |
+| `0.875rem`  | tags, handles, tooltips, bars in a Tower panel, code blocks                                  |
+| `0.9375rem` | a write-up's body and headings, a tool's use on Stack                                        |
+| `1rem`      | the default, and every text input                                                            |
+| `1.0625rem` | a Log's body                                                                                 |
+| `1.4rem`    | `ProgressLink`                                                                               |
 
 - **Nothing a reader needs goes below `0.75rem`.** Smaller text exists only in key hints (`kbd`), the Map's sector codes and the landing page's current-role line.
 - **Text inputs are never below `1rem`**, because iOS zooms the page when a smaller one is focused.
@@ -67,7 +67,7 @@ Titles scale with the window:
 | Bookmark author   | serif   | `1.75rem`                                           | `-0.02em`  | as written |
 | Full-page message | heading | `clamp(2rem, 4vw, 4.5rem)`, up to `5rem` on the 404 | `-0.04em`  | uppercase  |
 
-Titles use a line height of 1 to 1.1.
+Titles use a line height of 1 to 1.1. A Dossier's title gets smaller than the table says when its longest word wouldn't fit on one line, so a word never splits.
 
 ## Case
 
