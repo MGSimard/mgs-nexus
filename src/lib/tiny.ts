@@ -1,14 +1,38 @@
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import type { ImageMetadata } from "astro";
+import { cacheDir } from "astro:config/server";
 import sharp from "sharp";
 import { imageFile } from "@/lib/image-file";
 
 // The dev server makes a page again on every visit, and Bookmarks has about fifty pictures.
 const made = new Map<string, Promise<{ tiny: string; isOpaque: boolean }>>();
 
-const make = async (file: string, width: number) => {
-  const bytes = await sharp(file).resize(width).webp({ quality: 50 }).toBuffer();
+// Each one means decoding a full-size picture, which was half the time of a build. So they're kept with the pictures Astro
+// converts, in the folder CI saves between builds.
+const kept = new URL("assets/", cacheDir);
+
+const make = async (file: string, width: number): Promise<{ tiny: string; isOpaque: boolean }> => {
+  const quality = 50;
+  const picture = await readFile(file);
+  // Everything the result depends on, so a change to any of it makes a new one.
+  const name = createHash("sha256")
+    .update(`${sharp.versions.sharp} ${width} ${quality} `)
+    .update(picture)
+    .digest("hex")
+    .slice(0, 32);
+  const entry = new URL(`tiny-${name}.json`, kept);
+  try {
+    return JSON.parse(await readFile(entry, "utf8"));
+  } catch {
+    // Not made yet, or its file was cut short.
+  }
+  const bytes = await sharp(picture).resize(width).webp({ quality }).toBuffer();
   const { isOpaque } = await sharp(bytes).stats();
-  return { tiny: `data:image/webp;base64,${bytes.toString("base64")}`, isOpaque };
+  const copy = { tiny: `data:image/webp;base64,${bytes.toString("base64")}`, isOpaque };
+  await mkdir(kept, { recursive: true });
+  await writeFile(entry, JSON.stringify(copy));
+  return copy;
 };
 
 const copyOf = (image: ImageMetadata, width: 12 | 24) => {
