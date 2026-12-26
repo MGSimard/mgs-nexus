@@ -1,0 +1,57 @@
+---
+import { uiIcon } from "@/lib/ui-icons";
+
+interface Props {
+  previous?: string;
+  next?: string;
+}
+
+const { previous, next } = Astro.props;
+---
+
+<div class="picture-buttons">
+  {previous && <button type="button" aria-label={previous} data-step="-1" set:html={uiIcon("previous")} />}
+  <div class="middle">
+    <slot />
+  </div>
+  {next && <button type="button" aria-label={next} data-step="1" set:html={uiIcon("next")} />}
+</div>
+
+<style>
+  @layer components {
+    /* The picture underneath takes every press, so that it can still be swiped, dragged and scrolled. `pressPicture`
+       passes each press on to the button above it. */
+    .picture-buttons {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      position: relative;
+      pointer-events: none;
+      :global(ui-dialog-trigger) {
+        display: contents;
+      }
+      .middle {
+        display: grid;
+        grid-column: span 2;
+      }
+      :global(button) {
+        display: grid;
+        place-items: center;
+        font-size: 1.25rem;
+        color: var(--foreground);
+        &:focus-visible {
+          outline-offset: -1px;
+        }
+        :global(svg) {
+          box-sizing: content-box;
+          padding: 0.375rem;
+          background: var(--background);
+          border: var(--edge);
+        }
+        &:not(:focus-visible) :global(svg) {
+          visibility: hidden;
+        }
+      }
+    }
+  }
+</style>

@@ -2,20 +2,21 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import CarouselDashes from "@/components/CarouselDashes.astro";
-import Button from "@/components/ui/button/Button.astro";
+import PictureButtons from "@/components/PictureButtons.astro";
 import { imageWidths } from "@/lib/image-widths";
 import { uiIcon } from "@/lib/ui-icons";
 
 interface Props {
   id: string;
   title: string;
-  images: { src: ImageMetadata; alt: string }[];
+  images: { src: ImageMetadata; alt: string; depth?: string | undefined }[];
   labels: { choose: string; image: (position: number) => string; previous: string; next: string };
   finalFocus?: string;
 }
 
 const { id, title, images, labels, finalFocus } = Astro.props;
 const many = images.length > 1;
+const tallest = Math.min(...images.map(({ src }) => src.width / src.height));
 ---
 
 <ui-dialog id={id} data-image-viewer>
@@ -23,42 +24,36 @@ const many = images.length > 1;
   <ui-dialog-content class="viewer" hidden initial-focus={many ? `#${id}-frame` : undefined} final-focus={finalFocus}>
     <ui-dialog-title class="sr">{title}</ui-dialog-title>
     {many ? (
-      <template>
-        <ui-carousel class="viewer-body" aria-label={`${title}, full size`} loop>
-          <ui-carousel-viewport class="viewer-frame" id={`${id}-frame`}>
-            <ui-carousel-content class="track">
-              {images.map(({ src, alt }) => (
-                <ui-carousel-item class="viewer-slide">
-                  <Image src={src} alt={alt} widths={imageWidths(src.width)} sizes="100vw" loading="lazy" />
-                </ui-carousel-item>
-              ))}
-            </ui-carousel-content>
-          </ui-carousel-viewport>
-          <div class="pager">
-            <CarouselDashes class="dashes" label={labels.choose} names={images.map((_, i) => labels.image(i + 1))} />
-            <div class="controls">
-              <ui-carousel-previous>
-                <Button variant="icon" bare label={labels.previous}>
-                  <Fragment set:html={uiIcon("previous")} />
-                </Button>
-              </ui-carousel-previous>
-              <ui-carousel-next>
-                <Button variant="icon" bare label={labels.next}>
-                  <Fragment set:html={uiIcon("next")} />
-                </Button>
-              </ui-carousel-next>
-              <ui-dialog-close>
-                <Button variant="icon" bare label="Close">
-                  <Fragment set:html={uiIcon("close")} />
-                </Button>
-              </ui-dialog-close>
-            </div>
-          </div>
-        </ui-carousel>
-      </template>
+      <ui-tabs class="viewer-body" role="region" aria-roledescription="carousel" aria-label={`${title}, full size`}>
+        <div class="viewer-frame" id={`${id}-frame`} tabindex="-1" style={`--tallest: ${tallest}`} aria-live="polite">
+          {images.map(({ src, alt, depth }, i) => (
+            <ui-tabs-panel class="viewer-slide" value={String(i + 1)} tabindex="-1" hidden={i > 0}>
+              <Image
+                src={src}
+                alt={alt}
+                widths={imageWidths(src.width)}
+                sizes="100vw"
+                loading="lazy"
+                decoding="sync"
+                data-depth={depth}
+              />
+            </ui-tabs-panel>
+          ))}
+        </div>
+        <div class="stage" aria-hidden="true">
+          <canvas />
+        </div>
+        <PictureButtons previous={labels.previous} next={labels.next}>
+          <button type="button" aria-label="Zoom in" aria-pressed="false" data-zoom>
+            <Fragment set:html={uiIcon("plus")} />
+            <Fragment set:html={uiIcon("minus")} />
+          </button>
+        </PictureButtons>
+        <CarouselDashes class="dashes" label={labels.choose} names={images.map((_, i) => labels.image(i + 1))} />
+      </ui-tabs>
     ) : (
       <div class="viewer-body">
-        <div class="viewer-frame viewer-slide">
+        <div class="viewer-frame viewer-slide" style={`--tallest: ${tallest}`}>
           <Image
             src={images[0]!.src}
             alt={images[0]!.alt}
@@ -67,54 +62,48 @@ const many = images.length > 1;
             loading="lazy"
           />
         </div>
-        <div class="pager">
-          <span />
-          <div class="controls">
-            <ui-dialog-close>
-              <Button variant="icon" bare label="Close">
-                <Fragment set:html={uiIcon("close")} />
-              </Button>
-            </ui-dialog-close>
-          </div>
-        </div>
+        <PictureButtons>
+          <button type="button" aria-label="Zoom in" aria-pressed="false" data-zoom>
+            <Fragment set:html={uiIcon("plus")} />
+            <Fragment set:html={uiIcon("minus")} />
+          </button>
+        </PictureButtons>
       </div>
     )}
+    <ui-dialog-close>
+      <button type="button" class="close" aria-label="Close" set:html={uiIcon("close")} />
+    </ui-dialog-close>
+    <div class="zoom" hidden aria-hidden="true"></div>
   </ui-dialog-content>
 </ui-dialog>
 
 <script>
-  import "@ui-sdk/web/carousel";
   import "@ui-sdk/web/dialog";
-  import type { UiCarouselElement } from "@ui-sdk/web/carousel";
+  import "@ui-sdk/web/tabs";
   import type { UiDialogElement } from "@ui-sdk/web/dialog";
-  import { keepNeighborsLoaded } from "@/lib/carousel-neighbors";
-
-  const narrow = matchMedia("(width < 60rem)");
+  import type { UiTabsElement } from "@ui-sdk/web/tabs";
+  import { pressPicture } from "@/lib/press-picture";
+  import { walkCaptures, type Walk } from "@/lib/walk";
+  import { zoomable } from "@/lib/zoom";
 
   for (const viewer of document.querySelectorAll<UiDialogElement<string>>("ui-dialog[data-image-viewer]")) {
-    const gallery = viewer.querySelector("template");
-    if (!gallery) continue;
-
-    viewer.addEventListener("openchange", (event) => {
-      if (!event.detail.value) return;
-      const page = Number(viewer.api.getPayload() ?? 1);
-      const fresh = gallery.content.firstElementChild!.cloneNode(true) as UiCarouselElement;
-      fresh.setAttribute("default-page", String(page));
-      const current = viewer.querySelector("ui-carousel");
-      if (current) current.replaceWith(fresh);
-      else gallery.after(fresh);
-      keepNeighborsLoaded(fresh, page);
+    const frame = viewer.querySelector<HTMLElement>(".viewer-frame")!;
+    const button = viewer.querySelector<HTMLElement>("[data-zoom]")!;
+    const zoom = zoomable(viewer, viewer.querySelector<HTMLElement>(".zoom")!);
+    pressPicture(frame, viewer.querySelector<HTMLElement>(".picture-buttons")!);
+    button.addEventListener("click", (event) => {
+      const slide = frame.querySelector("ui-tabs-panel:not([hidden])") ?? frame;
+      zoom(slide.querySelector("img")!, button, event);
     });
 
-    viewer.addEventListener("click", (event) => {
-      if (!narrow.matches) return;
-      const frame = (event.target as HTMLElement).closest<HTMLElement>(".viewer-frame");
-      const carousel = frame?.closest<UiCarouselElement>("ui-carousel");
-      if (!frame || !carousel) return;
-      const { left, width } = frame.getBoundingClientRect();
-      const x = event.clientX - left;
-      if (x < width / 3) carousel.api.previous();
-      else if (x > (width * 2) / 3) carousel.api.next();
+    const tabs = viewer.querySelector<UiTabsElement>("ui-tabs");
+    if (!tabs) continue;
+    // Walking loads the images around the current one, so it only starts once the viewer is opened.
+    let walk: Walk | undefined;
+    viewer.addEventListener("openchange", ({ detail }) => {
+      if (!detail.value) return;
+      walk ??= walkCaptures(tabs, frame, viewer.querySelector<HTMLElement>(".stage")!, { whole: true });
+      walk.show(Number(viewer.api.getPayload() ?? 1));
     });
   }
 </script>
@@ -130,21 +119,75 @@ const many = images.length > 1;
       position: fixed;
       inset: 0;
       display: grid;
-      padding: 2rem 2rem 1.25rem;
+      padding: 2rem calc(var(--tower-width) + 1rem) 1.25rem;
     }
     .viewer-body {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-rows: minmax(0, 1fr);
       gap: 0.875rem;
       min-height: 0;
+    }
+    .viewer-frame,
+    .stage,
+    .viewer-body :global(.picture-buttons) {
+      grid-area: 1 / 1;
+    }
+    .viewer-body [data-zoom] {
+      :global(svg) {
+        grid-area: 1 / 1;
+      }
+      &[aria-pressed="true"] :global(svg:first-of-type),
+      &[aria-pressed="false"] :global(svg:last-of-type) {
+        visibility: hidden;
+      }
+    }
+    .zoom {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background-color 160ms var(--ease-out-quad);
+      &[data-open] {
+        background: var(--background);
+      }
+      > :global(img) {
+        position: absolute;
+        max-width: none;
+        transform-origin: 0 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
     .viewer-frame {
       min-height: 0;
       overflow: hidden;
-      scrollbar-width: none;
+      touch-action: pan-y pinch-zoom;
+      /* Focus starts here for the arrow keys, and Tab never stops here. */
+      outline: none;
+      &:has(+ .stage[data-on]) .viewer-slide {
+        opacity: 0;
+      }
     }
-    .viewer-slide {
-      flex: 0 0 100%;
+    .stage {
+      position: relative;
+      overflow: hidden;
+      pointer-events: none;
+      visibility: hidden;
+      &[data-on] {
+        visibility: visible;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .viewer-slide:not([hidden]) {
       height: 100%;
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -161,19 +204,53 @@ const many = images.length > 1;
         outline-offset: -1px;
       }
     }
-    .track {
-      display: flex;
-      height: 100%;
+    /* As a grid item it would take half of the height from the image. */
+    ui-dialog-close {
+      display: contents;
     }
-    .pager {
+    .viewer .dashes {
+      height: 2.125rem;
+      @media (pointer: coarse) {
+        height: 2.75rem;
+      }
+    }
+    /* Covers the Tower's Menu button exactly, so it has the same size and corner. */
+    .close {
+      position: absolute;
+      top: 0;
+      right: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0.5rem 1rem;
-    }
-    .controls {
-      display: flex;
-      gap: 0.5rem;
+      place-items: center;
+      width: var(--tower-width);
+      height: var(--tower-width);
+      font-size: 1.25rem;
+      color: var(--foreground);
+      background: color-mix(in oklch, var(--background), white 11%);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      transition:
+        color 120ms var(--ease-out-quad),
+        background-color 120ms var(--ease-out-quad);
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+      &:active {
+        color: var(--background);
+        background: var(--foreground);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--background);
+          background: var(--foreground);
+          outline-color: var(--background);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
     .sr {
       position: absolute;
@@ -186,49 +263,25 @@ const many = images.length > 1;
 
     @media (width < 60rem) {
       .viewer {
-        --viewer-close: 3.125rem;
-        --viewer-dashes: 2.75rem;
-        padding: calc(var(--viewer-close) + env(safe-area-inset-top, 0px)) 0
+        padding: calc(var(--tower-width) + env(safe-area-inset-top, 0px)) 0
           calc(0.5rem + env(safe-area-inset-bottom, 0px));
       }
       .viewer-body {
-        grid-template-rows: auto auto;
+        grid-template-rows: minmax(0, auto);
         align-content: center;
         gap: 0.25rem;
       }
-      .viewer-slide {
-        height: auto;
-      }
+      /* As tall as the tallest image needs, so the dashes stay in place from one image to the next. */
       .viewer-frame {
-        cursor: default;
-      }
-      .viewer .pager {
-        display: flex;
-        justify-content: center;
-        padding: 0 1rem;
-        > span {
-          display: none;
-        }
+        place-self: stretch;
+        aspect-ratio: var(--tallest);
       }
       .viewer .dashes {
-        flex: 1;
-        justify-content: center;
-        height: var(--viewer-dashes);
-        margin: 0;
+        height: 2.75rem;
       }
-      .viewer .controls {
-        display: contents;
-        :is(ui-carousel-previous, ui-carousel-next) {
-          display: none;
-        }
-      }
-      .viewer ui-dialog-close :global([data-variant="icon"]) {
-        position: absolute;
-        top: calc(0.5rem + env(safe-area-inset-top, 0px));
-        right: calc(0.5rem + env(safe-area-inset-right, 0px));
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
+      .close {
+        top: env(safe-area-inset-top, 0px);
+        right: env(safe-area-inset-right, 0px);
       }
     }
   }

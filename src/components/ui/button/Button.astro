@@ -30,9 +30,11 @@ const Wrap = bare ? Fragment : "ui-button";
   </Tag>
 </Wrap>
 
-<script>
-  import "@ui-sdk/web/button";
-</script>
+{!bare && (
+  <script>
+    import "@ui-sdk/web/button";
+  </script>
+)}
 
 <style>
   @layer components {

@@ -16,4 +16,4 @@ gallery:
 
 Another remake I enjoyed making a while back. This was one of my first attempts at doing primitive shape-based mapping on Roblox Studio. Experimenting with math calcs, union operations and setting up texture coordinates using the original textures from Quake.
 
-I also learned a couple of plugin toolsets to facilitate my time since Roblox Studio lacked vertex snapping features and the likes. As stated everything apart from the teleporters are made of primitives, while the textures are ripped from Quake directly.
+I also learned a couple of plugin toolsets to facilitate my time since Roblox Studio lacked vertex snapping features and the like. As stated everything apart from the teleporters is made of primitives, while the textures are ripped from Quake directly.

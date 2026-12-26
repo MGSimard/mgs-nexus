@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import TowerTooltip from "@/components/TowerTooltip.astro";
 import Wordmark from "@/components/Wordmark.astro";
 
@@ -8,6 +10,7 @@ interface Props {
     label: string;
     current: boolean;
     summary: string;
+    picture: ImageMetadata;
   }[];
 }
 
@@ -47,17 +50,22 @@ const { sections } = Astro.props;
         {sections.map((s, i) => (
           <li style={`--i: ${i}`}>
             <a href={s.href} aria-current={s.current ? "page" : undefined}>
-              <span class="slot" aria-hidden="true"></span>
-              <span class="text">
-                <span class="name">{s.label}</span>
-                <span class="summary">{s.summary}</span>
+              <span class="slot" aria-hidden="true">
+                {!s.current && (
+                  <Image
+                    src={s.picture}
+                    alt=""
+                    widths={[480, 800, 1200]}
+                    sizes="(width < 46rem) 100vw, 50vw"
+                    loading="lazy"
+                  />
+                )}
               </span>
-              {s.current && (
-                <span class="bar" aria-hidden="true">
-                  <span>{s.label}</span>
-                  <span>Return to page</span>
-                </span>
-              )}
+              <span class="bar">
+                <span class="name">{s.label}</span>
+                <span class:list={["summary", { "visually-hidden": s.current }]}>{s.summary}</span>
+                {s.current && <span aria-hidden="true">Return to page</span>}
+              </span>
             </a>
           </li>
         ))}
@@ -136,6 +144,16 @@ const { sections } = Astro.props;
     };
 
     grid();
+
+    // Lazy pictures would only start loading once the Menu is open. So they load when someone aims for it. A finger gives
+    // no such warning, so on a phone they load a while after everything else on the page.
+    const loadPictures = () => menu.querySelectorAll("img").forEach((picture) => (picture.loading = "eager"));
+    const trigger = menu.querySelector(".trigger")!;
+    for (const aim of ["pointerenter", "pointerdown", "focus"]) trigger.addEventListener(aim, loadPictures);
+    const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
+    if (matchMedia("(hover: none)").matches && !connection?.saveData) {
+      addEventListener("load", () => setTimeout(loadPictures, 3000));
+    }
 
     menu.addEventListener("openchange", (event) => {
       if (!(event as CustomEvent<{ value: boolean }>).detail.value) return;
@@ -412,39 +430,31 @@ const { sections } = Astro.props;
       color: var(--foreground);
       background: var(--panel);
       touch-action: manipulation;
-      transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
       &[aria-current="page"] {
         background: transparent;
         cursor: zoom-in;
-        .text {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-        }
       }
       &:focus-visible {
         outline-offset: -4px;
       }
       &:not([aria-current="page"]):active {
-        color: var(--background);
-        background: var(--foreground);
-        transition: none;
-        .summary {
-          color: color-mix(in oklch, var(--background) 72%, transparent);
+        img {
+          filter: none;
+        }
+        .bar {
+          color: var(--background);
+          background: var(--foreground);
           transition: none;
         }
       }
       @media (hover: hover) and (pointer: fine) {
         &:not([aria-current="page"]):hover {
-          color: var(--background);
-          background: var(--foreground);
-          outline-color: var(--background);
-          .summary {
-            color: color-mix(in oklch, var(--background) 72%, transparent);
+          img {
+            filter: none;
+          }
+          .bar {
+            color: var(--background);
+            background: var(--foreground);
           }
         }
       }
@@ -452,26 +462,14 @@ const { sections } = Astro.props;
     .slot {
       position: absolute;
       inset: 0 0 var(--cell);
-    }
-    .text {
-      position: relative;
-      display: grid;
-      align-content: start;
-      padding: calc(var(--cell) - 1px) var(--cell) 0 calc(var(--cell) - 1px);
-    }
-    .name {
-      font-family: var(--font-heading);
-      font-size: calc(var(--cell) * 0.8);
-      font-weight: 800;
-      line-height: var(--cell);
-      text-transform: uppercase;
-    }
-    .summary {
-      max-width: 34ch;
-      font-size: 0.8125rem;
-      line-height: calc(var(--cell) / 2);
-      color: var(--foreground-ghosted);
-      transition: color 150ms ease-out;
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 0 0;
+        filter: grayscale(1) brightness(0.7);
+      }
     }
     .bar {
       position: relative;
@@ -479,43 +477,37 @@ const { sections } = Astro.props;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-inline: calc(var(--cell) - 1px) var(--cell);
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-foreground);
-      background: var(--accent);
+      gap: 1rem;
+      padding-inline: calc(var(--cell) / 2);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      background: var(--bar);
+      transition:
+        color 150ms ease-out,
+        background-color 150ms ease-out;
+      [aria-current="page"] > & {
+        color: var(--accent-foreground);
+        background: var(--accent);
+      }
     }
-    nav[data-compact] {
-      .text {
-        grid-row: 2;
-        padding-block: 0;
-      }
-      .name {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: inherit;
-        letter-spacing: 0.08em;
-      }
-      .summary {
-        display: none;
-      }
+    .name {
+      font-family: var(--font-heading);
+      font-size: calc(var(--cell) * 0.45);
+      font-weight: 800;
+      text-transform: uppercase;
     }
 
     @media (width < 46rem) {
       ui-dialog-title {
         font-size: 1.5rem;
       }
-      .name {
-        font-size: 1.25rem;
+      .bar {
+        font-size: 0.75rem;
       }
+    }
+    @media (width < 64rem) {
       .summary {
         display: none;
-      }
-      .bar,
-      nav[data-compact] .name {
-        font-size: 0.6875rem;
       }
     }
 
@@ -525,7 +517,7 @@ const { sections } = Astro.props;
       ui-dialog-content,
       li,
       a,
-      .summary {
+      .bar {
         transition: none !important;
       }
     }

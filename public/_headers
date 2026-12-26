@@ -1,2 +1,6 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# These names have no hash, so a changed file can take a week to reach someone who has the old one.
+/assets/*
+  Cache-Control: public, max-age=604800

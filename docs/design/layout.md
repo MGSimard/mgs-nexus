@@ -63,16 +63,16 @@ Drop shadows exist only on the landing page, where `InfoCard` and the region bra
 
 `52rem` is the site's breakpoint: the Tower narrows from `4rem` to `3rem` there. Start with it, and use another only when your content breaks at a different width.
 
-| Query                                         | Where                           |
-| --------------------------------------------- | ------------------------------- |
-| `(width < 52rem)`                             | the default                     |
-| `(width < 60rem)`                             | Dossier, image viewer           |
-| `(width < 64rem)`                             | References, Stack               |
-| `(width < 48rem) and (orientation: portrait)` | the landing page                |
-| `(width < 46rem)`                             | the Menu                        |
-| `(width < 42rem)`, `(width < 35rem)`          | Logs                            |
-| `(width < 32rem)`                             | the Log archive                 |
-| `(height < 38rem)`, with a minimum width      | short windows on the Work pages |
+| Query                                         | Where                                   |
+| --------------------------------------------- | --------------------------------------- |
+| `(width < 52rem)`                             | the default                             |
+| `(width < 60rem)`                             | Dossier, image viewer                   |
+| `(width < 64rem)`                             | References, Stack, the Menu's summaries |
+| `(width < 48rem) and (orientation: portrait)` | the landing page                        |
+| `(width < 46rem)`                             | the Menu                                |
+| `(width < 42rem)`, `(width < 35rem)`          | Logs                                    |
+| `(width < 32rem)`                             | the Log archive                         |
+| `(height < 38rem)`, with a minimum width      | short windows on the Work pages         |
 
 Write queries in rem and range syntax. Nest one inside the rule it changes, or group it at the end of the `<style>` when it changes several:
 

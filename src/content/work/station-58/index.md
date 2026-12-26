@@ -45,7 +45,7 @@ gallery:
   - ./station-58_36.webp
 ---
 
-After a save file corruption of an initial project with multiple puzzle games, I decided to build this escape room type project. It features a couple of different puzzle mechanics and a complete story throughout the level. I also intertwined plot and video elements from an Analog Horror youtube channel titled _"Local 58"_.
+After a save file corruption of an initial project with multiple puzzle games, I decided to build this escape room type project. It features a couple of different puzzle mechanics and a complete story throughout the level. I also intertwined plot and video elements from an Analog Horror YouTube channel titled _"Local 58"_.
 
 After hitting a block regarding one of the final rooms, I decided to take a break and head back to Halo Infinite's Forge tool to create _"Lake Hot Pursuit"_ - this project has been on-hold ever since.
 
@@ -57,11 +57,11 @@ The puzzle mechanics presented within the level are fairly simple. I still went 
 
 Immediately upon arriving within the condo, players are guided to the first room. They are presented with a fairly obvious keypad. Attempting to interact with said keypad reinforces the suggestion that it requires a code, and that it should be opened. On the table, illuminated by a lamp, lies a book which players can read in order to situate themselves with their environment, and get a clue on how to proceed.
 
-From there, the players should seek to get helpful materials from within one of the lockers, as well as a cassette tape which they can play on the computer/media player on the desk. Watching the video in turns enables a trigger near a poster which is made obvious by the contents and messages of the video they've watched. Approaching said poster reveals the code for the locked keypad.
+From there, the players should seek to get helpful materials from within one of the lockers, as well as a cassette tape which they can play on the computer/media player on the desk. Watching the video in turn enables a trigger near a poster which is made obvious by the contents and messages of the video they've watched. Approaching said poster reveals the code for the locked keypad.
 
 ## Section Two: Finding Objects
 
-After passing the first room, it is made obvious that the following challenge requires the player to find specific key objects in order to open the garage door at the end of the room. As a placeholder, I had been using red balls. Some are hidden at different heights, other placed within boxes or behind other objects.
+After passing the first room, it is made obvious that the following challenge requires the player to find specific key objects in order to open the garage door at the end of the room. As a placeholder, I had been using red balls. Some are hidden at different heights, others placed within boxes or behind other objects.
 
 ## Section Three: Cross-Room Interactions
 
@@ -75,9 +75,9 @@ Should the player be capable of solving a fairly simple puzzle within this room,
 
 ## Section Five: The Laboratory
 
-This specific area is sectioned into three different sub puzzles. The first room requires you to decypher a symbol to number code on the keypad by finding its relevant clues around the room. The second requires you to be attentive to bloodtrails in the room, along with remembering some very blatant information which was communicated near the beginning of the level, and the third gives you an idea of where you have to go in order to progress within the level as your access is blocked by a broken door access panel.
+This specific area is sectioned into three different sub puzzles. The first room requires you to decipher a symbol to number code on the keypad by finding its relevant clues around the room. The second requires you to be attentive to bloodtrails in the room, along with remembering some very blatant information which was communicated near the beginning of the level, and the third gives you an idea of where you have to go in order to progress within the level as your access is blocked by a broken door access panel.
 
-This section also contains an interactive scene once players finish reading a book which clues them into entering the now unlocked admin room in the laboratory. After flickering, the lights turn to red and a menacing set of sounds play as a the doors lock and a monster briefly appears at the end of the lab. Shortly after the situation returning to normal, the doors unlock themselves and the way to the admin room is opened, where the player is then guided to return to the control room to enter through the ventilation shaft.
+This section also contains an interactive scene once players finish reading a book which clues them into entering the now unlocked admin room in the laboratory. After flickering, the lights turn to red and a menacing set of sounds play as the doors lock and a monster briefly appears at the end of the lab. Shortly after the situation returns to normal, the doors unlock themselves and the way to the admin room is opened, where the player is then guided to return to the control room to enter through the ventilation shaft.
 
 ## Section Six: Vent Maze
 
@@ -97,6 +97,6 @@ From that point forward, I focused on adding a few smaller story-driven sections
 
 ## Section X: The Ending
 
-After falling through the world when the player believed they would make a successful escape, wondering why they had been getting deeper and deeper into the facility, the player is frozen in placed forced to stare down a long hallway. A few interactive triggers happen here, until the player is the quickly sent down the hallway to a set of doors, the doors are opened and the player snaps back to the beginning of the level while keeping the same momentum and doors opening. The player is pushed through the exit, where the entity wanted them. They take damage, and the gigantic unnerving moon appears in the sky as a line of what seem to be lifeless "people" welcomes the player amongst them.
+After falling through the world when the player believed they would make a successful escape, wondering why they had been getting deeper and deeper into the facility, the player is frozen in place, forced to stare down a long hallway. A few interactive triggers happen here, until the player is then quickly sent down the hallway to a set of doors, the doors are opened and the player snaps back to the beginning of the level while keeping the same momentum and doors opening. The player is pushed through the exit, where the entity wanted them. They take damage, and the gigantic unnerving moon appears in the sky as a line of what seem to be lifeless "people" welcomes the player amongst them.
 
-All in all, despite the clear limitations set forward by the primitive level of tower unite's condo editing tool, I do hope to eventually revisit this condo in order to finish it completely, host playthrough sessions of it and release it on the Steam workshop in time. The Tower Unite development team actually showed up and played through the level while I was AFK and forgot to lock the condo while working on it, I was pretty surprised to find out they had actually enjoyed it very much despite its unfinished and unpolished state.
+All in all, despite the clear limitations set forward by the primitive level of Tower Unite's condo editing tool, I do hope to eventually revisit this condo in order to finish it completely, host playthrough sessions of it and release it on the Steam workshop in time. The Tower Unite development team actually showed up and played through the level while I was AFK and forgot to lock the condo while working on it, I was pretty surprised to find out they had actually enjoyed it very much despite its unfinished and unpolished state.

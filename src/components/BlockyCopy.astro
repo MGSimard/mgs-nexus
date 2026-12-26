@@ -1,0 +1,39 @@
+---
+import type { ImageMetadata } from "astro";
+import { tinyUnder } from "@/lib/tiny";
+
+interface Props {
+  src: ImageMetadata;
+  /** In pixels: 24 for a picture that leads its page, 12 for one of many. */
+  width: 12 | 24;
+}
+const { src, width } = Astro.props;
+const tiny = await tinyUnder(src, width);
+---
+
+{/* Goes right before a picture that is shown whole, in the same positioned box. The picture has to be positioned too, or
+    the blocks stay on top of it. */}
+{tiny && <span class="blocky-copy" style={`--tiny: url(${tiny}); --ratio: ${src.width / src.height}`} />}
+
+<style>
+  @layer components {
+    .blocky-copy {
+      position: absolute;
+      inset: 0;
+      container-type: size;
+      pointer-events: none;
+      /* 2px inside the picture on every side. At its full size, a line of blocks shows along the picture's edge when the
+         screen is scaled to 125%. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: calc(min(100cqi, 100cqb * var(--ratio)) - 4px);
+        height: calc(min(100cqb, 100cqi / var(--ratio)) - 4px);
+        background: var(--tiny) center / 100% 100%;
+        image-rendering: pixelated;
+      }
+    }
+  }
+</style>

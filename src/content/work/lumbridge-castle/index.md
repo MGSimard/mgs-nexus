@@ -1,6 +1,6 @@
 ---
 title: Lumbridge Castle
-overview: Faithful, nearly perfect re-creation of Oldschool Runescape's Lumbridge Castle made within the Tower Unite Condo Creator.
+overview: Faithful, nearly perfect re-creation of Old School RuneScape's Lumbridge Castle made within the Tower Unite Condo Creator.
 abilities: [Level Design, Environmental Art]
 wip: false
 link: null
@@ -25,4 +25,4 @@ gallery:
   - ./lumbridge-castle_17.webp
 ---
 
-For reference, Tower Unite's apartment building tool is extremely barebones. Nearly entirely made out of cubes and other primitive shapes, this is a high fidelity re-creation of Runescape's "Lumbridge Castle". Similarly to most of my other Tower Unite creations, this was made purely as a social space prior to the scripting update. Finishing the surrounding area of Lumbridge was also planned, however due to Quality of Life updates which never came, I opted to leave the map as-is since I'd rather exclude the skybox detail than make one which doesn't look exactly the way I want it to.
+For reference, Tower Unite's apartment building tool is extremely barebones. Nearly entirely made out of cubes and other primitive shapes, this is a high fidelity re-creation of RuneScape's "Lumbridge Castle". Similarly to most of my other Tower Unite creations, this was made purely as a social space prior to the scripting update. Finishing the surrounding area of Lumbridge was also planned, however due to Quality of Life updates which never came, I opted to leave the map as-is since I'd rather exclude the skybox detail than make one which doesn't look exactly the way I want it to.

@@ -27,7 +27,7 @@ const shownText = (full: string) => full.replace(/https?:\/\/\S+/g, shortUrl);
 <article style={`--hue: ${tint.hue}; --strength: ${tint.strength}`}>
   <SavedPostMedia images={images} />
   <header>
-    <Image src={avatar} alt="" width={64} height={64} densities={[1, 2]} />
+    <Image src={avatar} alt="" width={64} height={64} densities={[1, 1.5, 2, 3]} />
     <div>
       <h2>
         <a href={url} target="_blank" rel="noreferrer" aria-label={`${name}'s post on X`}>

@@ -27,6 +27,10 @@ EVERY_CHARACTER = {"GeistSerif"}
 CORE = {*range(0x20, 0x7F), 0xA0, *map(ord, "×ÉáéĐạ–—‘’“”•…↓")}
 # No rule asks for tnum on Geist, but browsers use it to number lists.
 FEATURES = ["calt", "ccmp", "kern", "liga", "locl", "mark", "mkmk", "rlig", "tnum"]
+# These cores also lose what the site never uses: named weights, tabular digits and letters for other languages.
+# Geist isn't one of them, because it needs its tabular digits.
+TRIMMED = {"Orbitron", "GeistMono", "GeistSerif"}
+NEVER_USED = {"locl", "tnum"}
 COPYRIGHT_AND_LICENSE = [0, 13, 14]
 # 900, because <strong> inside a bold heading reaches it.
 WEIGHTS = (400, 900)
@@ -47,15 +51,18 @@ def load(source):
     return TTFont(buffer, recalcTimestamp=False)
 
 
-def write(source, characters, target):
+def write(source, characters, target, trim):
     font = load(source)
+    if trim and "fvar" in font:
+        font["fvar"].instances = []
     options = subset.Options()
-    options.layout_features = FEATURES
+    options.layout_features = [f for f in FEATURES if not (trim and f in NEVER_USED)]
     options.name_IDs = COPYRIGHT_AND_LICENSE
     options.notdef_outline = True
     subsetter = subset.Subsetter(options)
     subsetter.populate(unicodes=characters)
     subsetter.subset(font)
+    # Leave the hmtx transform off. It saves 100 bytes, but Astro misreads the letter widths and the fallback font turns huge.
     font.flavor = "woff2"
     font.save(target)
     print(f"{target.relative_to(ROOT).as_posix()}  {target.stat().st_size} bytes")
@@ -79,6 +86,6 @@ for family, source in SOURCES.items():
     parts = {"core": covered & CORE, "extended": covered - CORE}
     ranges[family] = {part: unicode_range(characters) for part, characters in parts.items()}
     for part, characters in parts.items():
-        write(source, characters, FONTS / family / f"{family}-{part}.woff2")
+        write(source, characters, FONTS / family / f"{family}-{part}.woff2", part == "core" and family in TRIMMED)
 
 (FONTS / "unicode-ranges.json").write_text(json.dumps(ranges, indent=2) + "\n", encoding="utf-8", newline="\n")

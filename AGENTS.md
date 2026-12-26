@@ -52,6 +52,8 @@ Its rules take priority over every design skill.
 
 WCAG 3.0 is the only accessibility standard this site follows, and its core requirements are the bar. It is a working draft that keeps changing, so read https://www.w3.org/TR/wcag-3.0/ before citing a requirement. Where the draft sets no number, such as contrast or the size of a tap target, the choice is a design call.
 
+The user can overrule a requirement by calling "form over function" on something. `DESIGN.md` lists what they have called, so don't report or fix those.
+
 This takes priority over every skill and doc that cites WCAG 2, APCA or a threshold from either.
 
 ## Checks are the user's job

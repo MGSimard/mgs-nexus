@@ -45,7 +45,7 @@ Mono is the default because most of the site is labels, lists and data. A name i
 
 | Size        | Use                                                         |
 | ----------- | ----------------------------------------------------------- |
-| `0.75rem`   | dates on a Log, the Menu's current bar                      |
+| `0.75rem`   | dates on a Log                                              |
 | `0.8125rem` | credits, filter status, Menu summaries                      |
 | `0.875rem`  | tags, handles, tooltips, bars in a Tower panel, code blocks |
 | `0.9375rem` | a write-up's body and headings, a tool's use on Stack       |
@@ -53,7 +53,7 @@ Mono is the default because most of the site is labels, lists and data. A name i
 | `1.0625rem` | a Log's body                                                |
 | `1.4rem`    | `ProgressLink`                                              |
 
-- **Nothing a reader needs goes below `0.75rem`.** Smaller text exists only in key hints (`kbd`), the Map's sector codes, the landing page's current-role line and the Menu's bar on phones.
+- **Nothing a reader needs goes below `0.75rem`.** Smaller text exists only in key hints (`kbd`), the Map's sector codes and the landing page's current-role line.
 - **Text inputs are never below `1rem`**, because iOS zooms the page when a smaller one is focused.
 
 Titles scale with the window:
@@ -97,4 +97,4 @@ Uppercase comes from `text-transform` in CSS. The markup keeps normal case (`Ope
 
 ## New characters
 
-Each font file holds ASCII and the few other characters the site already uses. When you add a new accented letter or symbol to text set in Geist, Geist Serif or Orbitron, add it to `CORE` in `scripts/subset-fonts.py` and tell the user to run the script, or it loads a second file and loses its kerning.
+Each font file holds ASCII and the few other characters the site already uses. When you add a new accented letter or symbol to text set in Geist, Geist Serif or Orbitron, add it to `CORE` in `scripts/subset-fonts.py` and tell the user to run the script, or it loads a second file and loses its kerning. `tabular-nums` works on Geist and does nothing on Geist Serif or Orbitron, whose files have no tabular digits. Every digit in Geist Mono is already the same width.

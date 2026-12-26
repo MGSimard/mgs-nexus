@@ -125,12 +125,15 @@ export async function renderDossier(card: Dossier, height: 600 | 630) {
       <rect y="2.76" width="1200" height="1.08" opacity=".067"/>
     </pattern></defs><rect width="1200" height="${height}" fill="url(#lines)"/>
   </svg>`);
-  return sharp(frame)
-    .composite([
-      { input: capture, left: 36, top },
-      { input: await grain, tile: true, gravity: "northwest", blend: "add" },
-      { input: scanlines },
-    ])
-    .png()
-    .toBuffer();
+  return (
+    sharp(frame)
+      .composite([
+        { input: capture, left: 36, top },
+        { input: await grain, tile: true, gravity: "northwest", blend: "add" },
+        { input: scanlines },
+      ])
+      // As a PNG the grain made a card 1.3 MB, and WhatsApp shows none over 600 KB. Full color keeps the red edges sharp.
+      .jpeg({ quality: 80, mozjpeg: true, chromaSubsampling: "4:4:4" })
+      .toBuffer()
+  );
 }

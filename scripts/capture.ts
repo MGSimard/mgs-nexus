@@ -7,7 +7,7 @@ import { toWebp } from "./webp.ts";
 
 const port = 9333;
 const work = join(import.meta.dirname, "..", "src", "content", "work");
-const hideScrollbar = `(() => { const s = document.createElement("style"); s.id = "mgs-capture"; s.textContent = "html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}"; document.head.append(s); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); })()`;
+const hideOverlays = `(() => { const s = document.createElement("style"); s.id = "mgs-capture"; s.textContent = "html{scrollbar-width:none!important}::-webkit-scrollbar,astro-dev-toolbar{display:none!important}"; document.head.append(s); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); })()`;
 
 const installedChrome = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -109,7 +109,7 @@ const shoot = async (id: string) => {
   }
   if (!page) throw new Error("No visible tab in the capture window. Run: pnpm capture open <url>");
   const { cdp, target } = page;
-  await cdp.evaluate(hideScrollbar);
+  await cdp.evaluate(hideOverlays);
   const { data } = (await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true })) as { data: string };
   await cdp.evaluate(`document.getElementById("mgs-capture")?.remove()`);
   cdp.close();
