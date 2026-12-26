@@ -134,7 +134,7 @@ const worksOf = ({ sections }: Reference) =>
     ul:not(:hover, :focus-within) .work:not([data-on]) img {
       display: none;
     }
-    a:is(:hover, :active) {
+    a:active {
       .work::before {
         opacity: 0.25;
       }
@@ -143,6 +143,19 @@ const worksOf = ({ sections }: Reference) =>
       }
       .work[data-on] .credit {
         visibility: visible;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      a:hover {
+        .work::before {
+          opacity: 0.25;
+        }
+        .work[data-on]::before {
+          opacity: 1;
+        }
+        .work[data-on] .credit {
+          visibility: visible;
+        }
       }
     }
     a:focus-visible:not(:hover) {
