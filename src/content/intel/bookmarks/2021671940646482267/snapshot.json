@@ -2,8 +2,7 @@
   "name": "Soren",
   "handle": "sorenblank",
   "avatar": "./avatar.webp",
-  "text": "here's how I optimized video assets on my site and improved perceived performance:\n\n- added a tiny ( ~30px wide ) `base64` encoded blurred inline image for each snippet, rendered as an <img> underneath the video ( renders instantly! )\n\n- moved all the videos to @Cloudflare CDN.",
-  "cutOff": true,
+  "text": "here's how I optimized video assets on my site and improved perceived performance:\n\n- added a tiny ( ~30px wide ) `base64` encoded blurred inline image for each snippet, rendered as an <img> underneath the video ( renders instantly! )\n\n- moved all the videos to @Cloudflare CDN. previously was using @nextjs `/public` local path. which was fine when I had only 2-3 videos\n\n- added both `.webm` and `.mp4` formats via <source> elements ( .mp4 as fallback in case browser doesn't support )",
   "date": "2026-02-11T19:45:26.000Z",
   "images": [
     {

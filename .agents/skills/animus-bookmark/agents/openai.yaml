@@ -1,0 +1,3 @@
+interface:
+  display_name: "Animus Bookmark"
+  short_description: "Save a post from X to Bookmarks"

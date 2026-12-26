@@ -7,6 +7,7 @@ type SavedBookmark = Bookmark & {
 };
 
 export const bookmarks: readonly SavedBookmark[] = [
+  { url: "https://x.com/theo/status/2136193752117252340" },
   { url: "https://x.com/aidenybai/status/2133966772655013988" },
   { url: "https://x.com/emilkowalski/status/2132510977698783668" },
   { url: "https://x.com/creativemints/status/2075616508655354265" },
