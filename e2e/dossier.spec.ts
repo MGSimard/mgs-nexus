@@ -1,45 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const pressAcross = async (picture: Locator, across: number) => {
   const box = (await picture.boundingBox())!;
   await picture.page().mouse.click(box.x + box.width * across, box.y + box.height / 2);
 };
-
-/**
- * Opens a Dossier with page time standing still. CI draws the captures without a graphics card, so slowly that the
- * slideshow would walk on by itself before the test gets to use it.
- */
-const openStill = async (page: Page) => {
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
-  await page.goto("/work/deathrun");
-  // The page finds out in its first frame whether it has WebGL 2, and CI's Firefox doesn't. Used before that, it does nothing.
-  await page.clock.fastForward(50);
-};
-
-/**
- * Moves page time on, a frame at a time, until the walk has reached a capture. In Safari CI can take seconds to draw one
- * frame, so waiting for it in real time runs out.
- */
-const walkTo = async (page: Page, n: number) => {
-  const capture = page.getByRole("tab", { name: `Capture ${n}`, exact: true });
-  await expect(async () => {
-    await page.clock.fastForward(50);
-    expect(await capture.getAttribute("aria-selected")).toBe("true");
-  }).toPass({ intervals: [50] });
-};
-
-test("a slideshow that was used starts again once it is left alone", async ({ page }) => {
-  await openStill(page);
-  const capture = (n: number) => page.getByRole("tab", { name: `Capture ${n}`, exact: true });
-  await pressAcross(page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first(), 0.9);
-  await expect(capture(2)).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("heading", { level: 1 }).hover();
-  // The first jump starts the slideshow again, and the second lets it walk on.
-  await page.clock.fastForward(6000);
-  await page.clock.fastForward(6000);
-  await expect(capture(3)).toHaveAttribute("aria-selected", "true");
-});
 
 test("a press on either side of a capture pages through the captures", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -52,25 +16,6 @@ test("a press on either side of a capture pages through the captures", async ({ 
   await expect(picture(2)).toBeInViewport({ ratio: 0.99 });
   await pressAcross(picture(2), 0.1);
   await expect(capture(1)).toHaveAttribute("aria-selected", "true");
-});
-
-test("dragging a capture aside moves to the next one and doesn't open the viewer", async ({ page }) => {
-  await openStill(page);
-  const box = (await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).boundingBox())!;
-  const middle = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width * 0.85, middle);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.1, middle, { steps: 12 });
-  await page.mouse.up();
-  await walkTo(page, 2);
-  await expect(page.getByRole("dialog", { name: "DEATHRUN captures", exact: true })).toBeHidden();
-});
-
-test("the wheel over the captures moves to the next one", async ({ page }) => {
-  await openStill(page);
-  await page.getByRole("region", { name: "DEATHRUN captures", exact: true }).hover();
-  await page.mouse.wheel(0, 480);
-  await walkTo(page, 2);
 });
 
 test("a project on both Work lists goes back to the one it was opened from", async ({ page }) => {

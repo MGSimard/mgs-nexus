@@ -1,8 +1,5 @@
 ---
-import type { VariantProps } from "@/lib/variants";
-import infoCard from "./info-card";
-
-interface Props extends VariantProps<typeof infoCard> {
+interface Props {
   title: string;
   open?: boolean;
   side?: "top" | "right" | "bottom" | "left";
@@ -11,14 +8,13 @@ interface Props extends VariantProps<typeof infoCard> {
   closeDelay?: number;
 }
 
-const { title, open = false, side = "right", align = "start", delay, closeDelay, ...variants } = Astro.props;
+const { title, open = false, side = "right", align = "start", delay, closeDelay } = Astro.props;
 const content = {
   hidden: !open || undefined,
   side,
   align,
   "side-offset": "18",
   "collision-padding": "16",
-  ...infoCard.data(variants),
 };
 ---
 
@@ -53,7 +49,6 @@ const content = {
 <style>
   @layer components {
     ui-hover-card-content {
-      --tier: var(--tier-gray);
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
@@ -82,21 +77,6 @@ const content = {
       &[data-ending-style] {
         transition-duration: 120ms;
         transition-timing-function: var(--ease-out-quad);
-      }
-      &[data-tier="green"] {
-        --tier: var(--tier-green);
-      }
-      &[data-tier="blue"] {
-        --tier: var(--tier-blue);
-      }
-      &[data-tier="purple"] {
-        --tier: var(--tier-purple);
-      }
-      &[data-tier="yellow"] {
-        --tier: var(--tier-yellow);
-      }
-      &[data-tier="red"] {
-        --tier: var(--tier-red);
       }
       > :last-child:not(footer) {
         margin-bottom: 1rem;

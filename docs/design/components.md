@@ -79,11 +79,11 @@ A tooltip ignores the pointer, so it closes as soon as the pointer leaves its tr
 
 Use to preview a link's destination in a sentence, on hover or keyboard focus. The Map is its only user. The trigger is always a working link, and a tap follows it without opening the card. A card with its own buttons is not an `InfoCard`: it needs a ui-sdk Popover.
 
-Variants: `tier` is `gray` (default), `green`, `blue`, `purple`, `yellow` or `red`. It colours only `InfoCardMeta`, `InfoCardMetaItem` and `InfoCardSource`. Compose the content from those, `InfoCardBody`, and `InfoCardFooter`, which names what pressing the link does.
+It has no variants. Compose the content from `InfoCardBody` and `InfoCardFooter`, which names what pressing the link does. There are no other parts.
 
 ```astro
 <!-- Correct -->
-<InfoCard title="work" tier="blue">
+<InfoCard title="work">
   <a slot="trigger" href="work">
     work
   </a>
