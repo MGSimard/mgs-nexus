@@ -1,4 +1,11 @@
 pnpm exec lint-staged
 pnpm lint:docs
-pnpm check
-pnpm test
+# `pnpm check`, with its type check run beside the tests. The sync stays first, because it writes the types tsc reads.
+pnpm exec astro sync
+pnpm exec tsc --noEmit --runExternalCode &
+types=$!
+tests=0
+pnpm test || tests=$?
+# Wait for tsc even when the tests fail, or it would keep running after the commit stops.
+wait $types
+exit $tests
