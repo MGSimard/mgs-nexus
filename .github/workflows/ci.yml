@@ -146,7 +146,7 @@ jobs:
           key: ${{ steps.cards.outputs.cache-primary-key }}
       - name: Run Playwright
         id: playwright
-        run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4
+        run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4 --trace=off
       - name: Record Playwright timing and outcome
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         env:
@@ -166,6 +166,13 @@ jobs:
           path: results.json
           if-no-files-found: error
           retention-days: 14
+      # Recording a trace of every test takes a fifth of the test time, and only a failed test's trace is ever kept. The job
+      # still fails when a test passes this time.
+      - name: Run the failed tests again with a trace
+        if: ${{ failure() && steps.playwright.outcome == 'failure' }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/traces
+        run: pnpm test:e2e --last-failed --reporter=line,html --project="$ENGINE" --fully-parallel --workers=4 --trace=on
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
