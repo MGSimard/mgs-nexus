@@ -1,11 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { expect, test } from "vitest";
-import astroConfig from "../../astro.config.ts";
 import BaseHead from "./BaseHead.astro";
 
-const { site } = astroConfig;
-// The container doesn't read `site` by itself. `astroConfig` is typed but isn't in Astro's docs.
-const container = await AstroContainer.create({ astroConfig: site === undefined ? {} : { site } });
+// The container doesn't read `site` by itself. `astroConfig` is typed but isn't in Astro's docs. Astro sets
+// `SITE` from the real config, and importing astro.config.ts for it would load every integration.
+const container = await AstroContainer.create({ astroConfig: { site: import.meta.env.SITE } });
 
 const renderAt = (url: string) =>
   container.renderToString(BaseHead, {
