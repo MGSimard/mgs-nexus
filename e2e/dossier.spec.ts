@@ -15,6 +15,18 @@ const openStill = async (page: Page) => {
   await page.goto("/work/deathrun");
 };
 
+/**
+ * Moves page time on, a frame at a time, until the walk has reached a capture. In Safari CI can take seconds to draw one
+ * frame, so waiting for it in real time runs out.
+ */
+const walkTo = async (page: Page, n: number) => {
+  const capture = page.getByRole("tab", { name: `Capture ${n}`, exact: true });
+  await expect(async () => {
+    await page.clock.fastForward(50);
+    expect(await capture.getAttribute("aria-selected")).toBe("true");
+  }).toPass({ intervals: [50] });
+};
+
 test("a slideshow that was used starts again once it is left alone", async ({ page }) => {
   await openStill(page);
   const capture = (n: number) => page.getByRole("tab", { name: `Capture ${n}`, exact: true });
@@ -45,20 +57,18 @@ test("dragging a capture aside moves to the next one and doesn't open the viewer
   const box = (await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).boundingBox())!;
   const middle = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width * 0.85, middle);
-  await page.clock.resume();
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.1, middle, { steps: 12 });
   await page.mouse.up();
-  await expect(page.getByRole("tab", { name: "Capture 2", exact: true })).toHaveAttribute("aria-selected", "true");
+  await walkTo(page, 2);
   await expect(page.getByRole("dialog", { name: "DEATHRUN captures", exact: true })).toBeHidden();
 });
 
 test("the wheel over the captures moves to the next one", async ({ page }) => {
   await openStill(page);
   await page.getByRole("region", { name: "DEATHRUN captures", exact: true }).hover();
-  await page.clock.resume();
   await page.mouse.wheel(0, 480);
-  await expect(page.getByRole("tab", { name: "Capture 2", exact: true })).toHaveAttribute("aria-selected", "true");
+  await walkTo(page, 2);
 });
 
 test("a project on both Work lists goes back to the one it was opened from", async ({ page }) => {
