@@ -6,7 +6,8 @@ Use the names in `GLOSSARY.md`, and none of the words it says to avoid: Work, no
 
 - A command is a verb and its object, in sentence case: `Open dossier`, `Clear search`, `Return to Map`, `View full size`. One word is enough when the object is obvious: `Clear`, `Close`.
 - A Tower button is one word: `Search`, `Links`.
-- A summary of a section is one short sentence with a full stop: `Finished and ongoing web and gamedev projects.`
+- A summary of a section is one short sentence with a full stop: `Finished & ongoing web & gamedev projects.`
+- Labels, summaries and overviews join two words with `&`, because it's shorter. `and` stays after a comma, between clauses and in running text: `Tools & services in use, and a few retired.`
 - A link says where it goes, even under an in-world heading. The 404 page's heading is `Signal Lost`, and its link is:
 
 ```

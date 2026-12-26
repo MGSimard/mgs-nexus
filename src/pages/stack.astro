@@ -94,7 +94,7 @@ import { stack } from "@/lib/stack";
       position: relative;
       isolation: isolate;
       overflow: clip;
-      min-height: 100svh;
+      min-height: 100dvh;
       padding: 11.5rem 1.5rem;
       color: var(--ink);
       background: var(--night);
@@ -266,7 +266,8 @@ import { stack } from "@/lib/stack";
       color: var(--spent);
       .logo {
         background: var(--night);
-        box-shadow: inset 0 0 0 1px oklch(from var(--spent) l c h / 0.33);
+        outline: 1px solid oklch(from var(--spent) l c h / 0.33);
+        outline-offset: -1px;
         img {
           filter: brightness(0) invert(0.4);
         }

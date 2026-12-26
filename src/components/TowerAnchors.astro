@@ -73,7 +73,7 @@ const { label, anchors } = Astro.props;
       background: var(--plate);
       touch-action: manipulation;
       user-select: none;
-      transition: background-color 120ms ease-out;
+      transition: background-color 120ms var(--ease-out-quad);
       &[data-in-view] {
         color: var(--accent-foreground);
         background: var(--accent);

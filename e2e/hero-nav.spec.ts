@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
-const SUMMARY = "Finished and ongoing web & gamedev projects.";
+const SUMMARY = "Finished & ongoing web & gamedev projects.";
 const workRegion = (page: Page) => nav(page).getByRole("listitem").filter({ hasText: SUMMARY });
 
 // Good test: it caught a card that stayed shut when its region was reached before the card's code had loaded.
@@ -38,7 +38,7 @@ test("focusing a region with the keyboard opens its card with the Enter hint, an
 
   // Once the code is there, another part of it gives the card its hint.
   await nav(page).getByRole("link", { name: "stack" }).focus();
-  const stackRegion = nav(page).getByRole("listitem").filter({ hasText: "Tools and services in use" });
+  const stackRegion = nav(page).getByRole("listitem").filter({ hasText: "Tools & services in use" });
   await expect(stackRegion.getByText("Enter", { exact: true })).toBeVisible();
 });
 

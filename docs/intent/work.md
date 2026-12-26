@@ -1,7 +1,5 @@
 # Work
 
-Draft, not confirmed yet.
-
 Keep an archive of my web and game projects, and let the work speak before the text does.
 
 - You see what a project looks like before you read about it.

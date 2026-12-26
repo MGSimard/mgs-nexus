@@ -6,6 +6,7 @@ What a page is for matters more than how it's built today. Before you change a p
 - If a page has no intent yet, go by what the user asked for.
 - An intent that opens with `Draft` is a guess the user hasn't agreed to yet.
 - Keep no decision records. What still matters goes in an intent, a design doc or a comment next to the code, and git history holds the rest.
+- Docs describe what the site has. What was never built stays out, because that list has no end. The **Not this** line of an intent is the exception.
 
 ## Agent skills
 

@@ -3,15 +3,15 @@
   "skills": {
     "cloudflare": {
       "source": "cloudflare/skills",
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
       "sourceType": "github",
       "skillPath": "skills/cloudflare/SKILL.md",
-      "computedHash": "3a494cf24c3847aa5c28b4d074221f96cfaa8a15fac74d111d0c9bea13463e8b",
+      "computedHash": "1e54d54781758d966774f5f81df52a614fe2bd4fd6e8880aa5e5c493fc9b22e2",
       "installMode": "copy"
     },
     "frameworks-on-cloudflare": {
       "source": "cloudflare/skills",
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
       "sourceType": "github",
       "skillPath": "skills/frameworks-on-cloudflare/SKILL.md",
       "computedHash": "be34abd777d058057a43a25037a4fcee8c6483687b6ec82ff16e20a490ec7997",
@@ -19,31 +19,31 @@
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
-      "commit": "15939b9ecd55c2dcf402c1fb053d370ac94da467",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "c79075f72378d067462a216550899450bd57cbcf32ddd7659c1b3bfdf6eedc27",
+      "computedHash": "df23e2827245d1e3128c698319ab88fbda0837053ba5d91ef08df8e4bb3211f7",
       "installMode": "copy"
     },
     "ui-sdk": {
       "source": "vercel-labs/ui",
-      "commit": "21c25165af8272747d029c06a98a1269ea0db729",
+      "commit": "4f2cdaf3f49269d88ef98f05ed3e6a10c6364e0a",
       "sourceType": "github",
       "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
-      "computedHash": "5538091cb01d665527d95b848318c7653bce8dcbda85875660f8fe1286ca4c27",
+      "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
       "installMode": "copy"
     },
     "vgpu": {
       "source": "vercel-labs/vgpu",
-      "commit": "adb27189de1cc400afe18951b3b5a92b6e946941",
+      "commit": "c68f39bbd0ff9e0dbb24a4528b70328732c0b3b4",
       "sourceType": "github",
       "skillPath": "skills/vgpu/SKILL.md",
-      "computedHash": "25243677724965329fefbe55a0e7abbaeb6564b449f65c011c985f3f2125ac3a",
+      "computedHash": "d9afe5984947096c55200a214345e826b8070559bf8a177514fdd02901562daf",
       "installMode": "copy"
     },
     "web-perf": {
       "source": "cloudflare/skills",
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
       "sourceType": "github",
       "skillPath": "skills/web-perf/SKILL.md",
       "computedHash": "2716bf9bfafe4d8407b55c5213a143aea248686c4af92f8b43fc35327eaae41d",

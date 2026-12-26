@@ -14,21 +14,20 @@ For the interface: `animus-intent → animus-ui-prototype → animus-ui-design �
   - [x] Stack
   - [x] Intel
   - [ ] Design System (???)
-  - [ ] Logs (reader and archive prototypes)
+  - [ ] Logs (built, waiting for the first Log)
   - [x] 404
-- [ ] Metadata Pass
+- [x] Metadata Pass
 - [x] Deploy to Cloudflare Workers
 
 ---
 
-- [ ] Oxlint when full support is available
+- [ ] Oxlint for the whole codebase when full support is available: merge this into `oxlint.config.ts`, which runs the testing rules
   - [ ] In `.vscode/settings.json`, turn on `"oxc.typeAware": true` and `"editor.codeActionsOnSave": { "source.fixAll.oxc": "always" }`
 
 ```ts
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  extends: [],
   env: {
     browser: true,
     node: true,
@@ -38,9 +37,7 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
-  ignorePatterns: [".agents", ".astro", ".claude", "dist", "node_modules"],
   plugins: ["eslint", "import", "jsdoc", "jsx-a11y", "node", "oxc", "promise", "typescript", "unicorn", "vitest"],
-  jsPlugins: [],
   rules: {
     "import/no-duplicates": "warn",
     "typescript/array-type": ["warn", { default: "generic" }],
@@ -51,9 +48,9 @@ export default defineConfig({
 
 ## Cloudflare Workers
 
-Astro builds the static site into `dist/`, including the custom 404 page and generated `_redirects`. Use `pnpm dev` for local development.
+Astro builds the static site into `dist/`, including the custom 404 page and `_redirects`, which is `public/_redirects` plus a rule that sends `/logs` to the latest Log. Use `pnpm dev` for local development.
 
-Connect `MGSimard/mgs-nexus` to the existing `nexus` Worker in [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Cloudflare will build and deploy each push to `master` from GitHub.
+[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) builds each push to `master` and deploys it to the `nexus` Worker.
 
 | Workers Builds setting | Value                        |
 | ---------------------- | ---------------------------- |
@@ -64,7 +61,7 @@ Connect `MGSimard/mgs-nexus` to the existing `nexus` Worker in [Workers Builds](
 | Build command          | `pnpm build`                 |
 | Deploy command         | `pnpm exec cf deploy ./dist` |
 
-Keep `mgsimard.dev` attached to `nexus` when switching repositories. The configuration disables `workers.dev` and preview URLs.
+`cloudflare.config.ts` turns off `workers.dev` and preview URLs. `mgsimard.dev` is attached to `nexus` in the Cloudflare dashboard.
 
 ## Resources
 

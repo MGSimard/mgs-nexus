@@ -1,7 +1,5 @@
 # Resources
 
-Draft, not confirmed yet.
-
 Keep the links worth coming back to, and make the right one quick to find.
 
 - You can scan the whole list and tell what each link is about.

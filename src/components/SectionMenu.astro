@@ -272,8 +272,8 @@ const { sections } = Astro.props;
       touch-action: manipulation;
       user-select: none;
       transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
+        color 120ms var(--ease-out-quad),
+        background-color 120ms var(--ease-out-quad);
       svg {
         width: 1rem;
         height: 1rem;
@@ -350,7 +350,7 @@ const { sections } = Astro.props;
       align-items: center;
       min-height: 2.75rem;
       touch-action: manipulation;
-      transition: color 150ms ease-out;
+      transition: color 120ms var(--ease-out-quad);
       &:active {
         color: var(--accent);
         transition: none;
@@ -376,7 +376,7 @@ const { sections } = Astro.props;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      transition: background-color 150ms ease-out;
+      transition: background-color 120ms var(--ease-out-quad);
       &:active {
         background: var(--bar);
         transition: none;
@@ -483,8 +483,8 @@ const { sections } = Astro.props;
       white-space: nowrap;
       background: var(--bar);
       transition:
-        color 150ms ease-out,
-        background-color 150ms ease-out;
+        color 120ms var(--ease-out-quad),
+        background-color 120ms var(--ease-out-quad);
       [aria-current="page"] > & {
         color: var(--accent-foreground);
         background: var(--accent);

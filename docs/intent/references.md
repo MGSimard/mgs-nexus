@@ -1,7 +1,5 @@
 # References
 
-Draft, not confirmed yet.
-
 Collect the images that inspire me, so I can go through a whole set quickly when I need ideas.
 
 - A cover shows the work itself, and you can flip through a few before you open it.
