@@ -16,7 +16,7 @@ Taps, tap targets and small windows are in [craft.md](../animus-ui-polish/craft.
 | The page moves during a sideways swipe | The browser is scrolling too. `touch-action` lists what the browser keeps, so a sideways swipe needs `pan-y`. Use `none` only where nobody has to scroll past |
 | The page behind a sheet scrolls | Set `overscroll-behavior: contain` on the part that scrolls |
 | Pulling down reloads an app that never scrolls | Set `overscroll-behavior: none` on the root |
-| Something sits under the notch or the home bar | Pad it with `env(safe-area-inset-*)`. It's always 0 until the viewport tag has `viewport-fit=cover` |
+| Something sits under the notch or the home bar | Pad it with `env(safe-area-inset-*)`. Without `viewport-fit=cover` in the viewport tag they're all 0, except the bottom one in Chrome on Android, which draws the page under the gesture bar once you scroll |
 | The keyboard covers the field | Add `interactive-widget=resizes-content` to the viewport tag and size the layout in `dvh` |
 | The keyboard opens by itself | Something gave a field focus. Do that only with a mouse, or when the user pressed something to type |
 | Holding a button selects its label | Set `user-select: none` on controls, and never on text people might copy |
