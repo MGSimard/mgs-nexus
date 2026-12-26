@@ -57,6 +57,7 @@ Drop shadows exist only on the landing page, where `InfoCard` and the region bra
 ## Heights and scrolling
 
 - A view that fills the window uses `100dvh`. The Tower uses `100svh`. Never `100vh`, which is taller than the visible page on phones.
+- The viewport tag has no `viewport-fit=cover`, so the browser keeps the page clear of the notch by itself. Only something fixed to the bottom edge needs `env(safe-area-inset-bottom, 0px)`, because Chrome on Android draws the page under the phone's gesture bar.
 - The document scrolls by default. A region scrolls inside the page only when something beside it must stay in view, and then it is a `ScrollArea` (`docs/design/components.md`).
 - A layout that fills the window also needs a short-window version, at `height < 38rem`, where it scrolls instead of cutting content off.
 

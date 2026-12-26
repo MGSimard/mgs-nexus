@@ -263,8 +263,9 @@ const tallest = Math.min(...images.map(({ src }) => src.width / src.height));
 
     @media (width < 60rem) {
       .viewer {
-        padding: calc(var(--tower-width) + env(safe-area-inset-top, 0px)) 0
-          calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        /* The inset isn't dead code: Chrome on Android sets it without `viewport-fit=cover`, and it keeps the dashes
+           above the phone's gesture bar. */
+        padding: var(--tower-width) 0 calc(0.5rem + env(safe-area-inset-bottom, 0px));
       }
       .viewer-body {
         grid-template-rows: minmax(0, auto);
@@ -278,10 +279,6 @@ const tallest = Math.min(...images.map(({ src }) => src.width / src.height));
       }
       .viewer .dashes {
         height: 2.75rem;
-      }
-      .close {
-        top: env(safe-area-inset-top, 0px);
-        right: env(safe-area-inset-right, 0px);
       }
     }
   }
