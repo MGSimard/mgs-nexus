@@ -158,11 +158,8 @@ test("a post with a video and a quote keeps the frame halfway through it and the
   ]);
 });
 
-test("reading fails and names a bookmark that has no Snapshot", async () => {
+test("reading fails and names a bookmark that has no Snapshot, and a Snapshot that has no bookmark", async () => {
   await expect(read()).rejects.toThrow(bookmark.url);
-});
-
-test("reading fails and names a Snapshot that has no bookmark", async () => {
   await saveBookmark(root, postPage);
   await expect(readBookmarks(join(root, DIR), [])).rejects.toThrow("1212092628029698048");
 });

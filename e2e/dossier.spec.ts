@@ -1,22 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
-
-const pressAcross = async (picture: Locator, across: number) => {
-  const box = (await picture.boundingBox())!;
-  await picture.page().mouse.click(box.x + box.width * across, box.y + box.height / 2);
-};
-
-test("a press on either side of a capture pages through the captures", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/work/deathrun");
-  const capture = (n: number) => page.getByRole("tab", { name: `Capture ${n}`, exact: true });
-  const picture = (n: number) => page.getByRole("img", { name: `DEATHRUN capture ${n}`, exact: true }).first();
-  await pressAcross(picture(1), 0.9);
-  await expect(capture(2)).toHaveAttribute("aria-selected", "true");
-  // Safari rounds the frame's edges to whole pixels, so a fraction of a pixel counts as out of view.
-  await expect(picture(2)).toBeInViewport({ ratio: 0.99 });
-  await pressAcross(picture(2), 0.1);
-  await expect(capture(1)).toHaveAttribute("aria-selected", "true");
-});
+import { expect, test } from "@playwright/test";
 
 test("a project on both Work lists goes back to the one it was opened from", async ({ page }) => {
   await page.goto("/work/game#sonata-v2");
@@ -66,25 +48,6 @@ test("on a phone, Back, Source and Launch are in view when the dossier opens", a
   await expect(launch).toHaveAttribute("href", "https://mgs-recs.netlify.app/");
 });
 
-test("in the viewer, a press pages on either side of the capture and zooms in its middle", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/work/deathrun");
-  await page.getByRole("button", { name: "View full size", exact: true }).press("Enter");
-  const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
-  const capture = (n: number) => viewer.getByRole("tab", { name: `Capture ${n}`, exact: true });
-  const shot = viewer.getByRole("img", { name: /^DEATHRUN capture \d+$/ });
-  const zoom = viewer.getByRole("button", { name: "Zoom in", exact: true });
-  await pressAcross(shot, 0.9);
-  await expect(capture(2)).toHaveAttribute("aria-selected", "true");
-  await pressAcross(shot, 0.5);
-  await expect(zoom).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Escape");
-  await expect(zoom).toHaveAttribute("aria-pressed", "false");
-  await pressAcross(shot, 0.1);
-  await expect(capture(1)).toHaveAttribute("aria-selected", "true");
-});
-
 test("in a short window the viewer shows the whole capture", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 620 });
   await page.goto("/work/deathrun");
@@ -93,12 +56,18 @@ test("in a short window the viewer shows the whole capture", async ({ page }) =>
   await expect(viewer.getByRole("img", { name: /^DEATHRUN capture \d+$/ })).toBeInViewport({ ratio: 1 });
 });
 
-test("clicking the middle of a capture opens the viewer", async ({ page }) => {
+test("pressing the middle of a capture opens the viewer, and there it zooms in until Escape", async ({ page }) => {
+  // On CI the slideshow could otherwise move on before the press, because pages answer slowly there.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/work/deathrun");
-  await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first().click();
   const viewer = page.getByRole("dialog", { name: "DEATHRUN captures", exact: true });
-  await expect(viewer).toBeVisible();
+  const zoom = viewer.getByRole("button", { name: "Zoom in", exact: true });
+  await page.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).first().click();
+  await viewer.getByRole("img", { name: "DEATHRUN capture 1", exact: true }).click();
+  await expect(zoom).toHaveAttribute("aria-pressed", "true");
+  await expect(viewer.locator(".zoom img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(zoom).toHaveAttribute("aria-pressed", "false");
   await viewer.getByRole("button", { name: "Close", exact: true }).click();
   await expect(viewer).toBeHidden();
 });

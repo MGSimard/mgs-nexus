@@ -4,6 +4,7 @@ import SiteNav from "./SiteNav.astro";
 
 const container = await AstroContainer.create();
 
+// Good test: it caught every built page marking no section as current, because built paths end in .html.
 test.each([
   ["/work/game.html", ["/work/web", "/work/game"]],
   ["/logs.html", ["/logs"]],
