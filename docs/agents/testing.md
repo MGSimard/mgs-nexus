@@ -26,7 +26,7 @@ One test owns each behavior. Overlapping tests are merged into the strongest one
 
 ## 4. Mocks
 
-A mock never supplies the result the test asserts, and the module under test is real. Only the dev server makes network calls, to save Snapshots. Its tests fake what lies outside our code, `fetch` and `ffmpeg`, and keep everything inside it real: requests, parsing, image conversion and files. A new feature that calls out is faked at the same place.
+A mock never supplies the result the test asserts, and the module under test is real. Only saving a Snapshot makes network calls. Its tests fake what lies outside our code, `fetch` and `ffmpeg`, and keep everything inside it real: requests, parsing, image conversion and files. A new feature that calls out is faked at the same place.
 
 Lint: `mgs-testing/no-mocking-subject`.
 
