@@ -1,5 +1,5 @@
 ---
-title: Javascript Calculator
+title: JavaScript Calculator
 overview: "Course project: A calculator built with React, allowing for basic arithmetic operations."
 abilities: [Design, Frontend]
 wip: false

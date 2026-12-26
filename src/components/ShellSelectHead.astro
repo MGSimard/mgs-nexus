@@ -1,0 +1,16 @@
+{/* Goes in the head. It hides the viewer until ShellSelect has picked the project in the hash, so the wrong project never
+    shows. It also asks for that project's hero as soon as the page has been read up to it: a script beside the picture
+    would wait for the styles, and one hero written into the page would load even when the hash asks for another. */}
+<script is:inline>
+  if (location.hash.length > 1) document.documentElement.dataset.pick = "";
+  new MutationObserver((_, observer) => {
+    const image = document.querySelector('[data-out="hero"]');
+    if (!image) return;
+    observer.disconnect();
+    const shells = [...document.querySelectorAll(".shell")];
+    const id = location.hash.slice(1);
+    const { hero, heroSet } = (shells.find((shell) => shell.getAttribute("value") === id) ?? shells[0]).dataset;
+    image.srcset = heroSet ?? "";
+    image.src = hero;
+  }).observe(document, { childList: true, subtree: true });
+</script>

@@ -97,7 +97,7 @@ const toCss = (layout: (width: number) => Layout, prefix: string) => {
     boxes: zero.boxes.map((from, i) => {
       const to = one.boxes[i]!;
       const styles = (["x", "y", "w", "h"] as const).map((key) => `--${prefix}${key}:${length(from[key], to[key])}`);
-      return { style: styles.join(";"), vw: Math.ceil((to.w - from.w) * 100) };
+      return { style: styles.join(";"), share: (to.w - from.w).toFixed(4) };
     }),
   };
 };
@@ -118,7 +118,8 @@ export const weave = ({ sections }: Reference) => {
     title,
     links,
     blocks: blocksOf(images.map((image) => ({ ...image, position: ++position }))).map((block) => {
-      const [lead, ...others] = block.map(ratioOf) as [number, ...number[]];
+      const ratios = block.map(ratioOf);
+      const [lead, ...others] = ratios as [number, ...number[]];
       const wide = toCss(wideLayout(lead, others, turn++ % 2 === 1), "");
       const narrow = toCss(narrowLayout(lead, others), "n");
       return {
@@ -127,8 +128,11 @@ export const weave = ({ sections }: Reference) => {
           src,
           alt,
           position: at,
+          /** Its box has its shape. A very wide or very tall image has space left around it. */
+          fills: ratios[i] === src.width / src.height,
           style: `${wide.boxes[i]!.style};${narrow.boxes[i]!.style}`,
-          sizes: `(width >= 52rem) ${wide.boxes[i]!.vw}vw, ${narrow.boxes[i]!.vw}vw`,
+          // The Tower takes 4rem of the window, and 3rem when it's narrow.
+          sizes: `(width >= 52rem) calc(${wide.boxes[i]!.share} * (100vw - 4rem)), calc(${narrow.boxes[i]!.share} * (100vw - 3rem))`,
         })),
       };
     }),

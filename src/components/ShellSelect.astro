@@ -5,6 +5,7 @@ import ProgressLink from "@/components/ProgressLink.astro";
 import TooltipContent from "@/components/TooltipContent.astro";
 import ScrollArea from "@/components/ui/scroll-area/ScrollArea.astro";
 import { abilityItem } from "@/lib/ability-icons";
+import { tinyOf } from "@/lib/tiny";
 import { uiIcon } from "@/lib/ui-icons";
 import { all, web, game, hero, disciplines, type Discipline, type Project } from "@/lib/work";
 const sectionsOf = (items: Project[]) => {
@@ -24,18 +25,14 @@ const emptySlots = (n: number) => {
 const projectsOf = { web, game };
 const heroOf = async (p: Project) => {
   const src = hero(p);
-  const widths = p.gallery.length ? [640, 960, 1440, 1920].filter((w) => w < src.width) : [];
+  const widths = p.gallery.length ? [640, 960, 1200, 1440, 1920].filter((w) => w < src.width) : [];
   const image = await getImage({ src, width: p.gallery.length ? Math.min(1920, src.width) : 512, widths });
   return { src: image.src, srcset: image.srcSet.attribute };
 };
 const heroes = new Map(await Promise.all(all.map(async (p) => [p.id, await heroOf(p)] as const)));
 const heroSizes = "(width < 52rem) 100vw, max(100vw - 31rem, 178vh)";
 const blank = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-const tinySrc = new Map(
-  await Promise.all(
-    all.map(async (p) => [p.id, (await getImage({ src: hero(p), width: 24, quality: 50 })).src] as const)
-  )
-);
+const tinySrc = new Map(await Promise.all(all.map(async (p) => [p.id, await tinyOf(hero(p), 24)] as const)));
 interface Props {
   discipline: Discipline;
 }
@@ -43,6 +40,7 @@ const { discipline } = Astro.props;
 const items = projectsOf[discipline];
 const sections = sectionsOf(items);
 const first = items[0]!;
+const abilityItems = Object.fromEntries(items.flatMap((p) => p.abilities).map((name) => [name, abilityItem(name)]));
 ---
 
 <div class="ss" data-ss>
@@ -71,7 +69,15 @@ const first = items[0]!;
                   data-abilities={p.abilities.join("|")}>
                   <ui-tooltip-trigger for="shell-name" payload={p.title}>
                     <span class="art">
-                      <Image src={p.thumbnail} alt="" loading="lazy" width={256} height={256} densities={[1, 2]} />
+                      <Image
+                        src={p.thumbnail}
+                        alt=""
+                        loading="lazy"
+                        width={256}
+                        height={256}
+                        widths={[160, 256, 384]}
+                        sizes="(width < 52rem) calc(25vw - 1.5rem), 7.5rem"
+                      />
                     </span>
                   </ui-tooltip-trigger>
                   <span class="sr">{p.title}</span>
@@ -96,15 +102,8 @@ const first = items[0]!;
       <img class="hero blocks" data-out="blocks" src={tinySrc.get(first.id)} alt="" />
       <picture>
         <source media="(width < 52rem)" srcset={blank} data-until-open />
-        <img
-          class="hero"
-          data-out="hero"
-          src={heroes.get(first.id)!.src}
-          srcset={heroes.get(first.id)!.srcset || undefined}
-          sizes={heroSizes}
-          alt=""
-          fetchpriority="high"
-        />
+        {/* ShellSelectHead gives it its picture. */}
+        <img class="hero" data-out="hero" sizes={heroSizes} alt="" fetchpriority="high" />
       </picture>
     </div>
 
@@ -149,21 +148,53 @@ const first = items[0]!;
       </div>
     </ui-dialog-content>
   </ui-dialog>
+  {/* Not a module, because modules run after the first paint and the preview of the project in the hash belongs in it. */}
+  <script is:inline define:vars={{ abilityItems }}>
+    const root = document.querySelector("[data-ss]");
+    const viewer = root.querySelector(".viewer");
+    const out = (name) => root.querySelector(`[data-out="${name}"]`);
+    let shown;
+    viewer.fill = (shell) => {
+      shown = shell;
+      const { tiny, emblem, title, platform, overview, abilities } = shell.dataset;
+      for (const image of [out("blocks"), out("backdrop")]) if (image.src !== tiny) image.src = tiny;
+      viewer.toggleAttribute("data-emblem", !!emblem);
+      out("title").textContent = title;
+      out("sheet-title").textContent = title;
+      out("platform").textContent = platform;
+      out("overview").textContent = overview;
+      out("abilities").hidden = !abilities;
+      out("abilities").innerHTML = abilities
+        .split("|")
+        .map((name) => abilityItems[name] ?? "")
+        .join("");
+      root.querySelector(".panel > a").href = `/work/${shell.getAttribute("value")}`;
+    };
+    const id = location.hash.slice(1);
+    const picked = [...root.querySelectorAll(".shell")].find((shell) => shell.getAttribute("value") === id);
+    if (picked) viewer.fill(picked);
+    document.documentElement.removeAttribute("data-pick");
+    // The hero doesn't wait for the modules either. For a moment after an arrow key it's still the last project's.
+    const start = shown;
+    const reveal = () => shown === start && viewer.removeAttribute("data-loading");
+    out("hero")
+      .decode()
+      .then(reveal, () => {});
+  </script>
 </div>
 
 <script>
   import "@ui-sdk/web/listbox";
   import "@ui-sdk/web/dialog";
   import "@ui-sdk/web/tooltip";
-  import { abilityItem, type Ability } from "@/lib/ability-icons";
 
   const root = document.querySelector<HTMLElement>("[data-ss]")!;
+  const viewer = root.querySelector<HTMLElement & { fill(shell: HTMLElement): void }>(".viewer")!;
   const listbox = root.querySelector("ui-listbox")!;
   const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
   let request = 0;
   let swap = 0;
   const settle = () => {
-    const viewer = root.querySelector<HTMLElement>(".viewer")!;
     const heroImg = out("hero") as HTMLImageElement;
     const current = ++request;
     viewer.toggleAttribute("data-loading", !heroImg.complete);
@@ -178,34 +209,25 @@ const first = items[0]!;
     clearTimeout(swap);
     const load = () => {
       const heroImg = out("hero") as HTMLImageElement;
-      heroImg.srcset = srcset;
-      heroImg.src = src;
+      if (heroImg.getAttribute("src") !== src) {
+        heroImg.srcset = srcset;
+        heroImg.src = src;
+      }
       settle();
     };
     if (!wait) return load();
     request++;
-    root.querySelector(".viewer")!.setAttribute("data-loading", "");
+    viewer.setAttribute("data-loading", "");
     swap = window.setTimeout(load, wait);
   };
   // A shell carries its project's id in `value`. As an `id` attribute, the browser would scroll to it for the hash.
   const shellOf = (id: string) => listbox.querySelector<HTMLElement>(`.shell[value="${CSS.escape(id)}"]`);
   const show = (id: string, write: boolean, wait = 0) => {
-    const d = shellOf(id)?.dataset;
-    if (!d) return;
-    (out("blocks") as HTMLImageElement).src = d.tiny!;
-    (out("backdrop") as HTMLImageElement).src = d.tiny!;
-    const viewer = root.querySelector<HTMLElement>(".viewer")!;
-    viewer.toggleAttribute("data-emblem", !!d.emblem);
+    const shell = shellOf(id);
+    if (!shell) return;
+    viewer.fill(shell);
     viewer.scrollTop = 0;
-    showHero(d.hero!, d.heroSet ?? "", wait);
-    out("title").textContent = d.title!;
-    out("sheet-title").textContent = d.title!;
-    root.querySelector<HTMLAnchorElement>(".panel > a")!.href = `/work/${id}`;
-    out("platform").textContent = d.platform!;
-    out("overview").textContent = d.overview!;
-    const abilities = d.abilities!.split("|").filter(Boolean) as Ability[];
-    out("abilities").hidden = abilities.length === 0;
-    out("abilities").innerHTML = abilities.map(abilityItem).join("");
+    showHero(shell.dataset["hero"]!, shell.dataset["heroSet"] ?? "", wait);
     // Replaces the entry, so Back leaves the page and doesn't step through every project looked at.
     if (write) history.replaceState(null, "", `#${id}`);
   };
@@ -247,12 +269,10 @@ const first = items[0]!;
       show(id, false);
       shell.scrollIntoView({ block: "nearest" });
     }
-    document.documentElement.removeAttribute("data-pick");
   };
   const sheet = root.querySelector<HTMLElement & { api: { open(): Promise<unknown>; close(): boolean } }>(
     "ui-dialog.summary"
   )!;
-  const viewer = root.querySelector<HTMLElement>(".viewer")!;
   const narrow = matchMedia("(width < 52rem)");
   const place = () => {
     if (narrow.matches) sheet.querySelector("ui-dialog-content")!.append(viewer);
@@ -275,11 +295,6 @@ const first = items[0]!;
   settle();
   fromHash();
   addEventListener("hashchange", fromHash);
-  const warm = () => {
-    for (const shell of listbox.querySelectorAll<HTMLElement>(".shell")) new Image().src = shell.dataset.tiny!;
-  };
-  if (document.readyState === "complete") warm();
-  else addEventListener("load", warm, { once: true });
 </script>
 
 <style>

@@ -9,7 +9,7 @@ What do you need?
 ├── The name of an icon or a thumbnail → Tooltip
 ├── A preview of where a link leads → InfoCard
 ├── A region that scrolls while something beside it stays → ScrollArea
-├── Several images in one place → a carousel with CarouselDashes
+├── Several images in one place → ui-tabs with CarouselDashes and walkCaptures
 └── An image at full size → ImageViewer
 ```
 
@@ -19,16 +19,16 @@ Use for an action shown as an icon. For the main link of a view use `ProgressLin
 
 Variants: `icon`. Nothing else exists. There is no `primary`, `secondary`, `ghost` or size.
 
-- `label` is required and becomes the `aria-label`. Leave it out only when the name changes with the state, as on the carousel's play toggle, and give each state its own visually hidden text.
-- **`bare` is required inside a ui-sdk part that wraps its own `<button>`**: a trigger, Close, or Carousel's Previous, Next and Play Toggle. Without it two parts bind one element and overwrite each other's attributes.
+- `label` is required and becomes the `aria-label`.
+- **`bare` is required inside a ui-sdk part that wraps its own `<button>`**: a trigger or Close. Without it two parts bind one element and overwrite each other's attributes.
 
 ```astro
 <!-- Correct -->
-<ui-carousel-next>
-  <Button variant="icon" bare label={captureLabels.next}>
-    <Fragment set:html={uiIcon("next")} />
+<ui-dialog-close>
+  <Button variant="icon" bare label="Close">
+    <Fragment set:html={uiIcon("close")} />
   </Button>
-</ui-carousel-next>
+</ui-dialog-close>
 
 <!-- Incorrect: no such variant, and the text belongs in a text button -->
 <Button variant="primary">Clear search</Button>
@@ -73,6 +73,8 @@ Use to name an icon or a thumbnail. For a sentence about a destination use `Info
 
 `TooltipContent` takes `side`: `left` (default) or `top`. Nothing else exists.
 
+A tooltip ignores the pointer, so it closes as soon as the pointer leaves its trigger. Hovering the tooltip doesn't keep it open.
+
 ## InfoCard
 
 Use to preview a link's destination in a sentence, on hover or keyboard focus. The Map is its only user. The trigger is always a working link, and a tap follows it without opening the card. A card with its own buttons is not an `InfoCard`: it needs a ui-sdk Popover.
@@ -116,9 +118,11 @@ Use when one region scrolls while something beside it stays in view: the project
 
 ## Carousel and image viewer
 
-- `CarouselDashes` goes inside a `ui-carousel` and takes `label` and `names`. Up to 20 images it draws one dash each. Above 20 it shows "14 of 65" by itself, so never write your own position text.
-- One image gets no carousel controls. No image gets the thumbnail on a gridded plate, as on a Dossier.
-- `ImageViewer` is the full-size view. Give it an `id` and open it with `<ui-dialog-trigger for="{id}">`, adding `payload` to open on a given image. Never open an image in a new tab.
+- **Several images are a `ui-tabs`**: a `ui-tabs-panel` for each image, `CarouselDashes` as the list of tabs, and `walkCaptures` from `src/lib/walk.ts` for the swipes, drags, wheel and motion between them. Images never slide sideways. That rules out ui-sdk's Carousel, which scrolls its slides and holds them still while a finger is down.
+- `CarouselDashes` takes `label` and `names`. It draws one dash for each image, together as wide as the picture, however many there are, so never write a position as text. All of them are equally wide in whole screen pixels, and the current one takes the pixels left over.
+- **A picture is its own controls.** `PictureButtons` lies over it with Previous on the left quarter, the slot on the middle half and Next on the right quarter, and shows a button only while it has keyboard focus. Call `pressPicture` on the picture, which takes every press, turns the mouse into the icon of the button it is over, and can still be swiped and dragged. The middle opens `ImageViewer`, and in the viewer it zooms.
+- One image gets no Previous, Next or dashes, and its middle button covers all of it. No image gets the thumbnail on a gridded plate, as on a Dossier.
+- `ImageViewer` is the full-size view. Give it an `id` and open it with `<ui-dialog-trigger for="{id}">`, adding `payload` to open on a given image. Its Close is a Tower square in the top right corner, exactly where the Menu button was. Never open an image in a new tab.
 
 ## Backdrops
 

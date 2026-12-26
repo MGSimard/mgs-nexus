@@ -34,7 +34,10 @@ const content = {
 </ui-hover-card>
 
 <script>
-  import "@ui-sdk/web/hover-card";
+  // Only a mouse or a keyboard opens a card, so on a phone these 50 KB wait for a first key press.
+  const load = () => void import("@ui-sdk/web/hover-card");
+  if (matchMedia("(any-hover: hover)").matches) load();
+  else addEventListener("keydown", load, { once: true });
 
   // Never cleared when focus leaves, so a card left with Tab keeps its Enter hint while it fades out.
   for (const card of document.querySelectorAll<HTMLElement>("ui-hover-card")) {

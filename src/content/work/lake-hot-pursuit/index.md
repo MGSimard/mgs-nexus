@@ -45,4 +45,4 @@ I ensured advantages on both sides depending on which part of the terrain they d
 
 ## Scripting
 
-After a few different scripting and game mode iterations, a heavy modification of the new infection game mode was opted for. Multiple scripts were set up in order achieve the very specific vision I had for the Hot Pursuit game mode. Round grace giving a small time cushion for robbers to get ready and depart, forcing players to remain in vehicles, allowing cops to arrest robbers through manual hijacking over their vehicles, player traits etc.
+After a few different scripting and game mode iterations, a heavy modification of the new infection game mode was opted for. Multiple scripts were set up in order to achieve the very specific vision I had for the Hot Pursuit game mode. Round grace giving a small time cushion for robbers to get ready and depart, forcing players to remain in vehicles, allowing cops to arrest robbers through manual hijacking over their vehicles, player traits etc.

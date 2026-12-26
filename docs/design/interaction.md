@@ -63,7 +63,7 @@ A control that can't be used is hidden, or it works and explains the problem whe
 ## Touch
 
 - Everything tappable gets `touch-action: manipulation`. Controls in the Tower and the Menu also get `user-select: none`.
-- **Every tap target is at least `2.75rem` on each axis under `(pointer: coarse)`.** When the visible shape is smaller, extend it with an invisible `::before`, as `Button` does. With a mouse, rows go down to `2.25rem` and tag bars to `1.625rem`. Carousel dashes are the one exception: `2.75rem` tall and as narrow as they need to be.
+- **Every tap target is at least `2.75rem` on each axis under `(pointer: coarse)`.** When the visible shape is smaller, extend it with an invisible `::before`, as `Button` does. With a mouse, rows go down to `2.25rem` and tag bars to `1.625rem`. Carousel dashes are the one exception: `2.75rem` tall and as narrow as they need to be, because a tap that misses still lands close by.
 - Nothing is reachable by hover alone. A tooltip or an info card only repeats what the page, the accessible name or the destination already says.
 
 ## Motion
@@ -88,9 +88,10 @@ Closing is faster than opening, because the reader has already decided to leave.
 | Bookmark's fill | `220ms`                                     | `160ms` | the plate floods the body     |
 | Menu            | `560ms` on `cubic-bezier(0.32, 0.72, 0, 1)` | `340ms` | the page zooms into its tile  |
 
-- The Menu is the only motion over `300ms` that a press causes. It moves the whole page, and nothing else does.
+- The Menu is the only motion over `300ms` that a press causes, besides walking between a Dossier's captures. It moves the whole page, and nothing else does.
+- **On a Dossier the wheel moves through the captures**, and over the write-up it scrolls the write-up. A sideways swipe or a drag with the mouse does the same, and on a touch screen up and down stays with the page. The captures are walked into, on every Dossier and in the image viewer, and the motion follows the hand. A press on the picture's right or left side walks to the next or previous one, a press on a dash further away dissolves there in `280ms`, and the slideshow drifts in while it waits. The image viewer always comes to rest on a whole image, because people open it to look closely, so one notch of a mouse wheel walks all the way to the next one. Under reduced motion the next capture takes the place of the last one at once.
+- A slideshow stops when someone uses it, and starts again once it has been left alone for as long as it shows one capture (`playSlideshow`).
 - **Images appear as soon as they load, and nothing fades or slides in on scroll**. It delays what people came to see.
-- Motion without a cause belongs to the scenes: the landing page, Stack and the 404 page's tapes. The Dossier's title ticker and its slideshow, which can be paused, are the only exceptions.
-- Stack's ship never stops drifting, which is longer than WCAG 3.0 allows. That is accepted for this one scene.
+- Motion without a cause belongs to the scenes: the landing page, Stack and the 404 page's tapes. The Dossier's title ticker and its slideshow are the only exceptions.
 - Animate `transform`, `translate`, `scale`, `opacity`, `clip-path` and colours. Never animate a size or a position that moves its neighbours.
 - **Nothing moves under `prefers-reduced-motion: reduce`**, and colours change at once. Write motion inside `(prefers-reduced-motion: no-preference)`, or cancel it with `transition: none`. The tooltip's fade is the one that stays.

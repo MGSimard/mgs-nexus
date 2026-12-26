@@ -7,6 +7,7 @@ import PageLayout from "@/layouts/PageLayout.astro";
 import { SITE_TITLE } from "@/lib/consts";
 import { intelPages } from "@/lib/intel";
 import { references, type Reference } from "@/lib/references";
+import { tinyUnder } from "@/lib/tiny";
 import { uiIcon } from "@/lib/ui-icons";
 import { weave } from "@/lib/woven";
 
@@ -16,8 +17,9 @@ export const getStaticPaths = () =>
 const { reference } = Astro.props as { reference: Reference };
 const { name, links, sections } = reference;
 const images = sections.flatMap((section) => section.images);
+const tinies = new Map(await Promise.all(images.map(async ({ src }) => [src, await tinyUnder(src, 12)] as const)));
 const titled = sections.length > 1 || sections[0]!.title !== "MISC";
-const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step < width).concat(width);
+const widthsOf = (width: number) => [240, 360, 480, 720, 960, 1280, 1600].filter((step) => step < width).concat(width);
 ---
 
 <PageLayout
@@ -46,16 +48,19 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
         )}
         {section.blocks.map((block, b) => (
           <ul class="block" style={block.style}>
-            {block.images.map(({ src, alt, position, style, sizes }, i) => (
+            {block.images.map(({ src, alt, position, fills, style, sizes }, i) => (
               <li style={style}>
                 <ui-dialog-trigger for="viewer" payload={String(position)}>
-                  <button type="button">
+                  <button
+                    type="button"
+                    style={fills && tinies.get(src) ? `background-image: url(${tinies.get(src)})` : undefined}>
                     <Image
                       src={src}
                       alt={alt}
                       widths={widthsOf(src.width)}
                       sizes={sizes}
                       loading={s + b + i === 0 ? "eager" : "lazy"}
+                      fetchpriority={s + b + i === 0 ? "high" : undefined}
                     />
                   </button>
                 </ui-dialog-trigger>
@@ -78,10 +83,6 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
     />
   </main>
 </PageLayout>
-
-<script>
-  import "@ui-sdk/web/dialog";
-</script>
 
 <style>
   @layer components {
@@ -131,10 +132,13 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
         width: var(--w);
         height: var(--h);
       }
+      /* The background is a blocky copy of the image, until the image covers it. */
       button {
         display: block;
         width: 100%;
         height: 100%;
+        background: center / calc(100% - 4px) calc(100% - 4px) no-repeat;
+        image-rendering: pixelated;
         cursor: zoom-in;
         touch-action: manipulation;
         &:focus-visible {
@@ -148,6 +152,7 @@ const widthsOf = (width: number) => [240, 480, 960, 1600].filter((step) => step 
         width: 100%;
         height: 100%;
         object-fit: contain;
+        image-rendering: auto;
       }
     }
     @media (width < 52rem) {

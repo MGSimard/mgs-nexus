@@ -47,7 +47,16 @@ const { Content, headings } = await render(log);
       <header>
         <h1>{title}</h1>
         <p>{description}</p>
-        {hero && <Image src={hero} alt="" loading="eager" />}
+        {hero && (
+          <Image
+            src={hero}
+            alt=""
+            widths={[480, 720, 960, 1440].filter((w) => w < hero.width).concat(hero.width)}
+            sizes="min(100vw - 5rem, 42rem)"
+            loading="eager"
+            fetchpriority="high"
+          />
+        )}
         <div class="dates">
           <time datetime={published.toISOString()}>{logDate.format(published)}</time>
           {updated && (
