@@ -63,7 +63,7 @@ Hover never turns an item red. It inverts to `--foreground`, so red keeps meanin
 
 ## Tier colours
 
-`--tier-*` belong to `InfoCard`'s `tier` variant and are used nowhere else. They are item rarities, not status colours: `--tier-green` doesn't mean success and `--tier-red` doesn't mean error.
+`--tier-*` are item rarities, not status colours: `--tier-green` doesn't mean success and `--tier-red` doesn't mean error. No component uses them at the moment.
 
 ## Raw colours
 
