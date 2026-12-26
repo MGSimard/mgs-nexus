@@ -53,15 +53,14 @@ jobs:
   e2e:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A job that has to convert every image takes about 6 minutes. Anything slower is stuck, so run it again.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        shard: [1, 2, 3]
     env:
       ENGINE: ${{ matrix.browser }}
-      SHARD: ${{ matrix.shard }}
       PLAYWRIGHT_HTML_OPEN: never
       PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
     steps:
@@ -99,9 +98,13 @@ jobs:
         run: |
           echo "Astro asset cache: $CACHE" | tee -a "$GITHUB_STEP_SUMMARY"
           start=$SECONDS
+          # Only WebKit needs system packages. For the other two they are fonts and video codecs no test uses, and
+          # Ubuntu's servers are sometimes so slow that fetching them takes 8 minutes.
+          deps=()
+          if [[ "$ENGINE" == webkit ]]; then deps=(--with-deps); fi
           (
             status=0
-            pnpm exec playwright install --with-deps --only-shell "$ENGINE" || status=$?
+            pnpm exec playwright install "${deps[@]}" --only-shell "$ENGINE" || status=$?
             echo "Browser setup took $((SECONDS - start))s (exit $status)" | tee -a "$GITHUB_STEP_SUMMARY"
             exit "$status"
           ) &
@@ -117,14 +120,14 @@ jobs:
       # only when it found nothing to start from, since each copy is about 160 MB.
       - uses: actions/cache/save@v6
         if: >-
-          matrix.browser == 'chromium' && matrix.shard == 1 && steps.restore.outputs.cache-hit != 'true' &&
+          matrix.browser == 'chromium' && steps.restore.outputs.cache-hit != 'true' &&
           (github.ref == 'refs/heads/master' || steps.restore.outputs.cache-matched-key == '')
         with:
           path: node_modules/.astro/assets
           key: ${{ steps.restore.outputs.cache-primary-key }}
       - name: Run Playwright
         id: playwright
-        run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4 --shard="$SHARD/3"
+        run: pnpm test:e2e --reporter=github,html,json --project="$ENGINE" --fully-parallel --workers=4
       - name: Record Playwright timing and outcome
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         env:
@@ -139,7 +142,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.playwright.outcome != 'skipped' }}
         with:
-          name: playwright-results-${{ matrix.browser }}-${{ matrix.shard }}
+          name: playwright-results-${{ matrix.browser }}
           overwrite: true
           path: results.json
           if-no-files-found: error
@@ -147,6 +150,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
+          name: playwright-report-${{ matrix.browser }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
