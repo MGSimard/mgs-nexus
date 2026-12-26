@@ -92,7 +92,7 @@ The last line is for changes to pages, components, styles or scripts that run in
 
 Lint, hooks and CI enforce what a machine can check. The skill covers what takes judgment, and its work is checked by a reviewer other than the author, against this guide, with the author's evidence (what each test guards and the break that proved it).
 
-A change keeps the rules that judge it fixed. Editing this guide, the skill, the lint plugin, the Oxlint config or the CI workflows is its own pull request. `scripts/check-rule-changes.ts` enforces it in CI, run from the base branch's copy so a pull request can't edit the guard to pass.
+A change keeps the rules that judge it fixed. Editing this guide, the skill, the lint plugins, the lint configs or the CI workflows is its own pull request. `scripts/check-rule-changes.ts` enforces it in CI, run from the base branch's copy so a pull request can't edit the guard to pass.
 
 ## Sources
 

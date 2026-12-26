@@ -2,8 +2,10 @@ const PROTECTED = [
   "docs/agents/testing.md",
   ".agents/skills/animus-testing/",
   "scripts/lint-tests/",
+  "scripts/lint-css.ts",
   "scripts/check-rule-changes.ts",
   "oxlint.config.ts",
+  "stylelint.config.ts",
   ".github/workflows/",
 ];
 
@@ -17,9 +19,9 @@ const others = changed.filter((file) => !isProtected(file));
 if (ruleFiles.length > 0 && others.length > 0) {
   console.error(
     [
-      "A change to the testing rules goes in its own pull request (docs/agents/testing.md, rule 14).",
+      "A change to the lint or testing rules goes in its own pull request (docs/agents/testing.md, rule 14).",
       "",
-      "Testing rules changed:",
+      "Rules changed:",
       ...ruleFiles.map((file) => `  ${file}`),
       "",
       "Other files changed:",
