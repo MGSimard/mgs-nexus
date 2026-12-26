@@ -49,6 +49,7 @@ const plays = await Promise.all(
 );
 const tiny = await tinyOf(p.gallery[0] ?? p.thumbnail, 24);
 const tinyBackdrop = `background: url(${tiny}) center / cover`;
+const longestWord = Math.max(...p.title.split(/[\s-]/).map((word) => word.length));
 const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) }, () => p.title);
 ---
 
@@ -58,16 +59,14 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
   <main class="dossier-page">
     {p.wip && <WipMark />}
     <header class="head">
-      <div class="titling">
-        <h1>
-          {p.title}
-          {p.wip && <span class="sr"> (work in progress)</span>}
-        </h1>
-        <p class="meta">
-          <span data-discipline>{disciplines[p.discipline].name}</span>
-          <span data-platform>{p.platform}</span>
-        </p>
-      </div>
+      <p class="meta">
+        <span data-discipline>{disciplines[p.discipline].name}</span>
+        <span data-platform>{p.platform}</span>
+      </p>
+      <h1 style={`--longest-word: ${longestWord}`}>
+        {p.title}
+        {p.wip && <span class="visually-hidden"> (work in progress)</span>}
+      </h1>
       <p class="overview">{p.overview}</p>
       {p.abilities.length > 0 && <ul class="abilities" set:html={p.abilities.map(abilityItem).join("")} />}
     </header>
@@ -255,7 +254,7 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       grid-template-areas:
         "head . tick media"
         "body . tick media";
-      row-gap: 1.75rem;
+      row-gap: 1.5rem;
       height: 100dvh;
       padding: 0 1rem 1rem clamp(1.25rem, 4vw, 4rem);
     }
@@ -263,32 +262,37 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
     .head {
       grid-area: head;
       display: grid;
-      justify-items: start;
-      gap: 0.9rem;
-      padding-top: clamp(1rem, 4vh, 3rem);
-    }
-    .titling {
-      display: grid;
-      gap: 0.6rem;
+      container-type: inline-size;
+      min-width: 0;
+      gap: 1rem;
+      padding-top: clamp(1rem, 4dvh, 3rem);
     }
     h1 {
       font-family: var(--font-serif);
-      font-size: clamp(2.5rem, 4.4vw, 4.5rem);
+      /* A capital is at most 0.75em wide on average, so the longest word always fits on one line. */
+      font-size: min(clamp(2.5rem, 4.4vw, 4.5rem), 100cqi / (0.75 * var(--longest-word)));
       letter-spacing: -0.03em;
       line-height: 1;
       text-transform: uppercase;
+      overflow-wrap: anywhere;
     }
     .meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.35rem 0.6rem;
-      font-size: 1rem;
+      gap: 0.25rem 0.5rem;
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--foreground-ghosted);
-      span + span::before {
+      span:first-child::after {
         content: "/";
-        margin-right: 0.6rem;
+        margin-left: 0.5rem;
+      }
+      &::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid var(--border);
       }
     }
     .overview {
@@ -297,23 +301,40 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       color: var(--foreground-muted);
     }
     .abilities {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem 1.75rem;
-      margin-top: 0.35rem;
-      font-size: 0.9375rem;
+      display: grid;
+      gap: 0.25rem;
+      font-size: 0.8125rem;
+      line-height: 1.3;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--foreground-muted);
       :global(li) {
         display: flex;
         align-items: center;
-        gap: 0.75em;
+        gap: 0.75rem;
+        padding: 0.25rem 0.75rem;
+        background: color-mix(in oklch, var(--background), white 9%);
+      }
+      :global(li:only-child) {
+        justify-self: start;
       }
       :global(.ability-icon) {
         flex: none;
         width: 2rem;
         height: 2rem;
+        color: var(--foreground);
+      }
+      @container (width >= 23rem) {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        :global(li:not(:only-child)) {
+          flex-direction: column;
+          gap: 0.5rem;
+          padding: 0.75rem 0.25rem;
+          text-align: center;
+          text-wrap: balance;
+        }
       }
     }
 
@@ -514,15 +535,6 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       align-items: center;
       height: 2.125rem;
     }
-    .sr {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
     @media (width >= 60rem) and (height < 38rem) {
       .dossier-page {
         grid-template-rows: auto auto;
@@ -543,24 +555,36 @@ const ticker = Array.from({ length: 2 * Math.ceil(240 / (p.title.length + 4)) },
       .dossier-page {
         display: flex;
         flex-direction: column;
+        container-type: inline-size;
         height: auto;
-        gap: 2rem;
-        padding: 0 1.25rem 1.25rem;
+        gap: 1rem;
+        padding: 1rem 1.25rem 1.25rem;
       }
       .ticker {
         display: none;
       }
+      .head {
+        display: contents;
+        /* Without a box of its own it has no width, and the Abilities and the title would measure against it. */
+        container-type: normal;
+      }
+      .meta,
+      h1 {
+        order: -2;
+      }
+      .media {
+        order: -1;
+        gap: 0;
+        padding-top: 0;
+      }
       .media .pager {
         height: 2.75rem;
       }
-      .head {
-        padding-top: 1rem;
-      }
-      .media {
-        padding-top: 0;
-      }
       .frame {
         aspect-ratio: 16 / 9;
+      }
+      .body {
+        margin-top: 0.5rem;
       }
     }
   }
