@@ -9,15 +9,15 @@ const locs = async (request: APIRequestContext, path: string): Promise<string[]>
   return urls;
 };
 
-export const sitemapURLs = async (request: APIRequestContext): Promise<string[]> => {
+/** Every page in the sitemap, with the HTML it was built to. Leaves out `/logs` once it redirects to the latest Log. */
+export const sitemapPages = async (request: APIRequestContext) => {
   const sitemaps = await locs(request, "/sitemap-index.xml");
-  const pages = await Promise.all(sitemaps.map((sitemap) => locs(request, new URL(sitemap).pathname)));
-  return pages.flat();
-};
-
-export const routeShape = (url: string): string => new URL(url).pathname.replace(/[^/]+$/, "*");
-
-export const firstOfEach = async <T>(items: T[], key: (item: T) => string | Promise<string>): Promise<T[]> => {
-  const keys = await Promise.all(items.map(key));
-  return items.filter((_, i) => keys.indexOf(keys[i]!) === i);
+  const urls = await Promise.all(sitemaps.map((sitemap) => locs(request, new URL(sitemap).pathname)));
+  const pages = await Promise.all(
+    urls.flat().map(async (url) => {
+      const path = new URL(url).pathname;
+      return { url, path, html: await (await request.get(path, { failOnStatusCode: true })).text() };
+    })
+  );
+  return pages.filter(({ html }) => !html.includes('http-equiv="refresh"'));
 };

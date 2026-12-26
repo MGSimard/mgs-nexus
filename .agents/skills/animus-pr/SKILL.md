@@ -45,4 +45,4 @@ CI rejects a pull request that mixes the testing rules with anything else. `scri
 
 Merge when the user asked for it and every check has passed. GitHub only requires `check`, so auto-merge wouldn't wait for the browser tests.
 
-When the site works and only a browser test fails, cut that test and merge. Each repair costs another full run.
+When the site works and only a browser test fails, cut that test and merge. Each repair costs another full run, which only a test marked `Good test:` is worth.

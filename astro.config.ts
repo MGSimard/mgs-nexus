@@ -27,7 +27,8 @@ const splitFont = (name: string, cssVariable: string, family: keyof typeof unico
 export default defineConfig({
   site: "https://mgsimard.dev",
   trailingSlash: "never",
-  build: { format: "file" },
+  // Most of a build is spent on social cards waiting for Sharp, which works on four at a time. CI also has four cores.
+  build: { format: "file", concurrency: 4 },
   redirects: { "/work": "/work/web", "/intel": intelPages.resources.href },
   markdown: {
     processor: satteri({ mdastPlugins: [workSubset], hastPlugins: [workLinks] }),

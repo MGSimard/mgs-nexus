@@ -1,13 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, request, test, type APIRequestContext } from "@playwright/test";
+import { expect, request, test } from "@playwright/test";
 import { BASE_URL } from "./base-url.ts";
-import { firstOfEach, routeShape, sitemapURLs } from "./sitemap.ts";
+import { sitemapPages } from "./sitemap.ts";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 // One mark for each branch a template can render. A new branch needs its mark here, or its pages count as the same as
 // the others and are never checked.
 const VARIANT_MARKS = [
   /aria-label="Capture 1"/,
+  /alt="[^"]* capture"/,
   /aria-label="View full size"/,
   /> \(work in progress\)<\/span><\/h1>/,
   /aria-label="Launch (site|game)"/,
@@ -20,32 +21,35 @@ const VARIANT_MARKS = [
 ];
 const TEMPLATE = /<main[^>]*?(data-astro-cid-\w+)/;
 
-const sampleKey = async (api: APIRequestContext, url: string) => {
-  const html = await (await api.get(new URL(url).pathname, { failOnStatusCode: true })).text();
-  const marks = VARIANT_MARKS.map((mark) => (mark.test(html) ? "1" : "0")).join("");
-  return [routeShape(url), html.match(TEMPLATE)?.[1], marks].join(" ");
-};
-
+/** The pages that show something no page before them does: a route shape, a template, or a mark that is there or not. */
 const samplePaths = async () => {
   const api = await request.newContext({ baseURL: BASE_URL });
+  const seen = new Set<string>();
+  const adds = ({ path, html }: { path: string; html: string }) => {
+    const template = `${path.replace(/[^/]+$/, "*")} ${html.match(TEMPLATE)?.[1]}`;
+    const shown = [template, ...VARIANT_MARKS.map((mark) => `${template} ${mark} ${mark.test(html)}`)];
+    const fresh = shown.filter((part) => !seen.has(part));
+    fresh.forEach((part) => seen.add(part));
+    return fresh.length > 0;
+  };
   try {
-    const urls = await firstOfEach(await sitemapURLs(api), (url) => sampleKey(api, url));
-    return [...urls.map((url) => new URL(url).pathname), "/404"];
+    return [...(await sitemapPages(api)).filter(adds).map(({ path }) => path), "/404"];
   } finally {
     await api.dispose();
   }
 };
 
-test("each route shape's canonical URL is the URL the sitemap lists for it", async ({ page, request }) => {
-  const urls = await firstOfEach(await sitemapURLs(request), routeShape);
-  for (const url of urls) {
-    await test.step(url, async () => {
-      const response = await page.goto(new URL(url).pathname);
-      expect(response?.status(), url).toBe(200);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
-    });
+test(
+  "every page gives the URL the sitemap lists for it as its canonical URL and og:url",
+  { tag: "@one-engine" },
+  async ({ request }) => {
+    const pages = await sitemapPages(request);
+    const listed = pages.map(({ url }) => url);
+    const given = (tag: RegExp) => pages.map(({ html }) => html.match(tag)?.[1]);
+    expect(given(/<link rel="canonical" href="([^"]*)"/)).toEqual(listed);
+    expect(given(/<meta property="og:url" content="([^"]*)"/)).toEqual(listed);
   }
-});
+);
 
 const scrollAreasMeasured = () =>
   [...document.querySelectorAll("ui-scroll-area-viewport")].every(
@@ -53,6 +57,7 @@ const scrollAreasMeasured = () =>
       viewport.scrollHeight <= viewport.clientHeight || viewport.closest("ui-scroll-area[data-overflow-y]") !== null
   );
 
+// Good test: it caught a write-up panel the keyboard couldn't reach.
 // This list comes from the running site while the file loads, so `playwright test --list` fails unless
 // `pnpm preview --host 127.0.0.1` is already running.
 for (const path of await samplePaths()) {

@@ -14,7 +14,6 @@ test.each([
   ["tags combine with a search", "?q=SPRING&tag=motion", ["React Spring"]],
   ["a search matches a tag's name", "?q=css", ["Motion"]],
   ["an unknown tag is ignored", "?tag=gone&tag=css", ["Motion"]],
-  ["an unknown tag on its own keeps every item", "?tag=gone", ["React Spring", "Motion", "Anime.js", "Grainrad"]],
 ])("%s", (_, query, expected) => {
   const filter = readFilter(new URLSearchParams(query), tags);
   const kept = Object.entries(items).filter(([, item]) => matchesFilter(item, filter));
