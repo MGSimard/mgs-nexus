@@ -157,6 +157,8 @@ const tallest = Math.min(...images.map(({ src }) => src.width / src.height));
         position: absolute;
         max-width: none;
         transform-origin: 0 0;
+        /* Without a layer of its own the picture is drawn again on every frame of a zoom, which stutters on a phone. */
+        will-change: transform;
       }
       @media (prefers-reduced-motion: reduce) {
         transition: none;
