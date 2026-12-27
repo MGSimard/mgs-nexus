@@ -4,6 +4,14 @@ The [brainstorm](brainstorm.md) describes the current direction. This history re
 
 ## 2026-12-27
 
+### Planned four illustrated storyboards
+
+Saved a [production plan and shot list](storyboards/plan.md) so work can resume without the original conversation. Each story explores a specific question the origin could test. The plan pairs a world view, an architectural study and a play-space overview with five chapter images so the four routes can be compared from a level designer's perspective. The illustrations and finished documents are still to come.
+
+### Compared four stories through their playable moments
+
+Sketched [five chapters for each route](narrative/chapter-sketches.md) to see how the choice of story changes what the player can do and discover. The Departure now has three alternatives to compare on paper. One follows a river into the forecast works, one reconstructs a valley where the settlement was never built, and one lets the player take a step as an entire city. The sketches flag where each story needs more evidence or would change the premise.
+
 ### Why simulate a civilization if the origin has RSI?
 
 Saved [the case for the experiment and the objections to it](narrative/why-simulate.md). A self-improving intelligence might use cheaper forecasts first, then simulate generations of ordinary life to learn whether society could implement a known solution in time. The notes distinguish recursive self-improvement, reinforcement learning, accelerated research and forecasting.
