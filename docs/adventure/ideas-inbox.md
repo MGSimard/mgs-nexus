@@ -18,8 +18,7 @@ Nothing in this document should be considered established unless it is moved int
 
 ## Narrative Ideas
 
-- [Chapter sketches](narrative/chapter-sketches.md) Play through The Departure, the forecast works, the unbuilt valley and the walking city on paper. Each route gives a different meaning to a place the player revisits.
-- [Why simulate a civilization if you have RSI?](narrative/why-simulate.md) The case for modeling ordinary lives, the strongest objections and two possible futures for the basin.
+- [Why simulate a civilization if you have RSI?](narrative/why-simulate.md) The case for modeling ordinary lives, and the strongest objections.
 - [The Departure — working plan](narrative/departure-plan.md) An organized attempt to leave the simulation, the custodian left behind and the questions to work through next.
 - [How did the inhabitants find out?](narrative/discovery-brainstorm.md) Temporary collection of discovery mechanisms, physics references and open questions.
 - What if something the player did before the interruption is still waiting for them to finish it?

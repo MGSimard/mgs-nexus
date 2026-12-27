@@ -1,6 +1,6 @@
 # Brainstorm
 
-See the [Adventure changelog](changelog.md) for the history of the concept. The [storyboard plan](storyboards/plan.md) maps four possible stories to their worlds and playable moments.
+See the [Adventure changelog](changelog.md) for the history of the concept.
 
 ## Overview
 

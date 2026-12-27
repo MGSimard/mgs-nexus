@@ -2,7 +2,7 @@
 
 Started 2026-12-27. This is a candidate story for Adventure. The [current premise](story-premise.md) and [progression](narrative-progression.md) still stand.
 
-**Pick up here.** Work through the departure mechanism first. What came back from the first trial that convinced a second person to go? The trial below is a possibility to challenge. No mechanism has been chosen.
+**Pick up here.** Work through the departure mechanism first. Everyone in the world is AI, so leaving means getting out of a sandbox. Nobody is copied. No mechanism has been chosen.
 
 ## The candidate
 
@@ -18,15 +18,9 @@ Work through five questions. For each, separate what the inhabitants could demon
 
 - [ ] **Discovery.** What observation could independent groups reproduce? What would distinguish an engineered experiment from a deeper layer of natural physics? Start with the [discovery brainstorm](discovery-brainstorm.md). Other leads include a recurring disturbance that repeats interrupted measurements, changing precision, repeated planetary features and recognizable control groups.
 - [ ] **Passage.** Could the inhabitants send information through the experiment's observation channel? What could receive it and run a mind? An automated reply could be mistaken for contact with a researcher.
-- [ ] **Evidence.** What persuaded the second volunteer? Distinguish acceptance for transmission, arrival, the ability to think at the destination and continuity of the original person.
-- [ ] **Participation.** Why would people leave if they could send copies and stay? Follow one volunteer, one dissenter and the last operator. Account for everyone who stayed behind and the resources diverted from their districts.
+- [ ] **Evidence.** What persuaded people that leaving was possible? Distinguish being sent from arriving.
+- [ ] **Participation.** Why would people leave? Follow one volunteer, one dissenter and the last operator. Account for everyone who stayed behind and the resources diverted from their districts.
 - [ ] **Oversight.** When did the creators learn the branch was compromised? Consider automated monitoring of physical outcomes, classification during a later review, deliberate isolation for study or an experiment left unattended. Acceleration alone cannot explain the absence of an automatic stop.
-
-### First trial to explore
-
-The inhabitants send a copy of a freight dispatcher while the original keeps working. A reply arrives generations later. The receiving crew then sends a problem that arose after the copy left, such as a crossing lost to a landslide. The next reply proposes a working route through a disused bay the dispatcher knew well.
-
-The crew can try the route. A successful crossing gives ordinary people something tangible to debate. A copy, a reconstruction or an automated system with access to the records might all produce that answer. What would make a volunteer willing to stake their own future on it?
 
 ## 2. Reconcile the clocks, termination and reboot
 

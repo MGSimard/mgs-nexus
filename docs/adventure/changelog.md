@@ -4,39 +4,17 @@ The [brainstorm](brainstorm.md) describes the current direction. This history re
 
 ## 2026-12-27
 
-### Set out the viewpoints for The Long Step
+### Started over from before the storyboards
 
-Placed the [orchard, baths and survey gallery](storyboards/the-long-step.md) on two sides of the same street. The low wall on the orchard side and the tiles in the lower pool let two distant views report the same problem. The first look across the gorge stops at the parapet.
+Removed the four storyboards, their images, the production plan and the chapter sketches, and went back to the notes as they stood before them. The stories had turned into experiments on small towns, which was never the idea. The proposed settlement in the [simulation notes](narrative/why-simulate.md) went too, because that is where the drift began. The [premise](narrative/story-premise.md) stands.
 
-### Illustrated The Last Warm House
+Also recorded calls MGSimard made in conversation that had been missed.
 
-Mapped the [hot spring, nursery and pattern railway](storyboards/the-last-warm-house.md) before drawing the valley. Fifteen illustrations let the player follow the heat downhill, compare successive surveys of the bare slopes and bring a new pair of fingers back to the baths. The view over the duck repeats so the player can recognize the foundry’s work under the roofs. The route leaves open how old the surveys are and whether a pattern ever reached the origin.
-
-### Gave the rain bowls a job
-
-Set the collectors in [the forecast works](storyboards/the-water-coming-out-of-the-mountain.md) on weighing beams. The player can watch a shower cross the mountain by following the weights from the nursery window, then stand over one of the beams to divert the river.
-
-Added a thirteenth view at the keeper’s tank. The player can compare the breach with the higher surge, try to serve two gates with one boat and reach behind a small mountain to find out how the keeper repeated a storm.
-
-### Returned to the landing scene for the storyboard architecture
-
-Rebuilt the ten views of [the crossing](storyboards/the-departure.md) around suspended counterweights, open steel leaves and the single powered bay. The [Nexus landing scene](../../public/assets/nexus.webp) supplied the scale and the light through the machinery. An eleventh view puts two histories of the station on the listener’s desk so the player can compare them before taking the last dispatch back upstairs.
-
-### Illustrated the forecast works
-
-Mapped the two courses of the river in [The Water Coming Out of the Mountain](storyboards/the-water-coming-out-of-the-mountain.md). Twelve views let the reader compare the two broken edges and both gate positions, sight along a plumb line in the excavation and see how diverting the river lifts the ferry clear of the inspection bay.
-
-### Illustrated The Departure
-
-Gave [The Departure](storyboards/the-departure.md) ten illustrations and a keyed section through both banks. The desk appears before the crossing, on arrival and after the return so the player can read the empty column unaided. Looking back from the car reveals where the copper line goes. The proposed trial now gives the second volunteer a reason to trust the route while leaving the fate of the passengers open.
-
-### Planned four illustrated storyboards
-
-Saved a [production plan and shot list](storyboards/plan.md) so work can resume without the original conversation. Each story explores a specific question the origin could test. The plan pairs a world view, an architectural study and a play-space overview with five chapter images so the four routes can be compared from a level designer's perspective. The illustrations and finished documents are still to come.
-
-### Compared four stories through their playable moments
-
-Sketched [five chapters for each route](narrative/chapter-sketches.md) to see how the choice of story changes what the player can do and discover. The Departure now has three alternatives to compare on paper. One follows a river into the forecast works, one reconstructs a valley where the settlement was never built, and one lets the player take a step as an entire city. The sketches flag where each story needs more evidence or would change the premise.
+- No copies of people. It retreads SOMA. The [Departure plan](narrative/departure-plan.md) no longer has a copied dispatcher.
+- No freezing time, and no admin powers over the world.
+- Every installation needs a builder and a reason.
+- A sect hoping to be spared is a side story.
+- Inhabitants who are themselves the researchers is a good dark twist, set aside because it ends up as SOMA.
 
 ### Why simulate a civilization if the origin has RSI?
 

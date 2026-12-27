@@ -41,16 +41,6 @@ A faithful snapshot might include the researchers designing the simulations. The
 
 Why would the origin risk reproducing the project and tipping off its inhabitants? Starting before the project's completion only postpones the possibility of building another simulator. Removing the project could change a society already organized around it. A literal copy of every person also brings us back to the identity questions in SOMA that we'd prefer to leave aside.
 
-### A settlement the origin is still considering
-
-The origin models a real valley, its resources and the wider society that would supply it. The experiment asks whether to commit to building a largely autonomous industrial settlement there. Can generations of people sustain a project meant to save a civilization most of them will never see?
-
-The inhabitants develop their own institutions and history. They need no individual counterparts in the origin. Under [The Departure](departure-plan.md), they eventually turn the infrastructure intended to save the origin toward saving themselves.
-
-The player has explored centuries of buildings, homes and machinery. **In the origin, the valley might still be empty.**
-
-This version needs a reason the settlement matters enough to justify the expense. How much of the outside economy and government must the origin model for the result to mean anything?
-
 ## What survives the discovery?
 
 Knowing they're in a trial changes the inhabitants' incentives. What good is a guaranteed seat on the fleet if the run ends after launch? That knowledge gives them a motive to leave. It grants them no control over the simulation.
