@@ -1,0 +1,5 @@
+interface:
+  display_name: "Animus Research"
+  short_description: "Research a question with a swarm of cheap agents"
+policy:
+  allow_implicit_invocation: false
