@@ -37,4 +37,4 @@ Write in `.agents/skills/`. `.claude/skills` is a link to it that `pnpm install`
 
 Our own skills start with `animus`, and the ones for the interface with `animus-ui`. `skills-lock.json` lists only skills installed from someone else's repo, so ours stay out of it.
 
-When you add, rename or remove an Animus skill, update the table in `animus` and the list in `AGENTS.md`.
+When you add, rename or remove an Animus skill, update the table in `animus`. If agents can start it, update the list in `AGENTS.md` too, because that list tells them which skills to open.

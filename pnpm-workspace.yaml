@@ -6,3 +6,5 @@ overrides:
   # Left out because this site never loads them: Astro's SVG optimizer is off, and the MCP server is only for `vgpu mcp`.
   "astro>svgo": "-"
   "vgpu>@modelcontextprotocol/server": "-"
+  # postcss-html is stuck on htmlparser2 9, which wants the vulnerable domutils 3. Remove once postcss-html updates.
+  "htmlparser2@9>domutils": "^4.1.2"
