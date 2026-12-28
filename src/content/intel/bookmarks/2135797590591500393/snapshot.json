@@ -1,0 +1,29 @@
+{
+  "name": "PSYPHM",
+  "handle": "PSYPHM",
+  "avatar": "./avatar.webp",
+  "text": "",
+  "date": "2026-12-23T18:00:01.000Z",
+  "images": [
+    {
+      "src": "./1.webp",
+      "video": true
+    },
+    {
+      "src": "./2.webp",
+      "video": true
+    },
+    {
+      "src": "./3.webp",
+      "video": true
+    },
+    {
+      "src": "./4.webp",
+      "video": true
+    },
+    {
+      "src": "./5.webp",
+      "video": true
+    }
+  ]
+}

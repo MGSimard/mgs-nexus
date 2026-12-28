@@ -7,6 +7,15 @@ type SavedBookmark = Bookmark & {
 };
 
 export const bookmarks: readonly SavedBookmark[] = [
+  { url: "https://x.com/DevDsgn/status/2132981531190923489" },
+  { url: "https://x.com/DevDsgn/status/2135826986836849064" },
+  { url: "https://x.com/DevDsgn/status/2135462117058994455" },
+  { url: "https://x.com/AlexCristache/status/2135409464731914521" },
+  { url: "https://x.com/AlexCristache/status/2133998402933538990" },
+  { url: "https://x.com/AlexCristache/status/2133214313708204093" },
+  { url: "https://x.com/AlexCristache/status/2132503856764342612" },
+  { url: "https://x.com/PSYPHM/status/2135797590591500393" },
+  { url: "https://x.com/PSYPHM/status/2135616394859548966" },
   { url: "https://x.com/theo/status/2136193752117252340" },
   { url: "https://x.com/aidenybai/status/2133966772655013988" },
   { url: "https://x.com/emilkowalski/status/2132510977698783668" },
