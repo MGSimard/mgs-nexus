@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 310" role="img" aria-labelledby="title description">
+  <title id="title">Two pairs of pressure traces</title>
+  <desc id="description">The marks on the left lie side by side. The marks on the right leave a wide empty interval between them.</desc>
+  <rect width="800" height="310" fill="#121315"/>
+  <path fill="#303033" d="M93 0H307V310H93ZM493 0H707V310H493Z"/>
+  <g fill="#e5e3dc">
+    <defs><path id="trace" d="M0 16L60 0V80L0 96Z"/></defs>
+    <use href="#trace" x="126" y="107"/>
+    <use href="#trace" x="214" y="107"/>
+    <use href="#trace" x="526" y="34"/>
+    <use href="#trace" x="614" y="180"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="title desc">
+  <title id="title">Cradle, Screen and Together</title>
+  <desc id="desc">A weight settled between two rising palms. A tall panel obscuring part of a second panel. Two folds gathered into one broad grip.</desc>
+  <rect width="900" height="264" fill="#121315"/>
+  <g fill="#e5e3dc">
+    <path id="cradle" d="M40 87L72 103L111 161H189L228 103L260 87L260 128L210 197H90L40 128Z M102 76H198V105L175 162H125L102 105Z"/>
+    <path id="screen" d="M363 80L476 35V70L399 101V182L363 197Z M424 118L537 73V180L424 225Z"/>
+    <path id="together" d="M721 49H779V108L854 180L824 208L750 141L676 208L646 180L721 108Z"/>
+  </g>
+</svg>

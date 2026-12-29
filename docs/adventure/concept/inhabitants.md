@@ -37,11 +37,50 @@ All five designs belong in the world. Which ones serve a practical role, provide
 | [Bristle](../concept-art/inhabitants/bristle.webp)                                                                                          |                                                                                                                                                      |
 | [![Bristle, fine wire filaments nestled in cloth](../concept-art/inhabitants/bristle.webp)](../concept-art/inhabitants/bristle.webp)        |                                                                                                                                                      |
 
+## Senses and ancestry
+
+**Settled across all stories.** Preserve the approved silhouettes. The inhabitants have no visible eyes, ears, nostrils or mouths.
+
+Their coastal ancestors already had paired crowns and four arms. Folding protected sensory tissue from stellar glare and spray. Four arms let them brace on uneven ground while carrying and manipulating objects. Sensitive lower hands supported precision work. Calls kept companions in contact out of sight. Water-resistant skin protected them from coastal moisture and minerals.
+
+Before planetary cooling, biological engineering enhanced light sensitivity, environmental resistance and sensory discrimination. Later generations developed customs suited to twilight, rain and industrial noise. Their deeper origins and metabolism remain open.
+
+### Vision
+
+Microscopic optical structures across both halves of the crown register light intensity and direction. Each outer face retains a forward-facing region for fine detail even when folded. Overlapping views provide depth through stereopsis. Small crown movements add motion parallax and convey attention or curiosity.
+
+They see a continuous scene with limited color discrimination and strong sensitivity to movement and contrast. The crown folds for protection, opens partway for ordinary conversation and manipulation, and opens fully to gather light in dim surroundings. Each half can adjust independently to uneven illumination. In darkness, pooling weak signals costs detail. Complete darkness leaves hearing and touch.
+
+### Sound and touch
+
+Protected openings beneath the collar expose paired auditory membranes at the base of the crown. The supporting limbs sense vibrations through structures. Internal resonating chambers in the upper torso produce individually recognizable, hollow tonal calls. Short patterned variations stand out against machinery.
+
+The lower fingers, palms and inner forearms distinguish subtle changes in pressure, direction, movement and vibration. This sensitivity supports both fine manipulation and conversation.
+
 ## Communication
 
-**Open.** How do two inhabitants communicate in person, across a distance and with someone who will arrive centuries later? Compare four-armed signing, writing, art, telepathy and the ability to anticipate another’s intentions. Consider combinations and whether they also use sound.
+**Settled across all stories.** Four-armed visual signing is the primary language. Hand shape, movement, orientation, position, posture and crown direction contribute to meaning. Upper arms commonly establish context and broad spatial relationships. Lower hands add precise actions, qualifications or feedback. These are habits. Fewer free hands can still express a complete thought.
 
-Try the same situation in each version. An inhabitant changes their mind halfway through making something with all four hands occupied. How does a companion learn of the change? How could someone absent learn it later? What can they misunderstand, keep private or communicate that the other could never have predicted? What evidence would survive in an empty home?
+An inhabitant describing a renovation can hold the original layout with one pair while demonstrating the change with the other. Formal addresses and conversations across a room use broad movements. Familiar companions abbreviate. Facing someone with the forward crown surfaces signals attention. Turning away can be dismissive.
+
+- **Touch.** Pressure, movement and contact on hands and forearms carry feedback, reassurance and private exchanges. Familiar companions can sustain a conversation in complete darkness. Others may see the contact without knowing its content.
+- **Calls.** A smaller repertoire conveys identity, location, direction, greetings, acknowledgment, warnings, requests for attention and immediate instructions. Someone sewing with all four hands can call a halt before freeing a hand to explain.
+- **Familiarity.** Centuries together foster shared gestures and accurate predictions of routine behavior. People can still misunderstand, lie, conceal intentions and surprise each other. There is no telepathy.
+- **Technology.** Video, spatial writing, acoustic notifications and tactile interfaces extend these methods. Domestic machines and mechanical companions use familiar calls and gestures.
+
+### Writing
+
+See [Writing a conversation](signed-language.md) for the settled grammar and four reference sheets. [Spatial writing](spatial-writing.md) preserves earlier studies and sources.
+
+Two-dimensional groups of interconnected symbols carry meaning through position, orientation, relationships and supplementary marks. The script supports everyday correspondence, abstract thought, technical records and literature. Public inscriptions identify places and commemorate events. Machinery carries operating instructions and warnings. Electronic archives preserve research and administration. Personal objects carry ownership marks and dedications.
+
+Inhabitants sometimes embroider private writing inside garments, adding passages over centuries of repairs. Decoration can stand on its own. Personal naming, additional signs, the timbre of calls and how much the player learns remain open.
+
+### Homes and culture
+
+Broad sightlines, central voids, overlooking walkways, circular seating and diffuse light make hands visible across floors. Pale hands contrast against dark clothes. Recessed rooms and adjustable partitions give wealthier households more control over visibility. Close seating allows private touch. The contrast between spaces should remain legible in an empty residence.
+
+Sensitivity to movement, light and resonance informs [water caustics, shadow play, mirrors](world-environment.md#playing-with-light), mechanical sculpture, textiles and [acoustic harmonies](ambience.md#when-the-environment-becomes-music). These can be pleasures in their own right. No language puzzle is required.
 
 ## Character sheets
 

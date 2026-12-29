@@ -4,7 +4,9 @@ We're researching how a first-person, pre-rendered point-and-click game can let 
 
 ## Start here for a new session
 
-**Read [The Shrouded World](shrouded-world.md) first.** It establishes the planet, intervention, biology, homes, water, light and sound across stories, plus the purpose of the simulation in The Interrupted Run. Next up is [how the inhabitants communicate](concept/inhabitants.md#communication).
+**[The signed grammar and writing system](concept/signed-language.md) are settled across all stories.** [A household over time](concept/signed-language.md#a-household-over-time) follows two residents and a mechanical companion through notes, star records and embroidered replies. Use numbered development labels such as Inhabitant 01 and Inhabitant 02 for individuals. Their naming conventions remain open.
+
+**Read [The Shrouded World](shrouded-world.md) first.** It establishes the planet, intervention, biology, homes, water, light and sound across stories, plus the purpose of the simulation in The Interrupted Run. [Sensory anatomy](concept/inhabitants.md#senses-and-ancestry) and [communication](concept/inhabitants.md#communication) are settled.
 
 **[The Substrate](substrate.md) is fixed across all stories.** It sustains local matter and extends above the permanent cloud cover. The inhabitants could study the stars from aircraft and probes but never achieved sustained spaceflight.
 

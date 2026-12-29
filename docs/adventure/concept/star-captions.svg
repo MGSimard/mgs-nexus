@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 245" role="img" aria-label="Two captions for star fields in different places">
+  <defs>
+    <path id="i-touch" d="M4 15 17 2 50 33 83 2 96 15 58 51H42Z"/>
+    <path id="i-stay" d="M12 12 30 2V34H70V12L88 2V51H12Z"/>
+    <path id="i-pass" d="M3 46V12L25 2H97V46H78V20H22V46ZM42 34H58V51H42Z"/>
+    <path id="i-call" d="M42 3H58V51H42ZM10 14 28 22V48L10 40ZM72 22 90 14V40L72 48Z"/>
+    <path id="i-want" d="M42 50H58V87L91 62V84L50 115 9 84V62L42 87Z"/>
+    <path id="i-allow" d="M42 50H58V65L94 93V115L50 83 6 115V93L42 65Z"/>
+    <path id="i-decline" d="M42 50H58V72H98L82 93H2L18 72H42Z"/>
+    <path id="i-shade" d="M3 2H97L80 20H3ZM20 32H97L80 51H3Z"/>
+    <path id="i-ripple" d="M2 15 25 2 50 30 75 2 98 15 78 28 69 21 58 51H42L31 21 22 28Z"/>
+    <path id="i-stars" d="M0 22L14 8 28 22 14 36ZM33 38L50 22 67 38 50 54ZM70 14L84 0 98 14 84 28Z"/>
+    <path id="i-sew" d="M3 1H32L50 16 68 1H97L65 27 87 44H59V51H41V44H13L35 27Z"/>
+    <path id="i-companion-01" d="M2 25 24 13 36 65 41 3H59L64 65 76 13 98 25 65 101H35Z"/>
+    <path id="i-yard" d="M4 5H95V27H26V86H95V108H4ZM46 46H80V67H46Z"/>
+    <path id="i-pool" d="M4 18H96V39H4ZM4 55H26L44 85H56L74 55H96L71 106H29Z"/>
+    <path id="i-sky" d="M2 62 50 3 98 62H71L50 35 29 62ZM4 82H96V104H4Z"/>
+  </defs>
+  <rect width="900" height="245" fill="#121416"/>
+  <g fill="#ede9e0" font-family="monospace" font-size="18">
+    <g transform="translate(116 15) scale(0.99)"><use href="#i-stars"/></g><g transform="translate(235 15) scale(0.99)"><use href="#i-pool"/></g><text text-anchor="middle" x="225" y="173" font-family="Georgia,serif" font-size="27">Stars · Pool room</text><text text-anchor="middle" x="225" y="211" font-family="Georgia,serif" fill="#b8b8b4" font-size="20">Mirrors recreate the sky here.</text><g transform="translate(566 15) scale(0.99)"><use href="#i-stars"/></g><g transform="translate(685 15) scale(0.99)"><use href="#i-sky"/></g><text text-anchor="middle" x="675" y="173" font-family="Georgia,serif" font-size="27">Stars · Above the clouds</text><text text-anchor="middle" x="675" y="211" font-family="Georgia,serif" fill="#b8b8b4" font-size="20">The aircraft is above cloud cover.</text><path stroke="#424342" d="M450 24V220"/>
+  </g>
+</svg>

@@ -66,4 +66,4 @@ They run accelerated civilizations to test whether that commitment is sustainabl
 
 ## What remains open
 
-The [communication question](concept/inhabitants.md#communication) comes next. The discovery of the simulation, any link between discovery and extinction, the fate of the cooling system and its maintenance, the reasons for termination or restart, the player’s identity and purpose, progression, puzzles and ending all remain open. Flight above the clouds exists in the world. Whether the player ever goes there is undecided.
+The [communication system](concept/inhabitants.md#communication) and [script’s visual form and grammar](concept/signed-language.md) are settled. Personal naming, deeper biological origins and metabolism remain open. So do the discovery of the simulation, any link between discovery and extinction, the fate of the cooling system and its maintenance, the reasons for termination or restart, the player’s identity and purpose, progression, puzzles and ending. Flight above the clouds exists in the world. Whether the player ever goes there is undecided.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" role="img" aria-labelledby="title desc">
+  <title id="title">Two forms of passage</title>
+  <desc id="desc">A rising stroke spans two upright banks. Beside it, a stroke folds back early and leaves a wide gap.</desc>
+  <rect width="800" height="260" fill="#121315"/>
+  <g fill="#e5e3dc">
+    <path id="banks" d="M64 78L94 54V183L64 207ZM306 78L336 54V183L306 207Z"/>
+    <use href="#banks" x="400"/>
+    <path d="M88 146L312 84V114L88 176Z"/>
+    <path d="M488 81L540 62L567 81V149L520 177V144L539 133V93L488 112Z"/>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 625" role="img" aria-label="At the crossing">
+<defs>
+<path id="Fold" d="M-19 -14L-5 -5V17L-19 8ZM5 -5L19 -14V8L5 17Z"/>
+<path id="Ray" d="M-2 17L-18 -14M0 7V-20M2 17L18 -14"/>
+<path id="Run" d="M-20 -5L-9 -12 9 0 20 -7M-20 9L-9 2 9 14 20 7"/>
+<path id="Rim" d="M-20 -12L-14 6 0 15 14 6 20 -12"/>
+<path id="Guest" d="M-11 18V-5L6 -18 15 -7 5 1"/>
+<path id="Kin" d="M-12 -17V17M12 -17V17M-12 0H12"/>
+<path id="Line" d="M-19 10L19 -10M-19 2V18M19 -18V-2"/>
+<path id="Shelter" d="M-20 6L0 -14 20 6M0 -3V15"/>
+<path id="Gap" d="M0 15V3L-17 -14M0 3L17 -14M-6 15H6"/>
+<path id="Seam" d="M-17 -14L0 3 17 -14M0 3V15M-21 -10L-13 -18M13 -18L21 -10"/>
+<path id="Face" d="M-18 13L-5 -14H18L5 13ZM-5 5L5 -6"/>
+<path id="Pulse" d="M-20 9L-10 -9 0 9 10 -9 20 9"/>
+<path id="Pivot" d="M-19 -9L-9 -19M-14 -14Q21 -19 11 9H-5M-15 3H-5V15H-15"/>
+<path id="Imprint" d="M-17 11L10 -16 17 -9 -10 18M-17 11L-16 18"/>
+<path id="Weight" d="M-11 -15H11M0 -15V5M-7 16V5H7V16"/>
+<path id="Brace" d="M-11 15H11M0 15V-5M-7 -16V-5H7V-16"/>
+</defs>
+<rect width="800" height="625" fill="#121315"/>
+<g stroke="#e5e3dc" stroke-width="3.8" stroke-linejoin="bevel" fill="none">
+<g transform="translate(200 110)"><text x="0" y="-82" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">COMPANION   /   REQUEST</text><path d="M-12 -50L0 -65L12 -50M53 -28V-5L78 5L103 -5V-28M-22 9Q7 36 46 -11H119Q132 -11 132 -25V73Q132 103 108 103Q84 103 84 79"/><use href="#Ray" transform="translate(0 -7)"/><text x="0" y="135" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">If the far side is unlit…</text><g transform="translate(0 279)"><path d="M-103 -28V-5L-78 5L-53 -5V-28M53 -28V-5L78 5L103 -5V-28"/><use href="#Guest" transform="translate(0 -19)"/><path d="M-78 -10Q0 102 78 -10M-89 -4L-67 -16M70 -21V-10H86V-21M-28 -52H28"/><path d="M0 85V69L-11 58M0 69L11 58"/><text x="0" y="129" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">…please don’t cross.</text></g></g>
+<g transform="translate(600 110)"><text x="0" y="-82" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">TRAVELLER   /   REPLY</text><path d="M-12 -50L0 -65L12 -50M53 -28V-5L78 5L103 -5V-28M-22 9Q7 36 46 -11H119Q132 -11 132 -25V73Q132 103 108 103Q84 103 84 79"/><use href="#Ray" transform="translate(0 -7)"/><text x="0" y="135" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">If the far side is unlit…</text><g transform="translate(0 279)"><path d="M-103 -28V-5L-78 5L-53 -5V-28M53 -28V-5L78 5L103 -5V-28"/><use href="#Guest" transform="translate(0 -19)"/><path d="M-78 -10Q0 102 78 -10M-89 -4L-67 -16M70 -21V-10H86V-21M-28 -52H28"/><circle cy="-78" r="5" stroke="none" fill="#dededb"/><path d="M15 -26L34 -18V10H22V0M15 4H29"/><text x="0" y="129" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">…I commit to not crossing.</text></g></g>
+<text x="400" y="581" text-anchor="middle" stroke="none" fill="#dededb" font-size="15" font-family="monospace">Near bank on the left   /   Far bank on the right</text></g></svg>

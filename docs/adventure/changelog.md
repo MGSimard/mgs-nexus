@@ -4,6 +4,54 @@ The [Adventure guide](README.md) points to the current direction and research. T
 
 ## 2026-12-29
 
+### Settled the signed grammar and writing system across stories
+
+Adopted [the four reviewed sheets](concept/signed-language.md) as the shared reference. The forms let inhabitants answer briefly while keeping the topic and stance legible. Future story work can use the script without requiring players to decode it.
+
+### Separated the inscriptions from the reader’s interpretation
+
+Revised the [conversation plates](concept/signed-language.md#finding-companion-01) so speaker IDs stay outside the writing. Set two notes beside the objects that give them context, shortened the readings and distinguished the star field from the call. Preserved the position of isolated signs and revised crossing and mending silhouettes to keep the grammar legible. Seams and staggered handwriting separate the two writers even without the labels. Diamond-shaped stars avoid an accidental arrow when combined with desire.
+
+### Standardized character references
+
+Replaced invented nicknames in the [household study](concept/signed-language.md#a-household-over-time) and its illustrations with numbered development identifiers so the examples leave in-world naming open.
+
+### Followed the writing through one household
+
+Added [names, places and four topics](concept/signed-language.md#a-household-over-time) with three illustrated plates. The same forms appear in conversations, captions and stitching so readers can see how familiarity and placement change what someone infers. Kept ambiguous readings where the surviving object cannot settle them.
+
+### Designed a short exchange before expanding the script
+
+[Writing a conversation](concept/signed-language.md) starts with the look of a finished inscription. It uses a shared subject and a change of stance to let two people answer each other without repeating the question. The new study includes the evidence behind the design and leaves the language open for review.
+
+### Restarted the language study from sensation
+
+[What the palms feel](concept/palm-study.md) follows a pair of vibrations through touch, signing and writing. The previous examples sometimes relied on English idioms to connect unrelated experiences. Retired that vocabulary and kept the studies for comparison.
+
+### Tried three gestures at home
+
+Added [Cradle, Screen and Together](concept/gesture-study.md#three-gestures-at-home) to see how much a familiar gesture can say when someone already knows the subject. Each keeps its silhouette across different exchanges. A garment example explores what a player might infer from the way a mark was sewn.
+
+### Restarted writing with one gesture in context
+
+[One gesture in context](concept/gesture-study.md) uses the same broad shape for a warning, a refusal and a reply about the past. The earlier study repeated whole requests and depended on fine details that would be difficult to see in a room.
+
+### Developed a grammar from four-handed signing
+
+Developed [From hands to writing](concept/hand-study.md) around changes of contact so a handover can leave its purpose open. Illustrated 16 roots, 16 compounds, four independent readings and a conditional exchange at a crossing. Pointed the guide to this draft so artists can distinguish its marks from the earlier gift and loan studies.
+
+### Extended spatial writing to promises and returns
+
+Kept the approved approach of composing a signed phrase from reusable marks. [Study 02](concept/spatial-writing.md#what-came-back) adds six inscriptions and two draft marks so a second gift, an expected return and a claim of delivery remain distinguishable even when an earlier message is missing.
+
+### Drafted the first spatial writing study
+
+Added [research, a reading key and six vector examples](concept/spatial-writing.md) to explore how a signed phrase might preserve who gave an object and whether it must come back. Kept this first grammar separate from the settled communication system.
+
+### Established sensory anatomy and communication
+
+Settled [how the inhabitants perceive and communicate](concept/inhabitants.md#senses-and-ancestry) so their movements, homes, clothing and surviving records follow from their coastal ancestry and life under the clouds. Kept the existing silhouettes. Spatial writing is established, while its graphic system and the player’s comprehension remain open.
+
 ### Consolidated the story notes
 
 Removed six superseded copies from the old narrative folder so searches lead to [the current proposition](propositions/1-the-interrupted-run/story-premise.md). Aligned the overview, character and environment guides with the approved crown behavior, stargazing and planetary cooling. Separated the established experiment from the proposed collapse and reboot so later story work can revisit them independently.

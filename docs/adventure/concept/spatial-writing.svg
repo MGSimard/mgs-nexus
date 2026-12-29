@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 410" role="img" aria-labelledby="title desc">
+<title id="title">Spatial writing study 01. A gift and a loan.</title>
+<desc id="desc">I give you cloth. You give me cloth. I give Light cloth. Did you give me cloth? I didn’t give you cloth. I lent you cloth.</desc>
+<defs>
+<path id="self" d="M-17 5 -1 -17 0 -5 -9 4 0 1 0 17 -4 12 -4 6 Z M4 -12 16 4 5 1 Z"/>
+<path id="other" d="M-17 -10 -3 -4 -3 -12 0 -16 0 5 Z M4 -4 17 -10 0 12 0 7 Z"/>
+<path id="cloth" d="M-16 -16 -3 -8 -3 18 -16 9 Z M2 -8 16 -16 16 9 2 18 Z M-10 -18 0 -25 10 -18 0 -14 Z"/>
+<path id="light" d="M-2 -26 -2 19 -10 -3 Z M3 -20 11 -3 3 25 Z M-23 1 -13 -5 -13 3 Z M15 -6 24 -2 15 3 Z"/>
+<path id="name" d="M-23 -20 -11 -20 -20 -13 -20 6 -23 11 Z M23 17 11 17 20 10 20 -10 23 -15 Z"/>
+<path id="give" d="M-53 -23 Q-48 15 -3 36 L-3 44 Q-55 17 -53 -23 Z M3 36 Q37 19 47 -8 L37 -4 54 -26 55 -1 51 -6 Q43 24 3 44 Z"/>
+<path id="lend" d="M-31 -15 Q-34 17 -1 26 Q25 17 31 -12 Q34 13 0 32 Q-33 21 -31 -15 Z M-31 -15 -21 0 -31 -4 -36 3 Z"/>
+<path id="past" d="M-18 45 0 52 18 45 0 58 Z"/>
+<path id="negative" d="M-24 36 -17 39 -8 19 -13 17 Z M-33 31 -27 34 -17 14 -22 11 Z"/>
+<path id="ask" d="M-15 -44 0 -57 16 -44 0 -49 Z M0 -42 4 -38 0 -34 -4 -38 Z"/>
+</defs>
+<rect width="660" height="410" fill="#111214"/>
+<g fill="#e1e1e1" font-family="sans-serif" font-size="15" text-anchor="middle">
+<g transform="translate(110 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/>
+<text y="94">I give you cloth.</text>
+</g>
+<g transform="translate(330 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give" transform="scale(-1 1)"/>
+<text y="94">You give me cloth.</text>
+</g>
+<g transform="translate(550 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#name" transform="translate(53 -38)"/><use href="#light" transform="translate(53 -38) scale(.55)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/>
+<text y="94">I give Light cloth.</text>
+</g>
+<g transform="translate(110 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give" transform="scale(-1 1)"/><use href="#past"/><use href="#ask"/>
+<text y="94">Did you give me cloth?</text>
+</g>
+<g transform="translate(330 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#past"/><use href="#negative"/>
+<text y="94">I didn’t give you cloth.</text>
+</g>
+<g transform="translate(550 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#past"/><use href="#lend"/>
+<text y="94">I lent you cloth.</text>
+</g>
+</g>
+</svg>

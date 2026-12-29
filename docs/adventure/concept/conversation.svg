@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 810" role="img" aria-labelledby="title desc">
+  <title id="title">Writing a conversation</title>
+  <desc id="desc">A question about touch. A refusal followed by a request for company. Below, four topics combine with three stances.</desc>
+  <defs>
+    <path id="touch" d="M4 15 17 2 50 33 83 2 96 15 58 51H42Z"/>
+    <path id="stay" d="M12 12 30 2V34H70V12L88 2V51H12Z"/>
+    <path id="pass" d="M3 46V12L25 2H97V46H78V20H22V46ZM42 34H58V51H42Z"/>
+    <path id="call" d="M42 3H58V51H42ZM10 14 28 22V48L10 40ZM72 22 90 14V40L72 48Z"/>
+    <path id="want" d="M42 50H58V87L91 62V84L50 115 9 84V62L42 87Z"/>
+    <path id="allow" d="M42 50H58V65L94 93V115L50 83 6 115V93L42 65Z"/>
+    <path id="decline" d="M42 50H58V72H98L82 93H2L18 72H42Z"/>
+  </defs>
+  <rect width="900" height="810" fill="#131416"/>
+  <g fill="#e8e5db" font-family="monospace" font-size="17">
+    <g fill="#b8b4ab" letter-spacing="3"><text x="42" y="47">01   /   VISITOR</text><text x="400" y="47">02   /   REPLY</text></g>
+    <g transform="translate(99 73) scale(1.5)"><use href="#touch"/></g>
+    <g transform="translate(431 73) scale(1.5)"><use href="#decline"/></g>
+    <g transform="translate(624 73) scale(1.5)"><use href="#stay"/><use href="#want"/></g>
+    <g font-family="Georgia, serif" font-size="26" text-anchor="middle"><text x="174" y="292">Touch?</text><text x="506" y="292">Decline.</text><text x="699" y="292">Want company.</text></g>
+    <path stroke="#595852" d="M42 331H858M334 36V296"/>
+    <g text-anchor="middle" fill="#b8b4ab" letter-spacing="2"><text x="260" y="384">TOUCH</text><text x="430" y="384">COMPANY</text><text x="600" y="384">CROSSING</text><text x="770" y="384">CALL</text></g>
+    <text fill="#b8b4ab" x="42" y="473">Want</text><g transform="translate(220 420) scale(0.8)"><use href="#touch"/><use href="#want"/></g><g transform="translate(390 420) scale(0.8)"><use href="#stay"/><use href="#want"/></g><g transform="translate(560 420) scale(0.8)"><use href="#pass"/><use href="#want"/></g><g transform="translate(730 420) scale(0.8)"><use href="#call"/><use href="#want"/></g>
+    <text fill="#b8b4ab" x="42" y="603">Welcome</text><g transform="translate(220 550) scale(0.8)"><use href="#touch"/><use href="#allow"/></g><g transform="translate(390 550) scale(0.8)"><use href="#stay"/><use href="#allow"/></g><g transform="translate(560 550) scale(0.8)"><use href="#pass"/><use href="#allow"/></g><g transform="translate(730 550) scale(0.8)"><use href="#call"/><use href="#allow"/></g>
+    <text fill="#b8b4ab" x="42" y="733">Decline</text><g transform="translate(220 680) scale(0.8)"><use href="#touch"/><use href="#decline"/></g><g transform="translate(390 680) scale(0.8)"><use href="#stay"/><use href="#decline"/></g><g transform="translate(560 680) scale(0.8)"><use href="#pass"/><use href="#decline"/></g><g transform="translate(730 680) scale(0.8)"><use href="#call"/><use href="#decline"/></g>
+  </g>
+</svg>
