@@ -1,16 +1,180 @@
 # Adventure changelog
 
-The [brainstorm](brainstorm.md) describes the current direction. This history records how it evolved. Add significant changes under the date they were introduced, newest first. Keep earlier entries intact when an idea changes again.
+The [Adventure guide](README.md) points to the current direction and research. This history records how they evolved. Add significant changes under the date they were introduced, newest first. Keep earlier entries intact when an idea changes again.
+
+## 2026-12-29
+
+### Consolidated the story notes
+
+Removed six superseded copies from the old narrative folder so searches lead to [the current proposition](propositions/1-the-interrupted-run/story-premise.md). Aligned the overview, character and environment guides with the approved crown behavior, stargazing and planetary cooling. Separated the established experiment from the proposed collapse and reboot so later story work can revisit them independently.
+
+### Established The Shrouded World
+
+Locked in [the planet, cooling intervention, inhabitants and domestic life](shrouded-world.md) so residential and environmental design can proceed without choosing a cause of extinction. Established why the creators simulate this future while leaving the collapse, player and reboot open. Added [communication](concept/inhabitants.md#communication) as the next question because it determines what inhabitants could share and what traces would survive them.
+
+## 2026-12-28
+
+### Kept reclamation as a working term
+
+Saved [the lifecycle questions](ideas-inbox.md#reclamation-and-first-lives) so we can explore reproduction and family ties without committing every story to reincarnation.
+
+### Established the Substrate across all stories
+
+Recorded [the Substrate](substrate.md) as a shared physical law so the inhabitants can observe the stars above the clouds while their ships lose structural integrity farther out. The explanation works independently of the simulation premise. The fog's name remains open.
+
+### Reserved space for level and puzzle art
+
+Added [levels](concept-art/levels/) with a .gitkeep file so Git retains the folder until the first level and puzzle concepts are ready.
+
+### Separated the approved art from story exploration
+
+Moved the [world references](concept-art/world/) and [inhabitant designs](concept-art/inhabitants/) into the shared concept art folder. The aesthetic and inhabitants stay fixed whichever story is chosen.
+
+### Consolidated the world art
+
+Combined the planet, architecture, culture and archived studies in [world](concept-art/world/) so the image library has just two folders. Earlier versions use the `original-` prefix to distinguish them from current frames.
+
+### Organized the concept art by subject
+
+Gave the eleven approved [inhabitant references](concept/inhabitants.md) temporary development names and removed the old inhabitant sheets and poster exports so the approved images are easy to find. Grouped the remaining loose art by planet, architecture and culture.
+
+### Corrected the individual image boundaries
+
+Re-extracted the eleven [inhabitant references](concept/inhabitants.md) using the actual dividers in each source sheet and rebuilt the posters. The uneven columns had left a strip of the adjoining image visible in 03.
+
+### Prepared the inhabitants for sharing
+
+Saved eleven individual PNG posters with the full artwork and brief visual descriptions so each design can be shared on its own without introducing new lore.
+
+### Locked the inhabitants across all four stories
+
+Made [Folded Crown](concept-art/inhabitants/folded-crown.webp) the primary reference, with 03, 07 and 08 as variations of one species. Classified 12 and 06 as machines and kept 13, 14, 15, 17 and 18 as domestic machines and pets. Saved [all eleven references](concept/inhabitants.md) individually so each opens on its own and future story work uses the approved lineup.
+
+### Explored relatives, neighbors and mechanical pets
+
+Added [studies 07–18](concept/inhabitants.md) to explore how several designs could coexist. The new sheets compare variations within a lineage, encounters across species and the habits that could make a machine feel like a pet.
+
+### Explored six possible inhabitants
+
+Added [two numbered sheets and six speculative origins](concept/inhabitants.md) to compare how different bodies would shape the spaces players find. Recorded [light study feedback](concept/world-environment.md#playing-with-light) so the mirror installation stays open to interpretation.
+
+### Followed the light studies from home to district
+
+Kept [leisure frames 01–04 and 06](concept/world-environment.md#leisure) and dropped recreational racing based on feedback. Suspended mirrors were the favorite, so a [second sheet](concept-art/world/light.png) explores light art at six scales and settings.
+
+### Explored how the inhabitants spent their free time
+
+Added a [six-frame contact sheet](concept-art/world/leisure.png) to compare traces of play, collecting and companionship before settling the inhabitants' appearance or the story.
+
+### Put shared worldbuilding before the next story pitch
+
+Added a [starting question and proposed visual studies](concept/world-environment.md#shared-worldbuilding) so the civilization can take shape without committing the other stories to a simulation. Recorded [how environmental sounds might become music](concept/ambience.md#when-the-environment-becomes-music) because that choice could affect both the layout and what players infer about the world.
+
+### Collected the generated art in one folder
+
+Moved the [concept images](concept-art/) together so they can be browsed without three separate HTML galleries. The four earlier versions are in the [feedback table](concept/visual-references.md#image-feedback). The external video stills remain separate.
+
+### Revised four planet studies
+
+Updated [03, 06, 11 and 20](concept-art/world/) to follow the preference for angular architecture and remove the cable cars. The cliffside complex and avenue now have chiseled faces, the bridge runs straight and the mountain view is open. The original frames remain in the [feedback table](concept/visual-references.md#image-feedback).
+
+### Refined the use of curves in the planet studies
+
+Recorded [MGSimard's feedback on eight frames](concept/visual-references.md#image-feedback). Repeated curves dominated the buildings and bridge, while the chiseled angles in 14 worked well. The [creative direction](concept/creative-direction.md#shape-and-scale) keeps curves available for the shelter, dish and sockets and drops the cable cars from 20.
+
+### Opened the atmosphere and sound study
+
+Paired [Salusa Secundus stills](concept/salusa-secundus/index.html) with a [listening guide and original sound sketches](concept/ambience.md) to explore how the game's spaces might feel before choosing a score or timing cues. The visual reference and proposed sounds are separate from the pending listening study.
+
+### Explored the planet at different scales
+
+Added [twenty numbered planet studies](concept-art/world/) so MGSimard can compare landscapes, architecture, ritual spaces and small details without assigning functions to them. Updated the environment and creative direction to reflect a lifeless world with no trees and no history of humans or animals.
+
+### Explored the architecture of authority
+
+Added [The Black Court and The Muster Basin](concept-art/world/) to explore MGSimard's Harkonnen and Sardaukar references. One uses a vast curved facade and the other uses empty ranks in the rain to suggest the power of the civilization that left them behind.
+
+### Explored two architectural directions before choosing the entrance
+
+Added [two wide studies and six details](concept-art/world/) for comparing exposed and enclosed spaces in the Neo-Derelict palette. MGSimard will render the final landing scene from the game in Blender, so the creative direction, website notes and proposition template leave the clickable detail open while the world takes shape.
+
+### Grounded every opening in the landing image
+
+The dining-room opening for B felt like arriving in a different game. MGSimard wants the first click to feel like stepping into the hero image. Added [the visual reference and what carries through](concept/creative-direction.md#entering-the-image) to the creative direction and linked it from the starting guide, proposition template and website integration notes. The artwork can change without tying the story to today's pod.
+
+### Brought the research and current story constraints together
+
+Added an [Adventure guide](README.md) so a fresh session can find the premise, exclusions and player research without inheriting an example storyboard. The repository instructions direct Adventure work there and exclude Animus skills. Collected dropped discovery pitches on the [propositions page](propositions/README.md#previous-answers-to-the-discovery-question) and removed stale measurement suggestions from The Departure. Expanded the [research reference](gameplay/discovery-research.md#how-much-guidance-helps) with studies, developer accounts and contrasting player experiences so the evidence stays with the design questions it informs.
+
+### Distinguished solving a puzzle from understanding it
+
+Added [player accounts, developer feedback and puzzle research](gameplay/discovery-research.md#what-did-the-player-learn-by-succeeding) to help design clues that still work when someone guesses correctly, misses a viewpoint or works out the answer early.
+
+### Compared player reactions to two Outer Wilds puzzles
+
+Added [the tower and the warp pad](gameplay/discovery-research.md#two-puzzles-in-outer-wilds-that-reward-different-kinds-of-luck) to the research reference. Firsthand accounts show why an accidental discovery can be satisfying and why a near miss can convince someone to abandon a good idea. The examples give us a way to study other puzzles before borrowing a design principle.
+
+### Made an hour the minimum and left the structure open
+
+MGSimard wants at least an hour of play for a first-time player. The eight stages in the existing example kept shaping new proposals, so the [playtime notes](brainstorm.md#playtime) and [progression](propositions/1-the-interrupted-run/narrative-progression.md) now make clear that each story can take its own shape. Added workplace discoveries to the [ruled-out ideas](propositions/README.md#ruled-out-so-far) because changing the job kept producing the same story.
+
+### Saved the game research for future puzzles
+
+Added [How players figure things out](gameplay/discovery-research.md) and linked it from [Puzzles & Interactions](gameplay/puzzles-&-interactions.md). The three proposals kept returning to work shifts and furnaces. MGSimard asked to start fresh and keep the useful research, so the reference focuses on how fifteen games teach players to predict, test and reconsider what they see.
+
+### Turned down "Letters From Home"
+
+A separate agent proposed it for how the people of proposition 1 found out. They write to family across the sea, then realize the replies only repeat what they wrote. MGSimard turned it down as "reddit tier fanfiction".
 
 ## 2026-12-27
 
+### Turned down disasters that end once someone has the answer
+
+Claude proposed it as the missing piece of the wrong enemy, for what shows the people that their world is simulated. Each disaster ended as soon as someone finished designing the solution, before it was built. MGSimard dropped it.
+
+### Turned down "No Difference"
+
+A separate agent proposed it for proposition 1. The people build a machine to predict a flood, and its perfect predictions reveal that their own world is simulated. MGSimard asked how they could tell a prediction is perfect, and turned the idea down after hearing the answer. MGSimard also doesn't want a realization based on measurement, because it's boring. That is now [ruled out](propositions/README.md#ruled-out-so-far). The older discovery ideas that relied on scientific measurement are gone from [proposition 1's notes](propositions/1-the-interrupted-run/how-they-found-out.md).
+
+### Dropped the idea of a world with no past
+
+MGSimard dropped it and wants to start that option over. It had people looking back past a dark age in their history and finding nothing there. It kept turning into a story about a device for viewing the past. Along the way MGSimard also turned down a crowd finding out in front of a screen, like a theater, and giving the public access to such a device.
+
+### Show, don't tell
+
+MGSimard's rule for [all propositions](propositions/README.md#show-dont-tell). Showing comes first wherever a pre-rendered 2D game reasonably can. Logs and other telling are still allowed.
+
+### Ruled out digging
+
+MGSimard turned down digging as the way people discover the truth, and doesn't want it suggested again.
+
+### Judge every decision by its effect on the player
+
+MGSimard's rule for [all propositions](propositions/README.md#how-we-judge-a-decision). In proposition 1, the player also finds out the truth at the same moment they learn that the people did.
+
+Saved [the wrong enemy](propositions/1-the-interrupted-run/how-they-found-out.md) as an idea being explored for how the people of proposition 1 found out. They blame their leaders, rise up, and discover it was never the leaders. Nothing is chosen yet.
+
+### Set the playtime at about an hour
+
+A first playthrough should take [about an hour](brainstorm.md#playtime), whichever proposition we build.
+
+### Split the planning into four propositions
+
+Adventure now has [four slots](propositions/README.md), each a possible version of the game with its own folder and a storyboard in words. MGSimard wants to compare different concepts, perhaps different games, before settling. A proposition that gets dropped is replaced. Images wait until there are propositions worth drawing.
+
+**1. The Interrupted Run** is MGSimard's original story. All the earlier narrative notes moved into its folder. Slots 2, 3 and 4 are empty.
+
+Every proposition fills in the same [template](propositions/template.md) so they can be compared on equal terms.
+
+What every version shares, and what has been ruled out so far, is on the propositions page.
+
 ### Started over from before the storyboards
 
-Removed the four storyboards, their images, the production plan and the chapter sketches, and went back to the notes as they stood before them. The stories had turned into experiments on small towns, which was never the idea. The proposed settlement in the [simulation notes](narrative/why-simulate.md) went too, because that is where the drift began. The [premise](narrative/story-premise.md) stands.
+Removed the four storyboards, their images, the production plan and the chapter sketches, and went back to the notes as they stood before them. The stories had turned into experiments on small towns, which was never the idea. The proposed settlement in the [simulation notes](propositions/1-the-interrupted-run/why-simulate.md) went too, because that is where the drift began. The [premise](propositions/1-the-interrupted-run/story-premise.md) stands.
 
 Also recorded calls MGSimard made in conversation that had been missed.
 
-- No copies of people. It retreads SOMA. The [Departure plan](narrative/departure-plan.md) no longer has a copied dispatcher.
+- No copies of people. It retreads SOMA. The [Departure plan](propositions/1-the-interrupted-run/departure-plan.md) no longer has a copied dispatcher.
 - No freezing time, and no admin powers over the world.
 - Every installation needs a builder and a reason.
 - A sect hoping to be spared is a side story.
@@ -18,28 +182,28 @@ Also recorded calls MGSimard made in conversation that had been missed.
 
 ### Why simulate a civilization if the origin has RSI?
 
-Saved [the case for the experiment and the objections to it](narrative/why-simulate.md). A self-improving intelligence might use cheaper forecasts first, then simulate generations of ordinary life to learn whether society could implement a known solution in time. The notes distinguish recursive self-improvement, reinforcement learning, accelerated research and forecasting.
+Saved [the case for the experiment and the objections to it](propositions/1-the-interrupted-run/why-simulate.md). A self-improving intelligence might use cheaper forecasts first, then simulate generations of ordinary life to learn whether society could implement a known solution in time. The notes distinguish recursive self-improvement, reinforcement learning, accelerated research and forecasting.
 
 Compared a snapshot that could include the experiment's own designers with a settlement the origin is still deciding whether to build. The latter gives the basin a history of its own without requiring a copy of every person. Both possibilities remain open, along with what could make a compromised branch worth revisiting.
 
 ### Saved The Departure as a candidate story
 
-Added a [working plan](narrative/departure-plan.md) so the investigation can resume with the question of what convinced the second volunteer. It preserves the proposed departure, the delayed replies, the custodian AI and the connection between the freight puzzle and the ending. The existing premise stays in place while we work through those questions.
+Added a [working plan](propositions/1-the-interrupted-run/departure-plan.md) so the investigation can resume with the question of what convinced the second volunteer. It preserves the proposed departure, the delayed replies, the custodian AI and the connection between the freight puzzle and the ending. The existing premise stays in place while we work through those questions.
 
 ### Saved the discovery brainstorm
 
-Collected the [possible discovery mechanisms and research references](narrative/discovery-brainstorm.md) so the discussion can resume without losing the alternatives. Recorded the preference for fresh branches over local rollbacks and kept the disordered locality analogy separate from any story choice. The discovery mechanism remains open.
+Collected the [possible discovery mechanisms and research references](propositions/1-the-interrupted-run/how-they-found-out.md) so the discussion can resume without losing the alternatives. Recorded the preference for fresh branches over local rollbacks and kept the disordered locality analogy separate from any story choice. The discovery mechanism remains open.
 
 ### The inhabitants discover the simulation
 
-In the original premise, the catastrophe the experiment was designed to prevent wiped out the player's civilization. In the new [story premise](narrative/story-premise.md), the inhabitants discover they live in a simulation. Their response sets off a crisis that ends in their own extinction. The run is cut short before the projected catastrophe arrives.
+In the original premise, the catastrophe the experiment was designed to prevent wiped out the player's civilization. In the new [story premise](propositions/1-the-interrupted-run/story-premise.md), the inhabitants discover they live in a simulation. Their response sets off a crisis that ends in their own extinction. The run is cut short before the projected catastrophe arrives.
 
 This changes what the player discovers among the ruins. They have learned the same truth that tore the civilization apart, and the danger the creators feared may still lie ahead.
 
-Introduced a [possible motive for the reboot](narrative/story-idea-&-mysteries.md#why-revisit-this-branch). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
+Introduced a [possible motive for the reboot](propositions/1-the-interrupted-run/story-idea-&-mysteries.md#why-revisit-this-branch). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
 
 ### The reboot becomes a second mystery
 
-The [narrative progression](narrative/narrative-progression.md) keeps the player's identity hidden until late in the game. Learning they are an AI gives them a reason to revisit the world and investigate why a terminated run is active again. The [unfinished freight crossing](gameplay/puzzles-&-interactions.md) illustrates how an early puzzle can provide evidence later.
+The [narrative progression](propositions/1-the-interrupted-run/narrative-progression.md) keeps the player's identity hidden until late in the game. Learning they are an AI gives them a reason to revisit the world and investigate why a terminated run is active again. The [unfinished freight crossing](gameplay/puzzles-&-interactions.md) illustrates how an early puzzle can provide evidence later.
 
 Separated the cause of the reboot from the fate of the creators. A deliberate instruction could outlive its author, and an automatic recovery could happen while the creators are still alive.

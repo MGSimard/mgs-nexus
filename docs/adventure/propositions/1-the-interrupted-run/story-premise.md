@@ -1,5 +1,7 @@
 # Story Premise
 
+The [experiment](#what-is-established) is settled. The rest of this document explores one version of the story, including its opening, the cause of extinction and what the player learns at the end.
+
 ## What the player knows
 
 At first, the player knows as little about themselves as they do about the place they find themselves in. They can learn a great deal about the people who lived here before they suspect anything about their own nature.
@@ -8,10 +10,15 @@ Discovering that they are an AI inside a simulation comes late. The player then 
 
 ## What is established
 
-- An external civilization ran accelerated simulations to look for a way to avert an existential catastrophe.
+- The creators face a brightening star. They run accelerated civilizations to test whether planetary cooling can sustain a society for hundreds of generations. See [The Shrouded World](../../shrouded-world.md#10-why-the-simulation-exists).
+
+## Working story for this proposition
+
+The following sequence remains a candidate. The identity of the player, the link between discovery and extinction, and the fate of the run remain open.
+
 - The player is an artificial intelligence within one of those simulations.
 - The inhabitants of the player's branch discovered that their world was simulated. In the crisis that followed, they brought about their own extinction.
-- The branch was classified as compromised. The run ended before the catastrophe the creators were trying to prevent.
+- The branch was classified as compromised. The run ended before the creators could establish whether cooling would last.
 - The simulation subsequently restarted. The player is exploring the world that exists now.
 
 The [narrative progression](narrative-progression.md) sets out how the player pieces this together.
@@ -20,18 +27,13 @@ The [narrative progression](narrative-progression.md) sets out how the player pi
 
 The origin reality refers to the civilization responsible for creating and operating the simulation.
 
-Its purpose was to investigate an impending existential problem that it projected would eventually threaten its continued existence.
-
-Rather than relying exclusively on conventional experimentation, it developed a system capable of running accelerated simulated realities.
-
-The simulated civilizations could develop, encounter different circumstances and produce outcomes that could be studied by the origin reality.
+The creators inhabit [the original coastal world](../../shrouded-world.md#1-the-original-planet). They understand how to cool it. They need to know whether future generations can sustain the intervention.
 
 ### Open Questions
 
-- What kind of civilization created the simulation?
-- How technologically advanced was it?
-- What was the nature of the impending catastrophe?
-- Was the catastrophe already occurring when the simulation was created?
+- Which features of the simulated society would its creators recognize from their own lives?
+- How far has stellar warming progressed in the origin reality?
+- How much time remains to implement the intervention?
 - How much control did the origin reality have over individual branches?
 - Were the simulations created by a single institution or a larger civilization?
 
@@ -62,21 +64,7 @@ How the inhabitants proved their discovery, how it spread and which actions made
 
 ## The projected catastrophe
 
-The catastrophe is the threat that prompted the origin reality to create the experiment. The ruins the player explores date from the earlier collapse. The first run ended before anyone could observe the projected event in this branch.
-
-The threat may still lie ahead in the resumed world. Something that changed during the collapse may also have altered its course. Whether the catastrophe can be prevented, and what happened in the origin reality, are separate questions.
-
-The exact nature of the event remains undecided.
-
-Potential directions include:
-
-- An event caused by technological advancement.
-- An emergent intelligence or system that becomes uncontrollable.
-- A biological or environmental phenomenon.
-- A fundamental physical or cosmological event.
-- A consequence of something the civilization itself created.
-
-The player could recognize the threat through its warning signs, forecasts or records from other branches. The exact cause can remain elusive.
+[Stellar warming](../../shrouded-world.md#2-the-original-threat) threatens the creators. Their simulation models a world where the cooling system has already been built. The original threat and the extinction of the inhabitants are separate. Whether cooling continues after the collapse, whether the system still receives maintenance and what the player witnesses remain open.
 
 ## The Simulation
 
@@ -118,7 +106,7 @@ The collapse and the termination leave different evidence. A district may have f
 
 The player can establish that the simulation restarted by connecting evidence from the interrupted run to something they have done or witnessed themselves. The first clue can look as ordinary as a machine picking up an unfinished job.
 
-One [possible explanation](story-idea-&-mysteries.md#why-revisit-this-branch) is that the branch was discarded just as a warning sign of the catastrophe began to recede. Resuming it would let someone investigate whether the change lasted and what caused it. The same ruins that seemed to mark the end of the experiment might hold its most useful result.
+The [researcher proposal](story-idea-&-mysteries.md#why-revisit-this-branch) explores why someone might resume this branch after the collapse. The motive, the trigger and the fate of the cooling system remain open.
 
 Three questions remain open.
 
@@ -141,8 +129,8 @@ These are two possible combinations. The cause of the reboot and the present sta
 
 - What is the origin reality?
 - What did the inhabitants discover, and how did their response lead to extinction?
-- What is the projected catastrophe? Is it still approaching?
-- Why was the simulation created?
+- What is happening to the cooling system in the world the player explores?
+- How can the player establish why this future was simulated?
 - What survived the collapse, and what survived the end of the run?
 - Why did the simulation restart?
 - Is the origin reality still operational?

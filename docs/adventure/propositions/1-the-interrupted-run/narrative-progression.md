@@ -4,7 +4,7 @@
 
 The player spends most of the game investigating the disappearance of a civilization. Discovering their own nature late in the story gives them a reason to go back through that world and investigate the reboot.
 
-These stages describe changes in understanding. A player can find a clue long before they know what it means. The freight crossing below is one possible example throughout.
+This is one example of how the player's understanding could change. The number and order of stages are open. A player can find a clue long before they know what it means. The freight crossing illustrates one possible route.
 
 ## Stage 01 — Arrival
 
@@ -112,9 +112,9 @@ The player is an artificial intelligence operating within a simulation. The inha
 
 The player can identify their own actions in a record of an artificial intelligence operating in the simulation. The mark they first took for an operator's signature belongs to that intelligence.
 
-The conflicting histories now make sense as different branches of an accelerated experiment. An external civilization was looking for a way to prevent a catastrophe. At first, the ruins seem to tell the player how that experiment ended.
+The conflicting histories now make sense as different branches of an accelerated experiment. The creators wanted to know whether successive generations could maintain planetary cooling. At first, the ruins seem to show that the cooling system failed.
 
-Comparing the inhabitants' last records with the experiment's forecast overturns that reading. The inhabitants discovered the simulation. Their response led to their extinction. The branch was declared compromised and the run ended **before the projected catastrophe**. The threat may still be ahead.
+In this version, the inhabitants’ last records reveal a crisis over the discovery of the simulation. Their response led to extinction. The branch was declared compromised and the run ended early. The fate of the people alone tells the player very little about the fate of the machinery.
 
 The discovery leaves the player with a problem they can pursue. They have stood in places and completed tasks that the record leaves unfinished.
 

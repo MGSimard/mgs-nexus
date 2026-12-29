@@ -12,6 +12,8 @@ The underlying narrative may eventually recontextualize certain interactions as 
 
 ## Puzzle Philosophy
 
+See [How players figure things out](discovery-research.md) for examples from fifteen games and questions to use when designing a discovery.
+
 - Favor observation and experimentation over arbitrary logic.
 - Make puzzle solutions discoverable through environmental information.
 - Use architecture and machinery as puzzle components.
@@ -84,7 +86,7 @@ Some machines only ever do the work the inhabitants built them for. Knowing that
 
 ### Example — An unfinished crossing
 
-One possible puzzle for the [reboot investigation](../narrative/narrative-progression.md) begins as a way across a gorge.
+One possible puzzle for the [reboot investigation](../propositions/1-the-interrupted-run/narrative-progression.md) begins as a way across a gorge.
 
 1. **Observe.** A freight car hangs between two stations. The receiving station has several bays. Beside each bay, completed deliveries have left pairs of punched marks in a paper register.
 2. **Understand.** Comparing the pairs with the markings on the bays reveals which mark gives the destination. The last entry has a destination and no arrival punch.

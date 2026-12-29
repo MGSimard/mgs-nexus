@@ -1,10 +1,10 @@
 # Why simulate a civilization if you have RSI?
 
-Working notes, 2026-12-27. The [story premise](story-premise.md) still stands. Whether the origin has a superintelligence, how it runs the experiment and whose lives it models are open questions.
+The [purpose of the experiment](../../shrouded-world.md#10-why-the-simulation-exists) is settled. These notes explore why the creators would model entire societies to study long-term cooling. Whether they have a superintelligence, how they run the experiment and whose lives they model remain open.
 
 **The objection.** If the origin can build an intelligence that keeps improving itself, why would it spend so much computing power simulating centuries of ordinary life? What could it learn here that a cheaper method would miss?
 
-**The working answer.** The superintelligence could be running the experiment itself. It might already know how to avert the catastrophe. What it needs to establish is whether this civilization can carry out the solution in the time it has left.
+**The working answer.** A superintelligence could run the experiment itself. Knowing how to cool the surface leaves a harder forecasting problem. Can a society build the installations in time and keep them working for hundreds of generations?
 
 ## What each approach buys the origin
 
@@ -23,7 +23,7 @@ Intelligence can advance much faster than infrastructure, manufacturing, politic
 
 Imagine the only yards capable of building an evacuation fleet are in the first region that will become uninhabitable. Announce the danger and workers leave to protect their families. Conceal it and the eventual disclosure costs the government the workforce's trust. In a third branch, the government moves the families to safety first, guarantees the workers passage and provides transport back to the yards. The fleet gets built.
 
-The engineering was identical. A model that treats the workforce as a fixed production capacity misses the reason two attempts failed. This is an example of what to investigate. The catastrophe and the industry involved are still undecided.
+The engineering was identical. A model that treats the workforce as a fixed production capacity misses the reason two attempts failed. This is an example of what to investigate. The evacuation fleet is an illustrative example only.
 
 ## Why spend this much on one branch?
 

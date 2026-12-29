@@ -8,11 +8,59 @@ The environment should suggest a history of large-scale development, expansion a
 
 Its original inhabitants, purpose and historical progression are initially unknown.
 
+## Shared worldbuilding
+
+Use [The Shrouded World](../shrouded-world.md) for the settled architecture, household wealth, water, light and sound. The studies below explore individual examples.
+
+What would an inhabitant choose to do with an afternoon entirely their own? Start there, well before the disappearance. Follow what they find beautiful, who they seek out, what they keep private and what they make time for. What traces of those choices could a player recognize centuries later?
+
+Keep the answers useful across the [four story propositions](../propositions/README.md). Leave the cause of the disappearance, the player's identity and the central revelation to each story. If a detail only works in a simulation, keep it with that proposition.
+
+### Leisure
+
+Keep these five customs from the [leisure contact sheet](../concept-art/world/leisure.png). Playing with reflected light in 03 is the favorite. Leave out 05, recreational racing. Numbers are local to each sheet.
+
+| Frame | What someone might have done here                                                       |
+| ----- | --------------------------------------------------------------------------------------- |
+| 01    | Returned with a companion to watch the rain from under the overhang.                    |
+| 02    | Played a game on a branching track cut into a ledge.                                    |
+| 03    | Suspended mirror fragments to scatter the afternoon light across a blank wall.          |
+| 04    | Kept thin slices of mineral wrapped in cloth, ordered by how much light passes through. |
+| 06    | Fitted metal reeds to an opening to hear the wind change.                               |
+
+### Playing with light
+
+The [light contact sheet](../concept-art/world/light.png) explores how far the private pastime in leisure 03 might extend. Favor the caustics in 02 and shadow play in 03 and 05. The mineral study in 01 also works. The mirrors in 04 are one possible design for [stargazing below the clouds](../shrouded-world.md#8-light). Any interaction remains open.
+
+| Frame | Study                                                                                  |
+| ----- | -------------------------------------------------------------------------------------- |
+| 01    | Sunlight through a collector's mineral slices casts bands across a wall.               |
+| 02    | A shallow channel catches the rain and throws rippling light onto the shelter ceiling. |
+| 03    | Sliding one fine screen past another changes the waves across a window.                |
+| 04    | Individual balcony mirrors form a ribbon of light visible across the district.         |
+| 05    | A small folded sculpture casts an intricate fan of shadows.                            |
+| 06    | Still water completes the geometry of a monumental shoreline sculpture.                |
+
+### Further visual studies
+
+Use the [20 current images](../concept-art/world/) as the visual reference. Once approved, take one question at a time. Compare numbered alternatives on a contact sheet, collect feedback by number and carry the chosen details into the next study. Pair the images with the question they address. When it helps, show the same view inhabited and abandoned.
+
+Possible studies, in any order:
+
+- How would the former occupants' bodies shape the things they touched, wore or sat on?
+- What would people display, exchange, collect or leave behind when someone died?
+- How would a private space differ from a gathering place built with the same materials?
+- What would the same technology look like in a personal object and a monumental structure?
+- How do local minerals, fabrication and exposure change a surface up close?
+- What do the sky, water and land look like under different weather conditions?
+
 ## The civilization
+
+The [inhabitants, machines and mechanical pets](inhabitants.md) are shared by every story. Use their bodies and reach to decide what traces they left in an empty place.
 
 The inhabitants had lives and priorities of their own. For each place, ask who came here, what they did every day, what changed over generations and what someone was doing when the place fell quiet.
 
-A residential window might look out over an excavation that spans the horizon. A shelf fitted under that window by hand can tell us how one person lived beside it. Both histories still matter after the player learns how this world came to exist.
+A residential window might look out over a coastal cooling installation that spans the horizon. A shelf fitted under that window by hand can tell us how one person lived beside it. Both histories still matter after the player learns how this world came to exist.
 
 ## Environmental Identity
 
@@ -39,10 +87,11 @@ A residential window might look out over an excavation that spans the horizon. A
 
 - Unfamiliar geological formations.
 - Unusual landscapes.
-- Alien vegetation and biological formations.
+- All life is gone. The former occupants were the planet's only inhabitants. There have never been humans or animals here. No trees or other vegetation appear in the landscape.
+- Water, ice, wind, mineral deposits and changes in the rock give the terrain its variety. See the [planet studies](../concept-art/world/) for visual possibilities.
 - Environmental contamination.
 - Natural elements interacting with manufactured structures.
-- Atmospheric conditions that obscure distant environments.
+- Fog obscures distant structures. Permanent cloud cover hides the stars from the surface. Aircraft and probes can rise above it while remaining within [the Substrate](../substrate.md).
 
 ### Evidence of Occupancy
 
@@ -87,7 +136,7 @@ Potential methods:
 
 Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car hanging above a gorge tell a local story before the player has ever heard of a branch.
 
-Give the player a way to distinguish three moments in the [history of the branch](../narrative/story-premise.md).
+Give the player a way to distinguish three moments in the [history of the branch](../propositions/1-the-interrupted-run/story-premise.md).
 
 - **The collapse.** Two neighboring districts took different sides in the crisis. One sealed its station while the other kept sending supplies. Handwritten entries in the register eventually stop.
 - **The termination.** Automatic deliveries continued long after the last signature. The final departure has no matching arrival until the player restores power.

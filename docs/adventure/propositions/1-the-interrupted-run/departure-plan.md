@@ -16,7 +16,7 @@ The basin's empty districts supplied the materials for the central installation.
 
 Work through five questions. For each, separate what the inhabitants could demonstrate from what they chose to believe.
 
-- [ ] **Discovery.** What observation could independent groups reproduce? What would distinguish an engineered experiment from a deeper layer of natural physics? Start with the [discovery brainstorm](discovery-brainstorm.md). Other leads include a recurring disturbance that repeats interrupted measurements, changing precision, repeated planetary features and recognizable control groups.
+- [ ] **Discovery.** What observation could independent groups reproduce? What would distinguish an engineered experiment from a deeper layer of natural physics? Start with the [discovery notes](how-they-found-out.md) and [ruled-out ideas](../README.md#ruled-out-so-far).
 - [ ] **Passage.** Could the inhabitants send information through the experiment's observation channel? What could receive it and run a mind? An automated reply could be mistaken for contact with a researcher.
 - [ ] **Evidence.** What persuaded people that leaving was possible? Distinguish being sent from arriving.
 - [ ] **Participation.** Why would people leave? Follow one volunteer, one dissenter and the last operator. Account for everyone who stayed behind and the resources diverted from their districts.
@@ -65,6 +65,6 @@ Give each realization something the player can observe or do.
 
 ## 5. Play through the opening on paper
 
-- [ ] Sketch the route from the crashed pod through the outskirts and the [freight crossing](../gameplay/puzzles-&-interactions.md#example--an-unfinished-crossing) to the first settlement. Mark the central installation on the horizon. For each viewpoint, identify what the player notices, infers and can do next.
+- [ ] Sketch the route from the crashed pod through the outskirts and the [freight crossing](../../gameplay/puzzles-&-interactions.md#example--an-unfinished-crossing) to the first settlement. Mark the central installation on the horizon. For each viewpoint, identify what the player notices, infers and can do next.
 - [ ] Let the player learn the difference between dispatch and arrival by getting the car across. At the central installation, the same marks show that the transmissions were accepted. The arrival column is empty.
 - [ ] Trace a route through the habitation district, industrial basin and observatory. Give the player a reason to return to the crossing with new knowledge. See whether they can interpret that empty column and the two clocks without a final explanation.

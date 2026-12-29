@@ -58,16 +58,14 @@ There is a cruel possibility for those who counted on a restoration. The world d
 
 ### The projected catastrophe
 
-- Did the inhabitants know about the larger threat? Could some of their largest structures be attempts to avert it?
-- Which warning signs can the player still measure in a world with no one left to monitor them?
-- Is the catastrophe identical across all branches?
-- Can it be prevented?
-- Is the catastrophe caused by the civilization itself?
-- Is the origin reality attempting to prevent something that has already happened?
+- What did the inhabitants know about the original climate before permanent cloud cover?
+- Which traces of everyday life reveal what the coastal installations do?
+- What would let the player distinguish a local outage from a change affecting the entire planet?
+- How do different branches sustain the intervention as the star brightens?
 
 ## Why revisit this branch?
 
-One possibility is that a researcher in the origin reality, running out of alternatives, returns to the discarded results. A warning sign that grew stronger in every comparable branch began to recede here as the civilization collapsed. The record cuts off before the projected event.
+One possibility is that a researcher returns to the discarded results. A warning sign of overheating that grew stronger in every comparable branch began to recede here as the civilization collapsed. The record cuts off before the researcher can establish whether the change lasts.
 
 The researcher proposes resuming the world from its last state. This would preserve the conditions under which the readings changed. A fresh run or a restoration to a safer time could erase the only useful lead.
 

@@ -11,6 +11,8 @@ What a page is for matters more than how it's built today. Before you change a p
 
 ## Agent skills
 
+For Adventure, start with [Adventure](docs/adventure/README.md). Do not load Animus skills for Adventure, including research, brainstorming, game design and documentation.
+
 Open the matching skill before you start:
 
 - Improving, redesigning or questioning something that exists: `animus-improve`

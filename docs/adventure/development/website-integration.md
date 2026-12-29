@@ -10,14 +10,14 @@ It should feel like discovering an unintended or undocumented feature of the web
 
 ### Entry Point
 
-- The root landing page contains a hidden interaction or functionality.
+- Render the landing image in Blender from the finished game environment. Choose the clickable detail then. The [first playable view](../concept/creative-direction.md#entering-the-image) continues the scene.
 - Discovering and activating it launches the experience.
 - The entry point should not be immediately obvious.
 - The Map keeps its ordinary purpose. Visitors can reach every section without finding the experience.
 
 ### Arrival
 
-Finding the entrance is the visitor's discovery. Leave open how long the world has been running when they arrive and what set it in motion. A boot sequence, AI designation or explicit initialization message here would give away the [late revelation](../narrative/narrative-progression.md) and suggest that the visitor caused the reboot.
+Finding the entrance is the visitor's discovery. Leave open how long the world has been running when they arrive and what set it in motion. A boot sequence, AI designation or explicit initialization message here would give away the [late revelation](../propositions/1-the-interrupted-run/narrative-progression.md) and suggest that the visitor caused the reboot.
 
 ### Accessibility
 

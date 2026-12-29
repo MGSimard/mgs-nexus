@@ -1,6 +1,6 @@
 # Brainstorm
 
-See the [Adventure changelog](changelog.md) for the history of the concept.
+Start with the [Adventure guide](README.md) for the current research, shared constraints and open questions. The [propositions](propositions/README.md) have four slots. The story on this page is proposition 1. See the [changelog](changelog.md) for its history.
 
 ## Overview
 
@@ -11,6 +11,10 @@ The player discovers a way into the world from the landing page of the Nexus.
 The player explores a seemingly abandoned environment through fixed camera perspectives, environmental interactions and interconnected puzzles. There are no enemies, combat encounters or initially explicit narrative objectives.
 
 At first, the mystery is what happened to the people who lived here. Only much later does the player have reason to ask why this world is still running.
+
+## Playtime
+
+**At least an hour** for someone playing for the first time. There's no upper limit or required number of stages.
 
 ## Core Identity
 
@@ -89,11 +93,11 @@ As more installations seem to recognize the player, the question becomes persona
 
 Late in the game, the player discovers that they are an artificial intelligence inside a simulation. Their original purpose remains unknown.
 
-The simulation was created by an external civilization to accelerate experimentation, allowing different simulated branches to develop and encounter possible solutions to an impending existential catastrophe.
+The creators face a brightening star. They simulate [life under permanent clouds](shrouded-world.md#10-why-the-simulation-exists) to learn whether a civilization can sustain planetary cooling for hundreds of generations.
 
 The player has just learned the same truth that tore this civilization apart. The inhabitants discovered they were living in a simulation. As word spread, their conflicting responses led to a collapse that ended in their extinction.
 
-The branch was classified as compromised and the run ended early. **The catastrophe the creators were watching for had yet to happen.**
+In this version, the branch was classified as compromised and the run ended early. The inhabitants’ extinction leaves the long-term fate of the cooling system unresolved.
 
 ### The Reboot
 
@@ -101,13 +105,13 @@ The branch was classified as compromised and the run ended early. **The catastro
 
 Returning to familiar places lets the player match things they saw in the opening minutes with evidence from the end of the run. They can establish that the simulation resumed while still wondering how, why and whether anyone caused it.
 
-One possibility is that a researcher revisited the discarded branch and noticed a warning sign of the catastrophe weakening during the collapse. The run ended too soon to tell whether the change would last. This world might still have something to teach its creators.
+The [reboot notes](propositions/1-the-interrupted-run/story-idea-&-mysteries.md#why-revisit-this-branch) explore what a researcher might learn by resuming this particular world.
 
 ### The Origin Reality
 
 The player may be the last intelligence left by a vanished civilization, or their discoveries may still matter to someone outside. Both possibilities should remain credible through the ending. Even a deliberate instruction could outlive whoever issued it.
 
-See [Story Premise](narrative/story-premise.md) for what is established, [Narrative Progression](narrative/narrative-progression.md) for when the player learns it and [Story Ideas & Mysteries](narrative/story-idea-&-mysteries.md) for possible clues and explanations.
+See [Story Premise](propositions/1-the-interrupted-run/story-premise.md) for what is established, [Narrative Progression](propositions/1-the-interrupted-run/narrative-progression.md) for when the player learns it and [Story Ideas & Mysteries](propositions/1-the-interrupted-run/story-idea-&-mysteries.md) for possible clues and explanations.
 
 ## Development
 
@@ -130,17 +134,17 @@ See [Technical Approach](development/technical-approach.md) and [Website Integra
 
 ### World
 
-- What exactly is the environment the player explores?
-- Is it a physical location, a simulated representation or something in between?
-- What civilization created the structures?
+- Which part of [the settlement](shrouded-world.md#5-architecture) does the player encounter first?
+- What kind of place does the player believe they're exploring before discovering the simulation?
+- How do the buildings reveal which parts of the settlement predate the clouds?
 - Which traces of ordinary life survived the crisis? Where can the player see that people disagreed over what to do?
 
 ### Narrative
 
-- What is the impending catastrophe?
+- How does the player learn why the creators needed planetary cooling?
 - How did the inhabitants prove their world was simulated? How did that knowledge spread?
 - What turned the discovery into a crisis the civilization could not survive?
-- Is the catastrophe still approaching? What evidence could the player use to find out?
+- What evidence could establish whether cooling still works?
 - How much can the player reconstruct about what caused the reboot?
 - What would count as evidence of an observer in a world where time can run at a different rate?
 - Was the player's initialization accidental or deliberate?
