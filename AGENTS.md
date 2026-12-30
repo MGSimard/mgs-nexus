@@ -6,12 +6,11 @@ What a page is for matters more than how it's built today. Before you change a p
 - If a page has no intent yet, go by what the user asked for.
 - An intent that opens with `Draft` is a guess the user hasn't agreed to yet.
 - Keep no decision records. What still matters goes in an intent, a design doc or a comment next to the code, and git history holds the rest.
-  - Adventure is the exception. Whenever you change Adventure or its docs, update the [changelog](docs/adventure/changelog.md) in the same edit. Include the date, what changed and why so readers can follow the project's history outside git.
 - Docs describe what the site has. What was never built stays out, because that list has no end. The **Not this** line of an intent is the exception.
 
 ## Agent skills
 
-For Adventure, start with [Adventure](docs/adventure/README.md). Do not load Animus skills for Adventure, including research, brainstorming, game design and documentation.
+Before any work on the Shrouded World or its game Adventure, read [their own rules](docs/shrouded-world/AGENTS.md). Those replace the rules here on decision records and Animus skills.
 
 Open the matching skill before you start:
 
