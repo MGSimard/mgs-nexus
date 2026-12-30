@@ -1,6 +1,6 @@
 # Story Ideas & Mysteries
 
-The [premise](story-premise.md) separates the inhabitants' extinction from the catastrophe the creators feared. The run was cut short and later resumed. The ideas below explore how that might have happened.
+The [premise](story-premise.md) separates the inhabitants' extinction from the catastrophe the creators feared. In the candidate story, the run was cut short and later resumed. The ideas below explore how that might have happened.
 
 ## Central Mysteries
 

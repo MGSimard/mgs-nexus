@@ -10,6 +10,8 @@ The objective is not to recreate conventional science-fiction environments, but 
 
 ## Art references
 
+For homes, choose from [approved studies 33–41](residential-furniture.md#residential-studies-3341). Compare shelter, sightlines and light across the three tiers. Any tier can house a single resident or a large household.
+
 Use [the world studies](../concept-art/world/) for terrain, architecture, materials and light. Choose the studies closest to the scene and include them in the brief. Start with [01](../concept-art/world/01.png) for stepped terrain and branching water, [06](../concept-art/world/06.png) for vertical scale, [11](../concept-art/world/11.png) for rain against built surfaces and [14](../concept-art/world/14.png) for domestic objects.
 
 Use the [inhabitant designs](../concept-art/inhabitants/) for bodies and machines and the [furniture constructions](residential-furniture.md) for spaces within reach. Keep the palette near black and pale grey. A small red accent can draw attention across a wet surface.
@@ -77,7 +79,7 @@ See the [frame-by-frame feedback](visual-references.md#image-feedback) before ge
 
 ### Alien Contamination
 
-- Unfamiliar geological formations on a [lifeless planet](world-environment.md#natural-environment).
+- Unfamiliar geological formations on a [planet without vegetation or animals](world-environment.md#natural-environment).
 - Mineral deposits and ice growing across manufactured surfaces.
 - Unexplained environmental transformations.
 - Materials and formations whose origins are unclear.

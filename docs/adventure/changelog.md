@@ -2,7 +2,157 @@
 
 The [Adventure guide](README.md) points to the current direction and research. This history records how they evolved. Add significant changes under the date they were introduced, newest first. Keep earlier entries intact when an idea changes again.
 
+## 2026-12-30
+
+### Checked the guides against the decisions behind them
+
+Two independent reviews compared the docs with the original discussions. Marked freight and larger passenger groups as deferred until a game needs them. Labeled simulation details in shared guides as belonging to [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md), so other stories can start without them. Corrected leftovers that conflicted with settled recharge, clothing, cloud cover and aircraft 58. Recorded that competitive shadow play was dropped because it was unlikely to work as a game. Shadow play as art remains.
+
+### Settled cultivation
+
+New inhabitants come from [cultivation](shrouded-world.md#4-the-inhabitants) across stories. Two adults contribute hereditary material separately, a distinct individual develops floating freely in water, and the caregivers can be other people. This replaces the biological reproduction settled on December 29, which felt crude for this civilization. Study 32, a child attached to a stone, was set aside as too rigid. The guide had wrongly listed cultivation as undecided. The cellular mechanism, physical milestones and population estimates remain proposals.
+
+### Separated the shared world from the story choices
+
+Aligned the shared world guides with the open story choices so an empty scene no longer implies a settled extinction. Linked the current [remote facility studies](concept/wilderness/README.md), updated the balloon launch description to match 70B and clarified which coastal conditions depend on the site.
+
+### Organized the guide by subject
+
+Organized the [Adventure guide](README.md) by subject and linked the latest remote studies so future sessions can distinguish shared world facts, visual proposals and the open story choices.
+
+### Pictured civilian places beyond the settlements
+
+Added [studies 73–75](concept/wilderness/README.md#civilian-retreats-and-landmarks) to explore why residents might travel beyond settlements for solitude, the vibration of a waterfall or a fleeting reflection.
+
+### Refined the wave array, launch bay and mine
+
+Revised [remote infrastructure studies](concept/wilderness/README.md#remote-infrastructure-alternatives) to show each float’s connection in 68C and the indoor route from storage to sea in 71C. Removed the machines and lights in 72C to isolate the shape and drainage of the pit.
+
+### Compared alternatives for remote infrastructure
+
+Added [four remote infrastructure alternatives](concept/wilderness/README.md#remote-infrastructure-alternatives) to explore independently moving wave floats, open-air launches for balloons and submersibles, and a stepped inland mine. Kept the first studies for comparison.
+
+### Pictured remote infrastructure
+
+Added [remote infrastructure studies 67–72](concept/wilderness/README.md#67--coastal-navigation-stations) to explore navigation, tidal power, water management, research and stone extraction at scales ranging from a strait to a single sampling probe.
+
+### Corrected the wilderness studies after review
+
+Revised [the mineral springs](concept/wilderness/README.md#61--mineral-springs) to show hard, layered deposits and removed the ambiguous raised strip behind the shelter. Kept 64 as a flooded cavern and added 66 to show a river current. Corrected the high-water mark description in 65.
+
+### Settled geology, tides and regional climate
+
+Settled [geology, tides and regional climate](shrouded-world.md#geology-tides-and-regional-climate) so different regions can have distinct landscapes beneath permanent clouds. Added [studies 60–65](concept/wilderness/README.md) to explore remote travel, coastal cooling and older buildings overtaken by rain or ice.
+
+### Settled the passenger aircraft
+
+Settled [aircraft 58 and platforms 59B–D](concept/transportation.md#aircraft-58-on-a-magnetic-platform) across stories. Magnetic positioning keeps boarding sheltered while onboard lift lets the same craft serve small, exposed terraces without a runway.
+
+### Moved the aircraft onto magnetic platforms
+
+Added [aircraft 58 sections and platforms 59B–D](concept/transportation.md#aircraft-58-on-a-magnetic-platform) to show how the craft can move out of shelter and lift off without a runway or launch sled.
+
+### Paired passenger vehicles with their infrastructure
+
+Paired [passenger vehicles with their infrastructure](concept/transportation.md#passenger-studies-5459) in studies 54–59 to show how small groups board a railcar, reach a boat as the tide changes and depart from a cliffside launch track.
+
+### Researched compact vehicles
+
+Added a [compact vehicle shortlist](concept/transportation.md#compact-vehicles--research-shortlist) to explore small passenger loads, shorter hulls and station-assisted flight before drawing new silhouettes.
+
+### Reset the carriage and aircraft brief
+
+Reset the [carriage and aircraft brief](concept/transportation.md#shape-and-speed) after 49B and 51B–C. Separated usable cabin space from exterior drag and kept 50B tentative so the next studies can start from the journey and passenger needs.
+
+### Explored a second pass of vehicles
+
+Recorded [transport feedback and alternatives](concept/transportation.md#second-pass) to keep travel intimate even in large stations. Explored four-arm supports, a low hull and two propeller-free aircraft.
+
+### Drew the first transportation studies
+
+Added [transportation studies 47–53](concept/transportation.md#studies-4753) to compare sheltered boarding, cliff travel, carriage seating, two ferry forms and flight on either side of the clouds.
+
+### Expanded the transportation research
+
+Reworked [transportation](concept/transportation.md) after ten searches. Genoa’s operating lift separates proven cabin transfers from experimental loops. Added freight, weather limits, signing space and film references to guide the first vehicle studies.
+
+### Began the transportation research
+
+Added [transportation research](concept/transportation.md) to compare operating systems, prototypes and science fiction against the planet’s weather, chemistry and passenger needs before choosing vehicles.
+
+### Completed the public life comparisons
+
+Completed the [public life comparisons](concept/world-environment.md#public-life) with 46B to show how the light installation might continue operating in an empty court.
+
+### Compared public spaces before and after the disappearance
+
+Paired [42–45 with 42B–45B](concept/world-environment.md#public-life) to explore how objects and architecture suggest the activities of absent residents. The Balancer’s lit antenna is one possible detail for a world with surviving machinery.
+
+### Corrected the companion scene
+
+Redrew the lower arm on the right in [study 44](concept/public-life/44-companion.webp) so the elbow clears the ledge and the arm connects to the torso behind the Balancer. Removed the unintended circlet to match the bare sensory lobes in the approved designs.
+
+### Pictured public life before the disappearance
+
+Added [studies 42–46](concept/world-environment.md#public-life) to explore what draws people to shared shelters, workshops and courtyards. The revised balance pose follows the approved leg profile.
+
+### Brought music into everyday public spaces
+
+Added [public life](concept/world-environment.md#public-life) to the leisure references. A small gathering under shelter lets residents feel the rhythm, sign and keep playing a board game in the same space. Physical recreation stays broad, and shadow play remains an art form.
+
+### Approved all nine residential studies
+
+Moved [33–41](concept/residential-furniture.md#residential-studies-3341) into [residential concept art](concept-art/residential/) so future stories can share the visual references while level designers choose each home’s layout.
+
+### Compared residential architecture across tiers
+
+Added [nine numbered studies](concept/residential-furniture.md#residential-studies-3341) of exteriors, living spaces and private recharge rooms. Keeping the household at two residents highlights differences in shelter, views and light while leaving floor plans to level design.
+
+### Settled household arrangements
+
+[Homes](shrouded-world.md#6-residential-spaces) accommodate solitary residents, companions and groups across generations. Caregivers can live nearby, so a floor plan only needs sleeping space for the people who live there. Removed an older population example that assumed 40 years of dependence.
+
+### Settled how the young learn to sign
+
+Kept a [roughly 32-year childhood](concept/signed-language.md#learning-to-sign) and distinguished early imitation from meaningful replies and coordinated four-handed conversation. Updated the floating nursery proposal so the youngest residents can watch and imitate caregivers before they can sign.
+
+### Connected childhood to neighborhood size
+
+Added a [free-floating cultivation proposal](ideas-inbox.md#households-and-early-life) to estimate how many homes need a nursery basin and how often young residents would meet peers. The ages and population assumptions remain open.
+
+### Settled adult anatomy across all stories
+
+Approved the [corrected anatomy sheet](concept/inhabitants.md#under-the-garments) because its four arms, two bent legs and divided toes match the clothed references. Seated clearance and fabric movement remain open for rigging.
+
+### Drew the body beneath the garments
+
+Corrected the [Folded Crown anatomy study](concept/inhabitants.md#under-the-garments) and furniture guidance because the first draft overlooked the two legs visible in Open Crown, Slender Build and Broad Build. Clothing serves weather protection, practical needs and personal expression, so early development and recharge can be shown without garments.
+
 ## 2026-12-29
+
+### Simplified housing and explored early life
+
+Households choose [self-contained residences](shrouded-world.md#6-residential-spaces) by size. [Study 31](concept/residential-furniture.md#private-washing) uses a single water curtain for washing. Added [three reproductive possibilities](ideas-inbox.md#households-and-early-life) to explore how mobility, care and sibling relationships could shape a home.
+
+### Separated washing from sleep
+
+Settled [biological waste handling](concept/sustenance.md#biological-waste) and kept undressing private and grit out of the sleeping basin. Added [study 31](concept/residential-furniture.md#private-washing) to explore a combined wash and garment space. Recorded [household and reproduction ideas](ideas-inbox.md#households-and-early-life) that preserve the planned building footprint.
+
+### Aligned sleep with the ancestral day
+
+Set a [40-hour solar day](shrouded-world.md#day-and-night) and a [28-hour waking period followed by 12 hours of sleep](concept/sustenance.md#how-often-they-return). The longer rhythm follows the light cycle that preceded artificial cloud cover. Revised the energy estimates and allowed for residents sleeping simultaneously.
+
+### Settled warmth, sleep and recharge timing
+
+Established [an ordinary rest cycle](concept/sustenance.md#how-often-they-return) with room for exertion and interrupted sleep. Distinguished dry rest from recharging so a dwelling can accommodate both, and kept numerical energy estimates separate from everyday behaviour.
+
+### Settled energy storage throughout the body
+
+Gave [every living cell its own reserve](concept/sustenance.md#internal-storage) so circulation can supply different tissues as their demands change. Reframed the 600 Wh example around whole-body mass to keep capacity and sleep timing provisional.
+
+### Accounted for the mass of living storage tissue
+
+Proposed [paired internal energy stores](concept/sustenance.md#internal-storage) to explain activity without atmospheric oxygen. Reserved part of the tissue mass for support and repair, then revised the sleep and flow estimates to match.
 
 ### Estimated time between basin visits
 

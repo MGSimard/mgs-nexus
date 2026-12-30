@@ -8,6 +8,8 @@
 
 [World](../concept-art/world/) holds the planet, architecture and culture studies. Use frames 01 through 20 for new work. Files prefixed with `original-` preserve earlier versions for comparison. [Inhabitants](../concept-art/inhabitants/) holds the approved character and machine designs.
 
+For other subjects, see [homes and furniture](residential-furniture.md), [public life](world-environment.md#public-life), [neighborhoods](urban-studies/README.md), [weather and coast](urban-studies/weather.md), [transportation](transportation.md) and [wilderness](wilderness/README.md).
+
 [The Sheared Span](../concept-art/world/span.png) and [The Drowned Rotunda](../concept-art/world/rotunda.png) explore exposed and enclosed spaces. [The Black Court](../concept-art/world/court.png) and [The Muster Basin](../concept-art/world/basin.png) explore Harkonnen massing and the ceremonial spaces of the Sardaukar on Salusa Secundus.
 
 ### Image feedback

@@ -6,6 +6,23 @@
 
 The [household scenes](#a-household-over-time) illustrate how the system works. Personal naming, further vocabulary and any role for decoding in play remain open. Earlier experiments survive in the [changelog](../changelog.md).
 
+## Learning to sign
+
+**Settled across stories.** Childhood lasts roughly 32 years. The ranges below guide how to portray a young inhabitant. Individuals reach each milestone at different ages.
+
+| Age in years | What a caregiver sees                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–2          | The crown turns toward a familiar call.                                                                                                               |
+| 2–4          | The young reach, make simple calls and repeat movements. When they imitate an adult’s upper hands, all four hands may move together.                  |
+| 4–6          | The first recognizable signs often use one hand. The young may get the location right while the fingers still form an approximation.                  |
+| 6–9          | One pair of hands carries short exchanges. The young can show the topic first and their stance second, or give only a reply when the topic is clear.  |
+| 9–14         | The two pairs increasingly move independently. The young can hold a topic above while expressing a different movement below in everyday conversation. |
+| 14–32        | They refine abstract expression, writing and the use of shared context as they grow more independent.                                                 |
+
+For example, an adult offers contact by bringing two palms together. A young signer can answer with a single low sweep. Later they can keep their upper hands visibly apart while drawing the lower pair inward to ask the adult to stay nearby.
+
+The sequence draws on [early sign development](https://mayberrylab.ucsd.edu/papers/Mayberry%26Squires06.pdf) and [children’s approximations of handshapes](https://mayberrylab.ucsd.edu/papers/Marentette%26Mayberry00.pdf). The ages and coordination of four arms are fictional design choices.
+
 ## The finished inscription
 
 A visitor sits down within arm’s reach. Their companion turns their crown toward them. The visitor brings two hands into contact and holds them there. The companion sweeps a hand across low, then holds two hands alongside each other while the lower pair draws inward. The visitor stays beside them, hands to themselves.
@@ -144,7 +161,7 @@ Use two adjoining private rooms in a location the player already wants to explor
 
 Later, the same two bases occur under the contact sign in correspondence. A player might recognize which reply welcomes something before they know what was offered. The rooms remain navigable without a translation. A player who reads the sweep as a mechanical lock is a reason to change the staging. The inhabitants can disagree with a request and walk through anyway.
 
-## What informed the proposal
+## What informed the system
 
 The sources support design choices at different levels. None establishes how quickly a player will learn these particular marks.
 

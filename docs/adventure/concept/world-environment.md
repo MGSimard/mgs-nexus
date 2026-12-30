@@ -24,9 +24,29 @@ Keep these five customs from the [leisure contact sheet](../concept-art/world/le
 | ----- | --------------------------------------------------------------------------------------- |
 | 01    | Returned with a companion to watch the rain from under the overhang.                    |
 | 02    | Played a game on a branching track cut into a ledge.                                    |
-| 03    | Suspended mirror fragments to scatter the afternoon light across a blank wall.          |
+| 03    | Suspended mirror fragments to scatter light across a blank wall.                        |
 | 04    | Kept thin slices of mineral wrapped in cloth, ordered by how much light passes through. |
 | 06    | Fitted metal reeds to an opening to hear the wind change.                               |
+
+### Public life
+
+Studies 42–46 are visual references. Compare the inhabited scenes with the same places after the disappearance. Open either image for the full frame. These studies leave the cause and timing open. The light on the Balancer in 44B explores the possibility that some machines still have power. Use the [adult anatomy sheet](inhabitants.md#under-the-garments) for character modeling.
+
+| Before                                                                                       | After                                                                                               | What remains                                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [![42 · Rain gallery](public-life/42-rain-gallery.webp)](public-life/42-rain-gallery.webp)   | [![42B · Empty rain gallery](public-life/42b-rain-gallery.webp)](public-life/42b-rain-gallery.webp) | **42 · Rain gallery** — A resonator rests on the near ledge. The pieces still occupy the board across the shelter.                               |
+| [![43 · Balance practice](public-life/43-balance.webp)](public-life/43-balance.webp)         | [![43B · Empty practice terrace](public-life/43b-balance.webp)](public-life/43b-balance.webp)       | **43 · Balance practice** — A low beam and a seat face the breaking waves.                                                                       |
+| [![44 · Mechanical companion](public-life/44-companion.webp)](public-life/44-companion.webp) | [![44B · Balancer alone](public-life/44b-companion.webp)](public-life/44b-companion.webp)           | **44 · Mechanical companion** — Three tiles mark the path where a resident made an arch with two hands.                                          |
+| [![45 · Mineral workshop](public-life/45-workshop.webp)](public-life/45-workshop.webp)       | [![45B · Open sample rolls](public-life/45b-workshop.webp)](public-life/45b-workshop.webp)          | **45 · Open workshop** — One mineral slice still casts stripes across the bench between two open sample rolls.                                   |
+| [![46 · Light court](public-life/46-light-court.webp)](public-life/46-light-court.webp)      | [![46B · Empty light court](public-life/46b-light-court.webp)](public-life/46b-light-court.webp)    | **46 · Light court** — The artist moves a screen to shape the shadows. After the artist has gone, reflected light still ripples across the wall. |
+
+Under a rain gallery, two neighbors play on a branching board cut into a ledge. Someone nearby taps a small resonant instrument. A few people draw closer. One rests a hand on the stone to feel the rhythm. The neighbors keep playing and signing to each other. When the player pauses, the sound of rain fills the gap.
+
+Keep the gathering informal. People can join, listen from the edge or carry on with whatever brought them there. Leave sightlines open between companions so they can sign. The instrument’s shape is open.
+
+Elsewhere, residents practice balance and gymnastics, teach their mechanical companions new behaviors and watch craftspeople demonstrate techniques in open workshops. Learners can try a movement alongside someone experienced. Artists can temporarily change a familiar courtyard by moving screens, redirecting water or changing where the light falls.
+
+Four-handed theatre and artworks that take a century to complete remain possibilities.
 
 ### Playing with light
 
@@ -34,7 +54,7 @@ The [light contact sheet](../concept-art/world/light.png) explores how far the p
 
 | Frame | Study                                                                                  |
 | ----- | -------------------------------------------------------------------------------------- |
-| 01    | Sunlight through a collector's mineral slices casts bands across a wall.               |
+| 01    | A lamp beam through a collector's mineral slices casts bands across a wall.            |
 | 02    | A shallow channel catches the rain and throws rippling light onto the shelter ceiling. |
 | 03    | Sliding one fine screen past another changes the waves across a window.                |
 | 04    | Individual balcony mirrors form a ribbon of light visible across the district.         |
@@ -43,7 +63,7 @@ The [light contact sheet](../concept-art/world/light.png) explores how far the p
 
 ### Further visual studies
 
-Use the [20 current images](../concept-art/world/) as the visual reference. Once approved, take one question at a time. Compare numbered alternatives on a contact sheet, collect feedback by number and carry the chosen details into the next study. Pair the images with the question they address. When it helps, show the same view inhabited and abandoned.
+Start with the [approved visual references](creative-direction.md#art-references). Give each new study its own numbered image. Pair it with the question it addresses. When useful, show the same view inhabited and empty.
 
 Possible studies, in any order:
 
@@ -87,8 +107,8 @@ A residential window might look out over a coastal cooling installation that spa
 
 - Unfamiliar geological formations.
 - Unusual landscapes.
-- All life is gone. The former occupants were the planet's only inhabitants. There have never been humans or animals here. No trees or other vegetation appear in the landscape.
-- Water, ice, wind, mineral deposits and changes in the rock give the terrain its variety. See the [planet studies](../concept-art/world/) for visual possibilities.
+- The inhabitants are the only species. There have never been humans or animals here. No trees or other vegetation appear in the landscape. For a scene after the disappearance, leave living occupants out of the frame.
+- Follow the [regional climate](../shrouded-world.md#geology-tides-and-regional-climate) when choosing rain, snow, ice and mineral deposits. The [wilderness gallery](wilderness/README.md) explores how these conditions shape both unbuilt terrain and remote sites.
 - Environmental contamination.
 - Natural elements interacting with manufactured structures.
 - Fog obscures distant structures. Permanent cloud cover hides the stars from the surface. Aircraft and probes can rise above it while remaining within [the Substrate](../substrate.md).
@@ -116,7 +136,7 @@ Potential progression:
 6. Late discoveries that reveal connections to the simulation itself.
 7. Familiar spaces revisited to reconstruct what was interrupted and what has resumed.
 
-This progression is conceptual, not yet a fixed level sequence.
+Stages 5–7 belong to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md). This progression is conceptual, not yet a fixed level sequence.
 
 ## Environmental Storytelling
 
@@ -134,7 +154,7 @@ Potential methods:
 
 ### Traces of an interruption
 
-Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car hanging above a gorge tell a local story before the player has ever heard of a branch.
+**For The Interrupted Run only.** Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car hanging above a gorge tell a local story before the player has ever heard of a branch.
 
 Give the player a way to distinguish three moments in the [history of the branch](../propositions/1-the-interrupted-run/story-premise.md).
 
@@ -157,6 +177,8 @@ Potential approaches:
 - Structures whose internal organization contradicts their external appearance.
 
 ## Open Questions
+
+The questions about simulation and computation belong to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md).
 
 - Is the environment a real location within the simulation?
 - Does the simulation reproduce a physical world or generate an abstract representation?

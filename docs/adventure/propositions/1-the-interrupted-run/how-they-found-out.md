@@ -2,7 +2,7 @@
 
 No discovery mechanism has been chosen. Read the [premise](story-premise.md#what-is-established), [ruled-out ideas](../README.md#ruled-out-so-far) and [player research](../../gameplay/discovery-research.md#for-the-interrupted-run) together. The [progression](narrative-progression.md) is one example.
 
-**Open for B.** What could the inhabitants do that the player can later try independently? Describe what the result establishes about the world, which other explanations remain possible and what finding out costs the people involved.
+**Open.** What could the inhabitants do that the player can later try independently? Describe what the result establishes about the world, which other explanations remain possible and what finding out costs the people involved.
 
 ## Being explored: the wrong enemy
 

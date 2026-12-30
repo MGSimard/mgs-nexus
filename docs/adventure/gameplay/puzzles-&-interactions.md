@@ -8,7 +8,7 @@ Puzzles should feel like natural extensions of the environment rather than isola
 
 What the player learns in one place should change what they can do in another. A machine might be usable from the first visit, long before the player understands it.
 
-The underlying narrative may eventually recontextualize certain interactions as diagnostic procedures or interactions with the simulation itself.
+In The Interrupted Run, the underlying narrative may eventually recontextualize certain interactions as diagnostic procedures or interactions with the simulation itself.
 
 ## Puzzle Philosophy
 
@@ -70,7 +70,7 @@ See [How players figure things out](discovery-research.md) for examples from fif
 
 ## Narrative Integration
 
-Puzzles should gradually acquire additional meaning as the player discovers the simulation premise.
+This section applies to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md). Puzzles should gradually acquire additional meaning as the player discovers the simulation premise.
 
 Some interactions may initially appear to be ordinary environmental mechanisms.
 

@@ -1,6 +1,6 @@
 # The Shrouded World
 
-**Settled on December 29, 2026.** Use sections 1–9 for the world across stories. Section 10 establishes why the creators run the simulation in [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md). We can refine details as we design individual spaces.
+**First settled on December 29, 2026.** The [changelog](changelog.md) records later decisions. Use sections 1–9 for the world across stories. Section 10 establishes why the creators run the simulation in [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md). We can refine details as we design individual spaces.
 
 ## 1. The original planet
 
@@ -18,13 +18,29 @@ See [adult scale](concept/inhabitants.md#adult-scale) for how wind and shoreline
 
 ## 2. The original threat
 
-Their star grows brighter. The oceans absorb heat, evaporation increases and circulation changes. As coastal regions become uninhabitable, the population retreats toward colder regions. Continued warming threatens even those refuges. This is the danger that prompts the intervention. The cause of the inhabitants’ eventual extinction remains open.
+Their star grows brighter. The oceans absorb heat, evaporation increases and circulation changes. As coastal regions become uninhabitable, the population retreats toward colder regions. Continued warming threatens even those refuges. This is the danger that prompts the intervention.
 
 ## 3. The intervention
 
 Monumental coastal installations process seawater and release fine mineral particles into the lower Substrate. Clouds form around the particles. Sustained operation maintains a dense, reflective layer that sends enough incoming radiation back into space to cool the surface. This is the fictional climate model for the setting.
 
-Below the clouds, daylight is diffuse and the surface stays in twilight. Persistent rain, fog, strong regional winds and mineral deposits shape construction. Settlements rise above unstable shorelines. Builders seal machinery against moisture and corrosion. Aircraft can still ascend above the clouds within the Substrate.
+### Day and night
+
+A **solar day lasts 40 hours** from one local noon to the next. The planet has a small axial tilt. Along the inhabited temperate coasts, roughly 20 hours of daylight alternate with 20 hours of darkness, with modest seasonal variation.
+
+The clouds hide the sun and stars. Even at noon the light resembles twilight. At dusk the pale horizon fades until unlit shores are nearly black. Most residents stay awake for the first eight hours of darkness. In an occupied court, the last natural light disappears from the water while reflected patterns from the lamps still move across the walls.
+
+Persistent rain, fog, strong regional winds and mineral deposits shape construction. Settlements rise above unstable shorelines. Builders seal machinery against moisture and corrosion. Aircraft can still ascend above the clouds within the Substrate. [Aircraft 58 and its magnetic platforms](concept/transportation.md#aircraft-58-on-a-magnetic-platform) are settled across stories.
+
+### Geology, tides and regional climate
+
+**Settled across stories.** The planet has an active interior. Volcanism is concentrated in particular regions. Old lava flows form stepped basalt highlands, fractured cliffs and river caverns. In some active regions, mineral springs build pale carbonate terraces around dark pools.
+
+At most inhabited shores, ordinary tides expose rock pools and lower landings while the main crossings stay dry. Funnel-shaped inlets can have a much larger tidal range. Narrow passages between basins can carry strong reversing currents. Storm surges can reach above the ordinary high-water line. Choose elevations and tidal power sites for the local coast.
+
+The cloud layer is permanent across the planet. Windward slopes feed waterfalls and broad, braided rivers. Sheltered valleys can have long breaks in the rain under the same grey sky. Snow persists on the coldest high ground and near the poles, where glaciers carry dark bands of ground rock. The inhabited temperate coast remains wet and comparatively mild.
+
+See [landscapes 60–66](concept/wilderness/README.md#60--basalt-highlands), [remote infrastructure 67–72](concept/wilderness/README.md#67--coastal-navigation-stations) and [civilian sites 73–75](concept/wilderness/README.md#civilian-retreats-and-landmarks) for possible locations.
 
 ## 4. The inhabitants
 
@@ -33,9 +49,14 @@ Use [Folded Crown and the other approved designs](concept/inhabitants.md). The i
 - **Crown.** The two halves open in dim conditions to expose more photosensitive tissue. They fold together in intense light and partially close in heavy rain. Open and folded crowns are states of the same anatomy.
 - **Skin.** A dense, slightly translucent outer membrane resists moisture and mineral contamination. Oils shed water. Circulatory and sensory structures show through as branching patterns.
 - **Arms.** The upper pair provides strength and reach. The lower pair handles precision work close to the torso.
-- **Clothing.** Elevated collars protect the crown’s base. Overlapping, water-resistant woven panels shed rain while leaving all four arms free. Elaborate textiles and decorative stitching have become crafts in their own right.
-- **Sustenance.** They [recharge during sleep](concept/sustenance.md#recharging-during-rest) in a private basin. The body stores energy from controlled mixing of fresh water and concentrated brine. The basin recovers the water for reuse.
-- **Lifetime.** They reproduce biologically, develop slowly, live a single continuous life averaging about 400 years and die naturally.
+- **Footing.** They stand on two legs. Use [Open Crown and Slender Build](concept/inhabitants.md#one-species) for the leg profile and the grip of the toes on stone.
+- **Clothing.** Residents dress for weather, work and personal expression. The uncovered body is ordinary at any age. Elevated collars protect the crown’s base. Overlapping woven panels shed rain and shelter the trunk from wind while leaving all four arms free. Elaborate textiles and decorative stitching have become crafts in their own right.
+- **Communication.** They [sign with four hands, call and speak through touch](concept/inhabitants.md#communication). Their [grammar and script](concept/signed-language.md) are settled.
+- **Sustenance.** They [recharge during sleep](concept/sustenance.md#recharging-during-rest) in a private basin. The skin harvests energy from controlled mixing of fresh water and concentrated brine. Circulating carriers replenish [reserves in every living cell](concept/sustenance.md#internal-storage). The basin recovers the water for reuse.
+- **Rest and warmth.** Most adults follow [28 hours awake and 12 asleep](concept/sustenance.md#how-often-they-return). Exertion brings on depletion sooner. Dry sleep restores attention while reserves continue to fall. Body temperature varies with exposure, and fine hand movements suffer first in the cold.
+- **Hygiene.** Residents [wash and change privately](concept/residential-furniture.md#private-washing), away from the entrance and sleeping basin. They release [dissolved biological residues](concept/sustenance.md#biological-waste) through the skin during recharge. Homes need no toilet.
+- **Cultivation.** Two adults contribute hereditary material separately. A genetically distinct individual develops in a sheltered basin, floating freely while caregivers tend the water. The caregivers can be different from the contributors.
+- **Lifetime.** [Childhood](concept/signed-language.md#learning-to-sign) lasts roughly 32 years. Each inhabitant lives one continuous life averaging about 400 years and dies naturally.
 
 ## 5. Architecture
 
@@ -53,7 +74,9 @@ The most valuable residential commodity is **control over exposure to the outsid
 | Privileged  | Larger homes, private terraces, elevated views and personal light and water installations                 |
 | Exceptional | Cliffside complexes, enclosed courtyards, private reflecting pools and uninterrupted views across valleys |
 
-Households accumulate resources and extend their homes over generations. Prosperous households own the exceptional residences. There is no monarchy.
+Residents live alone, with a companion or in groups that can span several generations. Those who commit to raising a child may or may not be its genetic contributors. Caregivers can share a home or live nearby.
+
+Households accumulate resources over generations. Residents choose a self-contained home with enough sleeping places for everyone and move when their needs change. Size and exposure vary independently. A sheltered apartment can accommodate a large family, and a single resident can own a cliffside retreat. There is no monarchy.
 
 ## 7. Water
 
@@ -77,4 +100,6 @@ They run accelerated civilizations to test whether that commitment is sustainabl
 
 ## What remains open
 
-The [communication system](concept/inhabitants.md#communication) and [script’s visual form and grammar](concept/signed-language.md) are settled. Personal naming, deeper biological origins and the time between sleeps remain open. So do the discovery of the simulation, any link between discovery and extinction, the fate of the cooling system and its maintenance, the reasons for termination or restart, the player’s identity and purpose, progression, puzzles and ending. Flight above the clouds exists in the world. Whether the player ever goes there is undecided.
+Personal naming and deeper biological origins remain open. The [early development and population estimates](ideas-inbox.md#households-and-early-life) explore how cultivation might shape a household and neighborhood.
+
+In [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md#working-story-for-this-proposition), the inhabitants’ discovery, their fate, the state of the cooling system and any termination or restart remain story choices. The player’s identity, route, puzzles and ending are also open.

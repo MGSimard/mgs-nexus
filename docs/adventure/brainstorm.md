@@ -91,6 +91,8 @@ As more installations seem to recognize the player, the question becomes persona
 
 ### The Revelation
 
+This describes the [candidate story](propositions/1-the-interrupted-run/story-premise.md#working-story-for-this-proposition). The player’s identity, the extinction and the restart remain open.
+
 Late in the game, the player discovers that they are an artificial intelligence inside a simulation. Their original purpose remains unknown.
 
 The creators face a brightening star. They simulate [life under permanent clouds](shrouded-world.md#10-why-the-simulation-exists) to learn whether a civilization can sustain planetary cooling for hundreds of generations.

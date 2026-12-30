@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1280" width="800" height="1280" role="img" aria-labelledby="title desc">
+<title id="title">58 • From platform to flight</title>
+<desc id="desc">Front sections show buried coils supporting the belly magnets over a small gap, then shoulder ducts blowing down after the field switches off. A side view shows departure and return at the recessed terminal.</desc>
+<defs>
+<linearGradient id="skin" x2="0" y2="1"><stop stop-color="#a9acae"/><stop offset=".5" stop-color="#44464a"/><stop offset="1" stop-color="#242529"/></linearGradient>
+<pattern id="section" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#57595c"/></pattern>
+<marker id="air" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#fafafa"/></marker>
+<marker id="field" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#ff6859"/></marker>
+<g id="hull">
+<path d="M-290 0L-123 -43Q-75 -72 0 -72T123 -43L290 0 184 24 85 42H-85L-184 24Z" fill="url(#skin)" stroke="#b1b2b4"/>
+<path d="M-108 -32Q-83 -60 0 -60T108 -32L84 14H-84Z" fill="#101215" stroke="#919597"/>
+<path d="M-67 13L-58 -25H-21L-13 13M13 13L21 -25H58L67 13" fill="#424548" stroke="#929497"/>
+<path d="M-87 34H87V43H-87Z" fill="#da584d"/>
+<g transform="scale(-1 1)"><path d="M150 -37L164 29 197 22 192 -26Z" fill="#101113" stroke="#c0c1c3"/><path d="M155 -12L194 -17M158 -4L194 -9" stroke="#999" stroke-width="4"/></g><g transform="scale(1 1)"><path d="M150 -37L164 29 197 22 192 -26Z" fill="#101113" stroke="#c0c1c3"/><path d="M155 -12L194 -17M158 -4L194 -9" stroke="#999" stroke-width="4"/></g>
+</g>
+<g id="floor">
+<path d="M65 0H735V65H65Z" fill="#25272a"/><path d="M65 39H735V65H65Z" fill="url(#section)"/>
+<path d="M65 0H735" stroke="#c9c9ca" stroke-width="6"/>
+<rect x="76" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="136" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="196" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="256" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="316" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="376" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="436" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="496" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="556" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="616" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/><rect x="676" y="13" width="48" height="18" rx="4" fill="none" stroke="#777a7e" stroke-width="3"/>
+</g>
+<g id="side"><path d="M-80 0L-28 -21 21 -22 70 -6 80 3 28 11H-49Z" fill="url(#skin)" stroke="#bbb"/><path d="M9 -17L24 -17 49 -6H9Z" fill="#141518"/></g>
+</defs>
+<rect width="800" height="1280" fill="#101113"/>
+<g font-family="Arial,sans-serif" fill="#f0f0ef" font-size="18">
+<g font-family="monospace" fill="#b9bbbd" font-size="15" letter-spacing="2"><text x="32" y="35">58   /   FLIGHT STUDY</text><text x="768" y="35" text-anchor="end">CONCEPT SECTION   ·   GAP ENLARGED</text></g>
+<path d="M32 54H768M32 388H768M32 711H768" stroke="#45474a"/>
+<text x="32" y="91" font-size="26" font-weight="bold">01   The floor lifts and positions the craft</text>
+<use href="#hull" x="400" y="199"/>
+<use href="#floor" x="400" y="0" transform="translate(-400 286)"/>
+<g stroke="#ff6859" fill="none" stroke-width="3">
+<rect x="316" y="299" width="48" height="18" rx="4"/><path d="M340 283V249" marker-end="url(#field)"/><rect x="376" y="299" width="48" height="18" rx="4"/><path d="M400 283V249" marker-end="url(#field)"/><rect x="436" y="299" width="48" height="18" rx="4"/><path d="M460 283V249" marker-end="url(#field)"/>
+</g>
+<path d="M125 260H245L320 239M510 307L551 265H684" stroke="#ff867a" fill="none"/>
+<text x="125" y="251">Belly magnets</text><text x="558" y="256">Active coils</text>
+<text x="400" y="375" text-anchor="middle">Coils switch on in sequence beneath a sealed ceramic surface.</text>
+<text x="32" y="428" font-size="26" font-weight="bold">02   The aircraft takes the full load</text>
+<use href="#hull" x="400" y="548"/>
+<g transform="translate(400 548) scale(-1 1)" stroke="#fafafa" stroke-width="3" fill="none"><path d="M204 -93Q171 -76 171 -40" marker-end="url(#air)"/><path d="M179 10Q179 72 222 80" marker-end="url(#air)"/><path d="M170 15Q162 67 133 80" marker-end="url(#air)"/></g><g transform="translate(400 548) scale(1 1)" stroke="#fafafa" stroke-width="3" fill="none"><path d="M204 -93Q171 -76 171 -40" marker-end="url(#air)"/><path d="M179 10Q179 72 222 80" marker-end="url(#air)"/><path d="M170 15Q162 67 133 80" marker-end="url(#air)"/></g>
+<text x="65" y="470">Air enters</text><text x="620" y="470">Air enters</text>
+<text x="400" y="619" text-anchor="middle">Field off</text>
+<use href="#floor" transform="translate(0 641) scale(1 .45)"/>
+<text x="400" y="694" text-anchor="middle">The shoulder ducts push air down. Spray spreads across the deck.</text>
+<text x="32" y="751" font-size="26" font-weight="bold">03   Recessed terminal   /   59C</text>
+<path d="M34 908V786H323L344 806H65V908H738V931H34Z" fill="url(#section)" stroke="#999"/>
+<use href="#side" x="180" y="897"/><use href="#side" x="465" y="886"/><use href="#side" x="661" y="810"/>
+<path d="M275 876H371" stroke="#ff6859" stroke-width="3" marker-end="url(#field)"/>
+<path d="M465 852V831Q465 810 489 810H561" stroke="#eee" fill="none" stroke-width="3" marker-end="url(#air)"/>
+<text x="180" y="844" text-anchor="middle">Board at rest</text><text x="310" y="861" text-anchor="middle">Glide out</text><text x="566" y="856">Rise in open air</text>
+<text x="400" y="966" text-anchor="middle">Arrival   /   Descend under power. Align close to the floor.</text>
+<text x="400" y="991" text-anchor="middle">Glide under cover and settle onto the landing pads before boarding.</text>
+<path d="M32 1015H768" stroke="#45474a"/>
+<text x="32" y="1056" font-size="26" font-weight="bold">04   Through one shoulder   /   Side section</text>
+<g transform="translate(50 1150)">
+<path d="M8 0L72 -35H136L220 -30 316 -3 270 16H8Z" fill="url(#skin)" stroke="#999"/>
+<path d="M8 0H151Q183 0 183 -40M150 0V22" fill="none" stroke="#101113" stroke-width="24"/>
+<path d="M173 -28H193M173 -20H193" stroke="#999" stroke-width="5"/>
+<path d="M183 -69V-38Q183 0 151 0V57" stroke="white" stroke-width="3" fill="none" marker-end="url(#air)"/>
+<path d="M136 -10v20" stroke="#ff6859" stroke-width="5"/>
+<text x="199" y="-51">Intake</text>
+<text x="150" y="89" text-anchor="middle">Hover   /   Air exits below</text></g><g transform="translate(433 1150)">
+<path d="M8 0L72 -35H136L220 -30 316 -3 270 16H8Z" fill="url(#skin)" stroke="#999"/>
+<path d="M8 0H151Q183 0 183 -40M150 0V22" fill="none" stroke="#101113" stroke-width="24"/>
+<path d="M94 -10V10M104 -10V10" stroke="#999" stroke-width="5"/>
+<path d="M183 -69V-38Q183 0 151 0H-24" stroke="white" stroke-width="3" fill="none" marker-end="url(#air)"/>
+<path d="M140 12h21" stroke="#ff6859" stroke-width="5"/>
+<text x="199" y="-51">Intake</text>
+<text x="150" y="89" text-anchor="middle">Cruise   /   Air exits aft</text></g>
+<text x="400" y="1269" text-anchor="middle" fill="#c9cbcc">As speed builds, the body supplies more lift and the outlets turn aft.</text>
+</g></svg>

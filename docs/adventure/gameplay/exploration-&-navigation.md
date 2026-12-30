@@ -83,6 +83,8 @@ Avoid making every interactive element visually obvious. Discovery should be par
 
 ## Returning after the revelation
 
+The revelation and crossing example belong to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md).
+
 Give the player a specific reason to return, a recognizable landmark and a way to get there with the knowledge or routes they have gained. An old view can answer a new question even when nothing in it has moved.
 
 In the [crossing example](puzzles-&-interactions.md), the player can take the car back to the receiving station and read the completed register. Keep the earlier entries legible after the machinery starts working again. The trip back is a chance to follow evidence the player helped create.

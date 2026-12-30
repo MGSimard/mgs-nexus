@@ -1,6 +1,6 @@
 # Inhabitants
 
-This lineup is final across all four story propositions. The images show the world before the disappearance. The player arrives after all life is gone.
+The species and machine designs are final across stories. These images show ordinary life. For examples of the same places with and without residents, see [public life](world-environment.md#public-life).
 
 The names below are temporary development labels. Use them to find the [individual images](../concept-art/inhabitants/).
 
@@ -8,7 +8,7 @@ The names below are temporary development labels. Use them to find the [individu
 
 See [the settled anatomy, clothing and lifespan](../shrouded-world.md#4-the-inhabitants) alongside these images.
 
-**[Folded Crown](../concept-art/inhabitants/folded-crown.webp) is the primary reference for anatomy and dress.** Start here for character sheets. The paired crown, four arms and layered clothing define the silhouette. The other three references show the range within this species.
+Use [Folded Crown](../concept-art/inhabitants/folded-crown.webp) for the dressed silhouette and the [adult anatomy sheet](#under-the-garments) for the body beneath it. The other three references show the range within this species.
 
 [![Folded Crown, a four-armed inhabitant with a folded crown threading a garment](../concept-art/inhabitants/folded-crown.webp)](../concept-art/inhabitants/folded-crown.webp)
 
@@ -17,6 +17,18 @@ See [the settled anatomy, clothing and lifespan](../shrouded-world.md#4-the-inha
 | [![Open Crown, separated lobes and a simple wrap](../concept-art/inhabitants/open-crown.webp)](../concept-art/inhabitants/open-crown.webp) | [![Broad Build, broad crown and heavy build](../concept-art/inhabitants/broad-build.webp)](../concept-art/inhabitants/broad-build.webp) | [![Slender Build, long lobes and extended upper arms](../concept-art/inhabitants/slender-build.webp)](../concept-art/inhabitants/slender-build.webp) |
 
 The same individual can open the crown in dim light and fold it in bright light or heavy rain. What accounts for differences in build remains open. The references assign no sex, age or social class to a particular appearance.
+
+### Under the garments
+
+**Final adult anatomy across all stories.** The three-quarter view shows both pairs of arms and both legs. Use the profile for the backward bend of the legs. The far limbs overlap the near ones in that view.
+
+[![Folded Crown adult in three-quarter view and profile](../concept-art/inhabitants/folded-crown-anatomy.png)](../concept-art/inhabitants/folded-crown-anatomy.png)
+
+The same slightly translucent skin and branching patterns continue across the trunk and down both legs. All four approved builds stand on two feet.
+
+Open Crown shows the long legs and divided toes in a shorter wrap. Slender Build shows how the toes curl over a ledge. Broad Build carries its weight on wider feet.
+
+The natural body carries no expectation of concealment. An adult can mend a garment while wearing nothing and another can sit beside them fully dressed. Leave garments off during early development and recharge. A first outing in cold rain gives a young inhabitant a practical reason for a first wrap at any age.
 
 ### Adult scale
 

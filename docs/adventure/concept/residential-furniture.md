@@ -1,6 +1,6 @@
 # Furniture for four-armed inhabitants
 
-**Approved construction references.** All four designs can coexist across the [residential tiers](../shrouded-world.md#6-residential-spaces). Choose a combination that suits each household. The pictured poses are incidental. Sleeping posture, lower anatomy and the exact use of each piece remain open.
+**Approved construction references.** All four designs can coexist across the [residential tiers](../shrouded-world.md#6-residential-spaces). Choose a combination that suits each household. The pictured poses are incidental. Allow clearance behind the [bent legs](inhabitants.md#under-the-garments) when resting. Residents [sleep afloat](sustenance.md#recharging-during-rest).
 
 | Textile bench                                                                                                                                | Wall recess                                                                                                                                                             |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -10,9 +10,21 @@
 | [![Long metal blades above a narrow water channel](../concept-art/furniture/water-blades.webp)](../concept-art/furniture/water-blades.webp)  | [![Four round plates beside flowing water](../concept-art/furniture/resonance-plates.webp)](../concept-art/furniture/resonance-plates.webp)                             |
 | The projecting blades and channel can stand alone as a decorative installation. Omit the forward brace if the piece is purely ornamental.    | Keep the four individual plates and flanking water channels. The embroidery scene illustrates how an occupant might use only two plates while the other hands are busy. |
 
+## Residential studies 33–41
+
+Each column imagines a home for two residents. Compare how much of the weather they can see from shelter, from a glimpse of the shared court to an uninterrupted view over valley fog. Each image opens separately.
+
+| Standard                                                                                                                                                                                               | Privileged                                                                                                                                                                                             | Exceptional                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Shared rain court](../concept-art/residential/33-standard-exterior.png)](../concept-art/residential/33-standard-exterior.png)<br>**33** · Shared rain court                                         | [![Private covered terrace](../concept-art/residential/34-privileged-exterior.png)](../concept-art/residential/34-privileged-exterior.png)<br>**34** · Private covered terrace                         | [![Cliffside reflecting court](../concept-art/residential/35-exceptional-exterior.png)](../concept-art/residential/35-exceptional-exterior.png)<br>**35** · Cliffside reflecting court         |
+| [![Mending beside the light slit](../concept-art/residential/36-standard-living.png)](../concept-art/residential/36-standard-living.png)<br>**36** · Mending beside the light slit                     | [![Suspended blades and sliding screens](../concept-art/residential/37-privileged-living.png)](../concept-art/residential/37-privileged-living.png)<br>**37** · Suspended blades and sliding screens   | [![Mirror sculpture over water](../concept-art/residential/38-exceptional-living.png)](../concept-art/residential/38-exceptional-living.png)<br>**38** · Mirror sculpture over water           |
+| [![Shared basin with two sleeping places](../concept-art/residential/39-standard-recharge.png)](../concept-art/residential/39-standard-recharge.png)<br>**39** · Shared basin with two sleeping places | [![Separate basins facing a rain court](../concept-art/residential/40-privileged-recharge.png)](../concept-art/residential/40-privileged-recharge.png)<br>**40** · Separate basins facing a rain court | [![Offset basins above valley fog](../concept-art/residential/41-exceptional-recharge.png)](../concept-art/residential/41-exceptional-recharge.png)<br>**41** · Offset basins above valley fog |
+
+**All nine are approved visual references across stories.** Shared or separate [flotation basins](sustenance.md#recharging-during-rest) can suit any tier. Room connections, dimensions and routes belong to individual level designs.
+
 ## Interior studies
 
-These provisional views explore how much control a household has over exposure. They show individual rooms. The full layout of each home remains open.
+For living spaces, start with approved studies 36–38 above. These earlier, provisional views explore how much control a household has over exposure. They show individual rooms. The full layout of each home remains open.
 
 - [Standard](residential-studies/standard.webp) pairs a repaired textile bench with two recesses across an open signing space. A narrow slit admits indirect light.
 - [Privileged](residential-studies/privileged.webp) separates rest from textile work. Sliding screens control the ocean view beside the resonance plates.
@@ -46,21 +58,33 @@ The proposal is a set of independently tensioned lengths sharing one architectur
 
 **Make vibration a choice.** [NASA’s habitat layout guidance](https://www.nasa.gov/reference/8-0-architecture-vol-2/) considers interference between adjacent activities, including vibration. Our inhabitants feel structure-borne movement. Give the restful part of the frame an isolated mounting. On a different bay, let a resident press their inner forearms against two flush plates coupled to the water channel below. They could enjoy a harmonic passage through touch while keeping their crown closed. This is a proposed leisure object. Whether that sensation is enjoyable remains open.
 
-**What the evidence cannot decide.** The search found no verified domestic system for this particular combination of four arms, a folding sensory crown and signed conversation. Several accounts of alien saddle seats and dinosaur furniture could only be traced to summaries. They carry no weight here. The behaviour of the lower body, load tolerance and resting posture are still design questions. None of the animal or human references establishes those for the inhabitants.
+**Seated movement.** The [adult anatomy sheet](inhabitants.md#under-the-garments) establishes the standing profile. During rigging, pose the inhabitant against the textile bench and wall recess to determine where the body bears weight, how far the legs fold back and whether the robe catches.
 
 ## Further variations to explore
 
 **A room with a textile edge.** Stretch a broad load-bearing band along three walls at the height where an occupant can lean back below the lower arms. Leave breaks at doors and give the cloth enough slack to yield locally. Two people can face across the room to sign, then move shoulder to shoulder along one length to speak by touch. Keep the fabric dark behind pale hands. Leave the middle empty. When the household is gone, repeated wear and differently aged patches show where people gathered.
 
-**A place to rest with an open head end.** Try an inclined woven surface with a narrow supporting strip behind the trunk, draped side pockets for the two pairs of arms and a generous void around the crown. Leave one side open for entry. Compare it with a broad loose textile that takes the occupant’s shape without locating each limb. Both are experiments. We have yet to establish how the lower body bears weight or how the crown rests during sleep. Keep the collar clear of the auditory openings.
+**A place to rest with an open head end.** Try an inclined woven surface with a narrow supporting strip behind the trunk, draped side pockets for the two pairs of arms and a generous void around the crown. Leave one side open for entry. Compare it with a broad loose textile that takes the occupant’s shape without locating each limb. Both are experiments. Residents [sleep afloat](sustenance.md#recharging-during-rest), so this is for dry rest. How the lower body bears weight in it remains open. Keep the collar clear of the auditory openings.
 
 **A wall that holds unfinished work.** A long garment hangs from two adjustable anchors. The stronger hands spread and turn the cloth. The precise pair works near the torso. A shallow tool channel runs below the work and the anchors hold the last position when all four hands are needed elsewhere. Across the room, the suspended panel can also screen a resting space. A repair left halfway through would make a convincing surviving trace.
 
 ## What stays in every dwelling
 
-Reserve dry entry and drainage, private washing and sanitation, water and provisions, storage for wet and dry layers, rest, repair, and space for visual and tactile conversation. Allow room for a [private flotation basin](sustenance.md#recharging-during-rest), a dry place to leave outer layers and concealed water lines. Waste fittings remain open. Keep a route between these areas that works with a long garment and an open crown. Personal machines need somewhere to stand clear of that route.
+Reserve a drained entrance, private washing and changing space, storage for wet and dry layers, repair space and room for visual and tactile conversation. Allow one sleeping place per resident, either in separate [flotation basins](sustenance.md#recharging-during-rest) or side by side in a shared basin, since most residents [sleep at the same time](sustenance.md#how-often-they-return). Keep the water out of entrance drafts and leave a dry resting place nearby. Keep a route between these areas that works with a long garment and an open crown. Personal machines need somewhere to stand clear of that route.
 
 In a standard apartment the same stretch of wall can serve several uses in succession. A privileged household can leave a repair hanging while someone else rests. An exceptional household can keep moving reflections in a dedicated court and still have a quiet, diffusely lit room for signing. Extra space buys simultaneous use.
+
+## Private washing
+
+**Settled constraints.** The entrance catches rain from clothed arrivals. Undressing and washing happen behind an opaque screen inside the home, away from the entrance. The screen offers privacy. An [uncovered body](inhabitants.md#under-the-garments) needs no hiding. A separate drain keeps grit and textile fibres out of the sleeping water. [Biological waste](sustenance.md#biological-waste) leaves during recharge. The exact wash fixture remains open.
+
+### Study 31 · Washing and garment care
+
+[![A four-sleeved garment on a drying frame beside a screened rinse bay](residential-studies/washing.png)](residential-studies/washing.png)
+
+One side of the partition holds a drying frame, clean wraps and skin oil. On the other, a thin sheet of warm water drops into a floor slot. Step through with the crown folded or reach into the falling water to rinse hands and forearms. The projecting ledges are shelves. The curtain is the only water outlet. The frame spreads all four sleeves for drying, inspection and mending.
+
+For a tighter apartment, let a full-height wardrobe panel swing out to screen a drained floor strip. The inner face carries the sleeve supports. A second option uses a removable warm, wet textile stretched between two uprights. Residents draw it along the crown and between the arm pairs to lift deposits without soaking the whole body.
 
 ## Composing an empty home
 

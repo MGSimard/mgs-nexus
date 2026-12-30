@@ -18,7 +18,7 @@ At low tide the steps reach the rock pools. In a storm the lower landing disappe
 
 [![19 Sea to ridge](shore-stairs.webp)](shore-stairs.webp)
 
-From the maintenance landing above the outlets, exterior steps climb to the upper neighborhood and its inland crossing. The section leaves tidal range, tsunami exposure and safe elevations open.
+From the maintenance landing above the outlets, exterior steps climb to the upper neighborhood and its inland crossing. Use the [regional tide guidance](../../shrouded-world.md#geology-tides-and-regional-climate). Exact tidal range, tsunami exposure and safe elevations depend on the site.
 
 ## One terrace in three kinds of rain
 
