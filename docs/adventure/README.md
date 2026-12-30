@@ -4,6 +4,16 @@ We're researching how a first-person, pre-rendered point-and-click game can let 
 
 ## Start here for a new session
 
+Use [9.2 m/s² at the coast](shrouded-world.md#gravity-and-coastal-conditions) and [Folded Crown](concept/inhabitants.md#adult-scale) for scene scale. Adults average **2.10 m to the folded crown tip and 95 kg**.
+
+**[Liquid recharge during sleep](concept/sustenance.md#recharging-during-rest) is settled.** Use study 30 for the private basin. The sleeper floats across fresh water and concentrated brine. [Time between visits](concept/sustenance.md#how-often-they-return) is a working proposal based on activity.
+
+[Weather and neighborhoods](concept/urban-studies/weather.md) collects references 17–28. Use 17–19 for the coast and 27A for the shuttle exterior. Study 24 is for style only. How closely homes follow the terrain varies by district and household preference.
+
+The [urban gallery](concept/urban-studies/README.md) pairs both passes. Read the [curation notes](concept/urban-studies/README.md#curation-notes) for the preferred features, conditional locations and open questions about rain and coastal flooding.
+
+For interiors, use the [four residential furniture references](concept/residential-furniture.md) together or separately. The constructions are settled. The poses remain open.
+
 **[The signed grammar and writing system](concept/signed-language.md) are settled across all stories.** [A household over time](concept/signed-language.md#a-household-over-time) follows two residents and a mechanical companion through notes, star records and embroidered replies. Use numbered development labels such as Inhabitant 01 and Inhabitant 02 for individuals. Their naming conventions remain open.
 
 **Read [The Shrouded World](shrouded-world.md) first.** It establishes the planet, intervention, biology, homes, water, light and sound across stories, plus the purpose of the simulation in The Interrupted Run. [Sensory anatomy](concept/inhabitants.md#senses-and-ancestry) and [communication](concept/inhabitants.md#communication) are settled.
@@ -12,9 +22,7 @@ We're researching how a first-person, pre-rendered point-and-click game can let 
 
 **Every story uses the same [world art](concept-art/world/) and [inhabitant designs](concept-art/inhabitants/).** The [inhabitant guide](concept/inhabitants.md) covers the species, machines and mechanical pets. Start character work with [Folded Crown](concept-art/inhabitants/folded-crown.webp). Use the individual images in the guide. [Playing with light](concept/world-environment.md#playing-with-light) and [environmental sounds becoming music](concept/ambience.md#when-the-environment-becomes-music) need no story or puzzle role yet.
 
-The [visual direction](concept/creative-direction.md) is settled. The story and the purpose of individual locations remain open. The final hero will come from the game world in Blender. Leave the clickable detail open until then.
-
-Before pitching a setting or opening, **look at the current landing image**. Follow the backdrop in [the homepage](../../src/pages/index.astro), currently [nexus.webp](../../public/assets/nexus.webp). Read [Entering the image](concept/creative-direction.md#entering-the-image). Include the image and that direction in fresh design briefs, even when leaving earlier story ideas out.
+The [visual direction](concept/creative-direction.md) is settled. The story and the purpose of individual locations remain open. Use the [approved art references](concept/creative-direction.md#art-references) in every environment brief, including the first playable view.
 
 1. Read the [shared game direction and ruled-out ideas](propositions/README.md). The company built the place. That leaves the rest of people's lives to explore.
 2. For **The Interrupted Run**, read [the established experiment](propositions/1-the-interrupted-run/story-premise.md#what-is-established) and [the proposed story](propositions/1-the-interrupted-run/story-premise.md#working-story-for-this-proposition). The player’s identity, extinction and reboot are open. A and B explore [how the inhabitants might discover the simulation](propositions/1-the-interrupted-run/how-they-found-out.md) within proposition 1.

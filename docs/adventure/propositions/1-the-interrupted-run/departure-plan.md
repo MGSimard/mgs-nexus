@@ -65,6 +65,6 @@ Give each realization something the player can observe or do.
 
 ## 5. Play through the opening on paper
 
-- [ ] Sketch the route from the crashed pod through the outskirts and the [freight crossing](../../gameplay/puzzles-&-interactions.md#example--an-unfinished-crossing) to the first settlement. Mark the central installation on the horizon. For each viewpoint, identify what the player notices, infers and can do next.
+- [ ] Sketch the route from the opening viewpoint through the outskirts and the [freight crossing](../../gameplay/puzzles-&-interactions.md#example--an-unfinished-crossing) to the first settlement. Mark the central installation on the horizon. For each viewpoint, identify what the player notices, infers and can do next.
 - [ ] Let the player learn the difference between dispatch and arrival by getting the car across. At the central installation, the same marks show that the transmissions were accepted. The arrival column is empty.
 - [ ] Trace a route through the habitation district, industrial basin and observatory. Give the player a reason to return to the crossing with new knowledge. See whether they can interpret that empty column and the two clocks without a final explanation.

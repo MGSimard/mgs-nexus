@@ -1,0 +1,67 @@
+# Furniture for four-armed inhabitants
+
+**Approved construction references.** All four designs can coexist across the [residential tiers](../shrouded-world.md#6-residential-spaces). Choose a combination that suits each household. The pictured poses are incidental. Sleeping posture, lower anatomy and the exact use of each piece remain open.
+
+| Textile bench                                                                                                                                | Wall recess                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Wide woven bands suspended between stone fins](../concept-art/furniture/textile-bench.webp)](../concept-art/furniture/textile-bench.webp) | [![Two tall recesses with supports at two heights](../concept-art/furniture/wall-recess.webp)](../concept-art/furniture/wall-recess.webp)                               |
+| Keep the separate tensioned bands, visible anchors and clearance underneath.                                                                 | Keep the tall opening and paired levels of arm support. Keep the recess for supported rest. The recharge basin is separate.                                             |
+| **Water blades**                                                                                                                             | **Resonance plates**                                                                                                                                                    |
+| [![Long metal blades above a narrow water channel](../concept-art/furniture/water-blades.webp)](../concept-art/furniture/water-blades.webp)  | [![Four round plates beside flowing water](../concept-art/furniture/resonance-plates.webp)](../concept-art/furniture/resonance-plates.webp)                             |
+| The projecting blades and channel can stand alone as a decorative installation. Omit the forward brace if the piece is purely ornamental.    | Keep the four individual plates and flanking water channels. The embroidery scene illustrates how an occupant might use only two plates while the other hands are busy. |
+
+## Interior studies
+
+These provisional views explore how much control a household has over exposure. They show individual rooms. The full layout of each home remains open.
+
+- [Standard](residential-studies/standard.webp) pairs a repaired textile bench with two recesses across an open signing space. A narrow slit admits indirect light.
+- [Privileged](residential-studies/privileged.webp) separates rest from textile work. Sliding screens control the ocean view beside the resonance plates.
+- [Exceptional](residential-studies/exceptional.webp) gives the water blades a private reflecting pool. The upper gallery overlooks a sheltered court open to the valley.
+
+## One possible room
+
+Imagine entering a home where the back wall is a single dark hanging, patched over several lifetimes. It passes through deep slots in a stone rib, doubles out into the room at two different heights and disappears into the wall again. One section sags. Another has been drawn taut. A pale garment still hangs at the join. The centre of the room is bare.
+
+The proposal is a set of independently tensioned lengths sharing one architectural frame. Each can be repaired or moved without disturbing the others. Keep the joins visible. The household can replace the soft surfaces many times over the life of the building. A rigid rail takes the load. A privacy curtain never has to bear a body.
+
+## What the references give us
+
+| Reference                                                                                                                                          | Useful observation                                                                                                                    | Consequence for this study                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [Gallaudet University, DeafSpace](https://gallaudet.edu/campus-design-facilities/campus-design-and-planning/deafspace/)                            | People rearrange seats to see everyone’s signing space and adjust shades and lighting. Backlighting and moving shadows can interfere. | The lower hands carry stance. Keep them visible. Put the light artwork behind the viewers or give it a shutter.         |
+| [Galacticare, developer notes](https://blog.galacticare.com/the-anatomy-of-an-alien/)                                                              | The team had to accommodate species of very different widths and heights using beds, benches and other shared equipment.              | Draw the broadest inhabitant reaching sideways and the tallest opening their crown before sizing a recess.              |
+| [Babylon 5, episode account of Shadow Dancing](https://tvsciencefiction.com/babylon-5-shadow-dancing/)                                             | A visitor repeatedly slides off an inclined Minbari bed.                                                                              | Ask which habitual posture the support assumes. A strange angle alone explains very little.                             |
+| [Community sketches and discussion of dragon seating](https://www.reddit.com/r/worldbuilding/comments/d41fbw/some_thoughts_on_chairs_for_dragons/) | Contributors consider support under the belly and side entry around a tail. These are speculative drawings.                           | Consider which direction a clothed occupant enters and what has to pass through the support on the way out.             |
+| [HÅG Capisco, manufacturer](https://hag.flokk.com/en/hag-capisco)                                                                                  | The same support accommodates forward, sideways and backward use.                                                                     | Let people turn from facing a group to sitting close enough for private touch without changing rooms.                   |
+| [Australian Museum, weaving equipment](https://australian.museum/learn/cultures/international-collection/indonesia/making-ikat/)                   | A weaver can adjust tension through body movement. A frame loom puts that task into the equipment instead.                            | Ask which parts of a domestic tool four hands would replace and which functions the room still needs to provide.        |
+| [Avatar, Wind Trader gondola](https://www.avatar.com/pandorapedia/wind-trader-gondola)                                                             | A water reservoir also provides ballast.                                                                                              | Look for a second use that follows from the first. A wet entry can double as the place to rinse and drain outer layers. |
+
+## What changed after the wider search
+
+**Leave evidence of the absent body.** In [Tyler Coburn’s Ergonomic Futures](https://www.akademie-solitude.de/en/chimeras-in-drag/), the captions deliberately omit the intended occupants so visitors can speculate from the seats. [Bruce Sterling’s The Growthing](https://metropolismag.com/projects/the-growthing/) gives a character an attachment to furniture she grew herself. Two useful questions for the empty house are “What shape fitted here?” and “Why did someone keep repairing this one?” Give one support an old asymmetric insert that the surrounding ones lack. Its owner could have taken the insert along when moving home.
+
+**Put the rooms in sight of one another.** In [Terry and Terry’s Palo Alto house](https://metropolismag.com/projects/deafspace-house/), an opening between levels lets people sign across floors. Here a resident working upstairs could see someone enter below and answer without coming down. A solid gallery front would hide the lower hands. Set the signing position back from a transparent section, with diffuse side light and a dark surface behind the signer. Check the view from below. A sliding opaque layer lets the occupant withdraw from sight.
+
+**Separate a resting surface from a private room.** The [Avatar screenplay, p. 52](https://www.scriptick.in/pop_scripts/en/Avatar.pdf#page=52) puts families in broad shared hammocks and hunters along structural spokes. [Van Casteren’s research on orangutan nests](https://research.manchester.ac.uk/en/studentTheses/the-mechanical-behaviour-of-wood-in-relation-to-orangutan-locomot/) distinguishes a rigid structure from more yielding lining, with greater give under the occupant. [Carol Bier’s study of a Kurdish reed screen](https://digitalcommons.unl.edu/textileresearch/46/) describes a decorated textile enclosing space. These are separate precedents for grouping, support and enclosure. An inhabitant could choose to rest near someone and still screen their crown from the other person’s light. Use manufactured fibre and metal here.
+
+**Make vibration a choice.** [NASA’s habitat layout guidance](https://www.nasa.gov/reference/8-0-architecture-vol-2/) considers interference between adjacent activities, including vibration. Our inhabitants feel structure-borne movement. Give the restful part of the frame an isolated mounting. On a different bay, let a resident press their inner forearms against two flush plates coupled to the water channel below. They could enjoy a harmonic passage through touch while keeping their crown closed. This is a proposed leisure object. Whether that sensation is enjoyable remains open.
+
+**What the evidence cannot decide.** The search found no verified domestic system for this particular combination of four arms, a folding sensory crown and signed conversation. Several accounts of alien saddle seats and dinosaur furniture could only be traced to summaries. They carry no weight here. The behaviour of the lower body, load tolerance and resting posture are still design questions. None of the animal or human references establishes those for the inhabitants.
+
+## Further variations to explore
+
+**A room with a textile edge.** Stretch a broad load-bearing band along three walls at the height where an occupant can lean back below the lower arms. Leave breaks at doors and give the cloth enough slack to yield locally. Two people can face across the room to sign, then move shoulder to shoulder along one length to speak by touch. Keep the fabric dark behind pale hands. Leave the middle empty. When the household is gone, repeated wear and differently aged patches show where people gathered.
+
+**A place to rest with an open head end.** Try an inclined woven surface with a narrow supporting strip behind the trunk, draped side pockets for the two pairs of arms and a generous void around the crown. Leave one side open for entry. Compare it with a broad loose textile that takes the occupant’s shape without locating each limb. Both are experiments. We have yet to establish how the lower body bears weight or how the crown rests during sleep. Keep the collar clear of the auditory openings.
+
+**A wall that holds unfinished work.** A long garment hangs from two adjustable anchors. The stronger hands spread and turn the cloth. The precise pair works near the torso. A shallow tool channel runs below the work and the anchors hold the last position when all four hands are needed elsewhere. Across the room, the suspended panel can also screen a resting space. A repair left halfway through would make a convincing surviving trace.
+
+## What stays in every dwelling
+
+Reserve dry entry and drainage, private washing and sanitation, water and provisions, storage for wet and dry layers, rest, repair, and space for visual and tactile conversation. Allow room for a [private flotation basin](sustenance.md#recharging-during-rest), a dry place to leave outer layers and concealed water lines. Waste fittings remain open. Keep a route between these areas that works with a long garment and an open crown. Personal machines need somewhere to stand clear of that route.
+
+In a standard apartment the same stretch of wall can serve several uses in succession. A privileged household can leave a repair hanging while someone else rests. An exceptional household can keep moving reflections in a dedicated court and still have a quiet, diffusely lit room for signing. Extra space buys simultaneous use.
+
+## Composing an empty home
+
+In a standard apartment, a wall recess could face a textile bench across an open signing space. Keep the lower hands visible during conversation, leave the crown room to open and allow a long garment to pass between the fixtures. Once the occupants are gone, wear on four pads and repairs to a single band can still suggest how they lived.

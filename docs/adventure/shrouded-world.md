@@ -6,6 +6,16 @@
 
 The planet was mostly ocean. Under clear skies, a civilization grew along temperate coastlines bordering extensive continental shelves. Its people mastered advanced manufacturing, artificial intelligence, biological engineering and computation. [The Substrate](substrate.md) sustains all local matter. Even their most advanced spacecraft would come apart beyond it. They have to survive on this planet.
 
+### Gravity and coastal conditions
+
+Use **9.2 m/s²** for surface gravity across stories. The planet has a silicate mantle, a metallic core of about 14% of its mass, and enough water to flood broad shelves while leaving rock exposed. For production, use a mass of 1.04 Earth masses and a radius of 6,700 km. These are worldbuilding choices. The [two-layer rocky planet model](https://arxiv.org/abs/1512.08827) gives that approximate radius for the chosen mass and core fraction. [Surface gravity](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/) follows from GM/R². Ignore local and rotational variations for scene work.
+
+The gases within the Substrate have weight. Use **1.35 bar** at sea level, mostly nitrogen with water vapour, carbon dioxide and trace free oxygen. At a sheltered coastal temperature of 285 K, a mean molar mass near 28 g/mol gives a [gas density](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state/) of about 1.6 kg/m³. The gas supplies the pressure and wind loads. The Substrate’s role in holding matter together needs no extra drag term.
+
+The inhabitants have no dependence on atmospheric oxygen for energy. Assume reactions with fresh rock and volcanic gases consume free oxygen about as fast as it forms. [Planetary chemistry models](https://doi.org/10.1029/2020AV000294) illustrate these sinks. We leave the fate of hydrogen at the upper boundary open. [Surface ultraviolet exposure](https://arxiv.org/abs/1610.06223) also depends on the incident spectrum and shielding. The cooling intervention alone tells us neither the UV dose nor whether any regions remain permanently exposed.
+
+See [adult scale](concept/inhabitants.md#adult-scale) for how wind and shoreline relief affect the body.
+
 ## 2. The original threat
 
 Their star grows brighter. The oceans absorb heat, evaporation increases and circulation changes. As coastal regions become uninhabitable, the population retreats toward colder regions. Continued warming threatens even those refuges. This is the danger that prompts the intervention. The cause of the inhabitants’ eventual extinction remains open.
@@ -24,6 +34,7 @@ Use [Folded Crown and the other approved designs](concept/inhabitants.md). The i
 - **Skin.** A dense, slightly translucent outer membrane resists moisture and mineral contamination. Oils shed water. Circulatory and sensory structures show through as branching patterns.
 - **Arms.** The upper pair provides strength and reach. The lower pair handles precision work close to the torso.
 - **Clothing.** Elevated collars protect the crown’s base. Overlapping, water-resistant woven panels shed rain while leaving all four arms free. Elaborate textiles and decorative stitching have become crafts in their own right.
+- **Sustenance.** They [recharge during sleep](concept/sustenance.md#recharging-during-rest) in a private basin. The body stores energy from controlled mixing of fresh water and concentrated brine. The basin recovers the water for reuse.
 - **Lifetime.** They reproduce biologically, develop slowly, live a single continuous life averaging about 400 years and die naturally.
 
 ## 5. Architecture
@@ -66,4 +77,4 @@ They run accelerated civilizations to test whether that commitment is sustainabl
 
 ## What remains open
 
-The [communication system](concept/inhabitants.md#communication) and [script’s visual form and grammar](concept/signed-language.md) are settled. Personal naming, deeper biological origins and metabolism remain open. So do the discovery of the simulation, any link between discovery and extinction, the fate of the cooling system and its maintenance, the reasons for termination or restart, the player’s identity and purpose, progression, puzzles and ending. Flight above the clouds exists in the world. Whether the player ever goes there is undecided.
+The [communication system](concept/inhabitants.md#communication) and [script’s visual form and grammar](concept/signed-language.md) are settled. Personal naming, deeper biological origins and the time between sleeps remain open. So do the discovery of the simulation, any link between discovery and extinction, the fate of the cooling system and its maintenance, the reasons for termination or restart, the player’s identity and purpose, progression, puzzles and ending. Flight above the clouds exists in the world. Whether the player ever goes there is undecided.

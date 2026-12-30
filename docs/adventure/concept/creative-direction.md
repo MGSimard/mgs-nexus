@@ -8,17 +8,17 @@ The world should feel old without necessarily looking traditionally ruined. Its 
 
 The objective is not to recreate conventional science-fiction environments, but to establish a distinct visual language combining industrial monumentality, unfamiliar architecture, technological archaeology and environmental ambiguity.
 
-## Entering the image
+## Art references
 
-Design the game world first. The final landing image will be rendered in Blender from that world. Choose the entrance once the scene exists so the first click feels like stepping into the picture. For now, use the current [backdrop](../../../public/assets/nexus.webp) and the [design system](../../../DESIGN.md#the-look-neo-derelict) for mood, scale, palette and technology. The [world art](../concept-art/world/) and [inhabitant designs](../concept-art/inhabitants/) set the visual direction for every story.
+Use [the world studies](../concept-art/world/) for terrain, architecture, materials and light. Choose the studies closest to the scene and include them in the brief. Start with [01](../concept-art/world/01.png) for stepped terrain and branching water, [06](../concept-art/world/06.png) for vertical scale, [11](../concept-art/world/11.png) for rain against built surfaces and [14](../concept-art/world/14.png) for domestic objects.
 
-In the current scene, light catches individual edges on a battered pod close enough to touch. Beyond it, mist hides the ground beneath an enormous platform. You can pick out railings against the sky long before you can tell what the structure does. That distance gives the player somewhere to want to go.
+Use the [inhabitant designs](../concept-art/inhabitants/) for bodies and machines and the [furniture constructions](residential-furniture.md) for spaces within reach. Keep the palette near black and pale grey. A small red accent can draw attention across a wet surface.
 
-Carry the same mood, palette and era of technology into the game, including its interiors. The current image gives us near-black silhouettes, pale grey atmospheric light, wet reflections and very little colour. The landing page uses red sparingly against that range. Heavy casings, precise markings and surviving power suggest what this civilization could build and how much time has passed. A personal possession should look like it came from people who lived among those structures.
-
-When the world is established, compare the landing render with the first playable view. What carries across the cut? What can the player finally see from up close?
+In the first playable view, let the player see a detail close enough to touch and a distant place they want to reach. Choose both from the setting of the story.
 
 ## Shape and scale
+
+Avoid shopping-cart casters throughout the game, including on small machines. Conceal the rolling mechanism or integrate substantial wheels into the body.
 
 Use [planet study 14](../concept-art/world/14.png) as the reference for chiseled edges, angled recesses and flat faces that catch the light differently. Carry that geometry into large buildings and bridges. Keep curves selective. A shelter roof, a dish or a round opening can stand out against more angular surroundings.
 
@@ -142,7 +142,7 @@ Sound can carry a clue across locations. A distant mechanical rhythm might becom
 
 ## Open Questions
 
-- Where can colour draw the eye while keeping the landing scene's restrained palette?
+- Where can colour draw the eye while keeping the world's restrained palette?
 - How much of the environment should be visibly contaminated?
 - Should the architecture follow a consistent civilization-wide design language?
 - How much deterioration should be present?

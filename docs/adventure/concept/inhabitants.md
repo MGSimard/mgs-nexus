@@ -1,4 +1,4 @@
-﻿# Inhabitants
+# Inhabitants
 
 This lineup is final across all four story propositions. The images show the world before the disappearance. The player arrives after all life is gone.
 
@@ -17,6 +17,18 @@ See [the settled anatomy, clothing and lifespan](../shrouded-world.md#4-the-inha
 | [![Open Crown, separated lobes and a simple wrap](../concept-art/inhabitants/open-crown.webp)](../concept-art/inhabitants/open-crown.webp) | [![Broad Build, broad crown and heavy build](../concept-art/inhabitants/broad-build.webp)](../concept-art/inhabitants/broad-build.webp) | [![Slender Build, long lobes and extended upper arms](../concept-art/inhabitants/slender-build.webp)](../concept-art/inhabitants/slender-build.webp) |
 
 The same individual can open the crown in dim light and fold it in bright light or heavy rain. What accounts for differences in build remains open. The references assign no sex, age or social class to a particular appearance.
+
+### Adult scale
+
+Across all stories, adults average **2.10 m tall to the folded crown tip and 95 kg**. Use [Folded Crown](../concept-art/inhabitants/folded-crown.webp) as the reference adult. The crown occupies roughly the upper three tenths of the silhouette, placing its base about 1.47 m above the ground. Measure fittings from the shoulders and hands, and check the full sweep of the lobes overhead.
+
+On the ancestral shore, two inhabitants picking their way through parallel rock channels could see one another over a ledge while keeping their trunks sheltered and their upper arms braced. This advantage of a raised sensory crown predates the artificial clouds. Ledge heights vary and give no exact measure of adult stature.
+
+**Wind and footing.** At [local gravity](../shrouded-world.md#gravity-and-coastal-conditions), a 95 kg adult weighs about 874 N. With 20 cm from the weight line to the downwind edge of its stance, it has about 175 N·m of restoring moment. For illustration, a 15 m/s crosswind with an effective drag area of 0.52 m² acting 1.05 m up gives about 98 N·m. At 20 m/s that rises to 175 N·m. [Wind load rises with speed squared](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/). Folding the crown edge-on, crouching and bracing all help. These examples assume firm footing and a fixed pose. A wet surface can give way sooner.
+
+**Mass and flotation.** Allow roughly 93 litres of body volume excluding robes. In the [sleeping basin](sustenance.md#recharging-during-rest), 41 litres displaced in fresh water and 45 in brine at 1.20 kg/L [support 95 kg](https://openstax.org/books/college-physics-2e/pages/11-7-archimedes-principle), leaving about 7 litres above water. Gravity cancels from the balance. Keeping the crown clear also requires the established distribution of buoyant tissue.
+
+The painting hides torso depth. When a body model exists, measure its enclosed volume without clothing and refine the waterline and tissue distribution. Size Broad Build and Slender Build from their own volumes. Open Crown is a pose and carries no separate mass.
 
 ## Machines
 
@@ -43,7 +55,7 @@ All five designs belong in the world. Which ones serve a practical role, provide
 
 Their coastal ancestors already had paired crowns and four arms. Folding protected sensory tissue from stellar glare and spray. Four arms let them brace on uneven ground while carrying and manipulating objects. Sensitive lower hands supported precision work. Calls kept companions in contact out of sight. Water-resistant skin protected them from coastal moisture and minerals.
 
-Before planetary cooling, biological engineering enhanced light sensitivity, environmental resistance and sensory discrimination. Later generations developed customs suited to twilight, rain and industrial noise. Their deeper origins and metabolism remain open.
+Before planetary cooling, biological engineering enhanced light sensitivity, environmental resistance and sensory discrimination. Later generations developed customs suited to twilight, rain and industrial noise. They [recharge while floating](sustenance.md#recharging-during-rest). Their deeper origins remain open.
 
 ### Vision
 
@@ -77,6 +89,8 @@ Two-dimensional groups of interconnected symbols carry meaning through position,
 Inhabitants sometimes embroider private writing inside garments, adding passages over centuries of repairs. Decoration can stand on its own. Personal naming, additional signs, the timbre of calls and how much the player learns remain open.
 
 ### Homes and culture
+
+[Furniture for four-armed inhabitants](residential-furniture.md) collects four approved constructions that can coexist in a dwelling. Use [study 30](sustenance.md#two-sleeping-arrangements) for sleep. Exact limb positions remain open.
 
 Broad sightlines, central voids, overlooking walkways, circular seating and diffuse light make hands visible across floors. Pale hands contrast against dark clothes. Recessed rooms and adjustable partitions give wealthier households more control over visibility. Close seating allows private touch. The contrast between spaces should remain legible in an empty residence.
 

@@ -18,7 +18,7 @@ The true history in order, from before the player arrives to the moment they do.
 
 ## The world
 
-- **Visual continuity.** How do the materials, scale, light and surviving technology carry the [Neo-Derelict direction](../concept/creative-direction.md#entering-the-image) into this world?
+- **Visual continuity.** How do the materials, scale, light and surviving technology carry the [Neo-Derelict direction](../concept/creative-direction.md#art-references) into this world?
 - **Place.** Where this is and what it was for.
 - **People.** Who lived or worked here and what an ordinary day was.
 - **Now.** What state it is in, what still runs and why.

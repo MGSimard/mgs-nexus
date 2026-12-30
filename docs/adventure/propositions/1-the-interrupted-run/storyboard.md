@@ -20,7 +20,7 @@ You explore the remains of a world whose people discovered it was simulated, des
 - **Place.** Industrial districts around a deep gorge, joined by a freight crossing. **(suggestion)**
 - **People.** Everyone here was an AI and lived as people do, without knowing it. **Open.** What was this place for, and what did people do here?
 - **Now.** Empty. Some machinery still works. **Open.** Why did that survive the collapse?
-- **Look.** Derelict, monumental and industrial, like the Nexus landing scene. **Open.** What is the one sight people will remember?
+- **Look.** Derelict, monumental and industrial, guided by the [world studies](../../concept-art/world/). **Open.** What is the one sight people will remember?
 
 ## The player
 

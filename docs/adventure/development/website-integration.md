@@ -10,7 +10,7 @@ It should feel like discovering an unintended or undocumented feature of the web
 
 ### Entry Point
 
-- Render the landing image in Blender from the finished game environment. Choose the clickable detail then. The [first playable view](../concept/creative-direction.md#entering-the-image) continues the scene.
+- Choose the hidden entry point once the [first playable view](../concept/creative-direction.md#art-references) is established.
 - Discovering and activating it launches the experience.
 - The entry point should not be immediately obvious.
 - The Map keeps its ordinary purpose. Visitors can reach every section without finding the experience.

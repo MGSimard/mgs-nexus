@@ -4,6 +4,82 @@ The [Adventure guide](README.md) points to the current direction and research. T
 
 ## 2026-12-29
 
+### Estimated time between basin visits
+
+Replaced the three-day example with a [proposed energy budget](concept/sustenance.md#how-often-they-return) for a 95 kg adult. It accounts for exertion, partial refills and the cost of staying alive during sleep without assuming a planetary day.
+
+### Settled average adult height and mass
+
+Set [adult averages](concept/inhabitants.md#adult-scale) at 2.10 m and 95 kg to preserve the tall, slender silhouette. Updated the wind and flotation examples and clarified why the coastal setting supports a raised crown without determining exact height.
+
+### Set planetary gravity and adult scale
+
+Established [coastal conditions](shrouded-world.md#gravity-and-coastal-conditions) and a [reference adult](concept/inhabitants.md#adult-scale) so artists can size ledges, sightlines and basins consistently. Recorded the assumptions behind the wind and flotation estimates so future body models can refine the mass.
+
+### Settled liquid recharge during sleep
+
+Selected [study 30](concept/sustenance.md#recharging-during-rest) so inhabitants can replenish energy without a fixed limb position. Recorded how the basin restores its layers and why the water demand leaves the sleep interval open. Kept the wall recess for supported rest.
+
+### Compared contact and flotation during rest
+
+Added [studies 29 and 30](concept/sustenance.md#two-sleeping-arrangements) to compare how the same four-armed inhabitant might rest against a wall recess or float in a private basin. Both remain proposals.
+
+### Explored private recharging during rest
+
+Replaced the external photosynthetic organ proposal with [three ways to replenish energy](concept/sustenance.md#recharging-during-rest). Distinguished ancestral energy sources from what a powered wall recess could supply and estimated the water demand of the salinity proposal.
+
+### Investigated sustenance without wildlife
+
+Collected [biological comparisons and a possible feeding history](concept/sustenance.md) to distinguish where energy comes from, how the body absorbs nutrients and what changed when the clouds arrived. The proposal remains open.
+
+### Selected the coast and shuttle exterior
+
+Approved [17–19 and 27A](concept/urban-studies/weather.md) as visual references. The exposed wheels dominated the shuttle, so keep them concealed and defer the underside design until modeling. Retained 24 for style only because the scattered homes read as vacation cabins.
+
+### Refined the coast and compared shuttle wheels
+
+Revised [17–19 and 24](concept/urban-studies/weather.md) to isolate the seawall, connect the landing to the upper crossing and show the plain above the surf. Added 27A–C to compare concealed wheels, discs and wave tread after ruling out shopping-cart casters across the game.
+
+### Numbered the weather and neighborhood images
+
+Added a [numbered view](concept/urban-studies/numbered.html) so each study stays identifiable during selection while the original artwork stays clean.
+
+### Compared neighborhoods and changing weather
+
+Added [studies 17–28](concept/urban-studies/weather.md) to show the same coast and terrace in different conditions. Compared enclosed lanes, open plots and a sheltered ridge approach so hillside construction stays one option among several. Rail and local shuttles remain proposals.
+
+### Curated the urban studies
+
+Recorded [which features to carry forward](concept/urban-studies/README.md#curation-notes). Study 16 leads hillside housing because its levels follow the rock. Kept 12 as distant history only and separated weather protection proposals from settled designs.
+
+### Numbered both urban passes for selection
+
+Kept 01–12 stable and added 13–16 for the four recovered [first-pass views](concept/urban-studies/README.md). Paired matching locations and recorded the rejected flooded street, the open question about rail and the need for dry entrances.
+
+### Explored neighborhoods from the coast to street level
+
+Added [twelve individual urban studies](concept/urban-studies/README.md) to compare how rain, terrain and household resources shape the spaces between homes.
+
+### Made Adventure art the visual reference
+
+Updated the [art direction](concept/creative-direction.md#art-references) and opening briefs to use the approved world, inhabitant and furniture studies. This keeps unrelated architectural silhouettes out of new environments.
+
+### Revisited the three residential interiors
+
+Added [three empty rooms](concept/residential-furniture.md#interior-studies) to compare how the approved furniture, shelter and views distinguish households after the disappearance. The layouts remain provisional.
+
+### Kept four residential furniture designs
+
+Saved the [textile bench, wall recess, water blades and resonance plates](concept/residential-furniture.md) as compatible construction references so homes can vary without committing the inhabitants to the poses in the studies. The blades can also serve as decoration.
+
+### Expanded the residential furniture research
+
+Added [fictional, architectural and material precedents](concept/residential-furniture.md#what-changed-after-the-wider-search) to separate how a dwelling supports the body, controls visibility and carries vibration. Proposed comparing a tensioned textile frame with rigid recesses in one standard home before extending either approach to the other tiers.
+
+### Reconsidered furniture after the first residential studies
+
+Collected [fictional and real furniture references](concept/residential-furniture.md) and proposed alternatives to the beds, sofas and worktables in the first renders. The study keeps posture open while accounting for four arms, crown clearance, clothing and conversation.
+
 ### Settled the signed grammar and writing system across stories
 
 Adopted [the four reviewed sheets](concept/signed-language.md) as the shared reference. The forms let inhabitants answer briefly while keeping the topic and stance legible. Future story work can use the script without requiring players to decode it.
@@ -144,11 +220,11 @@ Added [The Black Court and The Muster Basin](concept-art/world/) to explore MGSi
 
 ### Explored two architectural directions before choosing the entrance
 
-Added [two wide studies and six details](concept-art/world/) for comparing exposed and enclosed spaces in the Neo-Derelict palette. MGSimard will render the final landing scene from the game in Blender, so the creative direction, website notes and proposition template leave the clickable detail open while the world takes shape.
+Added [two wide studies and six details](concept-art/world/) for comparing exposed and enclosed spaces in the Neo-Derelict palette.
 
-### Grounded every opening in the landing image
+### Connected the opening to the world
 
-The dining-room opening for B felt like arriving in a different game. MGSimard wants the first click to feel like stepping into the hero image. Added [the visual reference and what carries through](concept/creative-direction.md#entering-the-image) to the creative direction and linked it from the starting guide, proposition template and website integration notes. The artwork can change without tying the story to today's pod.
+The dining-room opening for B felt like arriving in a different game. Added guidance on visual continuity to the starting guide, proposition template and website integration notes.
 
 ### Brought the research and current story constraints together
 
