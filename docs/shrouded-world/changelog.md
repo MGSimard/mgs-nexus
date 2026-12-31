@@ -6,6 +6,52 @@ Entries before the split on December 30 also cover the game. Later game decision
 
 ## 2026-12-31
 
+### Dropped the civic and emergency procedures
+
+Four proposals were removed because the world doesn't need them until a story or game does. They covered water transfers between the two districts, daily life away from home, the paperwork of adulthood and residence, and disputes between coasts over missing records. That kind of detail now [starts in the experience that needs it](README.md#where-new-material-belongs) and moves into the world if it holds everywhere.
+
+The [crossings between continents](guides/transportation.md#crossing-between-continents) were trimmed for the same reason. The routes, travel times and who can make them stay. Raft counts, emergency sleeping turns, diversion rules and fuel sums are gone.
+
+### Settled the travel cradle and the crossings between continents
+
+The [travel cradle](guides/sustenance.md#sleeping-on-a-moving-deck), the [ocean ship and the island flight](guides/transportation.md#crossing-between-continents) are now part of the world. The guides no longer say that recharge requires floating or going ashore. It requires sleep with both waters against the skin. Homes and coastal landings still use basins. The look of the cradle, the ship and the long-range aircraft remains open.
+
+### Proposed a way to recharge at sea
+
+A pitching hull mixes the layers in a basin, so every long journey depended on reaching land to sleep. The user suggested holding the two waters in a gel. In the [travel cradle](guides/sustenance.md#sleeping-on-a-moving-deck), gel cushions hold the body while both waters run over the skin. Still water in a gel would run down within minutes. A [passenger ship](guides/transportation.md#the-ship-by-way-of-the-island) now serves people who cannot make the flight, and an overnight stay on the island is needed only when the onward flight is late.
+
+Wearable recharge was dropped because the user wants people to settle into recharge, and the skin closes on waking. Aircraft carry one cradle for a patient because of its weight. Ferries carry none, so landings keep their sleeping rooms. A shared expedition cradle was dropped because three people would fill nearly the whole day taking turns.
+
+### Proposed how the bay handles interrupted services and disputed claims
+
+A district could run out of prepared water while the other still had power and spare capacity. [Separate transfer routes](guides/supply.md) let either side serve both. [An island stop](guides/transportation.md#crossing-between-continents) gives passengers a full sleep between flights.
+
+[Life away from home](guides/society.md) covers public basins, workshop ownership and relief for night crews. [Enrollment](guides/society.md) gives voting and access to savings a definite starting point. [Coastal agreements](guides/coasts.md) address missing records and refusals to honor a ruling while keeping emergency aid available.
+
+### Settled the coastal origins of ⩙
+
+[Before the first basin](guides/origins.md) connects the survival of one mobile lineage to the springs where early households raised their young. [The history](guides/civilization.md#under-an-open-sky) now begins with the work of keeping those channels clear. The origin of the first cell and the exact location of the ancestral coast remain unknown.
+
+### Proposed how a household could sleep before powered basins
+
+[Before the first basin](guides/origins.md) follows a small coastal lineage from naturally layered pools to the first channels and workshops. The proposal separates the water that supplied energy from the compounds needed to grow. It explains why a household might maintain a spring together long before it could build a pump. The survival of a single species remains a fictional assumption.
+
+### Settled power, care and cooperation across coasts
+
+[The history](guides/civilization.md#when-the-pumps-stopped) now follows the workshops into civilian use. [Power and freight](guides/supply.md), [care over a lifetime](guides/care.md) and [agreements between coasts](guides/coasts.md) describe how the bay keeps essential services running and where it depends on other settlements. The figures for Split Tide illustrate local scale. Other coasts can make different arrangements.
+
+The [transport guide](guides/transportation.md) distinguishes established routes from open vehicle designs. The [installation studies](guides/wilderness.md#62--coastal-cooling-installation) identify the operating view as 62G. The [southern harbor example](guides/coasts.md#two-calls-for-one-vessel) accounts for the water needed over a full day when residents sleep in shifts.
+
+The [day and night guide](world.md#day-and-night) ties the eight hours after dusk to the equinox. [Study 30](guides/sustenance.md#study-30--flotation) remains the waterline reference, with the anatomy sheet governing the four arms beneath the surface.
+
+### Proposed how nuclear power outlasted the intervention
+
+[Power before and after the pumps](guides/supply.md#power-before-and-after-the-pumps) puts fission before the clouds and the development of dependable fusion during the long cooling effort. As the pumps slowed, crews turned more of their workshops over to civilian production. Later generations keep renewing the spare capacity. Split Tide retains independent local power, and the old cooling installations remain silent apart from wind and tide.
+
+### Proposed how coastal settlements keep one another running
+
+[Power, water and freight](guides/supply.md) trace a night’s recharge back to wells, storage chambers and regional workshops. [Care over four centuries](guides/care.md) follows an injured signer through treatment and a return to work. [Agreements between coasts](guides/coasts.md) describe what machines can dispatch, who hears a challenge and how supplies reach an isolated harbor. The proposals distinguish what a district can do alone from what it relies on other coasts to provide. Freight vehicle designs remain open.
+
 ### Brought all four coasts into the world guide
 
 [Life on four coasts](world.md#10-life-on-four-coasts) now follows the sign for Three Landings north and a visiting craftsperson’s work through the southern ice season. The overview had covered only Split Tide and the equatorial islands.

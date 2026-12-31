@@ -67,7 +67,7 @@ All five designs belong in the world. Which ones serve a practical role, provide
 
 Their coastal ancestors already had paired crowns and four arms. Folding protected sensory tissue from stellar glare and spray. Four arms let them brace on uneven ground while carrying and manipulating objects. Sensitive lower hands supported precision work. Calls kept companions in contact out of sight. Water-resistant skin protected them from coastal moisture and minerals.
 
-Before planetary cooling, biological engineering enhanced light sensitivity, environmental resistance and sensory discrimination. Later generations developed customs suited to twilight, rain and industrial noise. They [recharge while floating](sustenance.md#recharging-during-rest). Their deeper origins remain open.
+Before planetary cooling, biological engineering enhanced light sensitivity, environmental resistance and sensory discrimination. Later generations developed customs suited to twilight, rain and industrial noise. At home they [recharge while floating](sustenance.md#recharging-during-rest). [Before the first basin](origins.md) traces that habit back to the spring pools.
 
 ### Vision
 

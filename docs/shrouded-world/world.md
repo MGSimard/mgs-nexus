@@ -54,7 +54,7 @@ Andrea M. Salazar and Eli Tziperman, [_Exploring subtropical stratocumulus multi
 
 A **solar day lasts 40 hours** from one local noon to the next. The planet has a small axial tilt. Along the inhabited temperate coasts, roughly 20 hours of daylight alternate with 20 hours of darkness, with modest seasonal variation.
 
-The clouds hide the sun and stars. Even at noon the light resembles twilight. At dusk the pale horizon fades until unlit shores are nearly black. Most residents stay awake for the first eight hours of darkness. In an occupied court, the last natural light disappears from the water while reflected patterns from the lamps still move across the walls.
+The clouds hide the sun and stars. At noon on the wet temperate coast the light resembles twilight. At dusk the pale horizon fades until unlit shores are nearly black. Around the equinox, most residents who wake at dawn stay awake for the first eight hours of darkness. The interval varies with [latitude and season](guides/climate.md#the-star-and-the-year). In an occupied court, the last natural light disappears from the water while reflected patterns from the lamps still move across the walls.
 
 Persistent rain, fog, strong regional winds and mineral deposits shape construction. Settlements rise above unstable shorelines. Builders seal machinery against moisture and corrosion. Aircraft can still ascend above the clouds within the Substrate. [Aircraft 58 and its magnetic platforms](guides/transportation.md#aircraft-58-on-a-magnetic-platform) are settled.
 
@@ -81,7 +81,7 @@ Use [Folded Crown and the other approved designs](guides/inhabitants.md). They a
 - **Clothing.** Residents dress for weather, work and personal expression. The uncovered body is ordinary at any age. Elevated collars protect the crown’s base. Overlapping woven panels shed rain and shelter the trunk from wind while leaving all four arms free. Elaborate textiles and decorative stitching have become crafts in their own right.
 - **Communication.** They [sign with four hands, call and speak through touch](guides/inhabitants.md#communication). Their [grammar and script](guides/signed-language.md) are settled.
 - **Names.** A child has a [simple sign](guides/signed-language.md#personal-names) from their caregivers. Once grown, they take a fuller name, given by others or chosen, and keep it for life.
-- **Sustenance.** They [recharge during sleep](guides/sustenance.md#recharging-during-rest) in a private basin. The skin harvests energy from controlled mixing of fresh water and concentrated brine. Circulating carriers replenish [reserves in every living cell](guides/sustenance.md#internal-storage). The basin recovers the water for reuse.
+- **Sustenance.** They [recharge during sleep](guides/sustenance.md#recharging-during-rest) in a private basin, or in a [travel cradle](guides/sustenance.md#sleeping-on-a-moving-deck) on an ocean ship. The skin harvests energy from controlled mixing of fresh water and concentrated brine. Circulating carriers replenish [reserves in every living cell](guides/sustenance.md#internal-storage). The basin recovers the water for reuse.
 - **Rest and warmth.** Most adults follow [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings on depletion sooner. Dry sleep restores attention while reserves continue to fall. Body temperature varies with exposure, and fine hand movements suffer first in the cold.
 - **Hygiene.** Residents [wash and change privately](guides/homes.md#private-washing), away from the entrance and sleeping basin. They release [dissolved biological residues](guides/sustenance.md#biological-waste) through the skin during recharge. Homes need no toilet.
 - **Cultivation.** Two adults contribute hereditary material separately. A genetically distinct individual develops in a sheltered basin, floating freely while caregivers tend the water. The caregivers can be different from the contributors.
@@ -129,6 +129,8 @@ At [Split Tide](guides/geography.md), a child learns to [cross the bay alone](gu
 
 On the southern shelf, drift ice can clear in an afternoon. Visitors who leave on the first boat home sometimes come back the following season to find that a child they taught has finished the other half of a pair of screens.
 
+The [regional works](guides/supply.md#power-before-and-after-the-pumps) supply equipment to both districts. Each shore can keep its homes and [clinics](guides/care.md) running independently. The [agreements between coasts](guides/coasts.md) govern shared vessels, visiting crews and the limits of automated decisions.
+
 ## What remains open
 
-The deeper biological origins remain open.
+[Coastal ancestry](guides/origins.md) explains how one branch of life survived and how households learned to maintain the first sleeping pools. How the first cell arose remains unknown.

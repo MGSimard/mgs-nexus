@@ -24,7 +24,7 @@ Travelers wash and change in the shelter. A buried power line feeds a separate [
 
 [![Sunlight catches the edges of the completed installation above a dry basalt forecourt](../art/wilderness/62H-initial.png)](../art/wilderness/62H-initial.png)
 
-**Operation.** Outlets along the sloping shoulders release mist into the coastal wind. Ordinary rain can drain away while the outlets remain open. Crews can isolate one side to flush its outlets with fresh water or replace clogged sections while the other side runs.
+**62G · Operation.** Outlets along the sloping shoulders release mist into the coastal wind. Ordinary rain can drain away while the outlets remain open. Crews can isolate one side to flush its outlets with fresh water or replace clogged sections while the other side runs.
 
 [![Mist rises along both shoulders above an open view of the sea](../art/wilderness/62G-operation.png)](../art/wilderness/62G-operation.png)
 

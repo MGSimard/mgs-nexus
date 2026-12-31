@@ -38,10 +38,14 @@ The [changelog](changelog.md) records what was decided and why. The [inbox](idea
 | Split Tide and its two districts                             | [One stretch of coast](guides/geography.md)                                                          |
 | Local government and shared works                            | [Bay council](guides/society.md#the-bay-council)                                                     |
 | Money, work and volunteering at Split Tide                   | [Life together on the coast](guides/society.md)                                                      |
+| Nuclear history, local power, water and freight              | [What keeps Split Tide running](guides/supply.md)                                                    |
+| Medicine, disability and aging                               | [Care over four centuries](guides/care.md)                                                           |
+| Communications, AI and mutual aid                            | [Agreements between coasts](guides/coasts.md)                                                        |
 | Intimacy, mourning and philosophy around the bay             | [Companionship, death and belief](guides/relationships.md)                                           |
 | Look, materials, shape and scale                             | [Creative direction](guides/creative-direction.md), [visual references](guides/visual-references.md) |
 | Bodies, senses, machines and pets                            | [Inhabitants](guides/inhabitants.md)                                                                 |
 | Signing, writing and names                                   | [Writing a conversation](guides/signed-language.md)                                                  |
+| Coastal ancestry and the first settlements                   | [Before the first basin](guides/origins.md)                                                          |
 | Physical development, care and population                    | [Early life](guides/early-life.md)                                                                   |
 | Energy, sleep and waste                                      | [Sustenance](guides/sustenance.md)                                                                   |
 | Homes, furniture and washing                                 | [Homes](guides/homes.md)                                                                             |
@@ -73,7 +77,7 @@ Use [9.2 m/s² at the coast](world.md#gravity-and-coastal-conditions) and [Folde
 
 **[The signed grammar and writing system](guides/signed-language.md) are settled.** [A household over time](guides/signed-language.md#a-household-over-time) follows two residents and a mechanical companion through notes, star records and embroidered replies. Use numbered development labels such as Inhabitant 01 and Inhabitant 02 for individuals. [How they are named](guides/signed-language.md#personal-names) is settled. No individual has a name yet.
 
-**[Liquid recharge during sleep](guides/sustenance.md#recharging-during-rest) and [storage in every living cell](guides/sustenance.md#internal-storage) are settled.** Use study 30 for the private basin. A [40-hour solar day](world.md#day-and-night) usually includes [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings the return forward.
+**[Liquid recharge during sleep](guides/sustenance.md#recharging-during-rest) and [storage in every living cell](guides/sustenance.md#internal-storage) are settled.** Use study 30 for the private basin. On an ocean ship people sleep in [travel cradles](guides/sustenance.md#sleeping-on-a-moving-deck), also settled. A [40-hour solar day](world.md#day-and-night) usually includes [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings the return forward.
 
 [Biological waste](guides/sustenance.md#biological-waste) leaves during recharge. [Private washing and changing](guides/homes.md#private-washing) have separate drainage. Study 31 explores garment care in the same space.
 
@@ -89,14 +93,16 @@ The [urban gallery](guides/neighborhoods.md) pairs both passes. Read the [curati
 
 ### Travel and wilderness
 
-[Aircraft 58 and platforms 59B–D](guides/transportation.md#aircraft-58-on-a-magnetic-platform) are settled. The magnetic deck positions the craft. Onboard jets handle vertical takeoff, flight and landing. Study 27A remains the shuttle exterior reference. Routes and other vehicle proposals remain open.
+[Aircraft 58 and platforms 59B–D](guides/transportation.md#aircraft-58-on-a-magnetic-platform) are settled. The magnetic deck positions the craft. Onboard electric jets handle vertical takeoff, flight and landing. Study 27A remains the shuttle exterior reference. Use [Split Tide’s crossings](guides/geography.md#crossing-the-bay) and [freight routes](guides/supply.md#from-one-coast-to-another) for the bay. The [flight and ship between continents](guides/transportation.md#crossing-between-continents) are settled, though neither has an approved exterior. The wider passenger network and freight vehicle designs remain open.
 
-[Geology, tides and regional climate](world.md#geology-tides-and-regional-climate) are settled. Use [study 62H](guides/wilderness.md#62--coastal-cooling-installation) for the settled appearance of the coastal cooling installations before, during and long after [the intervention](world.md#3-the-intervention). The cutaway shows one proposed internal layout.
+[Geology, tides and regional climate](world.md#geology-tides-and-regional-climate) are settled. The [coastal cooling installation](guides/wilderness.md#62--coastal-cooling-installation) uses 62H for the completed and ancient views and 62G for the operating view. Its appearance is settled. The cutaway shows one proposed internal layout.
 
 For wilderness, see [landscapes and older sites 60–66](guides/wilderness.md#60--basalt-highlands), [remote infrastructure 67–72](guides/wilderness.md#67--coastal-navigation-stations) and [civilian places 73–75](guides/wilderness.md#civilian-retreats-and-landmarks).
 
 ## Where new material belongs
 
 A fact that's true whoever tells the story goes in the world guide or a subject guide. Give a subject its own guide when it's too long for the world guide or someone would open it by itself. A plot, a player or a puzzle goes in the experience that needs it.
+
+Leave emergency plans, civic procedures and similar detail until a story or game needs them. Work them out there, then add what holds for the whole world.
 
 Keep sources and their limits beside the research they support. A finding alone doesn't settle a decision.

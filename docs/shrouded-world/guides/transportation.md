@@ -1,6 +1,6 @@
 # Transportation beneath the clouds
 
-For the [Shrouded World](../world.md), use [aircraft 58 and platforms 59B–D](#aircraft-58-on-a-magnetic-platform) for passenger flight and [27A’s silhouette](weather-and-coast.md#27a--local-shuttle) for the local shuttle. The network and individual journeys remain open.
+For the [Shrouded World](../world.md), use [aircraft 58 and platforms 59B–D](#aircraft-58-on-a-magnetic-platform) for passenger flight and [27A’s silhouette](weather-and-coast.md#27a--local-shuttle) for the local shuttle. [Split Tide’s crossings](geography.md#crossing-the-bay) and [freight routes](supply.md#from-one-coast-to-another) are settled. So are the [flight and ship between continents](#crossing-between-continents), though neither has an approved exterior. The wider passenger network remains open.
 
 **Start with two residents in conversation.** They leave a sheltered lane, board a lift and walk into a ferry without breaking stride or losing sight of each other's hands. Try drawing the entire journey from beside one of them. A machine can change direction, a landing can rise with the tide and the weather can close in while that small ordinary activity continues.
 
@@ -127,7 +127,7 @@ Give [27A](../art/neighborhoods/shuttle-skirt.webp) a shared lane with passing b
 
 ### Freight by the same route
 
-**Deferred until an experience needs it.** Cargo and larger passenger groups have no agreed design. The notes below are research.
+Cargo and larger passenger groups have no agreed vehicle design. [Split Tide’s freight routes](supply.md#from-one-coast-to-another) describe how goods reach a court. The notes below are research.
 
 [Rotterdam’s Maasvlakte II terminal](https://www.porttechnology.org/news/automation-and-optimisation/apmt-maasvlakte-ii-expands-automated-tractor-fleet/) is deploying electric tractors for container transfers. In contrast, [Swiss authorities suspended planning work](https://www.swissinfo.ch/eng/emissions-reduction/switzerland-halts-work-on-futuristic-underground-freight-transport-facility/90045784) on a dedicated underground freight network in 2025. Automation at a controlled transfer point is a smaller leap than building a second network beneath every home.
 
@@ -183,6 +183,30 @@ Launch only in suitable winds. Track drift, provide independent descent systems 
 
 Explore a steerable observation platform that collects daylight above the clouds, then spends stored power holding position through darkness. Draw the underside as a thin black seam against a pale envelope. Keep this experimental. We have no wind profile, energy budget for a 20-hour night or confirmed safe altitude band. A drifting telescope remains the simpler choice when location matters little.
 
+## Crossing between continents
+
+**Settled.** People cross between the southern shelf and Split Tide by air or by sea. Both routes stop at the long narrow island southeast of the bay. Freight still crosses on uncrewed ships.
+
+### The flight
+
+A scheduled electric aircraft with long wings takes off from a runway. Study 58 remains the small local craft. The shelf to the island is about 5,450 km, or 8½ hours. The island to Split Tide is about 4,060 km, or 6¼ hours.
+
+The aircraft cannot cover both legs on one charge, so it exchanges packs on the island. On a good day passengers fly on and arrive before they need to sleep. If they run late or the weather closes in, they sleep in the island’s private basins. One [travel cradle](sustenance.md#sleeping-on-a-moving-deck) aboard can be reserved for a patient. A cradle weighs more than the person in it, so there isn’t one for everyone.
+
+### The ship by way of the island
+
+A ship carries about 200 passengers and a crew of 40. The sea route is about 11,500 km and takes a little over ten local days at 28 km/h. People take it when they are moving a household, or when injury or age makes their waking range too short for the flight. They sleep in [travel cradles](sustenance.md#sleeping-on-a-moving-deck) in private cabins and keep ordinary hours.
+
+A child under four does not make either crossing. The flight keeps them out of the water too long and an open sea is too rough for a floating child. A household waits up to four years, a short delay in a life of four centuries.
+
+Ferries and coastal boats carry no cradles. Their routes keep a landing with a basin within a waking day. When the ferry stops, its passengers sleep ashore.
+
+### Research and limits for the crossing
+
+Distances come from the [map](planet.md). The flight follows the globe and the ship follows the coastlines.
+
+The fictional step is storage of about 4.5 kWh/kg in a complete pack. [NASA’s assessment](https://ntrs.nasa.gov/api/citations/20205000636/downloads/2021-08-20-eVTOL-White-Paper-Final_V48.pdf#page=11) illustrates how large that leap is. [Slosh research](https://ntrs.nasa.gov/api/citations/19850008697/downloads/19850008697.pdf#page=9) gives no assurance that a pitching basin will keep its layers, which is why the ship uses cradles.
+
 ## What makes the interior theirs
 
 [Gallaudet’s DeafSpace work](https://gallaudet.edu/campus-design-facilities/campus-design-and-planning/deafspace/) describes how signers walking together need lateral space and how backlighting interrupts conversation. Apply the observation to the inhabitants’ own reach. At a ferry entrance, put the central support well back from the threshold so two signers can pass together. Widen the turn before the door. Give them a clear view of approaching passengers through the corner.
@@ -190,7 +214,7 @@ Explore a steerable observation platform that collects daylight above the clouds
 - Align supports directly opposite each other. Keep the upper arms clear of neighbors and light the lower hands indirectly. Allow for a fully opened crown when someone stands beneath the doorway.
 - Seat a passenger with their back to a bright window and their signing disappears into silhouette. Put narrow views between seating groups and use a diffuse surface behind each signer. Visitors can turn toward the view when they want it.
 - Give a waiting resident a sheltered place to rinse salt from a wet garment. Keep route changes legible in the [established script](signed-language.md) even when vibration from the drive overwhelms a tactile signal.
-- For long journeys, put [recharge basins](sustenance.md) in private rooms at transfer stops. A pitching hull would mix the layers. A dry berth aboard gives rest while reserves continue to fall. Travel time therefore includes the onward journey and a weather delay.
+- For coastal journeys, put [recharge basins](sustenance.md) in private rooms at transfer stops. A pitching hull would mix the layers in a basin, and only [ocean ships](#the-ship-by-way-of-the-island) carry cradles. A dry berth aboard gives rest while reserves continue to fall. Travel time therefore includes the onward journey and a weather delay.
 
 ## Fiction worth borrowing from
 
