@@ -1,0 +1,30 @@
+{
+  "name": "Dev Patel",
+  "handle": "DevDsgn",
+  "avatar": "./avatar.webp",
+  "text": "Inspired by vintage hi-fi & vinyl records 🎧\n\nCitron - EBE363  \nGraphite - 292827",
+  "date": "2026-12-23T19:56:50.000Z",
+  "images": [
+    {
+      "src": "./1.webp"
+    },
+    {
+      "src": "./2.webp"
+    },
+    {
+      "src": "./3.webp"
+    },
+    {
+      "src": "./4.webp"
+    },
+    {
+      "src": "./5.webp"
+    },
+    {
+      "src": "./6.webp"
+    },
+    {
+      "src": "./7.webp"
+    }
+  ]
+}
