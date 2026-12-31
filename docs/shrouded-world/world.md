@@ -10,7 +10,11 @@ The planet was mostly ocean. Under clear skies, a civilization grew along temper
 
 ### Gravity and coastal conditions
 
-Use **9.2 m/s²** for surface gravity. The planet has a silicate mantle, a metallic core of about 14% of its mass, and enough water to flood broad shelves while leaving rock exposed. For production, use a mass of 1.04 Earth masses and a radius of 6,700 km. These are worldbuilding choices. The [two-layer rocky planet model](https://arxiv.org/abs/1512.08827) gives that approximate radius for the chosen mass and core fraction. [Surface gravity](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/) follows from GM/R². Ignore local and rotational variations for scene work.
+See the [planetary map](guides/planet.md) for the distribution of land and sea and [the star, tides and climate](guides/climate.md) for the orbit, moon and regional conditions.
+
+Use **9.2 m/s²** for surface gravity. The planet has a silicate mantle, a metallic core of about 14% of its mass, and enough water to flood broad shelves while leaving rock exposed. For production, use a mass of 1.04 Earth masses and a radius of 6,700 km. [Surface gravity](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation/) follows from GM/R². Ignore local and rotational variations for scene work.
+
+Li Zeng, Dimitar Sasselov and Stein Jacobsen, [_Mass-Radius Relation for Rocky Planets based on PREM_ (arXiv:1512.08827)](https://arxiv.org/abs/1512.08827). Their two-layer model gives a radius of about 6,700 km for the chosen mass and core fraction. This approximation treats the water as a negligible fraction of the planet’s mass. It leaves the depth and extent of the oceans open.
 
 The gases within the Substrate have weight. Use **1.35 bar** at sea level, mostly nitrogen with water vapour, carbon dioxide and trace free oxygen. At a sheltered coastal temperature of 285 K, a mean molar mass near 28 g/mol gives a [gas density](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state/) of about 1.6 kg/m³. The gas supplies the pressure and wind loads. The Substrate’s role in holding matter together needs no extra drag term.
 
@@ -43,6 +47,8 @@ The same installations spent thousands of years drawing carbon dioxide out of th
 As the atmosphere trapped less heat, the seas cooled. Low clouds spread and reflected enough sunlight to keep the seas cool even as the installations reduced their output. By the time the last pumps stopped, the planet had settled into a new climate. Water evaporates from the oceans, breaking waves throw salt into the air and fresh clouds form as others rain out. The sky never cleared.
 
 **Research and limits.** [Marine cloud brightening](https://csl.noaa.gov/news/2021/330_1013.html) is experimental and depends on particle size. [Carbon storage in basalt](https://news.climate.columbia.edu/2016/06/09/in-a-first-iceland-power-plant-turns-carbon-emissions-to-stone/) has been demonstrated in Iceland. [Wind-driven sea spray](https://pmel.noaa.gov/news-and-media/highlights/chemistry-and-related-properties-freshly-emitted-sea-spray-aerosol) naturally supplies particles for cloud droplets. [Models of low marine clouds](https://arxiv.org/abs/2207.07184) allow a cloudy state and a clear one under the same conditions, depending on the region’s history. Extending that behavior to an entire temperate planet under a brightening star is the fictional step.
+
+Andrea M. Salazar and Eli Tziperman, [_Exploring subtropical stratocumulus multiple equilibria using a mixed-layer model_ (arXiv:2207.07184)](https://arxiv.org/abs/2207.07184). The study concerns subtropical marine clouds. It leaves the stability of a global cloud layer on this planet untested.
 
 ### Day and night
 
@@ -115,6 +121,14 @@ Aircraft and probes observe the stars above the clouds. Few inhabitants have see
 
 The old cooling installations still hum. Wind across their openings and tidal water moving through vast chambers set the structures vibrating. The low sound travels through the foundations into nearby homes. Architects sometimes position chambers, openings and water features so these sounds briefly form harmonies. [Environmental sound can become music](guides/sound.md#when-the-environment-becomes-music).
 
+## 10. Life on four coasts
+
+The [retreat from the warm coasts](guides/civilization.md#leaving-the-warm-coasts) carried the sign for Three Landings far north. Today it names both a district with a drowned landing and a neighborhood in a northern inlet with a single quay.
+
+At [Split Tide](guides/geography.md), a child learns to [cross the bay alone](guides/early-life.md#learning-around-the-bay) by taking a caregiver along as a passenger. When the passage closes, [neighbors and duty crews](guides/society.md#what-people-spend-a-life-doing) meet travelers on both shores. Across the [equatorial islands](guides/planet.md#what-makes-a-place-home), children who grow up on opposite shores of a strait may give the same ferry route as their home.
+
+On the southern shelf, drift ice can clear in an afternoon. Visitors who leave on the first boat home sometimes come back the following season to find that a child they taught has finished the other half of a pair of screens.
+
 ## What remains open
 
-Names for places on the planet remain open, as do the deeper biological origins. The [early development and population estimates](guides/early-life.md) explore how cultivation might shape a household and neighborhood.
+The deeper biological origins remain open.

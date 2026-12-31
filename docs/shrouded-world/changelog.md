@@ -4,7 +4,81 @@ How [the Shrouded World](README.md) came together. Add significant changes under
 
 Entries before the split on December 30 also cover the game. Later game decisions are in [Adventure’s changelog](experiences/adventure/changelog.md).
 
+## 2026-12-31
+
+### Brought all four coasts into the world guide
+
+[Life on four coasts](world.md#10-life-on-four-coasts) now follows the sign for Three Landings north and a visiting craftsperson’s work through the southern ice season. The overview had covered only Split Tide and the equatorial islands.
+
+### Settled life at Split Tide and customs on four coasts
+
+The [bay and its two districts](guides/geography.md), [work and volunteering](guides/society.md) and [childhood and population](guides/early-life.md) now give the same community a shared scale and daily routine. The council can meet across a closed passage, essential crews can earn workshop time when levy income falls, and the youngest sleepers have their own water circulation.
+
+The [regional customs](guides/planet.md#what-makes-a-place-home) belong to individual communities so other settlements can develop differently. The northern quay keeps its older sign alongside the one migrants brought. On the southern shelf, drift ice shapes how families share unfinished work between visits.
+
+### Connected the proposals for life around Split Tide
+
+[Early life](guides/early-life.md) gives the two districts a working population and follows children learning to travel. It replaces the portable basin with planned stops at working basins and leaves the cellular mechanism of inheritance open. [Life together](guides/society.md) distinguishes the help neighbors offer from the care a traveler can count on and explains what changes when levy receipts fall.
+
+[Directions at the landing](guides/geography.md#giving-directions) and [customs on four coasts](guides/planet.md#what-makes-a-place-home) show how people carry places with them after a move. These proposals leave room for other settlements to develop their own customs.
+
+### Settled the planetary geography and climate
+
+The [map and globe](guides/planet.md) and [the star, tides and climate](guides/climate.md) now give future settlements a shared physical setting. The research notes distinguish calculated orbital cycles from the fictional assumptions behind permanent clouds and coastal twilight.
+
+### Proposed a year, a moon and a climate for the mapped coasts
+
+[The star, tides and climate](guides/climate.md) ties the 40-hour day to seasonal light and tidal timing. It gives the seas and highlands a vertical scale and distinguishes the calculated energy budget from the assumed conditions under permanent cloud. The slow brightening of the star and the faster loss of habitable coasts now have distinct timescales.
+
+### Put the proposed coasts on a globe
+
+The [rotatable globe](art/geography/globe.html) uses the equal-area map’s coastlines. Both views now show deep gaps between volcanic island groups. [Planetary geography](guides/planet.md) distinguishes local ferry crossings from long migrations and floating polar ice from glaciers on land.
+
+### Revised the proposed planetary map
+
+The first sketch left too little land above water. The [equal-area map](guides/planet.md) gives land 12% of the surface and places Split Tide below a river catchment. The [world guide](world.md) now identifies the mass–radius and cloud papers by author, title and arXiv number and explains what each can support.
+
 ## 2026-12-30
+
+### Proposed a bay and two named districts
+
+[Split Tide, Three Landings and Rain Below](guides/geography.md) give the council, the shared passage and the burial gallery a place on the same coast. The English labels describe signs residents can recognize in the shape of the shore.
+
+### Settled companionship, mourning and belief around the bay
+
+[These customs](guides/relationships.md) belong to one bay so other coasts can develop their own traditions. Whether the dead can still receive a sign remains open.
+
+### Proposed how companions live, grieve and remember
+
+[Companionship, death and belief](guides/relationships.md) follows promises across centuries, a coastal burial custom and the privacy of shared memories. Residents can disagree about whether the dead still receive a sign without settling a new property of the Substrate.
+
+### Settled the five-seat council for one bay
+
+The [bay council](guides/society.md#the-bay-council) resolves competing claims on shared equipment while crews handle routine repairs directly. Other settlements can govern themselves differently.
+
+### Gave the bay a standing council
+
+The [bay council](guides/society.md#the-bay-council) brings residents, districts and crews together when shared needs compete. Public machines now restore existing services directly. The old requirement to fund and contract each repair could leave an available machine idle. The proposed council rules cover conflicts of interest, changes to access and how crews dispatch a machine if a vote stalls.
+
+### Proposed how one bay shares the proceeds of automation
+
+[Life together on the coast](guides/society.md) gives the districts common ownership of essential production. A levy on private sites replaces the floor-space levy and private production contributions. Residents share the surplus equally. The guide also covers occasional volunteering, paid crews, inherited influence and outside appeals so a resident can decline work without losing their place in the bay.
+
+### Revised coastal life around abundant power
+
+[Life together on the coast](guides/society.md) now follows one bay so other settlements can govern themselves differently. Routine rationing and shortage pricing are gone. The proposal describes what residents can count on without wages, how the bay pays for it and how centuries of personal ties affect work and justice.
+
+### Proposed how coastal society works
+
+[Life together on the coast](guides/society.md) connects the power needed for sleep to household wealth, paid work and district decisions. A dispute over an old crossing shows how ownership and public access can overlap.
+
+### Settled the five periods of the history of ⩙
+
+The [five overlapping periods](guides/civilization.md) set the order of major changes while leaving dates and local events open for future stories.
+
+### Proposed a short history of ⩙
+
+[The history](guides/civilization.md) follows households and crews through the changes on the coast. The periods overlap so a local history can grow later without fixing dates for the whole planet.
 
 ### Gave the cooling network a rough scale
 

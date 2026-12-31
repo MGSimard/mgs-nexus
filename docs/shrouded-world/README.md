@@ -31,10 +31,18 @@ The [changelog](changelog.md) records what was decided and why. The [inbox](idea
 | Subject                                                      | Guide                                                                                                |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Planet, brightening star, climate, the Substrate, daily life | [World guide](world.md)                                                                              |
+| Settlement, migration and life through the intervention      | [A short history of ⩙](guides/civilization.md)                                                       |
+| Oceans, land and migration                                   | [Planetary geography](guides/planet.md)                                                              |
+| Regional customs on four coasts                              | [What makes a place home](guides/planet.md#what-makes-a-place-home)                                  |
+| Orbit, moon, seasons and weather                             | [The star, tides and climate](guides/climate.md)                                                     |
+| Split Tide and its two districts                             | [One stretch of coast](guides/geography.md)                                                          |
+| Local government and shared works                            | [Bay council](guides/society.md#the-bay-council)                                                     |
+| Money, work and volunteering at Split Tide                   | [Life together on the coast](guides/society.md)                                                      |
+| Intimacy, mourning and philosophy around the bay             | [Companionship, death and belief](guides/relationships.md)                                           |
 | Look, materials, shape and scale                             | [Creative direction](guides/creative-direction.md), [visual references](guides/visual-references.md) |
 | Bodies, senses, machines and pets                            | [Inhabitants](guides/inhabitants.md)                                                                 |
 | Signing, writing and names                                   | [Writing a conversation](guides/signed-language.md)                                                  |
-| Childhood and population, proposed                           | [Early life](guides/early-life.md)                                                                   |
+| Physical development, care and population                    | [Early life](guides/early-life.md)                                                                   |
 | Energy, sleep and waste                                      | [Sustenance](guides/sustenance.md)                                                                   |
 | Homes, furniture and washing                                 | [Homes](guides/homes.md)                                                                             |
 | Leisure, public life and landscape                           | [Environment](guides/environment.md)                                                                 |
@@ -67,7 +75,9 @@ Use [9.2 m/s² at the coast](world.md#gravity-and-coastal-conditions) and [Folde
 
 **[Liquid recharge during sleep](guides/sustenance.md#recharging-during-rest) and [storage in every living cell](guides/sustenance.md#internal-storage) are settled.** Use study 30 for the private basin. A [40-hour solar day](world.md#day-and-night) usually includes [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings the return forward.
 
-[Biological waste](guides/sustenance.md#biological-waste) leaves during recharge. [Private washing and changing](guides/homes.md#private-washing) have separate drainage. Study 31 explores garment care in the same space. [Childhood and learning to sign](guides/signed-language.md#learning-to-sign) and [household arrangements](world.md#6-residential-spaces) are settled. [Cultivation in water](world.md#4-the-inhabitants) is settled. [Physical milestones and population estimates](guides/early-life.md) remain proposals.
+[Biological waste](guides/sustenance.md#biological-waste) leaves during recharge. [Private washing and changing](guides/homes.md#private-washing) have separate drainage. Study 31 explores garment care in the same space.
+
+[Cultivation in water](world.md#4-the-inhabitants), [physical development](guides/early-life.md#growing-up), [learning to sign](guides/signed-language.md#learning-to-sign) and [household arrangements](world.md#6-residential-spaces) are settled. For scenes at Split Tide, allow [about 8,000 residents across both districts](guides/early-life.md#how-often-a-household-sees-a-child), including roughly 640 children.
 
 ### Homes and settlements
 
