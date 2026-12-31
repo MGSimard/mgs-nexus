@@ -98,7 +98,7 @@ See [Writing a conversation](signed-language.md) for the settled grammar and fou
 
 Two-dimensional groups of interconnected symbols carry meaning through position, orientation, relationships and supplementary marks. The script supports everyday correspondence, abstract thought, technical records and literature. Public inscriptions identify places and commemorate events. Machinery carries operating instructions and warnings. Electronic archives preserve research and administration. Personal objects carry ownership marks and dedications.
 
-Inhabitants sometimes embroider private writing inside garments, adding passages over centuries of repairs. Decoration can stand on its own. Personal naming, additional signs and the timbre of calls remain open.
+Inhabitants sometimes embroider private writing inside garments, adding passages over centuries of repairs. Decoration can stand on its own. [Personal names](signed-language.md#personal-names) are signs. Additional signs and the timbre of calls remain open.
 
 ### Homes and culture
 

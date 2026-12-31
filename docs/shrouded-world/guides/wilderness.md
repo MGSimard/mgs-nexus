@@ -1,6 +1,6 @@
 # Wilderness and remote infrastructure
 
-The [planetary conditions](../world.md#geology-tides-and-regional-climate) apply everywhere. These places are proposals. Older buildings can stand empty while the rest of the world carries on.
+The [planetary conditions](../world.md#geology-tides-and-regional-climate) apply everywhere. The places below are proposals unless marked as settled. Older buildings can stand empty while the rest of the world carries on.
 
 ## 60 · Basalt highlands
 
@@ -16,9 +16,27 @@ Travelers wash and change in the shelter. A buried power line feeds a separate [
 
 ## 62 · Coastal cooling installation
 
-[![Coastal cooling installation](../art/wilderness/62-headland.webp)](../art/wilderness/62-headland.webp)
+**62H · Settled appearance.** Two wedges share one foundation on a single headland. Both remain intact for millennia. Follow the strip of sky between them and the ground beneath it across all three views.
 
-Low tide exposes the channels below three mist outlets. The intake mouths stay submerged farther offshore.
+**Working estimate.** If a scene needs a sense of the worldwide scale, use “thousands of installations at the height of the intervention.” Count each pair of wedges as one installation. The number needed would depend on how much carbon each site could remove and how often winds carried its spray over suitable clouds.
+
+**Before the first run.** Both halves stand complete under an open sky. Long shadows cross the dry forecourt between the service doors.
+
+[![Sunlight catches the edges of the completed installation above a dry basalt forecourt](../art/wilderness/62H-initial.png)](../art/wilderness/62H-initial.png)
+
+**Operation.** Outlets along the sloping shoulders release mist into the coastal wind. Ordinary rain can drain away while the outlets remain open. Crews can isolate one side to flush its outlets with fresh water or replace clogged sections while the other side runs.
+
+[![Mist rises along both shoulders above an open view of the sea](../art/wilderness/62G-operation.png)](../art/wilderness/62G-operation.png)
+
+**Millennia after shutdown.** Both tips still meet the sky at the same angle. Rain has washed the exposed faces a lighter grey. The tide now covers the forecourt and leaves a pale mineral band across both bases.
+
+[![Two intact wedges reflected in shallow water beyond a curve of black sand](../art/wilderness/62H-ancient.png)](../art/wilderness/62H-ancient.png)
+
+**How the coast cooled a planet.** In this proposed layout, each wedge has its own pump. Both draw from one seawater intake. As the mist evaporates, wind carries salt particles into low clouds. More droplets form around them, helping the clouds reflect more sunlight.
+
+[![A shared intake feeds two pumps. Inland, water and captured carbon dioxide enter a mixing tank before the solution flows deep into basalt.](../art/wilderness/62H-cutaway.png)](../art/wilderness/62H-cutaway.png)
+
+Inland, collectors separate carbon dioxide from the air. The teal line supplies water to dissolve it in the tank. The two marks across the red line stand for a long stretch of well. Deep below the coast, the dissolved carbon dioxide reacts with basalt to form carbonate minerals. With less carbon dioxide in the air, the atmosphere traps less heat. See [the intervention](../world.md#3-the-intervention) for the climate model. The height and spacing of the wedges remain open.
 
 ## 63 · High-latitude refuge
 

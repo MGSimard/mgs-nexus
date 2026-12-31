@@ -33,7 +33,7 @@ The [changelog](changelog.md) records what was decided and why. The [inbox](idea
 | Planet, brightening star, climate, the Substrate, daily life | [World guide](world.md)                                                                              |
 | Look, materials, shape and scale                             | [Creative direction](guides/creative-direction.md), [visual references](guides/visual-references.md) |
 | Bodies, senses, machines and pets                            | [Inhabitants](guides/inhabitants.md)                                                                 |
-| Signing and writing                                          | [Writing a conversation](guides/signed-language.md)                                                  |
+| Signing, writing and names                                   | [Writing a conversation](guides/signed-language.md)                                                  |
 | Childhood and population, proposed                           | [Early life](guides/early-life.md)                                                                   |
 | Energy, sleep and waste                                      | [Sustenance](guides/sustenance.md)                                                                   |
 | Homes, furniture and washing                                 | [Homes](guides/homes.md)                                                                             |
@@ -49,7 +49,13 @@ The [changelog](changelog.md) records what was decided and why. The [inbox](idea
 
 The [visual direction](guides/creative-direction.md) is settled apart from its [open questions](guides/creative-direction.md#open-questions). Use the [approved art references](guides/creative-direction.md#art-references) in every environment brief.
 
+### Names
+
+The planet is called [**⩒**](guides/signed-language.md#the-name-of-the-planet), a star over open hands. “The Shrouded World” is our title for the project.
+
 ### Inhabitants and daily life
+
+The people are called [**⩙**](guides/signed-language.md#the-name-of-the-people). It is a sign with no pronunciation, so “the inhabitants” describes them when words are needed.
 
 Start character work with [Folded Crown](art/inhabitants/folded-crown.webp).
 
@@ -57,7 +63,7 @@ The [adult anatomy sheet](guides/inhabitants.md#under-the-garments) is final. Us
 
 Use [9.2 m/s² at the coast](world.md#gravity-and-coastal-conditions) and [Folded Crown](guides/inhabitants.md#adult-scale) for scene scale. Adults average **2.10 m to the folded crown tip and 95 kg**.
 
-**[The signed grammar and writing system](guides/signed-language.md) are settled.** [A household over time](guides/signed-language.md#a-household-over-time) follows two residents and a mechanical companion through notes, star records and embroidered replies. Use numbered development labels such as Inhabitant 01 and Inhabitant 02 for individuals. Their naming conventions remain open.
+**[The signed grammar and writing system](guides/signed-language.md) are settled.** [A household over time](guides/signed-language.md#a-household-over-time) follows two residents and a mechanical companion through notes, star records and embroidered replies. Use numbered development labels such as Inhabitant 01 and Inhabitant 02 for individuals. [How they are named](guides/signed-language.md#personal-names) is settled. No individual has a name yet.
 
 **[Liquid recharge during sleep](guides/sustenance.md#recharging-during-rest) and [storage in every living cell](guides/sustenance.md#internal-storage) are settled.** Use study 30 for the private basin. A [40-hour solar day](world.md#day-and-night) usually includes [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings the return forward.
 
@@ -75,7 +81,7 @@ The [urban gallery](guides/neighborhoods.md) pairs both passes. Read the [curati
 
 [Aircraft 58 and platforms 59B–D](guides/transportation.md#aircraft-58-on-a-magnetic-platform) are settled. The magnetic deck positions the craft. Onboard jets handle vertical takeoff, flight and landing. Study 27A remains the shuttle exterior reference. Routes and other vehicle proposals remain open.
 
-[Geology, tides and regional climate](world.md#geology-tides-and-regional-climate) are settled. The [wilderness and remote infrastructure studies](guides/wilderness.md) explore possible locations.
+[Geology, tides and regional climate](world.md#geology-tides-and-regional-climate) are settled. Use [study 62H](guides/wilderness.md#62--coastal-cooling-installation) for the settled appearance of the coastal cooling installations before, during and long after [the intervention](world.md#3-the-intervention). The cutaway shows one proposed internal layout.
 
 For wilderness, see [landscapes and older sites 60–66](guides/wilderness.md#60--basalt-highlands), [remote infrastructure 67–72](guides/wilderness.md#67--coastal-navigation-stations) and [civilian places 73–75](guides/wilderness.md#civilian-retreats-and-landmarks).
 

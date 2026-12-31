@@ -10,6 +10,10 @@ Start with [the world's README](README.md), which says what each folder holds an
 - An experience links to a world fact and never restates it, so a change is made once.
 - Describe the world as inhabited. Emptiness is an experience's choice. The empty scenes 42B–46B stay with the public life studies because the user wants them there.
 
+## Names
+
+The people are ⩙ and their planet is ⩒. Both are signs with no pronunciation, so never invent a spoken or English name for either. When words are needed, such as in file names or alternative text, write “the inhabitants” and “the planet”. “The Shrouded World” is the project’s title, and nobody in the world uses it.
+
 ## Settled and open
 
 - Guides show only what's in use. When something is replaced or dropped, delete its text from the guide and say so in the changelog. Leaving it beside its replacement makes a settled choice look open.

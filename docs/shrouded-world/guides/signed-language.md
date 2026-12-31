@@ -4,7 +4,7 @@
 
 [Grammar](../art/language/conversation.svg) · [Household vocabulary](../art/language/household-key.svg) · [Written exchanges](../art/language/household-turns.svg) · [Star records](../art/language/star-captions.svg)
 
-The [household scenes](#a-household-over-time) illustrate how the system works. Personal naming and further vocabulary remain open. [How the writing developed](../history/writing/README.md) follows the earlier experiments.
+The [household scenes](#a-household-over-time) illustrate how the system works. [Personal names](#personal-names) are settled. Further vocabulary remains open. [How the writing developed](../history/writing/README.md) follows the earlier experiments.
 
 ## Learning to sign
 
@@ -74,6 +74,44 @@ The identical crossing form with the horizontal base can appear in three places.
 
 In each instance someone opposes a crossing. The inscription gives no evidence that a bridge is broken or that nobody crossed yesterday. A dated note can establish when someone objected. It still leaves what happened afterward open.
 
+## The name of the people
+
+**Settled.** The people are called **⩙**. The name is a sign, so it has no pronunciation and no English word.
+
+![The upper hands rise into a V, the lower hands spread into an upturned V, and together they form the name](../art/language/people-sign.svg)
+
+Raise both upper hands and lower both lower hands. The sign is the outline of their own body. The two shapes cross at the chest, the way the halves of a crown fold together.
+
+- **In text,** write ⩙ for one person or for all of them, as in “The ⩙ sign with four hands.” The character is U+2A59.
+- **In art,** use [the drawn mark](../art/language/people-mark.svg), which has the weight of the script. Use it on a website or in a game too, because some devices may lack the character.
+- **Everywhere else,** “the inhabitants” is a description that anyone can say aloud. Keep it for file names, working notes and alternative text.
+
+## The name of the planet
+
+**Settled.** The planet is called **⩒**, a star over open hands. Like the name of the people, it has no pronunciation and no English word.
+
+![A star, the upper hands opening into a V, and the two together forming the name](../art/language/planet-sign.svg)
+
+The name is older than the clouds. It comes from a time when the star was in plain view above the coast. The V is the upper half of ⩙, and it can also be read as a bay between two cliffs. The star it shows is the one that grew [too bright](../world.md#2-the-original-threat). The people hid from it under the clouds and kept the name, so they still sign a star that few of them have ever seen.
+
+**Proposed movement.** Open both upper hands toward the sky, then raise one closed lower hand between them for the star.
+
+- **In text,** write ⩒. The character is U+2A52.
+- **In art, on a website or in a game,** use [the drawn mark](../art/language/planet-mark.svg).
+- **When words are needed,** write “the planet”. “The Shrouded World” is the title of this project, and nobody who lives there uses it.
+
+## Personal names
+
+**Settled.** A name is a sign. English names translate what the sign shows.
+
+- **Childhood name.** Caregivers give a child a simple sign, small enough for one hand.
+- **Grown name.** Once grown, a person takes a fuller name signed with all four hands and keeps it for life. Others can give it, or they can choose it themselves. It can come from something that happened to them, and it doesn't have to.
+- **Who uses which.** The childhood name stays with the people who raised them. Hearing someone use it shows how close they are.
+
+The written name fills the full height of a form, like the mark for [Companion 01](#development-identifiers-and-place-marks). A [call](inhabitants.md#communication) carries identity through the voice, so nobody needs a second, spoken name.
+
+For example, a child called Ripple is one hand making a small wave. Grown, they could become Ripple Under Stone, with the wave held beneath a flat upper palm. Both names are illustrations.
+
 ## A household over time
 
 Two residents share a cliffside home with a mechanical companion. Their pool room has a shallow basin and a set of mirrors. In this house the same wall can carry moving water patterns or a reconstruction of the night sky. They give artists a small set of connected objects to put in the house.
@@ -82,7 +120,7 @@ Two residents share a cliffside home with a mechanical companion. Their pool roo
 
 ### Development identifiers and place marks
 
-**Inhabitant 01**, **Inhabitant 02** and **Companion 01** are development identifiers. Use numbered labels when referring to individuals. How inhabitants name or identify one another remains open.
+**Inhabitant 01**, **Inhabitant 02** and **Companion 01** are development identifiers. Use numbered labels for individuals until they have [names](#personal-names) of their own.
 
 The muted labels I-01 and I-02 identify the writers for the development team. Omit them from finished work. The fan-shaped mark, by contrast, belongs to the message. It refers to the particular [Mirror Fan](inhabitants.md#domestic-machines-and-mechanical-pets) that uses this perch. The household repeats the mark on the perch itself.
 

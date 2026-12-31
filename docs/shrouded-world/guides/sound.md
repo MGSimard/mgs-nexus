@@ -38,6 +38,6 @@ Try these against the [planet studies](../art/world/). Hold the same view long e
 
 ## When the environment becomes music
 
-Try leaving the ocean recording unchanged. From the shore it sounds like ordinary surf. Move within earshot of a resonating structure and a low electrical hum. Do the same waves now seem to carry a rhythm? Move away again. Can you still hear it?
+Try leaving the ocean recording unchanged. From the shore it sounds like ordinary surf. Move close enough to hear the low hum of the tide passing through an [old cooling installation](wilderness.md#62--coastal-cooling-installation). Do the same waves now seem to carry a rhythm? Move away again. Can you still hear it?
 
 Nearby sources can fade in and out like instruments in a shared arrangement.

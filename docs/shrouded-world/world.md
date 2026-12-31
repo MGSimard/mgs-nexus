@@ -4,6 +4,8 @@
 
 ## 1. The original planet
 
+Its people call it [**⩒**](guides/signed-language.md#the-name-of-the-planet), a star over open hands. The name is older than the clouds that now hide that star.
+
 The planet was mostly ocean. Under clear skies, a civilization grew along temperate coastlines bordering extensive continental shelves. Its people mastered advanced manufacturing, artificial intelligence, biological engineering and computation. [The Substrate](#the-substrate) sustains all local matter. Even their most advanced spacecraft would come apart beyond it. They have to survive on this planet.
 
 ### Gravity and coastal conditions
@@ -32,11 +34,15 @@ Their star grows brighter. The oceans absorb heat, evaporation increases and cir
 
 ## 3. The intervention
 
-Monumental coastal installations process seawater and release fine mineral particles into the lower Substrate. Clouds form around the particles. Sustained operation maintains a dense, reflective layer that sends enough incoming radiation back into space to cool the surface.
+**Settled.** The last coastal cooling installation shut down long ago. The clouds cover the whole planet and are effectively permanent. The climate now sustains them on its own.
 
-**Settled.** The clouds cover the whole planet. They spread over a very long time, and by now they are effectively permanent. The inhabitants fundamentally changed how their planet works.
+To buy time as their star grew brighter, ⩙ built monumental installations along the coasts. They sprayed a fine mist of seawater into the air. More droplets formed around the salt particles in low marine clouds, which reflected more sunlight back into space.
 
-This is the fictional climate model for the setting.
+The same installations spent thousands of years drawing carbon dioxide out of the air, dissolving it in water and pumping it deep into the basalt. There it reacted with the rock. Vast deposits of pale carbonate beneath the foundations hold carbon that once circulated in the atmosphere.
+
+As the atmosphere trapped less heat, the seas cooled. Low clouds spread and reflected enough sunlight to keep the seas cool even as the installations reduced their output. By the time the last pumps stopped, the planet had settled into a new climate. Water evaporates from the oceans, breaking waves throw salt into the air and fresh clouds form as others rain out. The sky never cleared.
+
+**Research and limits.** [Marine cloud brightening](https://csl.noaa.gov/news/2021/330_1013.html) is experimental and depends on particle size. [Carbon storage in basalt](https://news.climate.columbia.edu/2016/06/09/in-a-first-iceland-power-plant-turns-carbon-emissions-to-stone/) has been demonstrated in Iceland. [Wind-driven sea spray](https://pmel.noaa.gov/news-and-media/highlights/chemistry-and-related-properties-freshly-emitted-sea-spray-aerosol) naturally supplies particles for cloud droplets. [Models of low marine clouds](https://arxiv.org/abs/2207.07184) allow a cloudy state and a clear one under the same conditions, depending on the region’s history. Extending that behavior to an entire temperate planet under a brightening star is the fictional step.
 
 ### Day and night
 
@@ -58,6 +64,8 @@ See [landscapes 60–66](guides/wilderness.md#60--basalt-highlands), [remote inf
 
 ## 4. The inhabitants
 
+They call themselves [**⩙**](guides/signed-language.md#the-name-of-the-people), a sign with no spoken form. These pages also call them the inhabitants.
+
 Use [Folded Crown and the other approved designs](guides/inhabitants.md). They are the only species. The planet has no humans, animals, trees or other vegetation. The inhabitants descend from a four-armed species with paired cranial structures. Biological engineering and generations under the clouds have changed how they perceive and inhabit the world.
 
 - **Crown.** The two halves open in dim conditions to expose more photosensitive tissue. They fold together in intense light and partially close in heavy rain. Open and folded crowns are states of the same anatomy.
@@ -66,6 +74,7 @@ Use [Folded Crown and the other approved designs](guides/inhabitants.md). They a
 - **Footing.** They stand on two legs. Use [Open Crown and Slender Build](guides/inhabitants.md#one-species) for the leg profile and the grip of the toes on stone.
 - **Clothing.** Residents dress for weather, work and personal expression. The uncovered body is ordinary at any age. Elevated collars protect the crown’s base. Overlapping woven panels shed rain and shelter the trunk from wind while leaving all four arms free. Elaborate textiles and decorative stitching have become crafts in their own right.
 - **Communication.** They [sign with four hands, call and speak through touch](guides/inhabitants.md#communication). Their [grammar and script](guides/signed-language.md) are settled.
+- **Names.** A child has a [simple sign](guides/signed-language.md#personal-names) from their caregivers. Once grown, they take a fuller name, given by others or chosen, and keep it for life.
 - **Sustenance.** They [recharge during sleep](guides/sustenance.md#recharging-during-rest) in a private basin. The skin harvests energy from controlled mixing of fresh water and concentrated brine. Circulating carriers replenish [reserves in every living cell](guides/sustenance.md#internal-storage). The basin recovers the water for reuse.
 - **Rest and warmth.** Most adults follow [28 hours awake and 12 asleep](guides/sustenance.md#how-often-they-return). Exertion brings on depletion sooner. Dry sleep restores attention while reserves continue to fall. Body temperature varies with exposure, and fine hand movements suffer first in the cold.
 - **Hygiene.** Residents [wash and change privately](guides/homes.md#private-washing), away from the entrance and sleeping basin. They release [dissolved biological residues](guides/sustenance.md#biological-waste) through the skin during recharge. Homes need no toilet.
@@ -76,7 +85,7 @@ Use [Folded Crown and the other approved designs](guides/inhabitants.md). They a
 
 Some coastal settlements predate the clouds. Water now covers parts of them. Foundations of newer districts descend through older buildings. Residences occupy sheltered cliff faces and industrial platforms. Elevated crossings span channels of black water.
 
-The largest installations have stood for millennia. Successive generations have replaced components and attached smaller systems. Entire neighborhoods have grown around their foundations.
+The largest [coastal cooling installations](guides/wilderness.md#62--coastal-cooling-installation) have stood for millennia. Entire neighborhoods have grown around their foundations and inside their chambers. Residents have adapted some installations to new uses. Others stand untouched since the shutdown.
 
 ## 6. Residential spaces
 
@@ -104,8 +113,8 @@ Aircraft and probes observe the stars above the clouds. Few inhabitants have see
 
 ## 9. Machinery and sound
 
-The planetary installations run continuously. Low vibrations travel through the structure. Water in channels and wind across exposed openings add higher sounds. Architects sometimes position chambers, openings and water features so these sounds briefly form harmonies. [Environmental sound can become music](guides/sound.md#when-the-environment-becomes-music).
+The old cooling installations still hum. Wind across their openings and tidal water moving through vast chambers set the structures vibrating. The low sound travels through the foundations into nearby homes. Architects sometimes position chambers, openings and water features so these sounds briefly form harmonies. [Environmental sound can become music](guides/sound.md#when-the-environment-becomes-music).
 
 ## What remains open
 
-Personal naming and deeper biological origins remain open. The [early development and population estimates](guides/early-life.md) explore how cultivation might shape a household and neighborhood.
+Names for places on the planet remain open, as do the deeper biological origins. The [early development and population estimates](guides/early-life.md) explore how cultivation might shape a household and neighborhood.

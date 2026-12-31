@@ -6,6 +6,50 @@ Entries before the split on December 30 also cover the game. Later game decision
 
 ## 2026-12-30
 
+### Gave the cooling network a rough scale
+
+[Study 62H](guides/wilderness.md#62--coastal-cooling-installation) now gives “thousands” as a working estimate for the number of installations operating worldwide at the peak. This gives a sense of the undertaking while leaving the count and output per site open.
+
+### Settled the appearance of the coastal installation
+
+[62H](guides/wilderness.md#62--coastal-cooling-installation) keeps the twin wedges intact as the shoreline changes. The revised cutaway shows water entering the mixing tank, where the well ends and how both processes cool the planet. The internal layout and dimensions remain open.
+
+### Showed the finished landmark before its first run and millennia later
+
+[Study 62H](guides/wilderness.md#62--coastal-cooling-installation) replaces the construction view with the completed installation. The earlier broken tip and exposed pipes suggested a catastrophe. In the new proposal the shoreline changes around the intact wedges. The operating view and cutaway carry over from 62G.
+
+### Explored the split coastal landmark
+
+[Study 62G](guides/wilderness.md#62--coastal-cooling-installation) follows two hollow wedges through construction, operation and decay. The open gap makes the site recognizable from a distance, and one headland supports both halves. The cutaway shows how two pumps share a seawater intake. The design remains a proposal.
+
+### Moved the spray strips above the surf
+
+[Study 62E](guides/wilderness.md#62--coastal-cooling-installation) moves the proposed outlets inland to reduce exposure to breaking waves. The three era views and cutaway follow the upper terrace. A new maintenance illustration shows how fixed strips can be rinsed, covered and lifted out when salt builds up.
+
+### Set the spray outlets into the headland
+
+The uprights in 62C looked like factory chimneys. [Study 62D](guides/wilderness.md#62--coastal-cooling-installation) explores recessed spray slots along three channels. The cutaway uses simpler shapes and less texture so the colored arrows are easier to follow.
+
+### Drew the coastal installation across three eras
+
+[Study 62C](guides/wilderness.md#62--coastal-cooling-installation) explores upward-facing spray bars on basalt shelves in place of 62’s sideways outlets. The construction, operation and relic views show how the banks could grow in stages and what might survive at an untouched site. A separate illustrated cutaway traces the spray and carbon capture systems. The design remains a proposal.
+
+### Settled how the clouds outlasted the machines
+
+The [coastal installations](world.md#3-the-intervention) brightened clouds while ⩙ locked atmospheric carbon into basalt over thousands of years. We dropped the need for continuous operation because the intervention changed the climate itself. Planet-wide cloud cover persisted after the last installation shut down. Neighborhoods now occupy some of the old structures. Wind and tides produce their familiar hum.
+
+### Named the planet
+
+The planet is called [⩒](guides/signed-language.md#the-name-of-the-planet), a star over open hands. The name survived from before the clouds, so it shows the star the people now hide from. It shares its V with ⩙, which makes the two names look related. “The Shrouded World” stays as the title of the project. The movement of the sign is a proposal, and names for places are still open.
+
+### Named the people
+
+The people are called [⩙](guides/signed-language.md#the-name-of-the-people). They have no spoken language, so the name is a sign that nobody can say aloud. The character is built like the script, with the upper hands above and the lower hands below, and has no everyday name in English. Drew it at the script's weight so art and websites don't depend on a font. “The inhabitants” stays as a description. Names for the planet and its places are still open.
+
+### Settled how people are named
+
+A [name](guides/signed-language.md#personal-names) is a sign, because signing is the primary language. A child starts with a simple one. Once grown, they take a fuller name that others give them or they choose, sometimes after something that happened. The two names let a story show how someone changed and who was close to them. Names for the people, the planet and its places are still open.
+
 ### Settled how far the clouds reach
 
 The [clouds](world.md#3-the-intervention) cover the whole planet. They spread over a very long time and are effectively permanent, so the inhabitants changed how their planet works. The guide already described planet-wide cover, but nobody remembered deciding it.
