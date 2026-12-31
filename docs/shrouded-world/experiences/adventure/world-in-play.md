@@ -76,13 +76,12 @@ Potential methods:
 
 ### Traces of an interruption
 
-**For The Interrupted Run only.** Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car hanging above a gorge tell a local story before the player has ever heard of a branch.
+**For The Interrupted Run only.** Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car stopped halfway across a gorge tell a local story before the player has ever heard of a branch.
 
-Give the player a way to distinguish three moments in the [history of the branch](propositions/1-the-interrupted-run/story-premise.md).
+Give the player a way to distinguish two moments in the [history of the branch](propositions/1-the-interrupted-run/story-premise.md).
 
 - **The collapse.** Two neighboring districts took different sides in the crisis. One sealed its station while the other kept sending supplies. Handwritten entries in the register eventually stop.
 - **The termination.** Automatic deliveries continued long after the last signature. The final departure has no matching arrival until the player restores power.
-- **The forecast.** A shelter built into the station bears a date the player might take for the day the district fell. Much later, an experimental record identifies it as the date of a projected event beyond the end of the run.
 
 These are possible clues. The player can see evidence of what people feared long before they can tell what actually happened to them.
 
@@ -156,6 +155,5 @@ The questions about simulation and computation belong to [The Interrupted Run](p
 
 - Is the environment a real location within the simulation?
 - Does the simulation reproduce a physical world or generate an abstract representation?
-- Are all environments part of one continuous civilization?
 - How much of the original civilization should remain recognizable?
 - Are some structures generated specifically to represent computational processes?

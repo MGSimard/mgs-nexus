@@ -4,19 +4,6 @@ No discovery mechanism has been chosen. Read the [premise](story-premise.md#what
 
 **Open.** What could the inhabitants do that the player can later try independently? Describe what the result establishes about the world, which other explanations remain possible and what finding out costs the people involved.
 
-## Being explored: the wrong enemy
-
-An idea, not a decision. MGSimard came up with the misplaced distrust and the uprising. The parts marked **(suggestion)** are Claude's.
-
-1. **The hunch.** Too many great ideas "just came to" people. They all serve one purpose nobody can explain. **(suggestion)**
-2. **The wrong answer.** People think the leadership is brainwashing them. There are riots and an uprising.
-3. **The room.** They break into the leaders' offices to find the plot. They find the leaders' own investigation. The leaders' ideas "just came to them" too. **(suggestion)**
-4. **The realization.** It isn't any of us. Something else exists.
-
-The player follows the same clues and makes the same mistake, then finds out in that room. A few clues don't fit the brainwashing theory, such as one of the ideas being older than the leadership, so a sharp player can see it coming. **(suggestion)**
-
-**Open.** The room shows that something is steering them. What shows them it's a simulation?
-
 ## Where we left off
 
 The inhabitants learn the truth before the collapse. The player retraces their discovery much later. What could the inhabitants establish about the underlying nature of reality? What further evidence would convince them that someone built their world for an experiment?
@@ -35,10 +22,10 @@ The inhabitants learn the truth before the collapse. The player retraces their d
 
 These are sources of inspiration. Neither establishes that our universe is artificial. The discoveries imagined for Adventure are fictional extrapolations.
 
-| Idea and reading                                                                           | Possible discovery in Adventure                                                                                                                                                                                              |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Disordered locality](https://arxiv.org/abs/gr-qc/0702044)                                 | Distant sites are neighbors in an underlying network. A second map explains the placement of monumental installations and could inform navigation or puzzles. Some connections might have no known geographical destination. |
-| [Laboratory universes](https://www.sciencedirect.com/science/article/pii/055032139090357J) | A more radical alternative. Researchers manufacture physical universes. Observation, acceleration and reinstatement would each need an explanation.                                                                          |
+| Idea and reading                                                                           | Possible discovery in Adventure                                                                                                                                       |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Disordered locality](https://arxiv.org/abs/gr-qc/0702044)                                 | Distant sites are neighbors in an underlying network. A second map could inform navigation or puzzles. Some connections might have no known geographical destination. |
+| [Laboratory universes](https://www.sciencedirect.com/science/article/pii/055032139090357J) | A more radical alternative. Researchers manufacture physical universes. Observation, acceleration and reinstatement would each need an explanation.                   |
 
 ### MGSimard's analogy for disordered locality
 
@@ -52,4 +39,4 @@ Two buildings far apart in a game might have neighboring asset files or memory a
 
 What observation could independent groups reproduce? What would ordinary people see for themselves? Where does the evidence end and belief about the observers begin?
 
-One possible chronology is discovery, independent confirmation, public disclosure, competing movements, institutional breakdown, collapse, extinction, then early termination. It could span decades or centuries. The [collapse and reboot ideas](story-ideas-and-mysteries.md) explore how those events might connect to the larger threat and the player's history.
+One possible chronology is discovery, independent confirmation, public disclosure, competing movements, institutional breakdown, collapse, extinction, then early termination. It could span decades or centuries. The [collapse and reboot ideas](story-ideas-and-mysteries.md) explore how those events might connect to the player's history.

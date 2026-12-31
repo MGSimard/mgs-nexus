@@ -2,7 +2,7 @@
 
 Use this alongside [Puzzles & Interactions](puzzles-and-interactions.md) when a story depends on the player making a discovery. These are design ideas drawn from fifteen games. The links include spoilers. Interviews and commentary give the designers' perspective. Walkthroughs document what a player can do. The applications to Adventure are suggestions.
 
-For a new pitch, start with [the player's guess](#write-the-players-guess-first). For evidence, see [two Outer Wilds puzzles](#two-puzzles-in-outer-wilds-that-reward-different-kinds-of-luck), [what players learned](#what-did-the-player-learn-by-succeeding) and [how much guidance helps](#how-much-guidance-helps). Return to the [Adventure guide](../README.md) for story constraints.
+For a new pitch, start with [the player's guess](#write-the-players-guess-first). For evidence, see [two Outer Wilds puzzles](#two-puzzles-in-outer-wilds-that-reward-different-kinds-of-luck), [what players learned](#what-did-the-player-learn-by-succeeding) and [how much guidance helps](#how-much-guidance-helps). For what players praise and complain about across the whole genre, see [what players think of this kind of game](what-players-think.md). Return to the [Adventure guide](../README.md) for story constraints.
 
 ## Write the player's guess first
 

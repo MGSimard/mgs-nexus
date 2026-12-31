@@ -8,10 +8,10 @@ You explore the remains of a world whose people discovered it was simulated, des
 
 ## Events in this version
 
-1. A civilization facing a brightening star simulates generations of life under permanent clouds to test whether its cooling system can last.
+1. A civilization facing a brightening star simulates generations of life under permanent clouds. **Open.** What does it need to learn?
 2. In one, the people discover that their world is simulated.
 3. The news spreads. The shock and the conflict that follow end in their extinction.
-4. The run stops before the long-term outcome is known.
+4. The run is stopped.
 5. It starts running again. **Open.** Who or what did that, and why?
 6. The player becomes aware in the world that was left.
 
@@ -34,7 +34,7 @@ The player finds out the truth at the same moment they learn that the people her
 
 There are two. First, this world is a simulation and the player is an AI in it, which is the same truth that destroyed the people here. Then, this world had already been stopped, and it is running again.
 
-The unfinished delivery in the first room is the clue to the second. The record of the stopped run shows the car still hanging. The player brought it in. **(suggestion)**
+The unfinished delivery in the first room is the clue to the second. The record of the stopped run shows the car still halfway across. The player brought it in. **(suggestion)**
 
 ## Beats
 
@@ -42,7 +42,7 @@ The beats below, their number and their order are all **(suggestion)**.
 
 ### 1. Arrival
 
-- **Do.** Find a way across a gorge. A freight car hangs halfway, its delivery unfinished. Match the register's marks to the right bay and bring it in. **(suggestion)**
+- **Do.** Find a way across a gorge. A freight car has stopped halfway, its delivery unfinished. Match the register's marks to the right bay and bring it in. **(suggestion)**
 - **See.** The station punches the missing arrival mark.
 - **Conclude.** People worked here, and their machines still remember the last job.
 - **Leads to.** The far bank, now that there is a way over. **(suggestion)**
@@ -88,7 +88,7 @@ The beats below, their number and their order are all **(suggestion)**.
 ### 7. It was over
 
 - **Do.** Compare the last state of the stopped run with places you know, then go back to the crossing.
-- **See.** In the record the car is still hanging. In front of you it has arrived, because you brought it in.
+- **See.** In the record the car is still halfway across. In front of you it has arrived, because you brought it in.
 - **Conclude.** This world stopped, and I'm standing in it afterwards. The crossing proves that something has changed since the last record.
 - **Leads to.** What is still unfinished here. **(suggestion)**
 - **Open.** How does a record from outside reach a place the player can read it?
@@ -109,16 +109,16 @@ The player learns to read the marks that show whether something was sent and whe
 
 ## Hard questions
 
-- **With an AI that improves itself, why simulate at all?** It may know the solution already. It can't make slow politics, building and people carry it out in time, and that is what the runs explore. See [the notes](why-simulate.md).
+- **With an AI that improves itself, why simulate at all?** It may know the solution already. It can't make slow politics, building and people carry it out in time, and a run could explore that. See [the notes](why-simulate.md).
 - **Why wasn't the run stopped as soon as they found out?** From outside, a society falling apart can look like an ordinary failure. The reason shows up only when someone reads the history. **(suggestion)**
-- **What use is a run whose people knew?** Their behavior can't be copied, but a physical effect could be. A warning sign of the catastrophe may have weakened during the collapse. **(suggestion)**
+- **What use is a run whose people knew?** **Open.** Their behavior can't be copied.
 - **How could a record from outside reach the player?** **Open.**
 
 ## Undecided
 
 1. What did they observe that proved it? The player has to be able to repeat it by hand. Candidates are in [how they found out](how-they-found-out.md).
 2. How did finding out kill them? [The Departure](departure-plan.md), where they strip their world to escape the sandbox, is one possible answer.
-3. How much does the player learn about stellar warming and the future of the cooling system?
+3. How much does the player learn about stellar warming?
 4. Who or what restarted the world? The game can leave this unanswered, but we need to know what the clues point to.
 5. How does the player learn the run was stopped?
 6. What is the last action?

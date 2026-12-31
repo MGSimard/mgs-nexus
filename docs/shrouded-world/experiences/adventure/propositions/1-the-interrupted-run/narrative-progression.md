@@ -30,7 +30,7 @@ The player is exploring a seemingly abandoned location.
 - Unexplained installations.
 - Evidence of former occupancy.
 
-**Possible clue.** A freight car hangs halfway across a gorge. The receiving station is empty. Someone left the gate open for the delivery.
+**Possible clue.** A freight car has stopped halfway across a gorge. The receiving station is empty. Someone left the gate open for the delivery.
 
 ## Stage 02 — Reconnection
 
@@ -112,9 +112,9 @@ The player is an artificial intelligence operating within a simulation. The inha
 
 The player can identify their own actions in a record of an artificial intelligence operating in the simulation. The mark they first took for an operator's signature belongs to that intelligence.
 
-The conflicting histories now make sense as different branches of an accelerated experiment. The creators wanted to know whether successive generations could maintain planetary cooling. At first, the ruins seem to show that the cooling system failed.
+The conflicting histories now make sense as different branches of an accelerated experiment.
 
-In this version, the inhabitants’ last records reveal a crisis over the discovery of the simulation. Their response led to extinction. The branch was declared compromised and the run ended early. The fate of the people alone tells the player very little about the fate of the machinery.
+In this version, the inhabitants’ last records reveal a crisis over the discovery of the simulation. Their response led to extinction. The branch was declared compromised and the run ended early.
 
 The discovery leaves the player with a problem they can pursue. They have stood in places and completed tasks that the record leaves unfinished.
 
@@ -125,7 +125,6 @@ The discovery leaves the player with a problem they can pursue. They have stood 
 - A record of the player's actions that updates as they act.
 - Evidence of the creators' original purpose.
 - An account of the discovery written by someone who had to decide what to do about it.
-- A forecast that extends beyond the last recorded day of the run.
 
 ## Stage 06 — The Reboot
 
@@ -139,11 +138,9 @@ The simulation restarted. The player has been encountering traces of that event 
 
 Give the player time to revisit familiar places, compare the interrupted run with the world around them and pursue a new lead. They can now use their knowledge of the civilization to reconstruct what crossed the interruption.
 
-**Possible discovery.** The last recorded state of the branch shows the car suspended above the gorge. Its departure entry has no arrival mark. Back at the station, the player finds the mark they watched the machine punch. They can now identify which branch's unfinished delivery they completed and trace what else resumed with it.
+**Possible discovery.** The last recorded state of the branch shows the car stopped halfway across the gorge. Its departure entry has no arrival mark. Back at the station, the player finds the mark they watched the machine punch. They can now identify which branch's unfinished delivery they completed and trace what else resumed with it.
 
 The next question is what caused the reboot and whether anyone intended it. Looking for an answer leads the player to consider how much time has passed outside and whether anyone is still observing the experiment.
-
-**Possible lead.** An [archived proposal](story-ideas-and-mysteries.md#why-revisit-this-branch) draws attention to a measurement that began falling during the collapse. The archive has no readings past the cutoff. The player knows where the instrument is and can go back to see what it measures now.
 
 ### Narrative Delivery
 
@@ -162,7 +159,7 @@ The player cannot establish whether they are the last surviving intelligence of 
 
 ### Experience
 
-Give the player a result they can understand within the world. They might recover a reliable measurement beyond the point where the first run ended, or finish a task the inhabitants began and see its effect in a familiar place. The exact action and how much it reveals about the reboot remain open.
+Give the player a result they can understand within the world. They might finish a task the inhabitants began and see its effect in a familiar place. The exact action and how much it reveals about the reboot remain open.
 
 The simulation continues. A long silence could mean the creators are gone, or that almost no time has passed for them. Even an apparently recent intervention could be the execution of an old instruction. The player leaves with credible reasons for both readings.
 

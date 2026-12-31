@@ -89,19 +89,17 @@ This describes the [candidate story](propositions/1-the-interrupted-run/story-pr
 
 Late in the game, the player discovers that they are an artificial intelligence inside a simulation. Their original purpose remains unknown.
 
-The creators face a brightening star. They simulate [life under permanent clouds](propositions/1-the-interrupted-run/story-premise.md#why-the-simulation-exists) to learn whether a civilization can sustain planetary cooling for hundreds of generations.
+The creators face a brightening star. They simulate [life under permanent clouds](propositions/1-the-interrupted-run/story-premise.md#why-the-simulation-exists). What they need to learn from it is open.
 
 The player has just learned the same truth that tore this civilization apart. The inhabitants discovered they were living in a simulation. As word spread, their conflicting responses led to a collapse that ended in their extinction.
 
-In this version, the branch was classified as compromised and the run ended early. The inhabitants’ extinction leaves the long-term fate of the cooling system unresolved.
+In this version, the branch was classified as compromised and the run ended early.
 
 ### The Reboot
 
 **If the run was cut short, why is this world running again?**
 
 Returning to familiar places lets the player match things they saw in the opening minutes with evidence from the end of the run. They can establish that the simulation resumed while still wondering how, why and whether anyone caused it.
-
-The [reboot notes](propositions/1-the-interrupted-run/story-ideas-and-mysteries.md#why-revisit-this-branch) explore what a researcher might learn by resuming this particular world.
 
 ### The Origin Reality
 
@@ -140,11 +138,9 @@ See [Technical Approach](development/technical-approach.md) and [Website Integra
 - How does the player learn why the creators needed planetary cooling?
 - How did the inhabitants prove their world was simulated? How did that knowledge spread?
 - What turned the discovery into a crisis the civilization could not survive?
-- What evidence could establish whether cooling still works?
 - How much can the player reconstruct about what caused the reboot?
 - What would count as evidence of an observer in a world where time can run at a different rate?
 - Was the player's initialization accidental or deliberate?
-- Does the player eventually discover a potential solution?
 
 ### Gameplay
 

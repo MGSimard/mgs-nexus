@@ -2,12 +2,12 @@
 
 The [Adventure guide](../README.md) connects the research and story notes. Each developed proposition gets a folder and a storyboard in words. Images wait until there are propositions MGSimard likes.
 
-| Slot | Proposition                                                   | In one line                                                                                                                             | State                                                                          |
-| ---- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1    | [The Interrupted Run](1-the-interrupted-run/story-premise.md) | A civilization tests its future under permanent clouds. The player explores a simulated settlement after its inhabitants have vanished. | Experiment settled. [Storyline proposed](1-the-interrupted-run/storyboard.md). |
-| 2    | Empty                                                         |                                                                                                                                         |                                                                                |
-| 3    | Empty                                                         |                                                                                                                                         |                                                                                |
-| 4    | Empty                                                         |                                                                                                                                         |                                                                                |
+| Slot | Proposition                                                   | In one line                                                                                                                             | State                                                                                          |
+| ---- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1    | [The Interrupted Run](1-the-interrupted-run/story-premise.md) | A civilization tests its future under permanent clouds. The player explores a simulated settlement after its inhabitants have vanished. | What the experiment is for is open. [Storyline proposed](1-the-interrupted-run/storyboard.md). |
+| 2    | Empty                                                         |                                                                                                                                         |                                                                                                |
+| 3    | Empty                                                         |                                                                                                                                         |                                                                                                |
+| 4    | Empty                                                         |                                                                                                                                         |                                                                                                |
 
 ## How this works
 
@@ -55,11 +55,12 @@ MGSimard said no to these while working on proposition 1. **Open.** Do they appl
 
 ### Previous answers to the discovery question
 
-These specific pitches have already been dropped. The [changelog](../../../changelog.md) keeps the full context.
+These specific pitches have already been dropped. The [world changelog](../../../changelog.md) and [Adventure’s](../changelog.md) keep the full context.
 
 - A world with no past, revealed by replaying history. The public viewing device and theater scene were also turned down.
 - Perfect flood predictions exposing a simulation grid in _No Difference_.
 - Disasters ending as soon as someone finishes designing a solution.
 - Replies from family across the sea repeating the sender's own information in _Letters From Home_.
+- People blaming their leaders for a plot, rising up and finding that something else steers everyone. It needs powerful rulers, and [the government described so far](../../../guides/society.md#the-bay-council) has none.
 
-For the current alternative and the evidence it still needs, see [how they found out](1-the-interrupted-run/how-they-found-out.md).
+For the approaches that remain, see [how they found out](1-the-interrupted-run/how-they-found-out.md).

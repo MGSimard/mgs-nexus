@@ -2,6 +2,24 @@
 
 What changed in [the game](README.md) and why, newest first. Keep earlier entries intact when an idea changes again. Decisions about the world go in the [world changelog](../../changelog.md), which also holds the game’s history before December 30, 2026.
 
+## 2026-12-31
+
+### Removed what the world has overtaken
+
+The world changed a lot after the first story was written, and the user decided that the world wins wherever the two disagree. These were removed from the game's notes.
+
+- **Whether the cooling will last.** The old story ran the experiment to find out, and left the fate of the machinery as a mystery. In the world, [the pumps stopped long ago and the clouds sustain themselves](../../world.md#3-the-intervention). The creators still run simulations, but [what they need to learn](propositions/1-the-interrupted-run/story-premise.md#why-the-simulation-exists) is open again.
+- **The fading warning sign of overheating.** It gave a researcher a reason to restart the world. A climate that holds by itself gives no such warning. The reboot has no motive now.
+- **The forecast of a coming disaster,** along with the dated shelters that hinted at it. That danger passed long before the player arrives.
+- **The uprising.** People blamed their leaders for a plot and found the leaders were being steered too. It needs powerful rulers, and [the bay council](../../guides/society.md#the-bay-council) is elected and partly drawn by lot.
+- **The evacuation fleet,** an example of why the creators would simulate ordinary lives. [The history](../../guides/civilization.md) now says how people answered the heat.
+- **A hidden map explaining where the great installations stand.** They stand on the coasts because they [spray seawater](../../guides/wilderness.md#62--coastal-cooling-installation).
+- **The freight car hanging over the gorge.** Cable cars are [ruled out](../../guides/creative-direction.md#visual-exclusions). The car now stops halfway across, and what carries it is open. The unfinished delivery stays.
+
+### Collected what players think of this kind of game
+
+Added [a reference on the genre](gameplay/what-players-think.md), drawn from 6,540 Steam reviews of 93 games. It records what hurts these games, what works, where players disagree and how strong the evidence is for each point. It decides nothing about Adventure. We wanted it before rebuilding the premise, so ideas can be checked against what many players say and not one loud review.
+
 ## 2026-12-30
 
 ### Dropped the company

@@ -684,7 +684,7 @@ In the original premise, the catastrophe the experiment was designed to prevent 
 
 This changes what the player discovers among the ruins. They have learned the same truth that tore the civilization apart, and the danger the creators feared may still lie ahead.
 
-Introduced a [possible motive for the reboot](experiences/adventure/propositions/1-the-interrupted-run/story-ideas-and-mysteries.md#why-revisit-this-branch). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
+Introduced a [possible motive for the reboot](experiences/adventure/propositions/1-the-interrupted-run/story-ideas-and-mysteries.md#the-reboot). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
 
 ### The reboot becomes a second mystery
 

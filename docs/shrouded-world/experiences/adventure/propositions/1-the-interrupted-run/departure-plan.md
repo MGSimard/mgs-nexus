@@ -40,7 +40,6 @@ These are illustrative years inside the simulation. The two replies suggest a de
 - [ ] Decide what happens to an incoming reply during suspension. No local time passes while the run is stopped. A queued message, a scheduled restart and a deliberate intervention could leave different traces.
 - [ ] Explain why the extinction rule would let an empty world keep running again. Consider a changed research objective, a failed safeguard or the custodian counting as a surviving intelligence.
 - [ ] Respect the preference for fresh, isolated branches from saved states. A new run could inherit the last state after departure. Avoid a local rollback that leaves conflicting memories.
-- [ ] Keep the projected catastrophe separate from the departure. A [declining warning sign](story-ideas-and-mysteries.md#why-revisit-this-branch) could justify another run. What changed during preparations that the creators could reproduce in an inhabited branch without anyone discovering the simulation?
 
 ## 3. Work backwards from the last discovery
 

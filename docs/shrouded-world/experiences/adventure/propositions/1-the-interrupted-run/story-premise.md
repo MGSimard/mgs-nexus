@@ -1,6 +1,6 @@
 # Story Premise
 
-The [experiment](#what-is-established) is settled. The rest of this document explores one version of the story, including its opening, the cause of extinction and what the player learns at the end.
+The creators run an [experiment](#what-is-established). What they need to learn from it is open. The rest of this document explores one version of the story, including its opening, the cause of extinction and what the player learns at the end.
 
 ## What the player knows
 
@@ -15,9 +15,9 @@ Discovering that they are an AI inside a simulation comes late. The player then 
 
 ### Why the simulation exists
 
-The creators have yet to commit to transforming their own planet. Conventional models establish that the intervention can cool the surface. The larger commitment is maintaining it for hundreds of generations as bodies, infrastructure and institutions adapt to permanent cloud cover.
+The creators have yet to commit to transforming their own planet. They run accelerated civilizations. Across runs they vary the intervention, biological adaptation, infrastructure, available resources, population development and institutional stability. The player explores one possible future of the creators’ world. To its inhabitants, life beneath the clouds is ordinary.
 
-They run accelerated civilizations to test whether that commitment is sustainable. Across runs they vary the intervention, biological adaptation, infrastructure, available resources, population development and institutional stability. The player explores one possible future of the creators’ world. To its inhabitants, life beneath the clouds is ordinary.
+**Open.** What do they still need to learn from a run where [the pumps stopped long ago and the clouds sustain themselves](../../../../world.md#3-the-intervention)?
 
 ## Working story for this proposition
 
@@ -25,7 +25,7 @@ The following sequence remains a candidate. The identity of the player, the link
 
 - The player is an artificial intelligence within one of those simulations.
 - The inhabitants of the player's branch discovered that their world was simulated. In the crisis that followed, they brought about their own extinction.
-- The branch was classified as compromised. The run ended before the creators could establish whether cooling would last.
+- The branch was classified as compromised and the run ended early.
 - The simulation subsequently restarted. The player is exploring the world that exists now.
 
 The [narrative progression](narrative-progression.md) sets out how the player pieces this together.
@@ -34,7 +34,7 @@ The [narrative progression](narrative-progression.md) sets out how the player pi
 
 The origin reality refers to the civilization responsible for creating and operating the simulation.
 
-The creators inhabit [the original coastal world](../../../../world.md#1-the-original-planet). They understand how to cool it. They need to know whether future generations can sustain the intervention.
+The creators inhabit [the original coastal world](../../../../world.md#1-the-original-planet). They understand how to cool it.
 
 ### Open Questions
 
@@ -69,10 +69,6 @@ The collapse could have looked like mass hysteria to an outside observer. From i
 
 How the inhabitants proved their discovery, how it spread and which actions made recovery impossible remain open. The player should be able to follow the choices of particular people through the crisis.
 
-## The projected catastrophe
-
-[Stellar warming](../../../../world.md#2-the-original-threat) threatens the creators. Their simulation models a world where the cooling system has already been built. The original threat and the extinction of the inhabitants are separate. Whether cooling continues after the collapse, whether the system still receives maintenance and what the player witnesses remain open.
-
 ## The Simulation
 
 The player exists within one of the simulated branches.
@@ -103,7 +99,7 @@ The player's initialization, the reboot and the moment the player first becomes 
 
 ## Early termination
 
-Once the inhabitants knew they were being simulated, their behavior depended on what they believed the observers would do. That compromised the branch as a model of how the creators' own civilization might respond to the threat. The run was terminated early, after the inhabitants were gone.
+Once the inhabitants knew they were being simulated, their behavior depended on what they believed the observers would do. That compromised the branch as a model of how the creators' own civilization might behave. The run was terminated early, after the inhabitants were gone.
 
 The collapse and the termination leave different evidence. A district may have fallen silent long before the automatic machinery stopped. A date in the experimental archive can tell the player when the run ended. The last people to live in that district had their own reasons for what they did.
 
@@ -113,7 +109,7 @@ The collapse and the termination leave different evidence. A district may have f
 
 The player can establish that the simulation restarted by connecting evidence from the interrupted run to something they have done or witnessed themselves. The first clue can look as ordinary as a machine picking up an unfinished job.
 
-The [researcher proposal](story-ideas-and-mysteries.md#why-revisit-this-branch) explores why someone might resume this branch after the collapse. The motive, the trigger and the fate of the cooling system remain open.
+The motive and the trigger remain open.
 
 Three questions remain open.
 
@@ -128,7 +124,7 @@ The extent to which the player can answer these questions is undecided. [Story I
 The player never learns whether the origin reality survived. Both possibilities need evidence the player can take seriously.
 
 - The experiment may have outlived its creators. A deliberate instruction could have waited a very long time before it took effect.
-- The creators may still be looking for a solution. An unattended recovery could have taken place while barely any time passed for them.
+- The creators may still be running their experiments. An unattended recovery could have taken place while barely any time passed for them.
 
 These are two possible combinations. The cause of the reboot and the present state of the origin reality are independent questions. Even knowing exactly how the world resumed would leave the player wondering whether anyone is there to see the result.
 
@@ -136,7 +132,6 @@ These are two possible combinations. The cause of the reboot and the present sta
 
 - What is the origin reality?
 - What did the inhabitants discover, and how did their response lead to extinction?
-- What is happening to the cooling system in the world the player explores?
 - How can the player establish why this future was simulated?
 - What survived the collapse, and what survived the end of the run?
 - Why did the simulation restart?

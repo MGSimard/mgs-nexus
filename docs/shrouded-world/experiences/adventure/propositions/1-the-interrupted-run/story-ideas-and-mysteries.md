@@ -1,6 +1,6 @@
 # Story Ideas & Mysteries
 
-The [premise](story-premise.md) separates the inhabitants' extinction from the catastrophe the creators feared. In the candidate story, the run was cut short and later resumed. The ideas below explore how that might have happened.
+In the [candidate story](story-premise.md), the inhabitants die out, the run is cut short and the world later resumes. The ideas below explore how that might have happened.
 
 ## Central Mysteries
 
@@ -56,23 +56,6 @@ There is a cruel possibility for those who counted on a restoration. The world d
 - Could the player have contributed to the reboot without remembering it?
 - Does the player have any agency outside the simulation?
 
-### The projected catastrophe
-
-- What did the inhabitants know about the original climate before permanent cloud cover?
-- Which traces of everyday life reveal what the coastal installations do?
-- What would let the player distinguish a local outage from a change affecting the entire planet?
-- How do different branches sustain the intervention as the star brightens?
-
-## Why revisit this branch?
-
-One possibility is that a researcher returns to the discarded results. A warning sign of overheating that grew stronger in every comparable branch began to recede here as the civilization collapsed. The record cuts off before the researcher can establish whether the change lasts.
-
-The researcher proposes resuming the world from its last state. This would preserve the conditions under which the readings changed. A fresh run or a restoration to a safer time could erase the only useful lead.
-
-The immediate question is whether the warning sign keeps receding. If it does, which change during the collapse made the difference? Could the origin reality reproduce that change while keeping its people alive? A failing instrument, a temporary delay or an unrelated fluctuation could also account for the readings.
-
-The player might find the proposal without any record of its approval. It gives someone a motive to restart the branch. The actual trigger and the fate of the researcher remain uncertain.
-
 ## Potential Environmental Discoveries
 
 - An enormous archival structure containing records of previous branches.
@@ -87,13 +70,12 @@ The player might find the proposal without any record of its approval. It gives 
 
 Give each clue a useful first reading. The player should be able to act on it before they understand the experiment.
 
-| What the player finds                                                                | First reading                         | Question after the revelation                                                                   |
-| ------------------------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| A delivery that finishes when the player restores power                              | The machinery remembers its last job. | Which interrupted run does the delivery belong to?                                              |
-| A district with its own power supply that stopped at the same moment as the crossing | A disaster reached both sites.        | Can the player trace the same interruption across the whole branch?                             |
-| A request that keeps being sent with no reply                                        | The line is broken.                   | How long has the recipient actually had to respond?                                             |
-| A recently executed order bearing an obsolete seal                                   | An old institution is still active.   | Was the order issued recently, or only carried out recently?                                    |
-| A date repeated across sealed shelters                                               | This must be the day everyone died.   | Why does the forecast place the event after the last occupied day and even after the run ended? |
+| What the player finds                                                                | First reading                         | Question after the revelation                                       |
+| ------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------- |
+| A delivery that finishes when the player restores power                              | The machinery remembers its last job. | Which interrupted run does the delivery belong to?                  |
+| A district with its own power supply that stopped at the same moment as the crossing | A disaster reached both sites.        | Can the player trace the same interruption across the whole branch? |
+| A request that keeps being sent with no reply                                        | The line is broken.                   | How long has the recipient actually had to respond?                 |
+| A recently executed order bearing an obsolete seal                                   | An old institution is still active.   | Was the order issued recently, or only carried out recently?        |
 
 The [freight crossing example](narrative-progression.md) follows the first clue from arrival through the investigation.
 

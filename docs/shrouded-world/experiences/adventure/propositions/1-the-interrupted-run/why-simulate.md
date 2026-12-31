@@ -1,10 +1,10 @@
 # Why simulate a civilization if you have RSI?
 
-The [purpose of the experiment](story-premise.md#why-the-simulation-exists) is settled. These notes explore why the creators would model entire societies to study long-term cooling. Whether they have a superintelligence, how they run the experiment and whose lives they model remain open.
+The [purpose of the experiment](story-premise.md#why-the-simulation-exists) is open. These notes explore why the creators would model entire societies. Whether they have a superintelligence, how they run the experiment and whose lives they model remain open.
 
 **The objection.** If the origin can build an intelligence that keeps improving itself, why would it spend so much computing power simulating centuries of ordinary life? What could it learn here that a cheaper method would miss?
 
-**The working answer.** A superintelligence could run the experiment itself. Knowing how to cool the surface leaves a harder forecasting problem. Can a society build the installations in time and keep them working for hundreds of generations?
+**The working answer.** A superintelligence could run the experiment itself. Knowing how to cool the surface leaves a harder forecasting problem. Can a society build the installations in time? The society the player explores managed it [long ago](../../../../world.md#3-the-intervention), so this can't be the whole answer.
 
 ## What each approach buys the origin
 
@@ -20,10 +20,6 @@ The origin could use all four. A research community might invent a solution that
 ## Why model ordinary lives?
 
 Intelligence can advance much faster than infrastructure, manufacturing, politics and public trust. Even an AI capable of automating construction needs time to build and deploy the machinery. People can react to the announcement of a plan long before anyone can deliver on it.
-
-Imagine the only yards capable of building an evacuation fleet are in the first region that will become uninhabitable. Announce the danger and workers leave to protect their families. Conceal it and the eventual disclosure costs the government the workforce's trust. In a third branch, the government moves the families to safety first, guarantees the workers passage and provides transport back to the yards. The fleet gets built.
-
-The engineering was identical. A model that treats the workforce as a fixed production capacity misses the reason two attempts failed. This is an example of what to investigate. The evacuation fleet is an illustrative example only.
 
 ## Why spend this much on one branch?
 
@@ -43,11 +39,9 @@ Why would the origin risk reproducing the project and tipping off its inhabitant
 
 ## What survives the discovery?
 
-Knowing they're in a trial changes the inhabitants' incentives. What good is a guaranteed seat on the fleet if the run ends after launch? That knowledge gives them a motive to leave. It grants them no control over the simulation.
+Knowing they're in a trial changes the inhabitants' incentives. That knowledge gives them a motive to leave. It grants them no control over the simulation.
 
-Their choices become less useful for predicting ordinary behavior. A physical discovery could still travel. Suppose a warning sign of the catastrophe weakens as they dismantle the freight network for Departure. The player could reconnect the crossing, see the signal return and disconnect it to try again.
-
-That gives someone a [reason to revisit the empty world](story-ideas-and-mysteries.md#why-revisit-this-branch). A fresh branch could inherit the accumulated conditions at shutdown. Another, inhabited branch could test the suspected cause without anyone needing to discover the simulation. Who initiated the reboot and whether the origin survived remain open.
+Their choices become less useful for predicting ordinary behavior. A fresh branch could inherit the accumulated conditions at shutdown. Who initiated the reboot and whether the origin survived remain open.
 
 ## Pick up here
 
