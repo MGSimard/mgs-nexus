@@ -4,6 +4,24 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-01
 
+### Compared material finishes on the objects that use them
+
+The Render Lab now pairs procedural alternatives with a source study. The review command photographs each pair with relief off and on, under a stronger side light, at an angle and on the same courtyard object. A survey captures the full courtyard collection one object at a time.
+
+The outcrop now has seven broken polygonal columns with staggered joints. Machined alloy adds fine grooves to the dial so the machining follows the highlight around its face. The original brushed finish remains on the stand for comparison.
+
+### Refined the outcrop against coastal basalt photographs
+
+The first natural finish looked smooth under the side light and its cracks formed loops. The revised finish brings out the grain and carries tapering fractures across the broken columns at different heights.
+
+### Gave the basalt outcrop its own finish
+
+Natural basalt replaces the directional splits on the courtyard outcrop with irregular fractures, pits and patches of weathering. It sits beside the other basalt samples on the study stand for comparison. The architectural stone stays as it was.
+
+### Added two basalt experiments to the Render Lab
+
+The study stand can compare the original split basalt with a hybrid that adds procedural detail and a version made entirely from code. Both use the same cuts so the artwork’s contribution is easier to judge. The courtyard still uses the original stone.
+
 ### Made the Render Lab the only scene in Heliograph
 
 Removed the dock and the scene switcher so the editor and its tools open directly in the room used to develop materials and lighting. The lab keeps its saved cameras, lights and pictures.

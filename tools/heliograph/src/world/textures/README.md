@@ -4,7 +4,24 @@ The widths below are suggested mapping scales. The study numbers refer to the co
 
 ## PBR material studies
 
-Every material is on an object in the Render Lab's courtyard, under **Objects**. To see one flat, choose **Surfaces → Study**. The left stand fits one sample to the frame at its original aspect ratio. **Relief** toggles the sample’s normals. **AO** includes small cavities in the ambient light in Textured. Cinematic traces the lighting and leaves the baked occlusion out. **Original stone** restores the control block.
+Under **Surfaces → Study**, compare **Split basalt**, **Hybrid basalt** and **Procedural basalt**. Hybrid adds fractures, grain and mineral flecks to the original maps. Procedural generates the entire sample from code. Both use the same [fracture pattern](../lab/basalt.ts) and only appear on the stand. Try **Relief** off to isolate colour, then on with **Rake** solo in Cinematic to compare the cut edges.
+
+**Natural basalt** is the courtyard outcrop’s finish. Its scattered pits, mineral flecks and weathered patches follow no tool direction. The coastal walls still use **Split basalt**.
+
+**Machined alloy** adds fine directional grooves to **Brushed alloy** on the dial. The two share their colour and metal coverage. The lab changes the slopes and roughness in memory.
+
+### Review a finish
+
+1. Identify the object, its physical scale and the feature to judge. Compare with a photo of the same finish under comparable lighting. For the dial, follow the machining marks through the reflected strip light.
+2. For new artwork, add the source PNG and its recipe in [materials.ts](../../../server/materials.ts), bake with `pnpm heliograph:materials` and give it an object, mapping size and view in [pieces.ts](../lab/pieces.ts). For a change to an existing recipe, capture the original before editing it.
+3. For a procedural alternative, put its name and parent in [variants](studies.ts) and its generator in [recipes](../lab/textures.ts). The parent supplies the comparison object and aspect ratio. Match its map dimensions. Copy the channels you change before writing to them because the source is shared. The Study menu lists alternatives next to the source.
+4. When a visual review is requested, run `pnpm heliograph:review machined-alloy` from the repo root, substituting the sample name. The command captures the parent and variant in sequence. Each run has its own folder under `tools/heliograph/renders/review/` with PNGs and camera metadata. Keep the same light desk settings across runs.
+5. Compare **flat** and **front** to isolate relief. Check **rake** for noisy highlights, **angle** for scale and repeating patterns, and **object** for seams and the effect at viewing distance. The object shot temporarily applies the sample to its parent’s geometry. For a cutout, check the shadow too. For a film, check what shows through it.
+6. Keep a variant in `courtyardFinish` only when the object benefits and the other views hold up. The comparison is visual. The command checks the camera framing and saves the evidence. It never changes the default finish.
+
+### Baked maps
+
+Choose **Objects** for the courtyard or **Surfaces → Study** for a flat sample. The left stand fits one sample to the frame at its original aspect ratio. **Relief** toggles the sample’s normals. **AO** includes small cavities in the ambient light in Textured. Cinematic traces the lighting and leaves the baked occlusion out. **Original stone** restores the control block.
 
 Run `pnpm heliograph:materials` to bake the [material maps](pbr/materials.json) from the sources. The [recipes](../../../server/materials.ts) estimate properties from colour, local contrast and material-specific masks. The results are art-directed estimates. Surface height and finish cannot be measured from a single painting.
 

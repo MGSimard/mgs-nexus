@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "heliograph": "vite tools/heliograph",
     "heliograph:materials": "node tools/heliograph/server/materials.ts",
+    "heliograph:review": "node tools/heliograph/server/review.ts",
     "heliograph:mcp": "node tools/heliograph/server/mcp.ts",
     "build": "astro build",
     "preview": "astro preview",
