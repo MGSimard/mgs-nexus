@@ -43,11 +43,11 @@ Find out which one is broken, the site or the test. If it's the site, fix the si
 
 ## Lint
 
-Fix a lint violation at its cause. A change to a rule, the lint config, this skill or the guide is its own pull request (guide rule 14); CI fails one that mixes them with other files.
+Fix a lint violation at its cause. Keep changes to rules, lint config, this skill or the guide in their own commit (guide rule 14). CI checks each commit in the push.
 
-## Before the PR
+## Local checks
 
-Run the checks in guide rule 13.
+Use guide rule 13 for checks the user requests.
 
 ## Report
 

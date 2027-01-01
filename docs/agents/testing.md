@@ -76,9 +76,9 @@ Deleting tests is a deliverable, not a side effect. When an area changes, read i
 
 A good test has caught a real bug. When one does, add a comment above it that starts with `Good test:` and names the bug. It has proved its worth, so pruning leaves it in.
 
-## 13. Cheap checks run before the PR
+## 13. Local checks and CI
 
-Before opening a PR, run the lint and the tests affected by the change locally. CI still runs everything.
+Commit hooks check staged files, documentation, types and unit tests. A push to `master` runs CI, including all three browsers. For a targeted local check when requested, use the relevant command below.
 
 ```sh
 pnpm lint
@@ -92,7 +92,7 @@ The last line is for changes to pages, components, styles or scripts that run in
 
 Lint, hooks and CI enforce what a machine can check. The skill covers what takes judgment, and its work is checked by a reviewer other than the author, against this guide, with the author's evidence (what each test guards and the break that proved it).
 
-A change keeps the rules that judge it fixed. Editing this guide, the skill, the lint plugins, the lint configs or the CI workflows is its own pull request. `scripts/check-rule-changes.ts` enforces it in CI, run from the base branch's copy so a pull request can't edit the guard to pass.
+A change keeps the rules that judge it fixed. Editing this guide, the testing skill, the lint plugins, the lint configs or the CI workflows goes in its own commit. For each commit on the first-parent path of a push, CI runs the previous commit’s copy of `scripts/check-rule-changes.ts`. A single push can include both kinds of commits.
 
 ## Sources
 

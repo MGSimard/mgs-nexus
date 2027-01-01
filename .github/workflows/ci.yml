@@ -3,21 +3,17 @@ name: CI
 on:
   push:
     branches: [master]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # Keyed by commit outside pull requests, or the second of two merges would wait for the first one's whole run.
-  group: ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -64,22 +60,24 @@ jobs:
           key: ${{ steps.saved.outputs.cache-primary-key }}
       - run: pnpm format:check
       - run: pnpm lint
-      - name: Testing rules change in their own pull request
-        if: github.event_name == 'pull_request'
+      - name: Testing rules change in their own commit
+        if: github.event_name == 'push'
         shell: bash
         env:
-          BASE: origin/${{ github.base_ref }}
+          BASE: ${{ github.event.before }}
         run: |
-          git show "$BASE:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
-          git diff --no-renames --name-only -z "$BASE...HEAD" > "$RUNNER_TEMP/changed-paths"
-          mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
-          node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
+          git rev-list --first-parent "$BASE..HEAD" > "$RUNNER_TEMP/commits"
+          while read -r commit; do
+            git show "$commit^:scripts/check-rule-changes.ts" > "$RUNNER_TEMP/check-rule-changes.ts"
+            git diff --no-renames --name-only -z "$commit^" "$commit" > "$RUNNER_TEMP/changed-paths"
+            mapfile -d '' -t paths < "$RUNNER_TEMP/changed-paths"
+            node "$RUNNER_TEMP/check-rule-changes.ts" "${paths[@]}"
+          done < "$RUNNER_TEMP/commits"
       - run: pnpm lint:docs
       - run: pnpm test
       - run: pnpm check
 
   e2e:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     # A job that has to convert every image takes about 6 minutes. Anything slower is stuck, so run it again.
     timeout-minutes: 10
@@ -238,3 +236,22 @@ jobs:
           name: playwright-report-${{ matrix.browser }}-${{ github.run_attempt }}
           path: playwright-report/
           retention-days: 14
+
+  release:
+    needs: [check, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Advance the Workers Builds branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          refs="repos/$GITHUB_REPOSITORY/git"
+          latest=$(gh api "$refs/ref/heads/master" --jq .object.sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "A newer push is on master. Skipping this release."
+            exit 0
+          fi
+          gh api --method PATCH "$refs/refs/heads/production" -f sha="$GITHUB_SHA" -F force=false

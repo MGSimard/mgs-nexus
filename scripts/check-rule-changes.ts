@@ -19,7 +19,7 @@ const others = changed.filter((file) => !isProtected(file));
 if (ruleFiles.length > 0 && others.length > 0) {
   console.error(
     [
-      "A change to the lint or testing rules goes in its own pull request (docs/agents/testing.md, rule 14).",
+      "A change to the lint or testing rules goes in its own commit (docs/agents/testing.md, rule 14).",
       "",
       "Rules changed:",
       ...ruleFiles.map((file) => `  ${file}`),
