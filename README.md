@@ -4,47 +4,11 @@
 
 For the interface: `animus-intent → animus-ui-prototype → animus-ui-design → animus-ui-polish → animus-ui-review → animus-pr`
 
-## Task list
+## The Shrouded World
 
-- [x] Build a Design System (Neo-Derelict)
-- [x] Custom Components using UI SDK
-- [ ] Pages
-  - [x] Home
-  - [x] Work
-  - [x] Stack
-  - [x] Intel
-  - [ ] Design System (???)
-  - [ ] Logs (built, waiting for the first Log)
-  - [x] 404
-- [x] Metadata Pass
-- [x] Deploy to Cloudflare Workers
+[The Shrouded World](docs/shrouded-world/README.md) is the setting for [Adventure](docs/shrouded-world/experiences/adventure/README.md), a pre-rendered point-and-click game. The game notes contain story spoilers.
 
----
-
-- [ ] Oxlint for the whole codebase when full support is available: merge this into `oxlint.config.ts`, which runs the testing rules
-  - [ ] In `.vscode/settings.json`, turn on `"oxc.typeAware": true` and `"editor.codeActionsOnSave": { "source.fixAll.oxc": "always" }`
-
-```ts
-import { defineConfig } from "oxlint";
-
-export default defineConfig({
-  env: {
-    browser: true,
-    node: true,
-    builtin: true,
-  },
-  options: {
-    typeAware: true,
-    typeCheck: true,
-  },
-  plugins: ["eslint", "import", "jsdoc", "jsx-a11y", "node", "oxc", "promise", "typescript", "unicorn", "vitest"],
-  rules: {
-    "import/no-duplicates": "warn",
-    "typescript/array-type": ["warn", { default: "generic" }],
-    "typescript/consistent-type-definitions": "error",
-  },
-});
-```
+Run `pnpm heliograph` to open the local [Heliograph scene editor](tools/heliograph/README.md) at [localhost:5180](http://localhost:5180/).
 
 ## Cloudflare Workers
 

@@ -12,9 +12,9 @@ The objective is to maintain consistent architecture, composition, lighting and 
 
 ### Heliograph
 
-**Settled.** Environments are built and rendered in Heliograph, MGSimard's own engine for pre-rendered click adventures. It gets its own repository and will be published separately, so nothing about Adventure belongs in it. The game imports what Heliograph puts out.
+**Settled.** Build and render Adventure's environments in [Heliograph](../../../../../tools/heliograph/README.md), the scene editor in this repository. Run `pnpm heliograph` from the MGS Nexus root. The dock opens at [localhost:5180](http://localhost:5180/). Use the [Render Lab](http://localhost:5180/?level=lab) to work on materials and lighting.
 
-**Open.** What does it put out, and does the website need an adapter to load it?
+**Open.** Which rendered images and interaction maps should the website import, and how should it load them?
 
 ### Image-Based Environments
 

@@ -4,6 +4,10 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-01
 
+### Brought Heliograph into MGS Nexus
+
+[Heliograph](../../../../tools/heliograph/README.md) now lives alongside Adventure so the scene editor, dock and material studies can be developed with the game. It uses the repository's dependencies and starts with `pnpm heliograph`.
+
 ### Kept one version of each outline
 
 The first drafts, the second drafts and the audit that compared them left the docs, because the eight revisions replaced them. The questions about the first drafts went too. All of them can still be read [as they were](https://github.com/MGSimard/mgs-nexus/tree/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure). Each revision moved into its proposition's folder. The audit's test for an outline is now part of [how we judge a decision](propositions/README.md#how-we-judge-a-decision).

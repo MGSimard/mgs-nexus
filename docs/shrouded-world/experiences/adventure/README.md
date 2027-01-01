@@ -15,6 +15,8 @@ Each outline explores one possible answer to its premise. To compare them, start
 
 The Interrupted Run's [storyboard](propositions/4-the-interrupted-run/storyboard.md) and [progression](propositions/4-the-interrupted-run/narrative-progression.md) illustrate one route. The eight stages, freight crossing and order of discoveries are optional. The [template](propositions/template.md) helps compare developed proposals.
 
+For level design, start with the [environment workflow](development/technical-approach.md#heliograph) and the [Heliograph guide](../../../../tools/heliograph/README.md) for the dock and Render Lab.
+
 ## Follow a question
 
 For the island, start with [the approach](world-in-play.md#approaching-the-observatory), [the observatory and its controls](observatory.md) and [the proposed island version of The Lunar Picture](propositions/4-the-interrupted-run/the-lunar-picture-island.md).
