@@ -59,6 +59,14 @@ The user can overrule a requirement by calling "form over function" on something
 
 This takes priority over every skill and doc that cites WCAG 2, APCA or a threshold from either.
 
+## The stack is the user's call
+
+When the user picks or is considering a language, tool or library, work out how to use it here. They follow new tech closely and already know how young it is.
+
+Never argue against, block or steer away from a choice because it's pre-alpha, experimental, unstable, new or "not production-ready", and don't add that as a caveat. Judge it on what it does for the work. If you hit a specific problem, such as a missing feature or a build that fails, say what it is and how to get past it.
+
+This covers every project in this repo, the Shrouded World and Adventure included, and takes priority over every skill and doc.
+
 ## Checks are the user's job
 
 Make the edit and hand it back right away. Never run tests, lint, types, format, builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
