@@ -14,6 +14,8 @@ The objective is to maintain consistent architecture, composition, lighting and 
 
 **Settled.** Build and render Adventure's environments in [Heliograph](../../../../../tools/heliograph/README.md), the scene editor in this repository. Run `pnpm heliograph` from the MGS Nexus root. Open the [Render Lab](http://localhost:5180/) to work on materials and lighting.
 
+Heliograph combines painted material maps with procedural finishes. The [material workflow](../../../../../tools/heliograph/src/world/textures/README.md#review-a-finish) covers adding a source, comparing a variant under different lighting and applying it to the courtyard object.
+
 **Open.** Which rendered images and interaction maps should the website import, and how should it load them?
 
 ### Image-Based Environments

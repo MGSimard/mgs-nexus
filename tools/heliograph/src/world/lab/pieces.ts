@@ -22,7 +22,7 @@ import {
   lathe,
   post,
   slab as prism,
-  wall as face,
+  type Solid,
   weathered,
 } from "../../engine/solid.ts";
 import { type Material, type State, type Thing, shape } from "../../engine/world.ts";
@@ -529,69 +529,36 @@ function street(b: Bay, own: (id: Study) => string) {
 // ---------- wilderness ----------
 /** A cliff split into upright sheets, tallest at the back. */
 function outcrop(): Mesh {
+  function column(cx: number, cy: number, radius: number, height: number, seed: number): Solid {
+    const sides = 5 + (seed % 3);
+    const ring = Array.from({ length: sides }, (_, i): [number, number] => {
+      const a = ((i + hash(seed) + 0.16 * hash(i, seed)) * 2 * Math.PI) / sides;
+      const r = radius * (0.91 + 0.15 * hash(seed, i));
+      return [r * Math.cos(a), r * Math.sin(a)];
+    });
+    const shaft = prism(ring, 0, height + 0.16);
+    const tilt = hash(seed, 4) - 0.5,
+      split = height * (0.38 + 0.41 * hash(seed, 17));
+    return (x, y, z, s) => {
+      const u = x - cx - 0.035 * z,
+        v = y - cy;
+      const d = shaft(u, v, z, s);
+      if (d > 0.08) return d;
+      const cap = z - height + tilt * u + 0.21 * v;
+      const joint = Math.abs(z - split + 0.12 * u - tilt * v);
+      return Math.max(d, cap, (cap + d + 0.033) * 0.71, (d + 0.022 - joint) * 0.71);
+    };
+  }
   const plain = join(
-    face(
-      [
-        [-0.66, 0],
-        [0.56, 0],
-        [0.6, 0.55],
-        [0.47, 0.98],
-        [0.4, 1.5],
-        [0.13, 1.72],
-        [0.02, 2.08],
-        [-0.2, 1.98],
-        [-0.3, 1.5],
-        [-0.52, 1.16],
-        [-0.7, 0.5],
-      ],
-      0.16,
-      0.46
-    ),
-    face(
-      [
-        [-0.72, 0],
-        [0.3, 0],
-        [0.34, 0.9],
-        [0.16, 1.14],
-        [0.08, 1.5],
-        [-0.14, 1.3],
-        [-0.24, 0.92],
-        [-0.56, 0.8],
-        [-0.76, 0.36],
-      ],
-      -0.02,
-      0.2
-    ),
-    face(
-      [
-        [-0.1, 0],
-        [0.74, 0],
-        [0.7, 0.42],
-        [0.56, 0.6],
-        [0.5, 0.98],
-        [0.28, 1.1],
-        [0.2, 0.74],
-        [-0.06, 0.58],
-      ],
-      -0.14,
-      0.22
-    ),
-    face(
-      [
-        [-0.62, 0],
-        [0.34, 0],
-        [0.3, 0.3],
-        [0.06, 0.5],
-        [-0.1, 0.74],
-        [-0.32, 0.6],
-        [-0.4, 0.34],
-        [-0.64, 0.24],
-      ],
-      -0.3,
-      0.02
-    )
+    column(-0.51, 0.2, 0.265, 1.35, 2),
+    column(-0.105, 0.19, 0.29, 1.91, 6),
+    column(0.33, 0.21, 0.28, 1.56, 4),
+    column(-0.32, -0.105, 0.235, 0.97, 1),
+    column(0.09, -0.1, 0.26, 1.23, 8),
+    column(0.49, -0.11, 0.235, 0.69, 5),
+    column(-0.59, -0.19, 0.18, 0.48, 7)
   );
-  return carve(weathered(flakes(plain, 0.2, 0.035, { along: [0.1, 0, 1], stretch: 2.6, seed: 7 }), 0.3, 0.05), {
+  return carve(weathered(flakes(plain, 0.14, 0.026, { along: [0.04, 0, 1], stretch: 1.8, seed: 7 }), 0.26, 0.065), {
     from: [-0.84, -0.4, -0.02],
     to: [0.84, 0.56, 2.2],
     cell: 0.014,
@@ -865,10 +832,10 @@ export const stands: Record<
     "wild",
     [-1.1, -2.4, 1.5],
     [-1.45, 0.3, 1.1],
-    30,
+    24,
     "Basalt outcrop",
     "outcrop",
-    "Broken columns. Their shape is carved, and the image adds the fine splits.",
+    "Broken columns. Look for scattered pits and mineral flecks across the weathered faces.",
   ],
   "spring-terrace": [
     "wild",

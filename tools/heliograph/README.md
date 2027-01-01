@@ -4,6 +4,8 @@ The scene editor and renderer for Adventure. Run it from the MGS Nexus root with
 
 The regular Nexus `pnpm install` supplies the dependencies. Use `pnpm heliograph:materials` to regenerate the maps from their source artwork. The editor and its server run locally. Renders and shots stay in this folder.
 
+For a [material comparison](src/world/textures/README.md#review-a-finish), run `pnpm heliograph:review machined-alloy natural-basalt`. Use `pnpm heliograph:review --survey` for one picture of each courtyard finish.
+
 ## Render lab
 
 For a first comparison, choose **Wet stone & wear** and **Cinematic**. Turn off **Wet** and **Wear**, then **Pin reference**. Turn **Wear** back on. Drag the divider across the right sample or focus it and use the arrow keys. Turn **Wet** back on to see which cuts catch the light.
@@ -28,9 +30,9 @@ Choose a material from **Surfaces → Study** to open **Material close-up** on t
 | `caustics`                                  | Solo Beam. Compare the shadow on the white receiver with Glass off and on. Allow time for the refracted paths to accumulate.                                                     |
 | `film`                                      | White and red lights in two-stop steps, dark gaps and seven grey cards. Compare the original film with the ACES fit, then increase Bloom and Glare independently.                |
 | `shore`, `scatter`                          | Wet steps, ripples, a perforated source, a beacon and repeatable debris. Solo Signal for reflections.                                                                            |
-| `court`                                     | All 16 materials on the objects they were painted for, by daylight and lamps.                                                                                                    |
+| `court`                                     | Compare the courtyard materials by daylight and lamps. The basalt outcrop uses Natural basalt.                                                                                   |
 | `home`, `transit`, `street`, `wild`         | One alcove each. Solo Key or Rake to see what the overhead and the side lamp give. In `street`, solo Beam for the screen's shadow.                                               |
-| `mended-weave` and the other material names | Each object up close. In Cinematic, `rain-trails` bends the towers behind its glass and `brushed-alloy` opens its highlights around the dial.                                    |
+| `mended-weave` and the other material names | Each object up close. In Cinematic, `rain-trails` bends the towers behind its glass. The `brushed-alloy` view shows Machined alloy on the dial.                                  |
 | `distance`, `focus`                         | Fins at 12, 24, 48 and 96 m along the gallery axis. Toggle sea Fog and local Mist independently. Focus opens a seven-blade aperture. Far shifts focus to 94 m.                   |
 
 **HDRI** replaces the procedural sky with a linear studio panorama. The right panel accepts local Radiance RGBE panoramas in Y/X scanline order, up to 16 megapixels and subject to the GPU texture limit. A loaded panorama stays in memory until reset or reload. Rotation is in degrees. The sky layer carries its reflections and bounced light.

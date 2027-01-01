@@ -1,7 +1,7 @@
 import { type V3, ball, box, hard, hash, loft, turned } from "../../engine/shape.ts";
 import { box as block, carve, flakes, stones, weathered } from "../../engine/solid.ts";
 import { type Shape, type State, type Thing, shape } from "../../engine/world.ts";
-import { type Study, studySize } from "../textures/studies.ts";
+import { type Sample, studySize } from "../textures/studies.ts";
 
 function chamfer(size: V3, cut: number) {
   const [w, d, h] = size;
@@ -124,7 +124,7 @@ export function weatherBay({ slab, lamp, put }: Bay, state: State) {
   const dry = state.relief ? "stone" : "flatStone";
   const damp = (!state.wet ? dry : state.relief ? "wetStone" : "flatWetStone") + (state.salt ? "1.14" : "");
   if (state.study) {
-    const [width, height] = studySize(state.study as Study);
+    const [width, height] = studySize(state.study as Sample);
     slab("control", (state.relief ? "study." : "flat.") + state.study, [-1.42, -0.355, 1.41], [width, 0.01, height]);
     slab("stand", "graphite", [-1.42, -0.3, 1.035], [0.08, 0.1, 0.75]);
   } else slab("control", dry, [-1.42, 0, 1.41], [1.12, 0.72, 1.5]);

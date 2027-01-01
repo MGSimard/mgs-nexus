@@ -1,7 +1,7 @@
 import { radiance } from "../engine/maps.ts";
 import type { Optics, State } from "../engine/world.ts";
 import { usePanorama } from "../world/lab/maps.ts";
-import { studies } from "../world/textures/studies.ts";
+import { samples } from "../world/textures/studies.ts";
 import { h } from "./dom.ts";
 
 type Change = (next: State) => void;
@@ -53,7 +53,7 @@ export function labSwitches(state: State, defaults: State, change: Change, busy:
       },
     },
     h("option", { value: "" }, "Original stone"),
-    ...studies.map((id) =>
+    ...samples.map((id) =>
       h("option", { value: id, selected: id === state.study }, id[0]!.toUpperCase() + id.slice(1).replaceAll("-", " "))
     )
   );

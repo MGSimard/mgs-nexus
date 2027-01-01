@@ -1,14 +1,33 @@
 import type { Material, World } from "../../engine/world.ts";
 import { coastalTextures } from "../textures/index.ts";
 import { studyMaterial } from "../textures/pbr.ts";
-import { type Study, studies, studySize } from "../textures/studies.ts";
+import {
+  type Sample,
+  type Variant,
+  courtyardFinish,
+  parentStudy,
+  samples,
+  studies,
+  studySize,
+} from "../textures/studies.ts";
+import { basalt } from "./basalt.ts";
+import { brush } from "./refine.ts";
 import { finish } from "./pieces.ts";
 
 // The stand and the courtyard share these, so each image is on the card once.
-const loading = new Map<Study, Promise<Material>>();
-function images(id: Study) {
+const loading = new Map<Sample, Promise<Material>>();
+const recipes: Record<Variant, () => Promise<Material>> = {
+  "hybrid-basalt": async () => basalt((await images("split-basalt")).pbr),
+  "procedural-basalt": () => basalt(),
+  "natural-basalt": () => basalt("natural"),
+  "machined-alloy": async () => brush(await images("brushed-alloy"), 67, 0.085, 0.12),
+};
+function images(id: Sample): Promise<Material> {
   let m = loading.get(id);
-  if (!m) loading.set(id, (m = studyMaterial(id, undefined, 1024)));
+  if (!m) {
+    m = Object.hasOwn(recipes, id) ? recipes[id as Variant]() : studyMaterial(parentStudy(id), undefined, 1024);
+    loading.set(id, m);
+  }
   return m;
 }
 let pieces: Record<string, Material> = {};
@@ -18,7 +37,7 @@ export async function loadPieces() {
   await Promise.all(
     studies.map(async (id) => {
       const { size, wrap, wet, volume } = finish[id],
-        material = await images(id),
+        material = await images(courtyardFinish[id] ?? id),
         pbr = { ...material.pbr!, size, wrap };
       made["piece." + id] = { ...material, wet, volume, pbr };
       made["bare." + id] = { ...material, wet, volume, pbr: { ...pbr, strength: 0 } };
@@ -33,18 +52,21 @@ const maps = await coastalTextures();
 
 // A temporary agent look can use a different study from the one currently on the bench.
 export async function prepareStudy(world: World, choice: unknown, current?: unknown) {
-  const id = studies.find((name) => name === choice);
-  if (choice && !id) throw new Error("Unknown material study. Choose " + studies.join(", ") + ".");
+  const id = samples.find((name) => name === choice);
+  if (choice && !id) throw new Error("Unknown material study. Choose " + samples.join(", ") + ".");
   if (id && !world.materials["study." + id]) {
     const material = await images(id),
       pbr = { ...material.pbr!, size: studySize(id) };
     world.materials["study." + id] = { ...material, pbr };
     world.materials["flat." + id] = { ...material, pbr: { ...pbr, strength: 0 } };
+    const { size, wrap, wet, volume } = finish[parentStudy(id)];
+    world.materials["review." + id] = { ...material, wet, volume, pbr: { ...pbr, size, wrap } };
   }
-  for (const name of studies)
+  for (const name of samples)
     if (name !== id && name !== current) {
       delete world.materials["study." + name];
       delete world.materials["flat." + name];
+      delete world.materials["review." + name];
     }
 }
 
@@ -64,6 +86,11 @@ export function withTextures(lab: World): World {
     materials,
     build(state) {
       const room = lab.build(state);
+      const sample = state.review && samples.find((id) => id === state.study);
+      if (sample) {
+        const target = "piece." + parentStudy(sample);
+        for (const t of room.things) if (t.material === target) t.material = "review." + sample;
+      }
       if (state.textures)
         for (const t of room.things) {
           const finish =
