@@ -6,11 +6,11 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ### Kept one version of each outline
 
-The first drafts, the second drafts and the audit that compared them left the docs, because the eight revisions replaced them. All of them can still be read [as they were](https://github.com/MGSimard/mgs-nexus/tree/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure). Each revision moved into its proposition's folder. The audit's test for an outline is now part of [how we judge a decision](propositions/README.md#how-we-judge-a-decision).
+The first drafts, the second drafts and the audit that compared them left the docs, because the eight revisions replaced them. The questions about the first drafts went too. All of them can still be read [as they were](https://github.com/MGSimard/mgs-nexus/tree/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure). Each revision moved into its proposition's folder. The audit's test for an outline is now part of [how we judge a decision](propositions/README.md#how-we-judge-a-decision).
 
 ### Planned the environments around Heliograph
 
-MGSimard is making an engine for pre-rendered click adventures, because Blender isn't made for that work. The [technical approach](development/technical-approach.md#heliograph) no longer plans for Blender or for generated backgrounds. The engine gets its own repository, and how the game will import from it is open.
+MGSimard is making an engine for pre-rendered click adventures, because Blender isn't made for that work. The [technical approach](development/technical-approach.md#heliograph) no longer plans for Blender or for generated backgrounds. Its steps for making a level now go from storyboard and mood images to a whole map built with AI, a playthrough with fixed cameras and then the final renders. The engine gets its own repository, and how the game will import from it is open.
 
 ## 2026-12-31
 
@@ -45,7 +45,7 @@ The first writers could read competing premises. For this pass each writer recei
 
 ### Outlined all four stories
 
-Added [one proposed outline per premise](propositions/README.md) so the opening, discoveries, ending and weakest assumptions can be compared before choosing which stories to polish. The Interrupted Run keeps its earlier storyboard alongside the new candidate.
+Added [one proposed outline per premise](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/README.md#earlier-drafts) so the opening, discoveries, ending and weakest assumptions can be compared before choosing which stories to polish. The Interrupted Run keeps its earlier storyboard alongside the new candidate.
 
 ### Four competing premises
 
