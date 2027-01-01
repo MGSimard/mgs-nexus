@@ -8,3 +8,7 @@ overrides:
   "vgpu>@modelcontextprotocol/server": "-"
   # postcss-html is stuck on htmlparser2 9, which wants the vulnerable domutils 3. Remove once postcss-html updates.
   "htmlparser2@9>domutils": "^4.1.2"
+  # Miniflare, which cf brings in, pins a ws with known security holes. Remove once miniflare ships 8.23.4 or later.
+  "miniflare>ws": "^8.23.4"
+  # Keeps Astro's Markdown renderer on the same satteri as ours. Remove once @astrojs/markdown-satteri asks for 0.12 itself.
+  "@astrojs/markdown-satteri>satteri": "^0.12.0"
