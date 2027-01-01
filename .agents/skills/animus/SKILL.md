@@ -20,7 +20,6 @@ Look at where the user is, name the one skill to run next, and say why in a sent
 | Is opening or merging a pull request | `animus-pr` | Agent |
 | Is changing a skill or `AGENTS.md` | `animus-write` | Agent |
 | Has a question that takes a lot of searching | `animus-research` | User |
-| Wants a post from X kept in Bookmarks | `animus-bookmark` | User or agent |
 
 New work usually goes intent, build, review, pull request. A small change to something whose intent is already written needs no skill, and neither does a bug: the user just says what they want or what's broken.
 

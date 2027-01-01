@@ -9,7 +9,7 @@ import { BOOKMARKS, postId, SNAPSHOTS, type Snapshot } from "./snapshots.ts";
 // These addresses come off a web page and go into requests and ffmpeg, so only X's own media hosts are let through.
 const mediaUrl = z.url({ protocol: /^https$/, hostname: /^(?:pbs|video)\.twimg\.com$/ });
 
-// What .agents/skills/animus-bookmark/read-post.js returns.
+// What .agents/skills/bookmark-x-post/read-post.js returns.
 const pageSchema = z.strictObject({
   url: z.url(),
   avatar: mediaUrl,
