@@ -41,7 +41,7 @@ export const postId = (url: string) => {
 
 const readSnapshot = async (folder: string) => {
   if (!existsSync(join(folder, "snapshot.json"))) {
-    throw new Error("it has no Snapshot. Ask an agent to bookmark it, which runs the animus-bookmark skill.");
+    throw new Error("it has no Snapshot. Ask an agent to run the bookmark-x-post skill.");
   }
   const snapshot = storedSchema.parse(JSON.parse(await readFile(join(folder, "snapshot.json"), "utf8")));
   const contents = [snapshot, ...(snapshot.quote ? [snapshot.quote] : [])];

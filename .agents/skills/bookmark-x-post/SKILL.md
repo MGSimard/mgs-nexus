@@ -1,5 +1,5 @@
 ---
-name: animus-bookmark
+name: bookmark-x-post
 description: Save a post from X to Bookmarks. Use when the user asks to bookmark or save a post, gives an X link for Intel, or wants a saved post redone.
 ---
 
