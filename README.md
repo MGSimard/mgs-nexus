@@ -14,11 +14,13 @@ Run `pnpm heliograph` to open the local [Heliograph scene editor](tools/heliogra
 
 Astro builds the static site into `dist/`, including the custom 404 page and `_redirects`, which is `public/_redirects` plus a rule that sends `/logs` to the latest Log. Use `pnpm dev` for local development.
 
-[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) builds each push to `master` and deploys it to the `nexus` Worker.
+Push directly to `master`. The commit hooks run locally. GitHub Actions runs CI once per push and cancels superseded runs. Pull requests are optional and opening one does not start CI.
+
+When `check` and the Chromium, Firefox and WebKit jobs pass, the release job advances `production` to the same commit if it is still the head of `master`. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) deploys that branch to the `nexus` Worker. A failed check leaves production unchanged. To retry a failed release, rerun the failed jobs on the original push. A manual workflow dispatch only runs the checks.
 
 | Workers Builds setting | Value                        |
 | ---------------------- | ---------------------------- |
-| Production branch      | `master`                     |
+| Production branch      | `production`                 |
 | Preview builds         | Disabled                     |
 | Root directory         | Repository root              |
 | Build variable         | `NODE_VERSION=26`            |

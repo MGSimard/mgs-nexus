@@ -35,14 +35,12 @@ What was checked, and what it showed.
 
 **Proof.** List only checks that were really run, with their results. A result only holds for the version it came from, so if the code changed after that, say so. If nothing was run, write "Not checked". Don't start a check just to fill this in.
 
-**Risk.** Merging to `master` puts the change live straight away. A revert brings back code, but not a URL people have saved, or anything feeds, search engines and link previews have already copied.
+**Risk.** Merging to `master` starts CI. Cloudflare deploys when CI advances `production`. A revert restores the code. Saved URLs, feeds, search engines and link previews can outlast the change.
 
 Close the issues it finishes with `Closes #12`.
 
-CI rejects a pull request that mixes the testing rules with anything else. `scripts/check-rule-changes.ts` lists those files. Split them out before opening, or tell the user the check will fail.
+CI checks each first-parent commit for mixed changes to the testing rules and other files. `scripts/check-rule-changes.ts` lists those files. Keep rule changes in a separate push when merging would combine both kinds in one merge commit.
 
 ## Merging
 
-Merge when the user asked for it and every check has passed. GitHub only requires `check`, so auto-merge wouldn't wait for the browser tests.
-
-When the site works and only a browser test fails, cut that test and merge. Each repair costs another full run, which only a test marked `Good test:` is worth.
+Merge when the user asks. Opening a pull request does not start CI. The push to `master` runs the checks.

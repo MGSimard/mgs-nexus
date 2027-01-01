@@ -80,7 +80,7 @@ This takes priority over every skill and doc that calls for checks or tests, inc
 
 ## Deploys
 
-Cloudflare deploys every push to `master`. Never run `cf deploy` yourself, except with `--dry-run`.
+For an authorized push, use `master` directly unless the user asks for a pull request. CI advances `production` after the checks and all three browser jobs pass. Cloudflare deploys from `production`. Never push to `production` yourself or run `cf deploy` except with `--dry-run`.
 
 ## Code comments
 
