@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="title desc">
+  <title id="title">The name of the people</title>
+  <desc id="desc">The upper hands rise into a V. The lower hands spread into an upturned V. Together they cross in the middle and form the name.</desc>
+  <defs>
+    <path id="upper" d="M12 5 50 84 88 5"/>
+    <path id="lower" d="M12 113 50 34 88 113"/>
+  </defs>
+  <rect width="900" height="430" fill="#131416"/>
+  <path stroke="#595852" d="M560 60V370"/>
+  <g fill="none" stroke="#e8e5db" stroke-width="13" stroke-miterlimit="8">
+    <g transform="translate(80 110) scale(1.5)"><use href="#upper"/></g>
+    <g transform="translate(330 110) scale(1.5)"><use href="#lower"/></g>
+    <g transform="translate(625 75) scale(2.1)"><use href="#upper"/><use href="#lower"/></g>
+  </g>
+  <g fill="#b8b4ab" font-family="monospace" font-size="17" letter-spacing="2" text-anchor="middle">
+    <text x="155" y="365">UPPER HANDS</text><text x="405" y="365">LOWER HANDS</text><text x="730" y="365">THE NAME</text>
+  </g>
+</svg>

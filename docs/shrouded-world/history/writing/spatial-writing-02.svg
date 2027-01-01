@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 410" role="img" aria-labelledby="title desc">
+<title id="title">Spatial writing study 02. What came back?</title>
+<desc id="desc">I gave you the cloth. I lent you the cloth. I returned the cloth. I promise to return it. I promised to return it. Did you promise to return it?</desc>
+<defs>
+<path id="self" d="M-17 5 -1 -17 0 -5 -9 4 0 1 0 17 -4 12 -4 6 Z M4 -12 16 4 5 1 Z"/>
+<path id="other" d="M-17 -10 -3 -4 -3 -12 0 -16 0 5 Z M4 -4 17 -10 0 12 0 7 Z"/>
+<path id="cloth" d="M-16 -16 -3 -8 -3 18 -16 9 Z M2 -8 16 -16 16 9 2 18 Z M-10 -18 0 -25 10 -18 0 -14 Z"/>
+<path id="light" d="M-2 -26 -2 19 -10 -3 Z M3 -20 11 -3 3 25 Z M-23 1 -13 -5 -13 3 Z M15 -6 24 -2 15 3 Z"/>
+<path id="name" d="M-23 -20 -11 -20 -20 -13 -20 6 -23 11 Z M23 17 11 17 20 10 20 -10 23 -15 Z"/>
+<path id="give" d="M-53 -23 Q-48 15 -3 36 L-3 44 Q-55 17 -53 -23 Z M3 36 Q37 19 47 -8 L37 -4 54 -26 55 -1 51 -6 Q43 24 3 44 Z"/>
+<path id="lend" d="M-31 -15 Q-34 17 -1 26 Q25 17 31 -12 Q34 13 0 32 Q-33 21 -31 -15 Z M-31 -15 -21 0 -31 -4 -36 3 Z"/>
+<path id="past" d="M-18 45 0 52 18 45 0 58 Z"/>
+<path id="negative" d="M-24 36 -17 39 -8 19 -13 17 Z M-33 31 -27 34 -17 14 -22 11 Z"/>
+<path id="ask" d="M-15 -44 0 -57 16 -44 0 -49 Z M0 -42 4 -38 0 -34 -4 -38 Z"/>
+<path id="return" d="M37 -7 40 -13 63 3 60 9 Z"/>
+<path id="promise" d="M-34 -31 -20 -18 -20 0 -26 -5 -26 -15 -36 -24 Z M34 -31 20 -18 20 0 26 -5 26 -15 36 -24 Z"/>
+</defs>
+<rect width="720" height="410" fill="#111214"/>
+<g fill="#e1e1e1" font-family="sans-serif" font-size="15" text-anchor="middle">
+<g transform="translate(120 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#past"/>
+<text y="94">I gave you the cloth.</text>
+</g>
+<g transform="translate(360 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#lend"/><use href="#past"/>
+<text y="94">I lent you the cloth.</text>
+</g>
+<g transform="translate(600 84)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#return"/><use href="#past"/>
+<text y="94">I returned the cloth.</text>
+</g>
+<g transform="translate(120 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#return"/><use href="#promise"/>
+<text y="94">I promise to return it.</text>
+</g>
+<g transform="translate(360 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give"/><use href="#return"/><use href="#promise"/><use href="#past"/>
+<text y="94">I promised to return it.</text>
+</g>
+<g transform="translate(600 289)">
+<use href="#self" transform="translate(-53 -38)"/><use href="#other" transform="translate(53 -38)"/><use href="#cloth" transform="scale(.87)"/><use href="#give" transform="scale(-1 1)"/><use href="#return" transform="scale(-1 1)"/><use href="#promise"/><use href="#past"/><use href="#ask"/>
+<text y="94">Did you promise to return it?</text>
+</g>
+</g>
+</svg>

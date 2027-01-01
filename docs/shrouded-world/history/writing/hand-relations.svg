@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 490" role="img" aria-label="One scene in four readings">
+<defs>
+<path id="Fold" d="M-19 -14L-5 -5V17L-19 8ZM5 -5L19 -14V8L5 17Z"/>
+<path id="Ray" d="M-2 17L-18 -14M0 7V-20M2 17L18 -14"/>
+<path id="Run" d="M-20 -5L-9 -12 9 0 20 -7M-20 9L-9 2 9 14 20 7"/>
+<path id="Rim" d="M-20 -12L-14 6 0 15 14 6 20 -12"/>
+<path id="Guest" d="M-11 18V-5L6 -18 15 -7 5 1"/>
+<path id="Kin" d="M-12 -17V17M12 -17V17M-12 0H12"/>
+<path id="Line" d="M-19 10L19 -10M-19 2V18M19 -18V-2"/>
+<path id="Shelter" d="M-20 6L0 -14 20 6M0 -3V15"/>
+<path id="Gap" d="M0 15V3L-17 -14M0 3L17 -14M-6 15H6"/>
+<path id="Seam" d="M-17 -14L0 3 17 -14M0 3V15M-21 -10L-13 -18M13 -18L21 -10"/>
+<path id="Face" d="M-18 13L-5 -14H18L5 13ZM-5 5L5 -6"/>
+<path id="Pulse" d="M-20 9L-10 -9 0 9 10 -9 20 9"/>
+<path id="Pivot" d="M-19 -9L-9 -19M-14 -14Q21 -19 11 9H-5M-15 3H-5V15H-15"/>
+<path id="Imprint" d="M-17 11L10 -16 17 -9 -10 18M-17 11L-16 18"/>
+<path id="Weight" d="M-11 -15H11M0 -15V5M-7 16V5H7V16"/>
+<path id="Brace" d="M-11 15H11M0 15V-5M-7 -16V-5H7V-16"/>
+</defs>
+<rect width="800" height="490" fill="#121315"/>
+<g stroke="#e5e3dc" stroke-width="3.8" stroke-linejoin="bevel" fill="none">
+<g transform="translate(200 110)"><use href="#Ray" transform="translate(-78 -46) scale(1)"/><use href="#Run" transform="translate(78 -46) scale(1)"/><path d="M-104 -27V-72H-90M104 -27V-72H90M-52 -65V-22H-65M52 -65V-22H65"/><g transform="translate(0 -10) scale(1.13)"><use href="#Fold" transform="translate(0 0) scale(1)"/></g><path d="M-78 -13Q0 119 78 -13"/><path d="M-86 -22V-13H-70V-22M70 -22V-13H86V-22"/><text font-size="15" x="0" y="99" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Cloth held together</text></g><g transform="translate(600 110)"><use href="#Ray" transform="translate(-78 -46) scale(1)"/><use href="#Run" transform="translate(78 -46) scale(1)"/><path d="M-104 -27V-72H-90M104 -27V-72H90M-52 -65V-22H-65M52 -65V-22H65"/><g transform="translate(0 -10) scale(1.13)"><use href="#Fold" transform="translate(0 0) scale(1)"/></g><path d="M-78 -13Q-59 78 78 -13"/><path d="M-91 -10L-65 -16M70 -22V-13H86V-22"/><text font-size="15" x="0" y="99" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Ray passes cloth to Run</text></g><g transform="translate(200 350)"><use href="#Ray" transform="translate(-78 -46) scale(1)"/><use href="#Run" transform="translate(78 -46) scale(1)"/><path d="M-104 -27V-72H-90M104 -27V-72H90M-52 -65V-22H-65M52 -65V-22H65"/><g transform="translate(0 -10) scale(1.13)"><use href="#Fold" transform="translate(0 0) scale(1)"/></g><g transform="scale(-1 1)"><path d="M-78 -13Q-59 78 78 -13"/><path d="M-91 -10L-65 -16M70 -22V-13H86V-22"/></g><path d="M104 -40L119 -32V3H108V-8M101 -4H115"/><text font-size="15" x="0" y="99" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Run promises to pass cloth to Ray</text></g><g transform="translate(600 350)"><use href="#Ray" transform="translate(-78 -46) scale(1)"/><use href="#Run" transform="translate(78 -46) scale(1)"/><path d="M-104 -27V-72H-90M104 -27V-72H90M-52 -65V-22H-65M52 -65V-22H65"/><g transform="translate(0 -10) scale(1.13)"><path stroke-width="2" d="M0 -12V22"/><use href="#Imprint" transform="translate(0 -15) scale(1)"/><use href="#Kin" transform="translate(0 22) scale(0.68)"/></g><path d="M-78 -13Q0 119 78 -13"/><path d="M-86 -22V-13H-70V-22M70 -22V-13H86V-22"/><text font-size="15" x="0" y="99" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">A memory held together</text></g>
+</g></svg>

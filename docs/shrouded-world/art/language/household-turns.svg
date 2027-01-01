@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 944" role="img" aria-label="Two surviving exchanges beside an empty perch and a ripple control. A rule separates reader labels from the inscriptions.">
+  <defs>
+    <path id="e-touch" d="M4 15 17 2 50 33 83 2 96 15 58 51H42Z"/>
+    <path id="e-stay" d="M12 12 30 2V34H70V12L88 2V51H12Z"/>
+    <path id="e-pass" d="M3 46V12L25 2H97V46H78V20H22V46ZM42 34H58V51H42Z"/>
+    <path id="e-call" d="M42 3H58V51H42ZM10 14 28 22V48L10 40ZM72 22 90 14V40L72 48Z"/>
+    <path id="e-want" d="M42 50H58V87L91 62V84L50 115 9 84V62L42 87Z"/>
+    <path id="e-allow" d="M42 50H58V65L94 93V115L50 83 6 115V93L42 65Z"/>
+    <path id="e-decline" d="M42 50H58V72H98L82 93H2L18 72H42Z"/>
+    <path id="e-shade" d="M3 2H97L80 20H3ZM20 32H97L80 51H3Z"/>
+    <path id="e-ripple" d="M2 15 25 2 50 30 75 2 98 15 78 28 69 21 58 51H42L31 21 22 28Z"/>
+    <path id="e-stars" d="M0 22L14 8 28 22 14 36ZM33 38L50 22 67 38 50 54ZM70 14L84 0 98 14 84 28Z"/>
+    <path id="e-sew" d="M3 1H32L50 16 68 1H97L65 27 87 44H59V51H41V44H13L35 27Z"/>
+    <path id="e-companion-01" d="M2 25 24 13 36 65 41 3H59L64 65 76 13 98 25 65 101H35Z"/>
+    <path id="e-yard" d="M4 5H95V27H26V86H95V108H4ZM46 46H80V67H46Z"/>
+    <path id="e-pool" d="M4 18H96V39H4ZM4 55H26L44 85H56L74 55H96L71 106H29Z"/>
+    <path id="e-sky" d="M2 62 50 3 98 62H71L50 35 29 62ZM4 82H96V104H4Z"/>
+  </defs>
+  <rect width="900" height="944" fill="#121416"/>
+  <g fill="#ede9e0" font-family="monospace" font-size="18">
+    <g transform="translate(0 0)">
+    <text x="30" y="38" fill="#d9a385">01   /   NOTE BESIDE THE EMPTY PERCH</text>
+    <g transform="translate(30 98)"><g aria-label="Empty recessed perch with a fan-shaped wear mark">
+      <path fill="#222629" d="M0 0H282V340H0Z"/>
+      <path fill="#0b0d0f" d="M18 0H260V205L224 252H53L18 205Z"/>
+      <path fill="#303538" d="M18 0H32V193L63 233H216L248 193V0H260V205L224 252H53L18 205Z"/>
+      <path fill="#565757" d="M59 189L87 151H193L221 189 195 215H86Z"/>
+      <path fill="#232629" d="M70 188L94 161H186L210 188 188 204H92Z"/>
+      <path stroke="#77766e" stroke-width="3" fill="none" d="M101 180L80 79M120 174L111 58M160 174L169 58M179 180L200 79" opacity=".44"/>
+      <path fill="#8c8a7e" d="M40 265H242L220 281H62Z"/>
+      <use href="#e-companion-01" transform="translate(122 288) scale(.37)" fill="#b4aea0"/>
+    </g></g>
+    <path stroke="#686e70" d="M418 60V450"/>
+    <path fill="#202427" d="M435 91H605V449H435Z"/>
+    <path stroke="#535657" stroke-width="1.5" d="M435 180H605M435 269H605M435 358H605"/>
+    <g fill="#acb1b0" font-size="15"><text x="339" y="77">ID</text><text x="439" y="77">INSCRIPTION</text><text x="622" y="77">READING</text></g>
+    <text x="339" y="143" fill="#a1a7a7">I-01</text>
+    <g transform="translate(448 98) scale(0.68)"><use href="#e-companion-01"/></g>
+    <text x="622" y="143" font-size="22" font-family="Georgia,serif">Companion 01</text>
+    <text x="339" y="232" fill="#a1a7a7">I-02</text>
+    <g transform="translate(525 187) scale(0.68)"><use href="#e-yard"/></g>
+    <text x="622" y="232" font-size="22" font-family="Georgia,serif">Court</text>
+    <text x="339" y="321" fill="#a1a7a7">I-01</text>
+    <g transform="translate(448 276) scale(0.68)"><use href="#e-call"/></g>
+    <text x="622" y="321" font-size="22" font-family="Georgia,serif">Call?</text>
+    <text x="339" y="410" fill="#a1a7a7">I-02</text>
+    <g transform="translate(525 365) scale(0.68)"><use href="#e-decline"/></g>
+    <text x="622" y="410" font-size="22" font-family="Georgia,serif">Decline.</text>
+    </g>
+    <path stroke="#474b4c" d="M30 470H870"/>
+    <g transform="translate(0 470)">
+    <text x="30" y="38" fill="#d9a385">02   /   NOTE BESIDE THE RIPPLE CONTROL</text>
+    <g transform="translate(30 98)"><g aria-label="Ripple control above a basin beneath a mirror array">
+      <path fill="#222629" d="M0 0H282V340H0Z"/>
+      <path fill="#080b0e" d="M0 0H282V122H0Z"/>
+      <path fill="#5c6569" d="M9 0H69L43 69H0V27ZM83 0H152L126 69H57ZM166 0H235L209 69H140ZM249 0H282V69H223Z"/>
+      <path stroke="#c2c4ba" stroke-width="3" d="M31 48L57 17M92 50L117 19M163 56L193 17M246 45L269 16"/>
+      <path fill="#101517" d="M0 101H282V183H0Z"/>
+      <path stroke="#78898e" stroke-width="3" d="M7 112H86M46 134H147M169 116H278M131 149H240M0 164H83M194 172H280"/>
+      <path fill="#383d3e" d="M0 183H282V204H0Z"/>
+      <path fill="#0e1011" d="M31 221H251V315H31Z"/>
+      <use href="#e-ripple" transform="translate(52 248) scale(.72)" fill="#c9c8bc"/>
+      <path fill="#494f51" d="M142 249H231V285H142Z"/>
+      <path fill="#b9b8ae" d="M151 239H177V294H151Z"/>
+    </g></g>
+    <path stroke="#686e70" d="M418 60V450"/>
+    <path fill="#202427" d="M435 91H605V449H435Z"/>
+    <path stroke="#535657" stroke-width="1.5" d="M435 180H605M435 269H605M435 358H605"/>
+    <g fill="#acb1b0" font-size="15"><text x="339" y="77">ID</text><text x="439" y="77">INSCRIPTION</text><text x="622" y="77">READING</text></g>
+    <text x="339" y="143" fill="#a1a7a7">I-02</text>
+    <g transform="translate(525 98) scale(0.68)"><use href="#e-ripple"/></g>
+    <text x="622" y="143" font-size="22" font-family="Georgia,serif">Ripples?</text>
+    <text x="339" y="232" fill="#a1a7a7">I-01</text>
+    <g transform="translate(448 187) scale(0.68)"><use href="#e-decline"/></g><g transform="translate(525 187) scale(0.68)"><use href="#e-stars"/><use href="#e-want"/></g>
+    <text x="622" y="232" font-size="22" font-family="Georgia,serif">Decline. Want stars.</text>
+    <text x="339" y="321" fill="#a1a7a7">I-02</text>
+    <g transform="translate(525 276) scale(0.68)"><use href="#e-stay"/></g>
+    <text x="622" y="321" font-size="22" font-family="Georgia,serif">Company?</text>
+    <text x="339" y="410" fill="#a1a7a7">I-01</text>
+    <g transform="translate(448 365) scale(0.68)"><use href="#e-want"/></g>
+    <text x="622" y="410" font-size="22" font-family="Georgia,serif">Want that.</text>
+    </g>
+  </g>
+</svg>

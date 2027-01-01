@@ -1,0 +1,86 @@
+# Adventure changelog
+
+What changed in [the game](README.md) and why, newest first. Keep earlier entries intact when an idea changes again. Decisions about the world go in the [world changelog](../../changelog.md), which also holds the game’s history before December 30, 2026.
+
+## 2027-01-01
+
+### Brought Heliograph into MGS Nexus
+
+[Heliograph](../../../../tools/heliograph/README.md) now lives alongside Adventure so the scene editor, dock and material studies can be developed with the game. It uses the repository's dependencies and starts with `pnpm heliograph`.
+
+### Kept one version of each outline
+
+The first drafts, the second drafts and the audit that compared them left the docs, because the eight revisions replaced them. The questions about the first drafts went too. All of them can still be read [as they were](https://github.com/MGSimard/mgs-nexus/tree/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure). Each revision moved into its proposition's folder. The audit's test for an outline is now part of [how we judge a decision](propositions/README.md#how-we-judge-a-decision).
+
+### Planned the environments around Heliograph
+
+MGSimard is making an engine for pre-rendered click adventures, because Blender isn't made for that work. The [technical approach](development/technical-approach.md#heliograph) no longer plans for Blender or for generated backgrounds. Its steps for making a level now go from storyboard and mood images to a whole map built with AI, a playthrough with fixed cameras and then the final renders. The engine gets its own repository, and how the game will import from it is open.
+
+## 2026-12-31
+
+### Collected the observatory studies and continued The Lunar Picture
+
+The [observatory guide](observatory.md) keeps the scientific instrument and its donation to academia usable across stories. Six concept sheets distinguish the mountain and hall from tentative interactions. A separate [island draft](propositions/4-the-interrupted-run/the-lunar-picture-island.md) ties the ascent to the interrupted performance and brings the child's name back in the ending. The eight comparison drafts remain intact.
+
+### Placed the isolated view of the observatory at the dock
+
+The [approach studies](world-in-play.md#approaching-the-observatory) let the player recognize the mountain before they discover it stands offshore. The dock gives them a clear view just before the crossing. Four images record the intended mood while the route and scale remain open.
+
+### Revised all eight outlines
+
+The [comparison page](propositions/README.md#the-four-slots) pairs the revisions by premise. The original drafts stay available so the line references in the [audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) still work. The revisions focus on why people acted, what players can discover for themselves and what their last action changes.
+
+### Clarified how far the reviewers read
+
+The [outline audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) now distinguishes the first passage that confused a reviewer from the end of their reading. Both reviewers of each draft read through its ending.
+
+### Reviewed both sets of outlines
+
+The [outline audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) compares two independent readings of each draft with the player research. It separates confusing language from missing story logic and evidence the player never gets. All eight drafts remain as written.
+
+### A second set of outlines
+
+The first writers could read competing premises. For this pass each writer received one premise, the common game brief and access to world guides only. The new drafts sit separately from the first set.
+
+- [The City Beneath](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/1-the-city-beneath.md)
+- [The Pilgrimage](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/2-the-pilgrimage.md)
+- [The World That Answered](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/3-the-world-that-answered.md)
+- [The Interrupted Run](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/4-the-interrupted-run.md)
+
+### Outlined all four stories
+
+Added [one proposed outline per premise](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/README.md#earlier-drafts) so the opening, discoveries, ending and weakest assumptions can be compared before choosing which stories to polish. The Interrupted Run keeps its earlier storyboard alongside the new candidate.
+
+### Four competing premises
+
+MGSimard chose [The City Beneath, The Pilgrimage and The World That Answered](propositions/README.md) for slots 1 through 3 and dropped The Inheritance. The Interrupted Run moved from slot 1 to slot 4 with its unfinished story and research intact so all four can be compared. Earlier entries referring to proposition 1 mean The Interrupted Run.
+
+### Removed what the world has overtaken
+
+The world changed a lot after the first story was written, and the user decided that the world wins wherever the two disagree. These were removed from the game's notes.
+
+- **Whether the cooling will last.** The old story ran the experiment to find out, and left the fate of the machinery as a mystery. In the world, [the pumps stopped long ago and the clouds sustain themselves](../../world.md#3-the-intervention). The creators still run simulations, but [what they need to learn](propositions/4-the-interrupted-run/story-premise.md#why-the-simulation-exists) is open again.
+- **The fading warning sign of overheating.** It gave a researcher a reason to restart the world. A climate that holds by itself gives no such warning. The reboot has no motive now.
+- **The forecast of a coming disaster,** along with the dated shelters that hinted at it. That danger passed long before the player arrives.
+- **The uprising.** People blamed their leaders for a plot and found the leaders were being steered too. It needs powerful rulers, and [the bay council](../../guides/society.md#the-bay-council) is elected and partly drawn by lot.
+- **The evacuation fleet,** an example of why the creators would simulate ordinary lives. [The history](../../guides/civilization.md) now says how people answered the heat.
+- **A hidden map explaining where the great installations stand.** They stand on the coasts because they [spray seawater](../../guides/wilderness.md#62--coastal-cooling-installation).
+- **The freight car hanging over the gorge.** Cable cars are [ruled out](../../guides/creative-direction.md#visual-exclusions). The car now stops halfway across, and what carries it is open. The unfinished delivery stays.
+
+### Collected what players think of this kind of game
+
+Added [a reference on the genre](gameplay/what-players-think.md), drawn from 6,540 Steam reviews of 93 games. It records what hurts these games, what works, where players disagree and how strong the evidence is for each point. It decides nothing about Adventure. We wanted it before rebuilding the premise, so ideas can be checked against what many players say and not one loud review.
+
+## 2026-12-30
+
+### Dropped the company
+
+No company built the world, so the game no longer assumes one. A story can still add one of its own. Removed the style names and “alien contamination” from the [brainstorm](brainstorm.md), and the question about what caused the contamination from [the world in play](world-in-play.md).
+
+### Pointed the game's pages at its own guide
+
+Links named “Adventure guide” in the brainstorm, propositions and discovery research led to the world's guide after the split. They now open [Adventure](README.md). Removed the Substrate summary from the [propositions](propositions/README.md) and a repeated line on sound from [the world in play](world-in-play.md), because the world's guides already cover both.
+
+### Became one experience in the Shrouded World
+
+The world now stands without the game, so the game can change or drop its premise without touching it. [Why the simulation exists](propositions/4-the-interrupted-run/story-premise.md#why-the-simulation-exists) moved into The Interrupted Run. [The world in play](world-in-play.md) collects what the shared guides said about abandonment, clues and the player.

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" role="img" aria-label="Hand forms and compounds">
+<defs>
+<path id="Fold" d="M-19 -14L-5 -5V17L-19 8ZM5 -5L19 -14V8L5 17Z"/>
+<path id="Ray" d="M-2 17L-18 -14M0 7V-20M2 17L18 -14"/>
+<path id="Run" d="M-20 -5L-9 -12 9 0 20 -7M-20 9L-9 2 9 14 20 7"/>
+<path id="Rim" d="M-20 -12L-14 6 0 15 14 6 20 -12"/>
+<path id="Guest" d="M-11 18V-5L6 -18 15 -7 5 1"/>
+<path id="Kin" d="M-12 -17V17M12 -17V17M-12 0H12"/>
+<path id="Line" d="M-19 10L19 -10M-19 2V18M19 -18V-2"/>
+<path id="Shelter" d="M-20 6L0 -14 20 6M0 -3V15"/>
+<path id="Gap" d="M0 15V3L-17 -14M0 3L17 -14M-6 15H6"/>
+<path id="Seam" d="M-17 -14L0 3 17 -14M0 3V15M-21 -10L-13 -18M13 -18L21 -10"/>
+<path id="Face" d="M-18 13L-5 -14H18L5 13ZM-5 5L5 -6"/>
+<path id="Pulse" d="M-20 9L-10 -9 0 9 10 -9 20 9"/>
+<path id="Pivot" d="M-19 -9L-9 -19M-14 -14Q21 -19 11 9H-5M-15 3H-5V15H-15"/>
+<path id="Imprint" d="M-17 11L10 -16 17 -9 -10 18M-17 11L-16 18"/>
+<path id="Weight" d="M-11 -15H11M0 -15V5M-7 16V5H7V16"/>
+<path id="Brace" d="M-11 15H11M0 15V-5M-7 -16V-5H7V-16"/>
+</defs>
+<rect width="800" height="900" fill="#121315"/>
+<g stroke="#e5e3dc" stroke-width="3.8" stroke-linejoin="bevel" fill="none">
+<text font-size="13" x="400" y="32" text-anchor="middle" fill="#aaa9a4" stroke="none" font-family="monospace">01   /   ROOTS</text><g transform="translate(64 86) scale(1.25)"><use href="#Fold" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="64" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Fold</text>
+<g transform="translate(160 86) scale(1.25)"><use href="#Ray" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="160" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Ray</text>
+<g transform="translate(256 86) scale(1.25)"><use href="#Run" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="256" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Run</text>
+<g transform="translate(352 86) scale(1.25)"><use href="#Rim" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="352" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Rim</text>
+<g transform="translate(448 86) scale(1.25)"><use href="#Guest" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="448" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Guest</text>
+<g transform="translate(544 86) scale(1.25)"><use href="#Kin" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="544" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Kin</text>
+<g transform="translate(640 86) scale(1.25)"><use href="#Line" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="640" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Line</text>
+<g transform="translate(736 86) scale(1.25)"><use href="#Shelter" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="736" y="132" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Shelter</text>
+<g transform="translate(64 192) scale(1.25)"><use href="#Gap" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="64" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Gap</text>
+<g transform="translate(160 192) scale(1.25)"><use href="#Seam" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="160" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Seam</text>
+<g transform="translate(256 192) scale(1.25)"><use href="#Face" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="256" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Face</text>
+<g transform="translate(352 192) scale(1.25)"><use href="#Pulse" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="352" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Pulse</text>
+<g transform="translate(448 192) scale(1.25)"><use href="#Pivot" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="448" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Pivot</text>
+<g transform="translate(544 192) scale(1.25)"><use href="#Imprint" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="544" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Imprint</text>
+<g transform="translate(640 192) scale(1.25)"><use href="#Weight" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="640" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Weight</text>
+<g transform="translate(736 192) scale(1.25)"><use href="#Brace" transform="translate(0 0) scale(1)"/></g><text font-size="14" x="736" y="238" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Brace</text><text font-size="13" x="400" y="292" text-anchor="middle" fill="#aaa9a4" stroke="none" font-family="monospace">02   /   COMPOUNDS</text><g transform="translate(100 364) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Fold" transform="translate(0 -15) scale(1)"/><use href="#Shelter" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="100" y="436" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Garment</text>
+<g transform="translate(300 364) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Fold" transform="translate(0 -15) scale(1)"/><use href="#Imprint" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="300" y="436" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Inscribed cloth</text>
+<g transform="translate(500 364) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Ray" transform="translate(0 -15) scale(1)"/><use href="#Face" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="500" y="436" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Reflected light</text>
+<g transform="translate(700 364) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Face" transform="translate(0 -15) scale(1)"/><use href="#Ray" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="700" y="436" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Mirror</text>
+<g transform="translate(100 511) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Run" transform="translate(0 -15) scale(1)"/><use href="#Gap" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="100" y="583" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Falling water</text>
+<g transform="translate(300 511) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Rim" transform="translate(0 -15) scale(1)"/><use href="#Run" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="300" y="583" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Pool</text>
+<g transform="translate(500 511) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Shelter" transform="translate(0 -15) scale(1)"/><use href="#Kin" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="500" y="583" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Shared home</text>
+<g transform="translate(700 511) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Kin" transform="translate(0 -15) scale(1)"/><use href="#Shelter" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="700" y="583" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Household</text>
+<g transform="translate(100 658) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Shelter" transform="translate(0 -15) scale(1)"/><use href="#Gap" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="100" y="730" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Doorway</text>
+<g transform="translate(300 658) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Line" transform="translate(0 -15) scale(1)"/><use href="#Brace" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="300" y="730" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Bridge</text>
+<g transform="translate(500 658) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Line" transform="translate(0 -15) scale(1)"/><use href="#Seam" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="500" y="730" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Stitch</text>
+<g transform="translate(700 658) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Gap" transform="translate(0 -15) scale(1)"/><use href="#Seam" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="700" y="730" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Repair</text>
+<g transform="translate(100 805) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Seam" transform="translate(0 -15) scale(1)"/><use href="#Gap" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="100" y="877" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Split seam</text>
+<g transform="translate(300 805) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Pulse" transform="translate(0 -15) scale(1)"/><use href="#Guest" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="300" y="877" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Personal call</text>
+<g transform="translate(500 805) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Imprint" transform="translate(0 -15) scale(1)"/><use href="#Pulse" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="500" y="877" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Recorded call</text>
+<g transform="translate(700 805) scale(1.28)"><path stroke-width="2" d="M0 -12V22"/><use href="#Imprint" transform="translate(0 -15) scale(1)"/><use href="#Kin" transform="translate(0 22) scale(0.68)"/></g><text font-size="16" x="700" y="877" text-anchor="middle" fill="#dededb" stroke="none" font-family="monospace">Remembrance</text>
+</g></svg>
