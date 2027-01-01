@@ -13,6 +13,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The browser tests and the release, which makes Cloudflare build, run only when something the site is built from changed.
+  # If the site starts reading a file from anywhere else, add it here, or a change to it won't go live by itself.
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      site: ${{ steps.compare.outputs.site }}
+    steps:
+      - name: Compare with the live site
+        id: compare
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ^(src|public)/|^(astro|cloudflare)\.config\.ts$|^tsconfig\.json$|^pnpm-(lock|workspace)\.yaml$
+        # Compares with `production`, not the previous push. Otherwise a docs push right after a site change that failed or
+        # was cancelled would skip the tests that change still needs.
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          # GitHub lists at most 300 files, so a longer list counts as a site change.
+          changed=$(gh api "$repo/compare/production...$GITHUB_SHA" --jq '
+            if .status == "ahead" and (.files | length) < 300
+            then .files[] | .filename, (.previous_filename // empty)
+            else "src/" end')
+          # The rest of package.json is commands the site never runs, and packages, which the lockfile covers.
+          manifest='.content | @base64d | fromjson | [.type, .packageManager, .scripts.build]'
+          live=$(gh api "$repo/contents/package.json?ref=production" --jq "$manifest")
+          pushed=$(gh api "$repo/contents/package.json?ref=$GITHUB_SHA" --jq "$manifest")
+          site=false
+          if [[ "$GITHUB_EVENT_NAME" != push || "$live" != "$pushed" ]] || grep -qE "$SITE" <<< "$changed"; then site=true; fi
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "Site changed: $site" | tee -a "$GITHUB_STEP_SUMMARY"
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -78,6 +110,8 @@ jobs:
       - run: pnpm check
 
   e2e:
+    needs: scope
+    if: needs.scope.outputs.site == 'true'
     runs-on: ubuntu-latest
     # A job that has to convert every image takes about 6 minutes. Anything slower is stuck, so run it again.
     timeout-minutes: 10
@@ -237,6 +271,8 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  # GitHub skips this whenever e2e is skipped, which is what keeps everything else from deploying. Adding `always()` to
+  # the condition would undo that.
   release:
     needs: [check, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'

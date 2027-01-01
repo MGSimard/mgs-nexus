@@ -78,7 +78,7 @@ A good test has caught a real bug. When one does, add a comment above it that st
 
 ## 13. Local checks and CI
 
-Commit hooks check staged files, documentation, types and unit tests. A push to `master` runs CI, including all three browsers. For a targeted local check when requested, use the relevant command below.
+Commit hooks check staged files, documentation, types and unit tests. A push to `master` runs CI, including all three browsers when something the site is built from changed. For a targeted local check when requested, use the relevant command below.
 
 ```sh
 pnpm lint
