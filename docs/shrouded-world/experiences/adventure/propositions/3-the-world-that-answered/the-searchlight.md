@@ -1,6 +1,6 @@
-# 3. The World That Answered
+# The World That Answered — The searchlight
 
-**Proposed**
+**Proposed.**
 
 Someone across the strait is flashing for a crossing. You have a boat and an empty harbor. By the time you find out who needs help, you’ll have to show another boat where to go.
 

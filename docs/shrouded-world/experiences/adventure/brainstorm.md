@@ -111,7 +111,7 @@ See [Story Premise](propositions/4-the-interrupted-run/story-premise.md) for wha
 
 ### Technical Approach
 
-- Pre-rendered environments, either rendered entirely in Blender or generated using AI with Blender geometry as spatial and compositional references.
+- Pre-rendered environments, built and rendered in [Heliograph](development/technical-approach.md#heliograph).
 - Consistent visual direction across all environments.
 - Accurate depth maps or layered images for interaction and navigation. Avoid image distortions.
 - Progress persistence through localStorage.

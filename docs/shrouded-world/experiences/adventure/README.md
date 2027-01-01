@@ -8,16 +8,16 @@ The world sets the planet, its people and how they live. This folder holds what 
 
 1. Read [the world guide](../../world.md), then [the world in play](world-in-play.md) for how the game uses it.
 2. Read the [shared game direction and ruled-out ideas](propositions/README.md).
-3. Compare the [revised outlines](propositions/README.md#revised-outlines). Each of the four premises has two versions.
+3. Compare the [eight outlines](propositions/README.md#the-four-slots), two for each of the four premises.
 4. For a discovery or puzzle, read [how players figure things out](gameplay/discovery-research.md). Start with an action the player wants to take, what they expect and what they see. Consider someone who guesses early, someone who stumbles into it and someone whose first attempt fails.
 
-Each outline explores one possible answer to its premise. To compare them, start with what draws the player into the first location and what their last action changes. Read “What really happened” for the full story, including spoilers.
+Each outline explores one possible answer to its premise. To compare them, start with what draws the player into the first location and what their last action changes. Read “What happened” for the full story, including spoilers.
 
 The Interrupted Run's [storyboard](propositions/4-the-interrupted-run/storyboard.md) and [progression](propositions/4-the-interrupted-run/narrative-progression.md) illustrate one route. The eight stages, freight crossing and order of discoveries are optional. The [template](propositions/template.md) helps compare developed proposals.
 
 ## Follow a question
 
-For the island, start with [the approach](world-in-play.md#approaching-the-observatory), [the observatory and its controls](observatory.md) and [the proposed island version of The Lunar Picture](propositions/revised/4-the-lunar-picture-island.md).
+For the island, start with [the approach](world-in-play.md#approaching-the-observatory), [the observatory and its controls](observatory.md) and [the proposed island version of The Lunar Picture](propositions/4-the-interrupted-run/the-lunar-picture-island.md).
 
 | Question                                             | Where to look                                                                                                                                                                                          |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -27,7 +27,7 @@ For the island, start with [the approach](world-in-play.md#approaching-the-obser
 | What did players actually experience in other games? | [Player accounts and studies](gameplay/discovery-research.md#what-did-the-player-learn-by-succeeding), [how to research another puzzle](gameplay/discovery-research.md#how-to-research-another-puzzle) |
 | Why simulate a civilization?                         | [Possible motives and objections](propositions/4-the-interrupted-run/why-simulate.md)                                                                                                                  |
 | What could explain the collapse or restart?          | [Story ideas and mysteries](propositions/4-the-interrupted-run/story-ideas-and-mysteries.md), [The Departure](propositions/4-the-interrupted-run/departure-plan.md), a candidate explanation           |
-| How might this run on Nexus?                         | [Technical approach](development/technical-approach.md), [website integration](development/website-integration.md)                                                                                     |
+| How is it built, and how might it run on Nexus?      | [Technical approach](development/technical-approach.md), [website integration](development/website-integration.md)                                                                                     |
 | What else has come up?                               | [Unsorted ideas](ideas-inbox.md), [history and reasons for changes](changelog.md)                                                                                                                      |
 
 ## Where new material belongs

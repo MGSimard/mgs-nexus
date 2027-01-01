@@ -2,11 +2,21 @@
 
 What changed in [the game](README.md) and why, newest first. Keep earlier entries intact when an idea changes again. Decisions about the world go in the [world changelog](../../changelog.md), which also holds the game’s history before December 30, 2026.
 
+## 2027-01-01
+
+### Kept one version of each outline
+
+The first drafts, the second drafts and the audit that compared them left the docs, because the eight revisions replaced them. All of them can still be read [as they were](https://github.com/MGSimard/mgs-nexus/tree/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure). Each revision moved into its proposition's folder. The audit's test for an outline is now part of [how we judge a decision](propositions/README.md#how-we-judge-a-decision).
+
+### Planned the environments around Heliograph
+
+MGSimard is making an engine for pre-rendered click adventures, because Blender isn't made for that work. The [technical approach](development/technical-approach.md#heliograph) no longer plans for Blender or for generated backgrounds. The engine gets its own repository, and how the game will import from it is open.
+
 ## 2026-12-31
 
 ### Collected the observatory studies and continued The Lunar Picture
 
-The [observatory guide](observatory.md) keeps the scientific instrument and its donation to academia usable across stories. Six concept sheets distinguish the mountain and hall from tentative interactions. A separate [island draft](propositions/revised/4-the-lunar-picture-island.md) ties the ascent to the interrupted performance and brings the child's name back in the ending. The eight comparison drafts remain intact.
+The [observatory guide](observatory.md) keeps the scientific instrument and its donation to academia usable across stories. Six concept sheets distinguish the mountain and hall from tentative interactions. A separate [island draft](propositions/4-the-interrupted-run/the-lunar-picture-island.md) ties the ascent to the interrupted performance and brings the child's name back in the ending. The eight comparison drafts remain intact.
 
 ### Placed the isolated view of the observatory at the dock
 
@@ -14,24 +24,24 @@ The [approach studies](world-in-play.md#approaching-the-observatory) let the pla
 
 ### Revised all eight outlines
 
-The [comparison page](propositions/README.md#revised-outlines) pairs the revisions by premise. The original drafts stay available so the line references in the [audit](outline-audit.md) still work. The revisions focus on why people acted, what players can discover for themselves and what their last action changes.
+The [comparison page](propositions/README.md#the-four-slots) pairs the revisions by premise. The original drafts stay available so the line references in the [audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) still work. The revisions focus on why people acted, what players can discover for themselves and what their last action changes.
 
 ### Clarified how far the reviewers read
 
-The [outline audit](outline-audit.md) now distinguishes the first passage that confused a reviewer from the end of their reading. Both reviewers of each draft read through its ending.
+The [outline audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) now distinguishes the first passage that confused a reviewer from the end of their reading. Both reviewers of each draft read through its ending.
 
 ### Reviewed both sets of outlines
 
-The [outline audit](outline-audit.md) compares two independent readings of each draft with the player research. It separates confusing language from missing story logic and evidence the player never gets. All eight drafts remain as written.
+The [outline audit](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/outline-audit.md) compares two independent readings of each draft with the player research. It separates confusing language from missing story logic and evidence the player never gets. All eight drafts remain as written.
 
 ### A second set of outlines
 
 The first writers could read competing premises. For this pass each writer received one premise, the common game brief and access to world guides only. The new drafts sit separately from the first set.
 
-- [The City Beneath](propositions/second-pass/1-the-city-beneath.md)
-- [The Pilgrimage](propositions/second-pass/2-the-pilgrimage.md)
-- [The World That Answered](propositions/second-pass/3-the-world-that-answered.md)
-- [The Interrupted Run](propositions/second-pass/4-the-interrupted-run.md)
+- [The City Beneath](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/1-the-city-beneath.md)
+- [The Pilgrimage](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/2-the-pilgrimage.md)
+- [The World That Answered](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/3-the-world-that-answered.md)
+- [The Interrupted Run](https://github.com/MGSimard/mgs-nexus/blob/3c2d8568c3d56ee25fb8206cc260849a8d23e06f/docs/shrouded-world/experiences/adventure/propositions/second-pass/4-the-interrupted-run.md)
 
 ### Outlined all four stories
 

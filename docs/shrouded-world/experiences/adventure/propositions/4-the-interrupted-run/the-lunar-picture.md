@@ -1,4 +1,6 @@
-# The Interrupted Run — Proposed
+# The Interrupted Run — The lunar picture
+
+**Proposed.**
 
 A figure made of stars starts to sign something and falls apart. You set out to mend the theatre. By the time you see the rest of the gesture, you’ve helped an entire civilization introduce itself to whoever made its world.
 

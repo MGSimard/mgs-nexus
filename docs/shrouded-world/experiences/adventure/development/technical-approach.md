@@ -8,15 +8,13 @@ The visual approach prioritizes pre-rendered environments, with interactive elem
 
 ## Environment Rendering
 
-### Pre-rendered Backgrounds
-
-Potential approaches:
-
-- Fully rendered environments using Blender.
-- AI-generated environments using Blender geometry as spatial and compositional references.
-- Hybrid workflows combining rendered geometry, generated imagery and manual compositing.
-
 The objective is to maintain consistent architecture, composition, lighting and visual style across environments.
+
+### Heliograph
+
+**Settled.** Environments are built and rendered in Heliograph, MGSimard's own engine for pre-rendered click adventures. It gets its own repository and will be published separately, so nothing about Adventure belongs in it. The game imports what Heliograph puts out.
+
+**Open.** What does it put out, and does the website need an adapter to load it?
 
 ### Image-Based Environments
 
@@ -32,7 +30,6 @@ Potential techniques:
 ### Spatial Accuracy
 
 - Maintain accurate depth information.
-- Avoid distortions in generated imagery.
 - Preserve consistent object placement across camera perspectives.
 - Ensure navigation points correspond to actual environmental geometry.
 - Avoid inconsistencies between adjacent viewpoints.
@@ -83,20 +80,19 @@ Considerations:
 
 ## Asset Pipeline
 
-Potential workflow:
+**Working direction.**
 
-1. Develop environment geometry in Blender.
-2. Establish camera positions and compositions.
-3. Create materials, lighting and atmospheric conditions.
-4. Render background environments.
-5. Generate depth maps and supporting image layers.
-6. Integrate interaction hotspots.
-7. Implement navigation between viewpoints.
-8. Test visual consistency and spatial accuracy.
+1. Finish the writing and storyboard each section.
+2. Make images for style and mood. Levels aren't built from them.
+3. Build the whole map in Heliograph with AI, then work it into playable levels.
+4. Switch between fixed cameras to play through the game before rendering anything final.
+5. Render the shots, with depth maps and supporting image layers.
+6. Import them into the website and add hotspots and navigation.
+7. Test visual consistency and spatial accuracy.
 
 ## Open Questions
 
-- Which rendering and interaction framework should be used?
+- What handles navigation and interaction on the website?
 - Should panoramas use a dedicated rendering library?
 - How should image-based depth information be interpreted?
 - What image formats and resolutions are appropriate?

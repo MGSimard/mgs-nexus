@@ -1,6 +1,6 @@
-# The World That Answered
+# The World That Answered — The two ships
 
-_Proposed story outline_
+**Proposed.**
 
 For generations the inhabitants of ⩒ took their questions to the gods. Then two gods asked them the same question.
 

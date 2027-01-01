@@ -1,4 +1,4 @@
-# 4. The Interrupted Run
+# The Interrupted Run — The workshop
 
 **Proposed.**
 

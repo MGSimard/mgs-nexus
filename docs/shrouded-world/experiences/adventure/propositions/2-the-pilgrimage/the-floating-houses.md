@@ -1,4 +1,6 @@
-# The Pilgrimage — Proposed
+# The Pilgrimage — The floating houses
+
+**Proposed.**
 
 Millions of people made the last pilgrimage. According to the passenger book, nobody came back. One house came home under tow, empty.
 

@@ -1,6 +1,6 @@
 # The Lunar Picture — The island approach
 
-**Proposed continuation of [The Lunar Picture](4-the-lunar-picture.md).** Spoilers throughout. The island and its [observatory](../../observatory.md) can survive a change of story. The cause of the disaster, the comparison pictures and the ending below belong to this version alone.
+**Proposed continuation of [The Lunar Picture](the-lunar-picture.md).** Spoilers throughout. The island and its [observatory](../../observatory.md) can survive a change of story. The cause of the disaster, the comparison pictures and the ending below belong to this version alone.
 
 A child keeps ducking out of a family portrait and coming back in to sign their name. You will spend the last part of the game trying to give them enough time to finish.
 
@@ -102,7 +102,7 @@ These are proposals for the writers. Keep the explanations out of the player's p
 
 **Biggest weakness.** Why would the researchers leave their inspection view visible to inhabitants? The new timing explains when someone noticed it. It still takes an exposed research tool to make the story work. Before committing, try telling the branching histories without the preparation film. If the player only concludes that the moon predicts possible futures, keep working on the reveal.
 
-**Why the disaster spread.** Retain the [earlier draft's proposed cause](4-the-lunar-picture.md#what-happened) for comparison. The artists had tested each coastal station separately. The first shared exposure aligned the pulses worldwide. The small demonstration reproduces the failure with the recovered timing wheel, after the accident. The thin film and the clinic provide a visible connection, but the mechanism that kills every inhabitant while leaving most machines intact remains speculative. It needs a separate story decision. The observatory only observes.
+**Why the disaster spread.** Retain the [cause proposed in The Lunar Picture](the-lunar-picture.md#what-happened) for comparison. The artists had tested each coastal station separately. The first shared exposure aligned the pulses worldwide. The small demonstration reproduces the failure with the recovered timing wheel, after the accident. The thin film and the clinic provide a visible connection, but the mechanism that kills every inhabitant while leaving most machines intact remains speculative. It needs a separate story decision. The observatory only observes.
 
 **Why the world continued.** The outside recorder normally ends a run at extinction. It has one exception for a possible message cut short by that stop. It resumes the same state to finish recording. The theatre returns to its interrupted score on power recovery. Its existing permissions cover the linked stage equipment, the booked observatory session and the ferry. Only those connections carry the player's actions. The restart does not restore the dead.
 

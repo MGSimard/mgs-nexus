@@ -6,7 +6,7 @@
 
 It was built for general scientific observation. When much better generations became available, its owners donated the observatory intact to general academia. Creatives now account for most bookings. Teaching and research still take place here. **Nobody converted it.** An artist studies a shadow moving across a crater with the same equipment a researcher might use to follow a storm on another planet. Leave the original owner's identity open.
 
-The [lunar story](propositions/revised/4-the-lunar-picture-island.md) is one possible use of the machine. The observatory can stand on its own in another story.
+The [lunar story](propositions/4-the-interrupted-run/the-lunar-picture-island.md) is one possible use of the machine. The observatory can stand on its own in another story.
 
 ## The mountain opens
 
@@ -62,6 +62,6 @@ Most stations should work. Leave time to play with the instrument after it works
 
 ## What remains open
 
-The studies disagree on segment counts and proportions. Use nine stations as the working design. Match the silhouette, dock, waterline and recurring views in a single Blender blockout when the route is known. Decide how the observatory lifts, stays steady and sheds water before fixing its underside. The open roof must leave a clear path for the moving slabs and their supports.
+The studies disagree on segment counts and proportions. Use nine stations as the working design. Match the silhouette, dock, waterline and recurring views in a single 3D blockout when the route is known. Decide how the observatory lifts, stays steady and sheds water before fixing its underside. The open roof must leave a clear path for the moving slabs and their supports.
 
 [Airborne stabilization](https://arxiv.org/abs/1001.0197), [routing light to a fixed room](https://mthamilton.ucolick.org/public/tele_inst/3m/coude.html) and [aligning multiple images](https://science.nasa.gov/blogs/webb/2022/02/03/photons-incoming-webb-team-begins-aligning-the-telescope/) have separate precedents. The airborne mountain, steering model, moving hall and image-retaining panes are concept work. The studies say nothing about achievable precision in flight.

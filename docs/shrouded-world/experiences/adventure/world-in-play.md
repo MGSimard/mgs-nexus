@@ -24,7 +24,7 @@ In the first playable view, let the player see a detail close enough to touch an
 
 If the player sees the dock again, reuse the same camera. Give them time to notice [the empty bay](art/levels/observatory-empty-bay.png). The departure study shows how the structure separates. Whether anyone sees it from that angle is open.
 
-These are mood references. Set the scale, route and sightlines together in Blender. See [the observatory](observatory.md) for the closed mountain, the deployed mirrors and provisional interactions.
+These are mood references. Set the scale, route and sightlines together in one 3D blockout. See [the observatory](observatory.md) for the closed mountain, the deployed mirrors and provisional interactions.
 
 ## An abandoned place
 

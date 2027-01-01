@@ -1,4 +1,4 @@
-# 2. The Pilgrimage
+# The Pilgrimage — The moving doorway
 
 **Proposed.**
 

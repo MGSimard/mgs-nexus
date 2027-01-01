@@ -2,36 +2,18 @@
 
 The [Adventure guide](../README.md) connects the research and story notes. Each developed proposition gets a folder and a storyboard in words. Images wait until there are propositions MGSimard likes.
 
-## Revised outlines
+## The four slots
 
-[The island approach](revised/4-the-lunar-picture-island.md) develops The Lunar Picture beyond the comparison drafts below. It follows the observatory from the dock through the last portrait. The premise remains open.
+Each premise has two outlines. Read either one first. They all contain spoilers, and none has been chosen.
 
-Each premise has two versions. Read either one first. Both include spoilers. The [audit](../outline-audit.md) refers to the earlier drafts below.
+| Slot | Proposition                                                           | Premise                                                                                     | Outlines                                                                                                                     |
+| ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1    | [The City Beneath](1-the-city-beneath/story-premise.md)               | After contact with a drowned city, the settlements above it fall silent.                    | [The moving street](1-the-city-beneath/the-moving-street.md), [the night boats](1-the-city-beneath/the-night-boats.md)       |
+| 2    | [The Pilgrimage](2-the-pilgrimage/story-premise.md)                   | Millions set out for a place that opens once in several generations. Nobody returns.        | [The moving doorway](2-the-pilgrimage/the-moving-doorway.md), [the floating houses](2-the-pilgrimage/the-floating-houses.md) |
+| 3    | [The World That Answered](3-the-world-that-answered/story-premise.md) | A simulated civilization receives a distress call from its creators and tries to save them. | [The searchlight](3-the-world-that-answered/the-searchlight.md), [the two ships](3-the-world-that-answered/the-two-ships.md) |
+| 4    | [The Interrupted Run](4-the-interrupted-run/story-premise.md)         | The player explores a simulated future whose run ended and somehow resumed.                 | [The workshop](4-the-interrupted-run/the-workshop.md), [the lunar picture](4-the-interrupted-run/the-lunar-picture.md)       |
 
-| Premise                 | First version revised                                 | Second version revised                                  |
-| ----------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
-| The City Beneath        | [The moving street](revised/1-the-moving-street.md)   | [The night boats](revised/1-the-night-boats.md)         |
-| The Pilgrimage          | [The moving doorway](revised/2-the-moving-doorway.md) | [The floating houses](revised/2-the-floating-houses.md) |
-| The World That Answered | [The searchlight](revised/3-the-searchlight.md)       | [The two ships](revised/3-the-two-ships.md)             |
-| The Interrupted Run     | [The workshop](revised/4-the-workshop-appeal.md)      | [The lunar picture](revised/4-the-lunar-picture.md)     |
-
-## Earlier drafts
-
-| Slot | Proposition                                                           | Premise                                                                                     | First draft                                                              |
-| ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1    | [The City Beneath](1-the-city-beneath/story-premise.md)               | After contact with a drowned city, the settlements above it fall silent.                    | [Follow the voices below the coast](1-the-city-beneath/storyboard.md)    |
-| 2    | [The Pilgrimage](2-the-pilgrimage/story-premise.md)                   | Millions set out for a place that opens once in several generations. Nobody returns.        | [Follow the contradictory maps](2-the-pilgrimage/storyboard.md)          |
-| 3    | [The World That Answered](3-the-world-that-answered/story-premise.md) | A simulated civilization receives a distress call from its creators and tries to save them. | [Guide a boat through the fog](3-the-world-that-answered/storyboard.md)  |
-| 4    | [The Interrupted Run](4-the-interrupted-run/story-premise.md)         | The player explores a simulated future whose run ended and somehow resumed.                 | [Bring the freight car home](4-the-interrupted-run/candidate-outline.md) |
-
-The second drafts are [The City Beneath](second-pass/1-the-city-beneath.md), [The Pilgrimage](second-pass/2-the-pilgrimage.md), [The World That Answered](second-pass/3-the-world-that-answered.md) and [The Interrupted Run](second-pass/4-the-interrupted-run.md). The Interrupted Run also has an [earlier storyboard](4-the-interrupted-run/storyboard.md).
-
-## Questions about the first drafts
-
-- **The City Beneath.** Could a whole city have survived in isolation for millennia without the people above discovering it?
-- **The Pilgrimage.** Why did millions cross before even one pilgrim came back?
-- **The World That Answered.** How much does the rescue explain about the disappearance of the people who undertook it?
-- **The Interrupted Run.** Why did even the families who doubted the warning stop raising children?
+[The island approach](4-the-interrupted-run/the-lunar-picture-island.md) takes The Lunar Picture further. It follows the player from the theatre to [the observatory](../observatory.md) and back for the last portrait. The Interrupted Run also keeps an unfinished [storyboard](4-the-interrupted-run/storyboard.md) for a different route.
 
 ## How this works
 
@@ -45,6 +27,8 @@ The second drafts are [The City Beneath](second-pass/1-the-city-beneath.md), [Th
 Every decision is judged by the effect it has on the player, how the player learns about it, and whether it's worth it.
 
 Use [How players figure things out](../gameplay/discovery-research.md) to compare what designers intended with what players noticed, tried and felt.
+
+To test an outline, hide what it says the player concludes. Look only at what they do and what they see. What would they expect, and which other explanation does the result rule out? If two still fit, don't ask the player to act as though one is certain.
 
 ## Show, don't tell
 
