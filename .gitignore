@@ -8,6 +8,10 @@ test-results/
 
 node_modules/
 
+/tools/heliograph/renders/
+/tools/heliograph/shots/
+/tools/heliograph/.chrome/
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

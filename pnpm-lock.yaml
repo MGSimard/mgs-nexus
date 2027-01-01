@@ -245,6 +245,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      '@types/pngjs':
+        specifier: ^6.0.5
+        version: 6.0.5
       '@vgpu/wgsl':
         specifier: 0.7.1
         version: 0.7.1(@vgpu/adapter-node@0.7.1(supports-color@10.2.2))
@@ -266,6 +269,9 @@ importers:
       oxlint:
         specifier: 1.99.0
         version: 1.99.0
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
       postcss-html:
         specifier: ^2.0.1
         version: 2.0.1(postcss@8.5.35)
@@ -278,6 +284,9 @@ importers:
       vgpu:
         specifier: ^0.7.1
         version: 0.7.1(supports-color@10.2.2)
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@26.6.12)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
@@ -1567,6 +1576,9 @@ packages:
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/sax@1.2.7':
     resolution: {integrity: sha512-rO73L89PJxeYM3s3pPPjiPgVVcymqU490g0YO5n5By0k2Erzj6tay/4lr1CHAAU4JyOWd1rpQ8bCf6cZfHU96A==}
@@ -3942,6 +3954,10 @@ snapshots:
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 26.6.12
 
   '@types/sax@1.2.7':
     dependencies:
