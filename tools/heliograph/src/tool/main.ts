@@ -1,3 +1,4 @@
+import { mapSignature } from "../engine/maps.ts";
 import {
   type Camera,
   FINE,
@@ -20,7 +21,6 @@ import adventure from "../world/index.ts";
 import lab from "../world/lab/index.ts";
 import { type Levels, deskPanel, gains, setLevels } from "./desk.ts";
 import { $, h } from "./dom.ts";
-import { mapSignature } from "../engine/maps.ts";
 import { labSwitches, lensPanel } from "./lab.ts";
 import type { Order } from "./maker.ts";
 import { Stale, makeAll, took } from "./makers.ts";
@@ -1928,14 +1928,12 @@ const TOOLS: Record<string, (a: never) => Promise<unknown>> = {
         carving: a.fine ? carving : undefined,
         ...(part
           ? {
-              objects: part.things
-                .slice(0, 40)
-                .map((t) => ({
-                  id: t.id,
-                  size: sub(t.high, t.low).map((n) => round(n)),
-                  triangles: t.tris,
-                  made_in_ms: Math.round(took.get(t.id) ?? 0) || undefined,
-                })),
+              objects: part.things.slice(0, 40).map((t) => ({
+                id: t.id,
+                size: sub(t.high, t.low).map((n) => round(n)),
+                triangles: t.tris,
+                made_in_ms: Math.round(took.get(t.id) ?? 0) || undefined,
+              })),
             }
           : {
               objects_across_the_picture: [0.1, 0.3, 0.5, 0.7, 0.9].map((y) =>
