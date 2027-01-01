@@ -1,6 +1,6 @@
 # Brainstorm
 
-Start with the [Adventure guide](README.md) for the current research, shared constraints and open questions. The [propositions](propositions/README.md) have four slots. The story on this page is proposition 1. See the [changelog](changelog.md) for its history.
+Start with the [Adventure guide](README.md) for the current research, shared constraints and open questions. The [propositions](propositions/README.md) have four slots. The story on this page is proposition 4. See the [changelog](changelog.md) for its history.
 
 ## Overview
 
@@ -85,11 +85,11 @@ As more installations seem to recognize the player, the question becomes persona
 
 ### The Revelation
 
-This describes the [candidate story](propositions/1-the-interrupted-run/story-premise.md#working-story-for-this-proposition). The player’s identity, the extinction and the restart remain open.
+This describes the [candidate story](propositions/4-the-interrupted-run/story-premise.md#working-story-for-this-proposition). The player’s identity, the extinction and the restart remain open.
 
 Late in the game, the player discovers that they are an artificial intelligence inside a simulation. Their original purpose remains unknown.
 
-The creators face a brightening star. They simulate [life under permanent clouds](propositions/1-the-interrupted-run/story-premise.md#why-the-simulation-exists). What they need to learn from it is open.
+The creators face a brightening star. They simulate [life under permanent clouds](propositions/4-the-interrupted-run/story-premise.md#why-the-simulation-exists). What they need to learn from it is open.
 
 The player has just learned the same truth that tore this civilization apart. The inhabitants discovered they were living in a simulation. As word spread, their conflicting responses led to a collapse that ended in their extinction.
 
@@ -105,7 +105,7 @@ Returning to familiar places lets the player match things they saw in the openin
 
 The player may be the last intelligence left by a vanished civilization, or their discoveries may still matter to someone outside. Both possibilities should remain credible through the ending. Even a deliberate instruction could outlive whoever issued it.
 
-See [Story Premise](propositions/1-the-interrupted-run/story-premise.md) for what is established, [Narrative Progression](propositions/1-the-interrupted-run/narrative-progression.md) for when the player learns it and [Story Ideas & Mysteries](propositions/1-the-interrupted-run/story-ideas-and-mysteries.md) for possible clues and explanations.
+See [Story Premise](propositions/4-the-interrupted-run/story-premise.md) for what is established, [Narrative Progression](propositions/4-the-interrupted-run/narrative-progression.md) for when the player learns it and [Story Ideas & Mysteries](propositions/4-the-interrupted-run/story-ideas-and-mysteries.md) for possible clues and explanations.
 
 ## Development
 

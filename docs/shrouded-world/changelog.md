@@ -216,7 +216,7 @@ Sorted the folders by what they hold. [Guides](guides/) are words, [art](art/) i
 
 ### Checked the guides against the decisions behind them
 
-Two independent reviews compared the docs with the original discussions. Marked freight and larger passenger groups as deferred until a game needs them. Labeled simulation details in shared guides as belonging to [The Interrupted Run](experiences/adventure/propositions/1-the-interrupted-run/story-premise.md), so other stories can start without them. Corrected leftovers that conflicted with settled recharge, clothing, cloud cover and aircraft 58. Recorded that competitive shadow play was dropped because it was unlikely to work as a game. Shadow play as art remains.
+Two independent reviews compared the docs with the original discussions. Marked freight and larger passenger groups as deferred until a game needs them. Labeled simulation details in shared guides as belonging to [The Interrupted Run](experiences/adventure/propositions/4-the-interrupted-run/story-premise.md), so other stories can start without them. Corrected leftovers that conflicted with settled recharge, clothing, cloud cover and aircraft 58. Recorded that competitive shadow play was dropped because it was unlikely to work as a game. Shadow play as art remains.
 
 ### Settled cultivation
 
@@ -490,7 +490,7 @@ Settled [how the inhabitants perceive and communicate](guides/inhabitants.md#sen
 
 ### Consolidated the story notes
 
-Removed six superseded copies from the old narrative folder so searches lead to [the current proposition](experiences/adventure/propositions/1-the-interrupted-run/story-premise.md). Aligned the overview, character and environment guides with the approved crown behavior, stargazing and planetary cooling. Separated the established experiment from the proposed collapse and reboot so later story work can revisit them independently.
+Removed six superseded copies from the old narrative folder so searches lead to [the current proposition](experiences/adventure/propositions/4-the-interrupted-run/story-premise.md). Aligned the overview, character and environment guides with the approved crown behavior, stargazing and planetary cooling. Separated the established experiment from the proposed collapse and reboot so later story work can revisit them independently.
 
 ### Established The Shrouded World
 
@@ -600,7 +600,7 @@ Added [the tower and the warp pad](experiences/adventure/gameplay/discovery-rese
 
 ### Made an hour the minimum and left the structure open
 
-MGSimard wants at least an hour of play for a first-time player. The eight stages in the existing example kept shaping new proposals, so the [playtime notes](experiences/adventure/brainstorm.md#playtime) and [progression](experiences/adventure/propositions/1-the-interrupted-run/narrative-progression.md) now make clear that each story can take its own shape. Added workplace discoveries to the [ruled-out ideas](experiences/adventure/propositions/README.md#ruled-out-so-far) because changing the job kept producing the same story.
+MGSimard wants at least an hour of play for a first-time player. The eight stages in the existing example kept shaping new proposals, so the [playtime notes](experiences/adventure/brainstorm.md#playtime) and [progression](experiences/adventure/propositions/4-the-interrupted-run/narrative-progression.md) now make clear that each story can take its own shape. Added workplace discoveries to the [ruled-out ideas](experiences/adventure/propositions/README.md#ruled-out-so-far) because changing the job kept producing the same story.
 
 ### Saved the game research for future puzzles
 
@@ -618,7 +618,7 @@ Claude proposed it as the missing piece of the wrong enemy, for what shows the p
 
 ### Turned down "No Difference"
 
-A separate agent proposed it for proposition 1. The people build a machine to predict a flood, and its perfect predictions reveal that their own world is simulated. MGSimard asked how they could tell a prediction is perfect, and turned the idea down after hearing the answer. MGSimard also doesn't want a realization based on measurement, because it's boring. That is now [ruled out](experiences/adventure/propositions/README.md#ruled-out-so-far). The older discovery ideas that relied on scientific measurement are gone from [proposition 1's notes](experiences/adventure/propositions/1-the-interrupted-run/how-they-found-out.md).
+A separate agent proposed it for proposition 1. The people build a machine to predict a flood, and its perfect predictions reveal that their own world is simulated. MGSimard asked how they could tell a prediction is perfect, and turned the idea down after hearing the answer. MGSimard also doesn't want a realization based on measurement, because it's boring. That is now [ruled out](experiences/adventure/propositions/README.md#ruled-out-so-far). The older discovery ideas that relied on scientific measurement are gone from [proposition 1's notes](experiences/adventure/propositions/4-the-interrupted-run/how-they-found-out.md).
 
 ### Dropped the idea of a world with no past
 
@@ -636,7 +636,7 @@ MGSimard turned down digging as the way people discover the truth, and doesn't w
 
 MGSimard's rule for [all propositions](experiences/adventure/propositions/README.md#how-we-judge-a-decision). In proposition 1, the player also finds out the truth at the same moment they learn that the people did.
 
-Saved [the wrong enemy](experiences/adventure/propositions/1-the-interrupted-run/how-they-found-out.md) as an idea being explored for how the people of proposition 1 found out. They blame their leaders, rise up, and discover it was never the leaders. Nothing is chosen yet.
+Saved [the wrong enemy](experiences/adventure/propositions/4-the-interrupted-run/how-they-found-out.md) as an idea being explored for how the people of proposition 1 found out. They blame their leaders, rise up, and discover it was never the leaders. Nothing is chosen yet.
 
 ### Set the playtime at about an hour
 
@@ -654,11 +654,11 @@ What every version shares, and what has been ruled out so far, is on the proposi
 
 ### Started over from before the storyboards
 
-Removed the four storyboards, their images, the production plan and the chapter sketches, and went back to the notes as they stood before them. The stories had turned into experiments on small towns, which was never the idea. The proposed settlement in the [simulation notes](experiences/adventure/propositions/1-the-interrupted-run/why-simulate.md) went too, because that is where the drift began. The [premise](experiences/adventure/propositions/1-the-interrupted-run/story-premise.md) stands.
+Removed the four storyboards, their images, the production plan and the chapter sketches, and went back to the notes as they stood before them. The stories had turned into experiments on small towns, which was never the idea. The proposed settlement in the [simulation notes](experiences/adventure/propositions/4-the-interrupted-run/why-simulate.md) went too, because that is where the drift began. The [premise](experiences/adventure/propositions/4-the-interrupted-run/story-premise.md) stands.
 
 Also recorded calls MGSimard made in conversation that had been missed.
 
-- No copies of people. It retreads SOMA. The [Departure plan](experiences/adventure/propositions/1-the-interrupted-run/departure-plan.md) no longer has a copied dispatcher.
+- No copies of people. It retreads SOMA. The [Departure plan](experiences/adventure/propositions/4-the-interrupted-run/departure-plan.md) no longer has a copied dispatcher.
 - No freezing time, and no admin powers over the world.
 - Every installation needs a builder and a reason.
 - A sect hoping to be spared is a side story.
@@ -666,28 +666,28 @@ Also recorded calls MGSimard made in conversation that had been missed.
 
 ### Why simulate a civilization if the origin has RSI?
 
-Saved [the case for the experiment and the objections to it](experiences/adventure/propositions/1-the-interrupted-run/why-simulate.md). A self-improving intelligence might use cheaper forecasts first, then simulate generations of ordinary life to learn whether society could implement a known solution in time. The notes distinguish recursive self-improvement, reinforcement learning, accelerated research and forecasting.
+Saved [the case for the experiment and the objections to it](experiences/adventure/propositions/4-the-interrupted-run/why-simulate.md). A self-improving intelligence might use cheaper forecasts first, then simulate generations of ordinary life to learn whether society could implement a known solution in time. The notes distinguish recursive self-improvement, reinforcement learning, accelerated research and forecasting.
 
 Compared a snapshot that could include the experiment's own designers with a settlement the origin is still deciding whether to build. The latter gives the basin a history of its own without requiring a copy of every person. Both possibilities remain open, along with what could make a compromised branch worth revisiting.
 
 ### Saved The Departure as a candidate story
 
-Added a [working plan](experiences/adventure/propositions/1-the-interrupted-run/departure-plan.md) so the investigation can resume with the question of what convinced the second volunteer. It preserves the proposed departure, the delayed replies, the custodian AI and the connection between the freight puzzle and the ending. The existing premise stays in place while we work through those questions.
+Added a [working plan](experiences/adventure/propositions/4-the-interrupted-run/departure-plan.md) so the investigation can resume with the question of what convinced the second volunteer. It preserves the proposed departure, the delayed replies, the custodian AI and the connection between the freight puzzle and the ending. The existing premise stays in place while we work through those questions.
 
 ### Saved the discovery brainstorm
 
-Collected the [possible discovery mechanisms and research references](experiences/adventure/propositions/1-the-interrupted-run/how-they-found-out.md) so the discussion can resume without losing the alternatives. Recorded the preference for fresh branches over local rollbacks and kept the disordered locality analogy separate from any story choice. The discovery mechanism remains open.
+Collected the [possible discovery mechanisms and research references](experiences/adventure/propositions/4-the-interrupted-run/how-they-found-out.md) so the discussion can resume without losing the alternatives. Recorded the preference for fresh branches over local rollbacks and kept the disordered locality analogy separate from any story choice. The discovery mechanism remains open.
 
 ### The inhabitants discover the simulation
 
-In the original premise, the catastrophe the experiment was designed to prevent wiped out the player's civilization. In the new [story premise](experiences/adventure/propositions/1-the-interrupted-run/story-premise.md), the inhabitants discover they live in a simulation. Their response sets off a crisis that ends in their own extinction. The run is cut short before the projected catastrophe arrives.
+In the original premise, the catastrophe the experiment was designed to prevent wiped out the player's civilization. In the new [story premise](experiences/adventure/propositions/4-the-interrupted-run/story-premise.md), the inhabitants discover they live in a simulation. Their response sets off a crisis that ends in their own extinction. The run is cut short before the projected catastrophe arrives.
 
 This changes what the player discovers among the ruins. They have learned the same truth that tore the civilization apart, and the danger the creators feared may still lie ahead.
 
-Introduced a [possible motive for the reboot](experiences/adventure/propositions/1-the-interrupted-run/story-ideas-and-mysteries.md#the-reboot). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
+Introduced a [possible motive for the reboot](experiences/adventure/propositions/4-the-interrupted-run/story-ideas-and-mysteries.md#the-reboot). A researcher in the origin reality notices that a warning sign of the catastrophe began to recede during the collapse. Resuming the discarded run could reveal whether anything the inhabitants did could avert the threat. Whether the researcher succeeded in getting the run restarted, or whether the warning sign meant what they thought, remains open.
 
 ### The reboot becomes a second mystery
 
-The [narrative progression](experiences/adventure/propositions/1-the-interrupted-run/narrative-progression.md) keeps the player's identity hidden until late in the game. Learning they are an AI gives them a reason to revisit the world and investigate why a terminated run is active again. The [unfinished freight crossing](experiences/adventure/gameplay/puzzles-and-interactions.md) illustrates how an early puzzle can provide evidence later.
+The [narrative progression](experiences/adventure/propositions/4-the-interrupted-run/narrative-progression.md) keeps the player's identity hidden until late in the game. Learning they are an AI gives them a reason to revisit the world and investigate why a terminated run is active again. The [unfinished freight crossing](experiences/adventure/gameplay/puzzles-and-interactions.md) illustrates how an early puzzle can provide evidence later.
 
 Separated the cause of the reboot from the fate of the creators. A deliberate instruction could outlive its author, and an automatic recovery could happen while the creators are still alive.

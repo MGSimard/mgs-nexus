@@ -2,16 +2,40 @@
 
 The [Adventure guide](../README.md) connects the research and story notes. Each developed proposition gets a folder and a storyboard in words. Images wait until there are propositions MGSimard likes.
 
-| Slot | Proposition                                                   | In one line                                                                                                                             | State                                                                                          |
-| ---- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 1    | [The Interrupted Run](1-the-interrupted-run/story-premise.md) | A civilization tests its future under permanent clouds. The player explores a simulated settlement after its inhabitants have vanished. | What the experiment is for is open. [Storyline proposed](1-the-interrupted-run/storyboard.md). |
-| 2    | Empty                                                         |                                                                                                                                         |                                                                                                |
-| 3    | Empty                                                         |                                                                                                                                         |                                                                                                |
-| 4    | Empty                                                         |                                                                                                                                         |                                                                                                |
+## Revised outlines
+
+[The island approach](revised/4-the-lunar-picture-island.md) develops The Lunar Picture beyond the comparison drafts below. It follows the observatory from the dock through the last portrait. The premise remains open.
+
+Each premise has two versions. Read either one first. Both include spoilers. The [audit](../outline-audit.md) refers to the earlier drafts below.
+
+| Premise                 | First version revised                                 | Second version revised                                  |
+| ----------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| The City Beneath        | [The moving street](revised/1-the-moving-street.md)   | [The night boats](revised/1-the-night-boats.md)         |
+| The Pilgrimage          | [The moving doorway](revised/2-the-moving-doorway.md) | [The floating houses](revised/2-the-floating-houses.md) |
+| The World That Answered | [The searchlight](revised/3-the-searchlight.md)       | [The two ships](revised/3-the-two-ships.md)             |
+| The Interrupted Run     | [The workshop](revised/4-the-workshop-appeal.md)      | [The lunar picture](revised/4-the-lunar-picture.md)     |
+
+## Earlier drafts
+
+| Slot | Proposition                                                           | Premise                                                                                     | First draft                                                              |
+| ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1    | [The City Beneath](1-the-city-beneath/story-premise.md)               | After contact with a drowned city, the settlements above it fall silent.                    | [Follow the voices below the coast](1-the-city-beneath/storyboard.md)    |
+| 2    | [The Pilgrimage](2-the-pilgrimage/story-premise.md)                   | Millions set out for a place that opens once in several generations. Nobody returns.        | [Follow the contradictory maps](2-the-pilgrimage/storyboard.md)          |
+| 3    | [The World That Answered](3-the-world-that-answered/story-premise.md) | A simulated civilization receives a distress call from its creators and tries to save them. | [Guide a boat through the fog](3-the-world-that-answered/storyboard.md)  |
+| 4    | [The Interrupted Run](4-the-interrupted-run/story-premise.md)         | The player explores a simulated future whose run ended and somehow resumed.                 | [Bring the freight car home](4-the-interrupted-run/candidate-outline.md) |
+
+The second drafts are [The City Beneath](second-pass/1-the-city-beneath.md), [The Pilgrimage](second-pass/2-the-pilgrimage.md), [The World That Answered](second-pass/3-the-world-that-answered.md) and [The Interrupted Run](second-pass/4-the-interrupted-run.md). The Interrupted Run also has an [earlier storyboard](4-the-interrupted-run/storyboard.md).
+
+## Questions about the first drafts
+
+- **The City Beneath.** Could a whole city have survived in isolation for millennia without the people above discovering it?
+- **The Pilgrimage.** Why did millions cross before even one pilgrim came back?
+- **The World That Answered.** How much does the rescue explain about the disappearance of the people who undertook it?
+- **The Interrupted Run.** Why did even the families who doubted the warning stop raising children?
 
 ## How this works
 
-- Every proposition fills in the same [template](template.md), so they can be compared section by section.
+- When developing a premise into a storyboard, use the same [template](template.md), so they can be compared section by section.
 - There are always four slots. When MGSimard drops a proposition, another takes its slot. The [changelog](../changelog.md) keeps a line on what was dropped and why.
 - An empty slot is filled when MGSimard says to start on it.
 - A new decision goes into the proposition it belongs to and the changelog straight away. If it applies to all four, it goes on this page.
@@ -38,11 +62,11 @@ This is the game, whichever story it tells.
 - You arrive knowing nothing. You learn what happened by working out how machines work.
 - A first playthrough takes [at least an hour](../brainstorm.md#playtime). Each story can have as many or as few stages as it needs.
 
-**Open.** Do the others keep the simulation premise, or can they have a different one?
+The World That Answered and The Interrupted Run each propose a simulation. The City Beneath and The Pilgrimage leave the nature of the world open.
 
 ## Ruled out so far
 
-MGSimard said no to these while working on proposition 1. **Open.** Do they apply to the others too?
+MGSimard said no to these while working on The Interrupted Run. **Open.** Do they apply to the others too?
 
 - Copies of people, or asking which copy is real. SOMA has done it.
 - Freezing time, or giving anyone admin powers over their world.
@@ -63,4 +87,4 @@ These specific pitches have already been dropped. The [world changelog](../../..
 - Replies from family across the sea repeating the sender's own information in _Letters From Home_.
 - People blaming their leaders for a plot, rising up and finding that something else steers everyone. It needs powerful rulers, and [the government described so far](../../../guides/society.md#the-bay-council) has none.
 
-For the approaches that remain, see [how they found out](1-the-interrupted-run/how-they-found-out.md).
+For the approaches that remain, see [how they found out](4-the-interrupted-run/how-they-found-out.md).

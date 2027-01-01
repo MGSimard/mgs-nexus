@@ -6,6 +6,26 @@ How Adventure uses the [Shrouded World](../../world.md). In this game the player
 
 In the first playable view, let the player see a detail close enough to touch and a distant place they want to reach. Choose both from the setting of the story. Start from the [approved art](../../guides/creative-direction.md#art-references).
 
+## Approaching the observatory
+
+**Working direction.** The player has seen the mountain several times by the time they reach the dock. Only there does the view give the whole bay to that one peak. The crossing is next.
+
+1. **Part of the landscape.** Early on, let the long slope and off-centre peak rise behind nearer ridges or buildings. Hide the water at its foot. It should be easy to mistake the mountain for part of the mainland. The exact first view is open.
+2. **An island.** Lose sight of it indoors or below ground. From a different angle on the way out, a strip of water now runs between the familiar slope and the shore. Each reappearance brings a little more of the mountain into view.
+3. **The destination.** Step out onto a sheltered dock. Nothing overlaps the mountain now. Its reflection reaches across the water toward the player. This could be a private landing or the mouth of a cave.
+
+![From the dock, an isolated dark peak and its red light reflect in the bay.](art/levels/observatory-dock.png)
+
+**Proposed details.** Keep the dock study for its framing and stillness. The hanging strips and steps are optional. On the far side of the island, a receding wave could expose a straight seam below the arches. When the observatory rises, the arches go with it. The low moorings stay behind.
+
+| [At the waterline](art/levels/observatory-waterline.png)                              | [Lifting free](art/levels/observatory-departure.png)                                            |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| ![A wave exposes the seam beneath the gallery.](art/levels/observatory-waterline.png) | ![Water falls from the rising gallery onto the moorings.](art/levels/observatory-departure.png) |
+
+If the player sees the dock again, reuse the same camera. Give them time to notice [the empty bay](art/levels/observatory-empty-bay.png). The departure study shows how the structure separates. Whether anyone sees it from that angle is open.
+
+These are mood references. Set the scale, route and sightlines together in Blender. See [the observatory](observatory.md) for the closed mountain, the deployed mirrors and provisional interactions.
+
 ## An abandoned place
 
 - Traces of former inhabitants.
@@ -58,7 +78,7 @@ Potential progression:
 6. Late discoveries that reveal connections to the simulation itself.
 7. Familiar spaces revisited to reconstruct what was interrupted and what has resumed.
 
-Stages 5–7 belong to [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md). This progression is conceptual, not yet a fixed level sequence.
+Stages 5–7 belong to [The Interrupted Run](propositions/4-the-interrupted-run/story-premise.md). This progression is conceptual, not yet a fixed level sequence.
 
 ## Environmental storytelling
 
@@ -78,7 +98,7 @@ Potential methods:
 
 **For The Interrupted Run only.** Leave evidence of unfinished work in places where the player can understand what people expected to happen next. An open receiving gate, an empty bay and a loaded car stopped halfway across a gorge tell a local story before the player has ever heard of a branch.
 
-Give the player a way to distinguish two moments in the [history of the branch](propositions/1-the-interrupted-run/story-premise.md).
+Give the player a way to distinguish two moments in the [history of the branch](propositions/4-the-interrupted-run/story-premise.md).
 
 - **The collapse.** Two neighboring districts took different sides in the crisis. One sealed its station while the other kept sending supplies. Handwritten entries in the register eventually stop.
 - **The termination.** Automatic deliveries continued long after the last signature. The final departure has no matching arrival until the player restores power.
@@ -151,7 +171,7 @@ When collecting real objects, look for work interrupted between two recognizable
 
 ## Open questions
 
-The questions about simulation and computation belong to [The Interrupted Run](propositions/1-the-interrupted-run/story-premise.md).
+The questions about simulation and computation belong to [The Interrupted Run](propositions/4-the-interrupted-run/story-premise.md).
 
 - Is the environment a real location within the simulation?
 - Does the simulation reproduce a physical world or generate an abstract representation?

@@ -17,7 +17,7 @@ It should feel like discovering an unintended or undocumented feature of the web
 
 ### Arrival
 
-Finding the entrance is the visitor's discovery. Leave open how long the world has been running when they arrive and what set it in motion. A boot sequence, AI designation or explicit initialization message here would give away the [late revelation](../propositions/1-the-interrupted-run/narrative-progression.md) and suggest that the visitor caused the reboot.
+Finding the entrance is the visitor's discovery. Leave open how long the world has been running when they arrive and what set it in motion. A boot sequence, AI designation or explicit initialization message here would give away the [late revelation](../propositions/4-the-interrupted-run/narrative-progression.md) and suggest that the visitor caused the reboot.
 
 ### Accessibility
 

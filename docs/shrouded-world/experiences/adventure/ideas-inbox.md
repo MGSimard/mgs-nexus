@@ -4,9 +4,9 @@ Loose ideas for the game. Nothing here is settled. Ideas about the world itself 
 
 ## Story
 
-- [Why simulate a civilization if you have RSI?](propositions/1-the-interrupted-run/why-simulate.md) The case for modeling ordinary lives, and the strongest objections.
-- [The Departure — working plan](propositions/1-the-interrupted-run/departure-plan.md) An organized attempt to leave the simulation, the custodian left behind and the questions to work through next.
-- [How did the inhabitants find out?](propositions/1-the-interrupted-run/how-they-found-out.md) Temporary collection of discovery mechanisms, physics references and open questions.
+- [Why simulate a civilization if you have RSI?](propositions/4-the-interrupted-run/why-simulate.md) The case for modeling ordinary lives, and the strongest objections.
+- [The Departure — working plan](propositions/4-the-interrupted-run/departure-plan.md) An organized attempt to leave the simulation, the custodian left behind and the questions to work through next.
+- [How did the inhabitants find out?](propositions/4-the-interrupted-run/how-they-found-out.md) Temporary collection of discovery mechanisms, physics references and open questions.
 - What if something the player did before the interruption is still waiting for them to finish it?
 - Could two branches have left different memories of the same day in one place?
 - What if a request that looks recent has spent generations waiting for a condition the player just fulfilled?

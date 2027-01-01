@@ -83,7 +83,7 @@ Avoid making every interactive element visually obvious. Discovery should be par
 
 ## Returning after the revelation
 
-The revelation and crossing example belong to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md).
+The revelation and crossing example belong to [The Interrupted Run](../propositions/4-the-interrupted-run/story-premise.md).
 
 Give the player a specific reason to return, a recognizable landmark and a way to get there with the knowledge or routes they have gained. An old view can answer a new question even when nothing in it has moved.
 

@@ -1,4 +1,4 @@
-# 1. The Interrupted Run
+# 4. The Interrupted Run
 
 One proposed route through [the premise](story-premise.md). The title, story beats and their order are provisional. The [progression](narrative-progression.md) expands the same example.
 

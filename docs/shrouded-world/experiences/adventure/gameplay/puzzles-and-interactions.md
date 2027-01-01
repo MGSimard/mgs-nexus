@@ -70,7 +70,7 @@ See [How players figure things out](discovery-research.md) for examples from fif
 
 ## Narrative Integration
 
-This section applies to [The Interrupted Run](../propositions/1-the-interrupted-run/story-premise.md). Puzzles should gradually acquire additional meaning as the player discovers the simulation premise.
+This section applies to [The Interrupted Run](../propositions/4-the-interrupted-run/story-premise.md). Puzzles should gradually acquire additional meaning as the player discovers the simulation premise.
 
 Some interactions may initially appear to be ordinary environmental mechanisms.
 
@@ -86,7 +86,7 @@ Some machines only ever do the work the inhabitants built them for. Knowing that
 
 ### Example — An unfinished crossing
 
-One possible puzzle for the [reboot investigation](../propositions/1-the-interrupted-run/narrative-progression.md) begins as a way across a gorge.
+One possible puzzle for the [reboot investigation](../propositions/4-the-interrupted-run/narrative-progression.md) begins as a way across a gorge.
 
 1. **Observe.** A freight car has stopped between two stations. The receiving station has several bays. Beside each bay, completed deliveries have left pairs of punched marks in a paper register.
 2. **Understand.** Comparing the pairs with the markings on the bays reveals which mark gives the destination. The last entry has a destination and no arrival punch.
