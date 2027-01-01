@@ -2,11 +2,9 @@
 import type { CloseUp } from "../engine/solid.ts";
 import { cameraFor, makeShape } from "../engine/scene.ts";
 import type { State } from "../engine/world.ts";
-import world from "../world/index.ts";
 import lab from "../world/lab/index.ts";
 
 export interface Order {
-  lab: boolean;
   state: State;
   thing: string;
   key: string;
@@ -14,7 +12,7 @@ export interface Order {
 }
 addEventListener("message", ({ data: o }: MessageEvent<Order>) => {
   try {
-    const t = (o.lab ? lab : world).build(o.state).things.find((t) => t.id === o.thing);
+    const t = lab.build(o.state).things.find((t) => t.id === o.thing);
     if (t?.shape.key !== o.key) return postMessage({ stale: true });
     const began = performance.now(),
       made = makeShape(t.shape, o.camera && cameraFor(t, o.camera)),

@@ -141,7 +141,7 @@ export interface World {
   chapters: { id: string; title: string; start: string }[];
   views: Record<string, View>;
   materials: Record<string, Material>;
-  /** The light desk, kept in src/world/lights.json. */
+  /** The saved light desk. */
   desk?: Desk;
   /** How strong each group of lamps is in a state, from 0. Pictures that differ only in this are traced once and mixed twice. */
   lights?(state: State): Record<string, number>;

@@ -76,9 +76,8 @@ export function studio(): Plugin {
               .filter(([, p]) => Date.now() - p.time < 6000 && (!level || p.level === level))
               .sort((a, b) => b[1].time - a[1].time);
             if (url.pathname === "/status") return send(response, { pages: live.length });
-            const lab = url.pathname.startsWith("/lab/"),
-              output = (folder: string) => join(ROOT, folder, lab ? "lab" : "");
-            if (lab) url.pathname = url.pathname.slice(4);
+            const output = (folder: string) => join(ROOT, folder, "lab");
+            if (url.pathname.startsWith("/lab/")) url.pathname = url.pathname.slice(4);
             if (url.pathname === "/files")
               return send(
                 response,
@@ -113,7 +112,7 @@ export function studio(): Plugin {
               return void response.end(readFileSync(path));
             }
             if (url.pathname === "/desk" && request.method === "POST") {
-              const path = join(ROOT, "src/world", lab ? "lab-lights.json" : "lights.json");
+              const path = join(ROOT, "src/world", "lab-lights.json");
               writeFileSync(path, JSON.stringify(JSON.parse(String(await body(request))), null, 1) + "\n");
               return send(response, { path });
             }
@@ -143,8 +142,6 @@ export function studio(): Plugin {
             }
             if (url.pathname === "/call" && request.method === "POST") {
               if (!live.length) return send(response, { error: "No page is open." }, 503);
-              if (!level && live.some(([, p]) => p.level !== live[0]![1].level))
-                return send(response, { error: "Both levels are open. Choose lab or adventure." }, 400);
               const { tool, args } = JSON.parse(String(await body(request))) as { tool: string; args: unknown },
                 id = String(++count);
               const result = await new Promise<unknown>((done) => {

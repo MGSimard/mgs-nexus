@@ -1,6 +1,6 @@
 // How long each shape takes to make and how many triangles it has: `node server/shapes.ts`
 import { buildScene } from "../src/engine/scene.ts";
-import world from "../src/world/index.ts";
+import world from "../src/world/lab/index.ts";
 const s = buildScene(world, world.start.state);
 for (const t of s.things)
   console.log(
@@ -19,5 +19,5 @@ console.log(
   Math.round(process.memoryUsage().rss / 1e6),
   "MB"
 );
-const hit = s.pick([0, -2, 3.2], [0, 1, -0.2]);
+const hit = s.pick(world.views[world.start.view]!.at, [0, 1, -0.2]);
 console.log("straight ahead and down:", hit?.id, hit?.distance.toFixed(2));

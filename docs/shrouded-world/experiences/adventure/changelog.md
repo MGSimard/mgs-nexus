@@ -4,6 +4,10 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-01
 
+### Made the Render Lab the only scene in Heliograph
+
+Removed the dock and the scene switcher so the editor and its tools open directly in the room used to develop materials and lighting. The lab keeps its saved cameras, lights and pictures.
+
 ### Brought Heliograph into MGS Nexus
 
 [Heliograph](../../../../tools/heliograph/README.md) now lives alongside Adventure so the scene editor, dock and material studies can be developed with the game. It uses the repository's dependencies and starts with `pnpm heliograph`.
