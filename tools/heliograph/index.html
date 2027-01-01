@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Heliograph Engine</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 25 20 7l10 18z' fill='%23d9d5cc'/><circle cx='20' cy='6' r='2.5' fill='%23ff5a3c'/></svg>" />
+    <link rel="stylesheet" href="/src/tool/style.css" />
+  </head>
+  <body>
+    <aside id="left"></aside>
+    <main>
+      <header id="bar"></header>
+      <div id="stage">
+        <div id="frame">
+          <canvas id="view"></canvas><img id="still" alt="" hidden /><canvas id="marks"></canvas>
+          <div id="split" hidden></div>
+          <p id="caption" hidden></p>
+        </div>
+        <div id="sheet" hidden></div>
+      </div>
+      <footer id="foot"></footer>
+    </main>
+    <aside id="right"></aside>
+    <script type="module" src="/src/tool/main.ts"></script>
+  </body>
+</html>
