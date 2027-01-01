@@ -17,7 +17,7 @@ import {
 import { type Made, type Scene, buildScene, carvedShape, forgetShapes, knows, learn } from "../engine/scene.ts";
 import { type V3, add, cross, dot, scale, sub, unit } from "../engine/shape.ts";
 import { type Desk, type Link, type State, type View, type World, explore, stateKey } from "../engine/world.ts";
-import adventure from "../world/index.ts";
+import * as labMaps from "../world/lab/textures.ts";
 import lab from "../world/lab/index.ts";
 import { type Levels, deskPanel, gains, setLevels } from "./desk.ts";
 import { $, h } from "./dom.ts";
@@ -48,12 +48,10 @@ const NAMES: Record<Mode, string> = {
 
 // ---------- what the tool is looking at ----------
 // `stamp` changes when the light has to be traced again, and `edits` when anything in the world does.
-const isLab = new URLSearchParams(location.search).get("level") === "lab";
-const session = isLab ? "tool.lab" : "tool",
-  studio = isLab ? "/studio/lab" : "/studio";
-if (isLab) document.title = "Render lab · Heliograph Engine";
-const labMaps = isLab ? await import("../world/lab/textures.ts") : undefined;
-let world: World = labMaps ? labMaps.withTextures(lab) : adventure,
+const session = "tool.lab",
+  studio = "/studio/lab";
+document.title = "Render lab · Heliograph Engine";
+let world: World = labMaps.withTextures(lab),
   scene: Scene,
   trouble = "",
   stamp = 0,
@@ -71,7 +69,7 @@ let view: string | undefined = saved.cam ? saved.view : world.start.view,
   state: State = { ...world.start.state, ...saved.state },
   mode: Mode = saved.mode ?? "textured";
 // Lab switches describe one experiment. Rendering every combination would double the queue for each switch.
-const itinerary = (w: World) => explore(isLab ? { ...w, start: { ...w.start, state } } : w);
+const itinerary = (w: World) => explore({ ...w, start: { ...w.start, state } });
 let route = itinerary(world);
 const camOf = (v: View): Camera => ({ at: [...v.at], yaw: v.yaw, pitch: v.pitch, lens: v.lens });
 let cam: Camera = saved.cam ?? camOf(world.views[world.start.view]!),
@@ -151,7 +149,7 @@ function missing(w: World) {
       const { key } = t.shape;
       if (need.has(key)) continue;
       need.add(key);
-      if (!knows(key)) list.push({ lab: isLab, state: s, thing: t.id, key });
+      if (!knows(key)) list.push({ state: s, thing: t.id, key });
     }
   return { need, list };
 }
@@ -282,7 +280,7 @@ async function closeUp(s: State, c: Camera, pixels: number, part?: { world: Worl
     own = new Map<string, Made>(),
     things = w0.build(s).things.filter((t) => carvedShape(t.shape.key));
   await makeAll(
-    things.map((t) => ({ lab: isLab, state: s, thing: t.id, key: t.shape.key, camera })),
+    things.map((t) => ({ state: s, thing: t.id, key: t.shape.key, camera })),
     (o, m) => own.set(o.thing, m)
   ).done;
   const made = own.size ? buildScene(w0, s, undefined, own) : base;
@@ -333,7 +331,7 @@ const [pictures, lights] = await Promise.all([stored<Record1>("pictures.json"), 
 function fileName(v: string, s: State, style: Style) {
   // Lab pictures saved before the texture switch have no such key.
   const { textures, ...rest } = s;
-  const key = isLab ? print(stateKey(textures ? s : rest)) : stateKey(s) || "start";
+  const key = print(stateKey(textures ? s : rest));
   return `${v}@${key}.${style}.png`;
 }
 const print = (s: string) => {
@@ -442,7 +440,7 @@ async function make(j: NonNullable<typeof job>) {
     [w, hh] = world.picture,
     { exposure } = world,
     made = lightPrint(id, j.states[0]!, style),
-    name = isLab ? `${id}@${made}.${style}.exr` : fileName(id, j.states[0]!, style).replace(/png$/, "exr");
+    name = `${id}@${made}.${style}.exr`;
   const each = j.states.map((state) => ({
       state,
       optics: optics(id, state),
@@ -504,7 +502,8 @@ async function make(j: NonNullable<typeof job>) {
       pictures[p.file] = {
         view: id,
         state: p.state,
-        ...(isLab && { negative: name, optics: style === "cinematic" ? p.optics : undefined }),
+        negative: name,
+        optics: style === "cinematic" ? p.optics : undefined,
         style,
         print: p.print,
         width: w,
@@ -1184,7 +1183,7 @@ frame.addEventListener(
   { passive: false }
 );
 const reference = h("img", { id: "reference", alt: "", hidden: true });
-if (isLab) marks.before(reference);
+marks.before(reference);
 let pinned: { view: string; camera: string; mode: Mode; url: string } | undefined,
   pinning = false;
 async function pin() {
@@ -1261,7 +1260,7 @@ function toggleMap() {
   } else {
     const p = Object.values(world.views).map((v) => v.at),
       mid = [0, 1].map((k) => (Math.min(...p.map((v) => v[k]!)) + Math.max(...p.map((v) => v[k]!))) / 2);
-    map = { cut: isLab ? 2.5 : 6, back: cam, view };
+    map = { cut: 2.5, back: cam, view };
     if (traced(mode)) mode = "grey";
     compare = play = false;
     full = false;
@@ -1475,7 +1474,7 @@ function side() {
           )
       )
     ),
-    isLab && !map && !play && !sheet
+    !map && !play && !sheet
       ? h(
           "section",
           { className: "stack" },
@@ -1495,7 +1494,7 @@ function side() {
           )
         )
       : "",
-    isLab && !map && !play && !sheet ? lensPanel(state, optics(view, state) ?? {}, switches) : "",
+    !map && !play && !sheet ? lensPanel(state, optics(view, state) ?? {}, switches) : "",
     map ? "" : lightDesk(),
     v && !map
       ? h(
@@ -1576,7 +1575,7 @@ function side() {
 }
 let changingStudy = false;
 async function switches(next: State) {
-  if (labMaps && next.study !== state.study) {
+  if (next.study !== state.study) {
     if (changingStudy || job || pinning) return;
     changingStudy = true;
     draw();
@@ -1593,15 +1592,6 @@ async function switches(next: State) {
   load(world);
   keep();
   showStill();
-}
-function changeLevel() {
-  if (unsaved) {
-    note = "Keep or undo your light changes before switching levels.";
-    foot();
-    return;
-  }
-  keep();
-  location.assign(isLab ? "/" : "/?level=lab");
 }
 function draw() {
   if (!scene) {
@@ -1625,20 +1615,8 @@ function draw() {
           onchange: (e: Event) => change((e.target as HTMLInputElement).checked),
         })
       );
-  const controls = isLab
-    ? []
-    : Object.entries(state).map(([k, v]) =>
-        typeof v === "boolean"
-          ? check(k[0]!.toUpperCase() + k.slice(1), v, (on) => switches({ ...state, [k]: on }))
-          : h("label", {}, k, h("span", {}, String(v)))
-      );
   $("left").replaceChildren(
-    h(
-      "div",
-      { className: "stack" },
-      h("h1", {}, world.title),
-      h("button", { onclick: changeLevel, disabled: !!job || pinning }, isLab ? "Back to Adventure" : "Open render lab")
-    ),
+    h("h1", {}, world.title),
     h(
       "div",
       { className: "stack" },
@@ -1646,7 +1624,7 @@ function draw() {
       press("Map", !!map, toggleMap, "M"),
       press("All views", sheet, toggleSheet, "V")
     ),
-    isLab ? labSwitches(state, world.start.state, switches, changingStudy || !!job || !!pinning) : "",
+    labSwitches(state, world.start.state, switches, changingStudy || !!job || !!pinning),
     ...world.chapters.map((c) =>
       h(
         "section",
@@ -1674,7 +1652,6 @@ function draw() {
         )
       )
     ),
-    isLab ? "" : h("section", { className: "stack" }, h("h2", {}, "World state"), ...controls),
     h(
       "section",
       { className: "stack" },
@@ -2144,9 +2121,7 @@ const TOOLS: Record<string, (a: never) => Promise<unknown>> = {
     queue(list);
     if (a.wait) while (job || jobs.length) await sleep(300);
     return {
-      pictures: list.flatMap((j) =>
-        j.states.map((s) => `renders/${isLab ? "lab/" : ""}${fileName(j.view, s, j.style)}`)
-      ),
+      pictures: list.flatMap((j) => j.states.map((s) => `renders/lab/${fileName(j.view, s, j.style)}`)),
       ...(a.wait
         ? { seconds: round((performance.now() - began) / 1000, 1), error: trouble || undefined }
         : { note: "Started. Ask for status to follow it." }),
@@ -2185,11 +2160,8 @@ const TOOLS: Record<string, (a: never) => Promise<unknown>> = {
   },
 };
 if (import.meta.hot) {
-  import.meta.hot.accept("../world/index.ts", (m) => {
-    if (!isLab && m) load(m.default as World);
-  });
   import.meta.hot.accept("../world/lab/index.ts", async (m) => {
-    if (!labMaps || !m) return;
+    if (!m) return;
     const next = labMaps.withTextures(m.default as World);
     await labMaps.prepareStudy(next, state.study);
     load(next);
@@ -2203,7 +2175,7 @@ if (import.meta.hot) {
       await gpu.ready();
       await ready();
       const study = (c.args as Look | undefined)?.state?.study;
-      if (labMaps && study && study !== state.study && c.tool !== "show") {
+      if (study && study !== state.study && c.tool !== "show") {
         await labMaps.prepareStudy(world, study, state.study);
       }
       result = await t(c.args ?? ({} as never));
@@ -2212,13 +2184,13 @@ if (import.meta.hot) {
     }
     import.meta.hot!.send("studio:reply", { id: c.id, result });
   });
-  const hello = () => import.meta.hot!.send("studio:hello", { page, level: isLab ? "lab" : "adventure" });
+  const hello = () => import.meta.hot!.send("studio:hello", { page, level: "lab" });
   hello();
   setInterval(hello, 2000);
   addEventListener("pagehide", () => import.meta.hot!.send("studio:bye", { page }));
 }
 
-if (labMaps && state.study) {
+if (state.study) {
   try {
     await labMaps.prepareStudy(world, state.study);
   } catch (error) {
@@ -2229,7 +2201,7 @@ if (labMaps && state.study) {
 load(world);
 if (!scene!) draw();
 dressed = labMaps
-  ?.loadPieces()
+  .loadPieces()
   .then(async () => {
     while (making) await making.done;
     load(labMaps.dress(world));

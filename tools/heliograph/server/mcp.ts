@@ -87,7 +87,7 @@ const TOOLS = [
   {
     name: "lights",
     description:
-      "The light desk. Returns one picture with every lamp group's light on its own, then all together, then in five greys. With `set` it first changes the desk and saves it to the chosen level's light file. Changing lights never needs a new trace, so try things freely.",
+      "The light desk. Returns one picture with every lamp group's light on its own, then all together, then in five greys. With `set` it first changes the desk and saves it to the lab's light file. Changing lights never needs a new trace, so try things freely.",
     inputSchema: {
       type: "object",
       properties: {
@@ -185,8 +185,8 @@ const TOOLS = [
 ];
 const level = {
   type: "string",
-  enum: ["lab", "adventure"],
-  description: "Choose the Render lab or Adventure. Required when both levels are open.",
+  enum: ["lab"],
+  description: "Defaults to the Render Lab.",
 };
 const hidden = new Set<ReturnType<typeof spawn>>();
 async function ready(query: string) {
@@ -214,7 +214,7 @@ async function ready(query: string) {
       .map((p) => join(p ?? "", "Google/Chrome/Application/chrome.exe"))
       .find(existsSync);
     if (!chrome) throw new Error(`Open ${URL_}/${query} in Chrome or Edge first.`);
-    const profile = join(ROOT, ".chrome", query === "?level=lab" ? "lab" : "adventure");
+    const profile = join(ROOT, ".chrome", "lab");
     const child = spawn(
       chrome,
       [
@@ -270,8 +270,8 @@ lines.on("line", async (line) => {
     );
   try {
     const { level: target, ...args } = (m.params!.arguments ?? {}) as { level?: string };
-    if (target !== undefined && target !== "lab" && target !== "adventure") throw new Error("Choose lab or adventure.");
-    const query = target ? `?level=${target}` : "";
+    if (target !== undefined && target !== "lab") throw new Error("Only the Render Lab is available.");
+    const query = "?level=lab";
     await ready(query);
     const r = (await fetch(`${URL_}/studio/call${query}`, {
       method: "POST",

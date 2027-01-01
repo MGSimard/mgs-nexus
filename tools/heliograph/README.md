@@ -1,12 +1,10 @@
 # Heliograph
 
-The scene editor and renderer for Adventure. Run it from the MGS Nexus root with `pnpm heliograph`. Open [the dock](http://localhost:5180/) or [the Render Lab](http://localhost:5180/?level=lab) in Chrome or Edge with WebGPU.
+The scene editor and renderer for Adventure. Run it from the MGS Nexus root with `pnpm heliograph`. Open [the Render Lab](http://localhost:5180/) in Chrome or Edge with WebGPU.
 
 The regular Nexus `pnpm install` supplies the dependencies. Use `pnpm heliograph:materials` to regenerate the maps from their source artwork. The editor and its server run locally. Renders and shots stay in this folder.
 
 ## Render lab
-
-Choose **Open render lab** in the editor or open [the lab](http://localhost:5180/?level=lab). **Back to Adventure** returns to the game. Each has its own camera, switches, light desk and pictures.
 
 For a first comparison, choose **Wet stone & wear** and **Cinematic**. Turn off **Wet** and **Wear**, then **Pin reference**. Turn **Wear** back on. Drag the divider across the right sample or focus it and use the arrow keys. Turn **Wet** back on to see which cuts catch the light.
 
@@ -39,20 +37,20 @@ Choose a material from **Surfaces → Study** to open **Material close-up** on t
 
 **Cinematic** traces smooth dielectric boundaries and random walks inside closed, non-overlapping solids. Absorption and scattering are per metre. Caustics come from camera paths through the glass and can be noisy under small lights. The film options use a fitted ACES transform, a soft halo and a four-point glare approximation. Bloom, Glare and ACES reuse the same raw light. Changing aperture or focus retraces the picture. Object picking and click areas always use the pinhole camera.
 
-Lab renders use the current switch settings and the saved desk. Picture names include a short key for the switches. The picture index records the state, optical settings and source EXR. Saved shots record the light mix and a fingerprint of any HDR panorama. Pictures, click areas, EXRs and their indexes go in `renders/lab/`. Snapshots go in `shots/lab/`. **Keep these lights** writes `tools/heliograph/src/world/lab-lights.json`. The game still renders only its own reachable views.
+Lab renders use the current switch settings and the saved desk. Picture names include a short key for the switches. The picture index records the state, optical settings and source EXR. Saved shots record the light mix and a fingerprint of any HDR panorama. Pictures, click areas, EXRs and their indexes go in `renders/lab/`. Snapshots go in `shots/lab/`. **Keep these lights** writes `tools/heliograph/src/world/lab-lights.json`.
 
-Agents can pass `level: "lab"` to any tool, including when starting with no editor open. Specify the level on every call if both levels are open. For example, `look({ level: "lab", view: "stone", mode: "cinematic", state: { wet: false, wear: false } })` leaves the editor alone. Use `show` with the same arguments to set up the editor for rendering. The lab's cameras and materials live in `tools/heliograph/src/world/lab/index.ts` and the fixtures in `tools/heliograph/src/world/lab/fixtures.ts`.
+Agents open the lab automatically. For example, `look({ view: "stone", mode: "cinematic", state: { wet: false, wear: false } })` leaves the editor alone. Use `show` with the same arguments to set up the editor for rendering. The lab's cameras and materials live in `tools/heliograph/src/world/lab/index.ts` and the fixtures in `tools/heliograph/src/world/lab/fixtures.ts`.
 
 ## What's where
 
-| Folder                         | What it holds                                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tools/heliograph/src/world/`  | The world: `index.ts` has the chapters, views, links, materials and sky. `lights.json` has the light desk. Each place has its own file of objects |
-| `tools/heliograph/src/engine/` | Shapes, the ray tree, and the renderers (`.wgsl` files run on the graphics card)                                                                  |
-| `tools/heliograph/src/tool/`   | The window you look at                                                                                                                            |
-| `tools/heliograph/server/`     | Saving pictures, and the MCP server for agents                                                                                                    |
-| `renders/`                     | Finished pictures, with a `.areas.png` for each that says what can be clicked, and the raw light they were made from as `.exr`. Not in git        |
-| `shots/`                       | Pictures you saved while flying around, each with its exact camera. Not in git                                                                    |
+| Folder                         | What it holds                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tools/heliograph/src/world/`  | The Render Lab's views, links, materials and sky are in `lab/index.ts`. The light desk is in `lab-lights.json`.                            |
+| `tools/heliograph/src/engine/` | Shapes, the ray tree, and the renderers (`.wgsl` files run on the graphics card)                                                           |
+| `tools/heliograph/src/tool/`   | The window you look at                                                                                                                     |
+| `tools/heliograph/server/`     | Saving pictures, and the MCP server for agents                                                                                             |
+| `renders/`                     | Finished pictures, with a `.areas.png` for each that says what can be clicked, and the raw light they were made from as `.exr`. Not in git |
+| `shots/`                       | Pictures you saved while flying around, each with its exact camera. Not in git                                                             |
 
 | Shader          | What it does                                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -123,7 +121,7 @@ An object lights its surroundings when its material has a `glow`. Nothing else i
 
 A traced picture keeps the sky and each group of lamps apart, as raw light. The desk has a slider and a colour for each, and mixes them on the spot, so changing the lights never needs a new trace. A group is the part of a lamp's id before the dot, unless it sets `light`. There's room for the sky and seven groups.
 
-Sliders work for every view, or for one. **Keep these lights** saves them in `tools/heliograph/src/world/lights.json`. Click a name to see that light alone.
+Sliders work for every view, or for one. **Keep these lights** saves them in `tools/heliograph/src/world/lab-lights.json`. Click a name to see that light alone.
 
 `lights(state)` in the world switches groups by what the player has done. Two states that differ only there share one trace.
 

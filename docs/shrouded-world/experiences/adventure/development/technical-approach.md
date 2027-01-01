@@ -12,7 +12,7 @@ The objective is to maintain consistent architecture, composition, lighting and 
 
 ### Heliograph
 
-**Settled.** Build and render Adventure's environments in [Heliograph](../../../../../tools/heliograph/README.md), the scene editor in this repository. Run `pnpm heliograph` from the MGS Nexus root. The dock opens at [localhost:5180](http://localhost:5180/). Use the [Render Lab](http://localhost:5180/?level=lab) to work on materials and lighting.
+**Settled.** Build and render Adventure's environments in [Heliograph](../../../../../tools/heliograph/README.md), the scene editor in this repository. Run `pnpm heliograph` from the MGS Nexus root. Open the [Render Lab](http://localhost:5180/) to work on materials and lighting.
 
 **Open.** Which rendered images and interaction maps should the website import, and how should it load them?
 
