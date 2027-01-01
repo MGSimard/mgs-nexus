@@ -80,7 +80,9 @@ This takes priority over every skill and doc that calls for checks or tests, inc
 
 ## Deploys
 
-For an authorized push, use `master` directly unless the user asks for a pull request. CI advances `production` after the checks and all three browser jobs pass. Cloudflare deploys from `production`. Never push to `production` yourself or run `cf deploy` except with `--dry-run`.
+When the user says to push or ship something, commit it, push straight to `master` and finish, all in that turn. Open a pull request only when they ask for one. Don't wait for CI or the deploy, or ask again on the way: a push that fails its checks never reaches the live site.
+
+CI advances `production` after the checks and all three browser jobs pass. Cloudflare deploys from `production`. A push that changes nothing the site is built from runs only `check` and doesn't deploy, so don't wait for it to. Never push to `production` yourself or run `cf deploy` except with `--dry-run`.
 
 ## Code comments
 

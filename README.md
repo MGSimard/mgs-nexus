@@ -16,7 +16,7 @@ Astro builds the static site into `dist/`, including the custom 404 page and `_r
 
 Push directly to `master`. The commit hooks run locally. GitHub Actions runs CI once per push and cancels superseded runs. Pull requests are optional and opening one does not start CI.
 
-When `check` and the Chromium, Firefox and WebKit jobs pass, the release job advances `production` to the same commit if it is still the head of `master`. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) deploys that branch to the `nexus` Worker. A failed check leaves production unchanged. To retry a failed release, rerun the failed jobs on the original push. A manual workflow dispatch only runs the checks.
+When `check` and the Chromium, Firefox and WebKit jobs pass, the release job advances `production` to the same commit if it is still the head of `master`. [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) deploys that branch to the `nexus` Worker. A failed check leaves production unchanged. The browser jobs and the release run only when something the site is built from changed: `src/`, `public/`, the Astro, Cloudflare and TypeScript configs, or the packages. The list is in the `scope` job of `ci.yml`. Any other push runs only `check`, and goes along with the next site change. To retry a failed release, rerun the failed jobs on the original push. A manual workflow dispatch only runs the checks.
 
 | Workers Builds setting | Value                        |
 | ---------------------- | ---------------------------- |
