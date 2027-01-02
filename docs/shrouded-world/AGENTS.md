@@ -30,7 +30,3 @@ The people are ⩙ and their planet is ⩒. Both are signs with no pronunciation
 ## Changelogs
 
 Update the changelog in the same edit as the change, because this project's history has to be readable outside git. Use [the world's](changelog.md) for the world and [Adventure's](experiences/adventure/changelog.md) for the game. Put the newest entry first under its date, with what changed and why. Leave the wording of earlier entries alone.
-
-## Skills
-
-Leave the Animus skills closed for this work, including research, brainstorming, game design and documentation. They are for the website. Editing this file is the exception and uses `animus-write`.

@@ -1,0 +1,153 @@
+namespace heliograph
+
+/// A point, a direction or a size, in metres with z up.
+@derive(Copy)
+struct V3 {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    z: f64 = 0.0
+}
+
+@derive(Copy)
+struct P2 {
+    x: f64 = 0.0
+    y: f64 = 0.0
+}
+
+@inline(always)
+fn v3(x: f64, y: f64, z: f64) -> V3 { V3 { x, y, z } }
+@inline(always)
+fn p2(x: f64, y: f64) -> P2 { P2 { x, y } }
+
+const PI: f64 = std.f64.PI
+const TURN: f64 = std.f64.TAU
+
+@inline(always)
+fn min(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+@inline(always)
+fn max(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+@inline(always)
+fn clamp01(a: f64) -> f64 { max(0.0, min(1.0, a)) }
+@inline(always)
+fn abs(a: f64) -> f64 { std.f64.abs(a) }
+@inline(always)
+fn floor(a: f64) -> f64 { std.f64.floor(a) }
+@inline(always)
+fn sqrt(a: f64) -> f64 { std.f64.sqrt(a) }
+fn sin(a: f64) -> f64 { std.f64.sin(a) }
+fn cos(a: f64) -> f64 { std.f64.cos(a) }
+fn pow(a: f64, b: f64) -> f64 { std.f64.pow(a, b) }
+fn radians(degrees: f64) -> f64 { degrees * PI / 180.0 }
+@inline(always)
+fn length2(x: f64, y: f64) -> f64 { sqrt(x * x + y * y) }
+@inline(always)
+fn length3(x: f64, y: f64, z: f64) -> f64 { sqrt(x * x + y * y + z * z) }
+
+@inline(always)
+fn V3.add(a: V3, b: V3) -> V3 { v3(a.x + b.x, a.y + b.y, a.z + b.z) }
+@inline(always)
+fn V3.sub(a: V3, b: V3) -> V3 { v3(a.x - b.x, a.y - b.y, a.z - b.z) }
+@inline(always)
+fn V3.scale(a: V3, k: f64) -> V3 { v3(a.x * k, a.y * k, a.z * k) }
+@inline(always)
+fn V3.dot(a: V3, b: V3) -> f64 { a.x * b.x + a.y * b.y + a.z * b.z }
+@inline(always)
+fn V3.cross(a: V3, b: V3) -> V3 { v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x) }
+@inline(always)
+fn V3.length(a: V3) -> f64 { length3(a.x, a.y, a.z) }
+fn V3.unit(a: V3) -> V3 {
+    let l = a.length()
+    if l > 0.0 { a.scale(1.0 / l) } else { a }
+}
+fn V3.most(a: V3) -> f64 { max(a.x, max(a.y, a.z)) }
+fn V3.least(a: V3) -> f64 { min(a.x, min(a.y, a.z)) }
+
+fn smooth(a: f64, b: f64, x: f64) -> f64 {
+    let t = clamp01((x - a) / (b - a))
+    t * t * (3.0 - 2.0 * t)
+}
+
+@overflow(wrap)
+fn scramble(n: u32) -> u32 {
+    let x = (n ^ (n >> 16)) * 0x45d9f3b
+    x = (x ^ (x >> 16)) * 0x45d9f3b
+    x ^ (x >> 16)
+}
+/// A random number from 0 to 1 that's always the same for the same three whole numbers.
+@overflow(wrap)
+fn hash(x: i32, y: i32, z: i32) -> f64 {
+    scramble((x * 73856093).to_u32() ^ (y * 19349663).to_u32() ^ (z * 83492791).to_u32()).to_f64() / 4294967296.0
+}
+
+// Random values by position come from tables. Working each one out takes several times as long, and carving asks a
+// hundred million times.
+fn make_values() -> [f64; 4096] {
+    let out = [0.0f64; 4096]
+    for i in 0u64..4096 { out[i] = hash(i.to_i32(), 77, 0) }
+    out
+}
+fn make_shuffle() -> [u16; 4096] {
+    let out = [0u16; 4096]
+    for i in 0u64..4096 { out[i] = i.to_u16() }
+    for n in 0u64..4095 {
+        let i = 4095 - n
+        let j = floor(hash(i.to_i32(), 78, 0) * (i + 1).to_f64()).to_u64()
+        let t = out[i]
+        out[i] = out[j]
+        out[j] = t
+    }
+    out
+}
+const VALUE: [f64; 4096] = make_values()
+const SHUFFLE: [u16; 4096] = make_shuffle()
+
+@inline(always)
+fn shuffled(i: i64) -> i64 { SHUFFLE[(i & 4095).to_u64()].to_i64() }
+@inline(always)
+fn value(i: i64) -> f64 { VALUE[(i & 4095).to_u64()] }
+
+/// Smooth random values from 0 to 1.
+@overflow(wrap)
+fn noise(x: f64, y: f64, z: f64) -> f64 {
+    let fi = floor(x)
+    let fj = floor(y)
+    let fk = floor(z)
+    let i = fi.to_i64()
+    let j = fj.to_i64()
+    let k = fk.to_i64()
+    let u = x - fi
+    let v = y - fj
+    let w = z - fk
+    let a = u * u * (3.0 - 2.0 * u)
+    let b = v * v * (3.0 - 2.0 * v)
+    let c = w * w * (3.0 - 2.0 * w)
+    let p = shuffled(i)
+    let q = shuffled(i + 1)
+    let pj = shuffled(p + j) + k
+    let pn = shuffled(p + j + 1) + k
+    let qj = shuffled(q + j) + k
+    let qn = shuffled(q + j + 1) + k
+    let low = value(pj)
+    low += (value(qj) - low) * a
+    let low2 = value(pn)
+    low2 += (value(qn) - low2) * a
+    let high = value(pj + 1)
+    high += (value(qj + 1) - high) * a
+    let high2 = value(pn + 1)
+    high2 += (value(qn + 1) - high2) * a
+    let m = low + (low2 - low) * b
+    m + (high + (high2 - high) * b - m) * c
+}
+
+/// Layers of noise around 0, from about -1 to 1.
+fn fbm(x: f64, y: f64, z: f64, layers: u32) -> f64 {
+    let s = 0.0
+    let a = 0.5
+    let p = v3(x, y, z)
+    for _ in 0..layers {
+        s += a * (noise(p.x, p.y, p.z) - 0.5)
+        p = v3(p.y * 2.03 + 7.1, p.z * 2.03 + 7.1, p.x * 2.03 + 7.1)
+        a *= 0.5
+    }
+    s * 2.0
+}

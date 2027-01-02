@@ -1,0 +1,336 @@
+namespace heliograph
+
+@repr(C)
+struct Motion {
+    seconds: f32 = 0.0
+    forward: f32 = 0.0
+    right: f32 = 0.0
+    climb: f32 = 0.0
+    drag_x: f32 = 0.0
+    drag_y: f32 = 0.0
+    wheel: f32 = 0.0
+    fast: u32 = 0
+    reset: u32 = 0
+    save: u32 = 0
+}
+
+@repr(C)
+@derive(Copy)
+struct View {
+    x: f32 = 0.0
+    y: f32 = 0.0
+    z: f32 = 0.0
+    focal: f32 = 0.0
+    right_x: f32 = 0.0
+    right_y: f32 = 0.0
+    forward_x: f32 = 0.0
+    forward_y: f32 = 0.0
+    forward_z: f32 = 0.0
+}
+
+@repr(C)
+struct Camera {
+    x: f32 = 0.0
+    y: f32 = 0.0
+    z: f32 = 0.0
+    yaw: f32 = 0.0
+    pitch: f32 = 0.0
+    lens: f32 = 36.0
+}
+
+/// What the window wants drawn. A height of 0 means there's nothing to draw there.
+/// `edition` changes when the light does, so the picture starts again. `look` changes when only the film or the
+/// light desk does, and the same light is shown again.
+@repr(C)
+struct Screen {
+    draft: u32 = 0
+    full: u32 = 0
+    still: u32 = 0
+    mode: u32 = 0
+    still_mode: u32 = 0
+    edition: u32 = 0
+    look: u32 = 0
+}
+
+extern service Native {
+    fn open(mut camera: Camera) -> i32 = "hg_open"
+    fn poll(busy: u32, mut motion: Motion, mut camera: Camera, mut screen: Screen) -> i32 = "hg_poll"
+    fn request(view: View) = "hg_request"
+    fn begin(view: View) -> i32 = "hg_begin"
+    fn trace(target: u32, sample: u32, row: u32, rows: u32) -> i32 = "hg_trace"
+    fn clean(target: u32, samples: u32, pass: u32, row: u32, rows: u32) = "hg_clean"
+    fn show(target: u32, samples: u32) = "hg_show"
+    fn submit() -> f32 = "hg_submit"
+    fn close() = "hg_close"
+}
+
+// The same numbers as the targets in win/native.h.
+const DRAFT: u32 = 0
+const FULL: u32 = 1
+const STILL: u32 = 2
+// The same numbers as the modes in win/native.h. The two before these are drawn as triangles, in one go.
+const FULLBRIGHT: u32 = 2
+const CLASSIC: u32 = 4
+const CINEMATIC: u32 = 5
+/// Passes of the denoiser over one picture.
+const PASSES: u32 = 7
+/// Samples that smooth the edges of Fullbright and Textured, and that the small picture gets before the full one starts.
+const SMOOTH: u32 = 8
+
+fn Camera.step(mut c: Camera, m: Motion) -> View {
+    if m.reset == 0 {
+        c.lens = std.f32.max(12.0, std.f32.min(160.0, c.lens + m.wheel * 3.0))
+        let scale = 36.0 / c.lens
+        c.yaw -= m.drag_x * scale
+        c.pitch = std.f32.max(-1.56, std.f32.min(1.56, c.pitch - m.drag_y * scale))
+    }
+
+    let rx = std.f32.cos(c.yaw)
+    let ry = std.f32.sin(c.yaw)
+    let horizontal = std.f32.cos(c.pitch)
+    let fx = -ry * horizontal
+    let fy = rx * horizontal
+    let fz = std.f32.sin(c.pitch)
+    if m.reset == 0 {
+        let speed: f32 = if m.fast != 0 { 8.0 } else { 1.6 }
+        let distance = speed * std.f32.min(m.seconds, 0.1)
+        c.x += (m.forward * fx + m.right * rx) * distance
+        c.y += (m.forward * fy + m.right * ry) * distance
+        c.z += (m.forward * fz + m.climb) * distance
+    }
+    View {
+        x: c.x, y: c.y, z: c.z, focal: c.lens / 18.0
+        right_x: rx, right_y: ry, forward_x: fx, forward_y: fy, forward_z: fz
+    }
+}
+
+fn View.same(a: View, b: View) -> bool {
+    a.x == b.x && a.y == b.y && a.z == b.z && a.focal == b.focal && a.right_x == b.right_x && a.right_y == b.right_y && a.forward_z == b.forward_z
+}
+
+/// How many samples a mode needs in the window.
+fn goal_of(mode: u32) -> u32 {
+    if mode == CINEMATIC { 256 } else if mode == CLASSIC { 16 } else if mode >= FULLBRIGHT { SMOOTH } else { 1 }
+}
+
+/// A picture that gets cleaner with every sample. The card works through it in strips, so
+/// neither the window nor the desktop ever waits long.
+struct Picture {
+    target: u32
+    goal: u32
+    /// Only Cinematic has grain to take out.
+    grainy: bool = true
+    samples: u32 = 0
+    /// Samples in the cleaned copy.
+    cleaned: u32 = 0
+    /// Where the next strip starts, and how tall it is.
+    row: u32 = 0
+    rows: u32 = 64
+    /// 0 while tracing, then the denoiser's pass.
+    pass: u32 = 0
+}
+
+fn Picture.restart(mut p: Picture) {
+    p.samples = 0
+    p.cleaned = 0
+    p.row = 0
+    p.pass = 0
+}
+
+fn Picture.done(p: Picture) -> bool { p.cleaned == p.goal }
+
+/// Cleaning costs about as much as a sample, so it waits until the picture has changed enough to see.
+fn Picture.due(p: Picture) -> bool {
+    let n = p.samples
+    if n == p.goal { return true }
+    if p.target == STILL { return false }
+    if n <= 16 { return n & (n - 1) == 0 }
+    if n <= 64 { n % 16 == 0 } else { n % 32 == 0 }
+}
+
+/// Runs the next strip. `fresh` is true once a cleaned picture is ready to show.
+fn Picture.advance(mut p: Picture, height: u32) -> Strip needs { Native } {
+    let rows = std.num.min(p.rows, height - p.row)
+    if p.pass == 0 {
+        if Native.trace(p.target, p.samples, p.row, rows) == 0 { return Strip { broken: true } }
+    } else {
+        Native.clean(p.target, p.samples, p.pass - 1, p.row, rows)
+    }
+    p.row += rows
+    if p.row < height { return Strip {} }
+    p.row = 0
+    if p.pass == 0 {
+        p.samples += 1
+        if p.grainy {
+            if p.due() { p.pass = 1 }
+            return Strip {}
+        }
+        if p.samples < p.goal { return Strip {} }
+        p.cleaned = p.samples
+        return Strip { fresh: true }
+    }
+    if p.pass < PASSES {
+        p.pass += 1
+        return Strip {}
+    }
+    p.pass = 0
+    p.cleaned = p.samples
+    Strip { fresh: true }
+}
+
+struct Strip {
+    fresh: bool = false
+    broken: bool = false
+}
+
+/// Makes the next strip as tall as `budget` milliseconds allow, in steps of the shaders' 8 rows.
+fn Picture.pace(mut p: Picture, height: u32, took: f32, budget: f32) {
+    let scale = std.f32.min(3.0, budget / std.f32.max(took, 0.05))
+    let rows = (p.rows.to_f32() * scale / 8.0).to_u32() * 8
+    p.rows = std.num.max(8, std.num.min(rows, (height + 7) / 8 * 8))
+}
+
+/// One whole sample of a small picture, cleaned when it's due.
+fn Picture.sketch(mut p: Picture, height: u32) -> bool needs { Native } {
+    if Native.trace(p.target, p.samples, 0, height) == 0 { return false }
+    p.samples += 1
+    if p.due() {
+        for pass in 0..PASSES { Native.clean(p.target, p.samples, pass, 0, height) }
+        p.cleaned = p.samples
+        Native.show(p.target, p.samples)
+    }
+    true
+}
+
+/// Shows the newest finished light again, mixed and developed another way. False while there's none to use.
+fn again(draft: Picture, full: Picture, view: View) -> Strip needs { Native } {
+    // While the denoiser runs, its buffers hold half-finished work.
+    let ready = full.cleaned != 0 && full.pass == 0
+    if !ready && (draft.cleaned == 0 || full.cleaned != 0) { return Strip {} }
+    if Native.begin(view) == 0 { return Strip { broken: true } }
+    if ready { Native.show(FULL, full.cleaned) } else { Native.show(DRAFT, draft.cleaned) }
+    Strip { fresh: true, broken: Native.submit() < 0.0 }
+}
+
+/// Draws the window's next step. A rough, small picture follows the camera, and the full one takes over when it rests.
+fn draw(mut draft: Picture, mut full: Picture, screen: Screen, view: View) -> bool needs { Native } {
+    if Native.begin(view) == 0 { return false }
+    if screen.mode != CINEMATIC {
+        if screen.mode >= FULLBRIGHT && Native.trace(FULL, full.samples, 0, screen.full) == 0 { return false }
+        full.samples += 1
+        full.cleaned = full.samples
+        Native.show(FULL, full.samples)
+        return Native.submit() >= 0.0
+    }
+    if !draft.done() {
+        if !draft.sketch(screen.draft) { return false }
+        return Native.submit() >= 0.0
+    }
+    let strip = full.advance(screen.full)
+    if strip.broken { return false }
+    if strip.fresh { Native.show(FULL, full.samples) }
+    let took = Native.submit()
+    full.pace(screen.full, took, 24.0)
+    took >= 0.0
+}
+
+fn run() -> u8 needs { Native } {
+    defer Native.close()
+    let camera = Camera {}
+    if Native.open(mut camera) == 0 { return 1 }
+    let motion = Motion {}
+    let screen = Screen {}
+    let last = View {}
+    let edition: u32 = 0
+    let look: u32 = 0
+    let stale = false
+    let draft = Picture { target: DRAFT, goal: SMOOTH }
+    let full = Picture { target: FULL, goal: 256 }
+    let still = Picture { target: STILL, goal: 48 }
+    let busy: u32 = 0
+    while true {
+        let next = Native.poll(busy, mut motion, mut camera, mut screen)
+        if next < 0 { return 1 }
+        if next == 0 { return 0 }
+        let view = camera.step(motion)
+        if motion.save != 0 { Native.request(view) }
+
+        let moved = !view.same(last) || screen.edition != edition
+        if moved {
+            last = view
+            edition = screen.edition
+            draft.restart()
+            full.restart()
+            full.goal = goal_of(screen.mode)
+        }
+        if moved {
+            stale = false
+        } else if screen.look != look {
+            stale = true
+        }
+        look = screen.look
+        if stale && screen.full != 0 {
+            let strip = again(draft, full, view)
+            if strip.broken { return 1 }
+            if strip.fresh { stale = false }
+        }
+        if screen.full != 0 && !full.done() {
+            if !draw(mut draft, mut full, screen, view) { return 1 }
+        }
+        busy = if full.done() && !stale { 0 } else { 1 }
+
+        // Stills get a strip between the window's frames, and a shorter one in flight.
+        if screen.still != 0 {
+            still.grainy = screen.still_mode == CINEMATIC
+            still.goal = if still.grainy { 48 } else { goal_of(screen.still_mode) }
+            if Native.begin(view) == 0 { return 1 }
+            let strip = still.advance(screen.still)
+            if strip.broken { return 1 }
+            if strip.fresh {
+                Native.show(STILL, still.samples)
+                still.restart()
+            }
+            let took = Native.submit()
+            if took < 0.0 { return 1 }
+            still.pace(screen.still, took, if moved { 5.0 } else { 24.0 })
+        }
+    }
+    0
+}
+
+/// What the command line and the state of the scene file ask for.
+extern service Start {
+    fn begin(mut plan: Plan) -> i32 = "hg_start"
+    fn fail(what: [u8]) = "hg_start_fail"
+}
+const BUILD: i32 = 1
+const REFINE: i32 = 2
+
+/// Builds the scene file, and says what was in the way if it can't.
+fn build() -> bool needs { Start, Codec, File, std.tasks.Tasks } {
+    let done = try { pack_lab()? } catch {
+        Unreadable { name } => {
+            Start.fail("textures/$name")
+            return false
+        }
+    }
+    if !done { Start.fail("target/lab.bin") }
+    done
+}
+
+pub fn main() -> u8 {
+    provide { Native, Start, Codec, File, Packed } {
+        let plan = Plan {}
+        let job = Start.begin(mut plan)
+        if job < 0 { return 1 }
+        if job == REFINE {
+            let done = provide { std.tasks.PoolTasks } { refine(plan) }
+            return if done { 0 } else { 1 }
+        }
+        if job == BUILD {
+            let done = provide { std.tasks.PoolTasks } { build() }
+            if !done { return 1 }
+        }
+        run()
+    }
+}

@@ -1,0 +1,185 @@
+namespace heliograph
+
+/// Triangles with three numbers a corner. `marks` and `paper` are empty when the shape has none.
+struct Mesh {
+    pos: Vec<f32> = []
+    nor: Vec<f32> = []
+    idx: Vec<u32> = []
+    /// Three numbers a corner, 0 to 255: the shade of its stone, how hollow its spot is, and how exposed.
+    marks: Vec<u8> = []
+    /// Two numbers a corner: its place on the material's image, in metres right of and above the middle.
+    paper: Vec<f32> = []
+}
+
+fn Mesh.corners(m: Mesh) -> u64 { m.pos.len() / 3 }
+fn Mesh.triangles(m: Mesh) -> u64 { m.idx.len() / 3 }
+@inline(always)
+fn Mesh.corner(m: Mesh, i: u64) -> V3 { v3(m.pos[i * 3].to_f64(), m.pos[i * 3 + 1].to_f64(), m.pos[i * 3 + 2].to_f64()) }
+
+fn push3(mut to: Vec<f32>, v: V3) {
+    to.push(v.x.to_f32())
+    to.push(v.y.to_f32())
+    to.push(v.z.to_f32())
+}
+fn put3(mut to: Vec<f32>, i: u64, v: V3) {
+    to[i * 3] = v.x.to_f32()
+    to[i * 3 + 1] = v.y.to_f32()
+    to[i * 3 + 2] = v.z.to_f32()
+}
+fn Mesh.face(mut m: Mesh, a: u64, b: u64, c: u64) {
+    m.idx.push(a.to_u32())
+    m.idx.push(b.to_u32())
+    m.idx.push(c.to_u32())
+}
+
+/// Gives every corner the average direction of the faces around it, bigger faces counting for more.
+fn Mesh.shade(mut m: Mesh) {
+    let sums = Vec.filled(m.corners(), V3 {})
+    for t in 0..m.triangles() {
+        let a = m.idx[t * 3].to_u64()
+        let b = m.idx[t * 3 + 1].to_u64()
+        let c = m.idx[t * 3 + 2].to_u64()
+        let p = m.corner(a)
+        let n = m.corner(b).sub(p).cross(m.corner(c).sub(p))
+        sums[a] = sums[a].add(n)
+        sums[b] = sums[b].add(n)
+        sums[c] = sums[c].add(n)
+    }
+    m.nor = Vec.with_capacity(m.pos.len())
+    for n in sums { push3(mut m.nor, n.unit()) }
+}
+
+/// Gives every face its own corners, so edges stay hard.
+fn hard(m: Mesh) -> Mesh {
+    let out = Mesh {}
+    for i in m.idx { push3(mut out.pos, m.corner(i.to_u64())) }
+    for i in 0..m.idx.len() { out.idx.push(i.to_u32()) }
+    out.shade()
+    out
+}
+
+/// A solid through a series of outlines with the same number of points.
+fn loft(rings: Vec<Vec<V3>>) -> Mesh {
+    let k = rings[0].len()
+    let m = Mesh {}
+    for ring in rings {
+        for p in ring { push3(mut m.pos, p) }
+    }
+    for r in 0..rings.len() - 1 {
+        for i in 0..k {
+            let a = r * k + i
+            let b = r * k + (i + 1) % k
+            m.face(a, b, b + k)
+            m.face(a, b + k, a + k)
+        }
+    }
+    let last = (rings.len() - 1) * k
+    for i in 1..k - 1 { m.face(0, i + 1, i) }
+    for i in 1..k - 1 { m.face(last, last + i, last + i + 1) }
+    let volume = 0.0
+    for t in 0..m.triangles() {
+        let a = m.corner(m.idx[t * 3].to_u64())
+        volume += a.dot(m.corner(m.idx[t * 3 + 1].to_u64()).cross(m.corner(m.idx[t * 3 + 2].to_u64())))
+    }
+    if volume < 0.0 {
+        for t in 0..m.triangles() { m.idx.swap(t * 3 + 1, t * 3 + 2) }
+    }
+    m.shade()
+    m
+}
+
+fn box_mesh(size: V3) -> Mesh {
+    let h = size.scale(0.5)
+    loft([[v3(-h.x, -h.y, z), v3(h.x, -h.y, z), v3(h.x, h.y, z), v3(-h.x, h.y, z)] for z in [-h.z, h.z]])
+}
+
+/// Around the circle in `sides` steps.
+fn circle(r: f64, z: f64, sides: u64) -> Vec<V3> {
+    [v3(r * cos(i.to_f64() / sides.to_f64() * TURN), r * sin(i.to_f64() / sides.to_f64() * TURN), z) for i in 0..sides]
+}
+/// A round solid standing on z, from pairs of radius and height.
+fn turned(profile: Vec<P2>, sides: u64) -> Mesh { loft([circle(p.x, p.y, sides) for p in profile]) }
+
+fn ball_mesh(r: f64, sides: u64) -> Mesh {
+    let half = sides / 2
+    let profile: Vec<P2> = []
+    for i in 0..=half {
+        let a = i.to_f64() / half.to_f64() * PI
+        profile.push(p2(max(0.0001, r * sin(a)), -r * cos(a)))
+    }
+    turned(profile, sides)
+}
+
+/// A surface through rows of points, each with a place on the image.
+fn sheet(rows: Vec<Vec<V3>>, on: Vec<P2>, round: bool) -> Mesh {
+    let k = rows[0].len()
+    let m = Mesh {}
+    for row in rows {
+        for p in row { push3(mut m.pos, p) }
+    }
+    for p in on {
+        m.paper.push(p.x.to_f32())
+        m.paper.push(p.y.to_f32())
+    }
+    for j in 0..rows.len() - 1 {
+        for i in 0..k - 1 {
+            let a = j * k + i
+            m.face(a, a + 1, a + k + 1)
+            m.face(a, a + k + 1, a + k)
+        }
+    }
+    m.shade()
+    if round {
+        for j in 0..rows.len() {
+            let a = j * k
+            let b = a + k - 1
+            let n = m.normal(a).add(m.normal(b)).unit()
+            put3(mut m.nor, a, n)
+            put3(mut m.nor, b, n)
+        }
+    }
+    m
+}
+/// A surface with an image laid on it. `paper` gives each point's place on the image, in metres right of and above its
+/// middle. `round` closes every row into a loop without a crease, and `thick` gives it a back and edges.
+fn skin(rows: Vec<Vec<V3>>, round: bool, thick: f64, paper: |u64, u64| -> P2) -> Mesh {
+    let k = rows[0].len()
+    let on: Vec<P2> = []
+    for j in 0..rows.len() {
+        for i in 0..k { on.push(paper(j, i)) }
+    }
+    let m = sheet(rows, on, round)
+    if thick == 0.0 { return m }
+    let back = Mesh { paper: m.paper.clone() }
+    for i in 0..m.corners() {
+        push3(mut back.pos, m.corner(i).sub(m.normal(i).scale(thick)))
+        push3(mut back.nor, m.normal(i).scale(-1.0))
+    }
+    for i in 0..m.idx.len() { back.idx.push(m.idx[m.idx.len() - 1 - i]) }
+    let last = (rows.len() - 1) * k
+    let rims: Vec<Vec<u64>> = [[i for i in 0..k], [last + i for i in 0..k]]
+    if !round {
+        rims.push([j * k for j in 0..rows.len()])
+        rims.push([j * k + k - 1 for j in 0..rows.len()])
+    }
+    let edges: Vec<Mesh> = []
+    for rim in rims {
+        let place = [on[v] for v in rim]
+        place.append_copy([on[v] for v in rim])
+        edges.push(sheet([[m.corner(v) for v in rim], [back.corner(v) for v in rim]], place, false))
+    }
+    m.join(back)
+    for e in edges { m.join(e) }
+    m
+}
+@inline(always)
+fn Mesh.normal(m: Mesh, i: u64) -> V3 { v3(m.nor[i * 3].to_f64(), m.nor[i * 3 + 1].to_f64(), m.nor[i * 3 + 2].to_f64()) }
+
+/// Adds another mesh to this one. Either both have a place on the image or neither does.
+fn Mesh.join(mut m: Mesh, more: Mesh) {
+    let first = m.corners().to_u32()
+    m.pos.append_copy(more.pos)
+    m.nor.append_copy(more.nor)
+    m.paper.append_copy(more.paper)
+    for i in more.idx { m.idx.push(i + first) }
+}

@@ -1,0 +1,222 @@
+namespace heliograph
+
+// Carves the stone that one camera sees again, with detail about the size of its pixels. Heliograph starts itself a
+// second time for this, and world_refine in win/world.c puts the result on the card.
+
+/// The packed scene, where the processor needs to read it back.
+extern service Packed {
+    /// The object a named thing shows with these switches, or NONE.
+    fn object(name: [u8], switches: u32, study: u32) -> u32 = "hg_packed_object"
+    /// How many numbers of four bytes a block holds.
+    fn size(block: u32) -> u64 = "hg_packed_size"
+    fn read(block: u32, mut to: [u32]) = "hg_packed_read"
+}
+// The same numbers as the blocks in win/native.h, and the ranges after them.
+const CORNERS: u32 = 0
+const THINGS: u32 = 1
+const MATERIALS: u32 = 2
+const INDICES: u32 = 5
+const RANGES: u32 = 7
+/// Numbers in the record of one thing and of one material.
+const THING: u64 = 36
+const MATERIAL: u64 = 60
+
+/// What to carve for: the switches, the material on the stand and a camera.
+@repr(C)
+struct Plan {
+    switches: u32 = 0
+    study: u32 = 0
+    view: View = View {}
+}
+
+/// The width of a finished picture. Twice as many take about three times as long and three times the memory.
+const PIXELS: f64 = 1280.0
+/// The most new triangles one picture may have. With their trees they take about 400 MB of the card.
+const MOST: u64 = 4000000
+const WIDE: u64 = 320
+const TALL: u64 = 180
+
+fn read_block(block: u32) -> Vec<u32> needs { Packed } {
+    let out = Vec.filled(Packed.size(block), 0u32)
+    Packed.read(block, mut out)
+    out
+}
+@inline(always)
+fn number(from: [u32], i: u64) -> f64 { std.f32.from_bits(from[i]).to_f64() }
+
+/// A small picture of the distance to everything a camera sees, and which object that is.
+struct Sight { far: Vec<f64>, who: Vec<u32> }
+
+struct Scan {
+    corners: Vec<u32>
+    things: Vec<u32>
+    materials: Vec<u32>
+    ranges: Vec<u32>
+    indices: Vec<u32>
+}
+
+fn Scan.look(s: Scan, shown: Vec<u32>, c: CloseUp) -> Sight {
+    let sight = Sight { far: Vec.filled(WIDE * TALL, 0.0), who: Vec.filled(WIDE * TALL, NONE) }
+    let wide = WIDE.to_f64()
+    let tall = TALL.to_f64()
+    let half = p2(c.half, c.half * tall / wide)
+    let near = 0.001
+    for object in shown {
+        let t = object.to_u64() * THING
+        // Stone shows through cutouts and glass, so they hide nothing.
+        if s.things[t + 31] != 0 || number(s.materials, s.things[t + 25].to_u64() * MATERIAL + 19) > 0.0 { continue }
+        let axis = [v3(number(s.things, t + 12 + k), number(s.things, t + 16 + k), number(s.things, t + 20 + k)) for k in 0u64..4]
+        // From its own space to the camera's: how far right, up and forward.
+        let x = v3(axis[0].dot(c.right), axis[0].dot(c.up), axis[0].dot(c.forward))
+        let y = v3(axis[1].dot(c.right), axis[1].dot(c.up), axis[1].dot(c.forward))
+        let z = v3(axis[2].dot(c.right), axis[2].dot(c.up), axis[2].dot(c.forward))
+        let from = axis[3].sub(c.eye)
+        let at = v3(from.dot(c.right), from.dot(c.up), from.dot(c.forward))
+        let first = s.ranges[object.to_u64() * 4].to_u64()
+        let count = s.ranges[object.to_u64() * 4 + 1].to_u64()
+        for n in 0..count / 3 {
+            let p = [V3 {}; 3]
+            for k in 0u64..3 {
+                let o = s.indices[first + n * 3 + k].to_u64() * 4
+                p[k] = x.scale(number(s.corners, o)).add(y.scale(number(s.corners, o + 1))).add(z.scale(number(s.corners, o + 2))).add(at)
+            }
+            let a = p[0]
+            let b = p[1]
+            let d = p[2]
+            if a.z < near && b.z < near && d.z < near { continue }
+            let left = 0i64
+            let right = WIDE.to_i64() - 1
+            let top = 0i64
+            let bottom = TALL.to_i64() - 1
+            // A triangle that passes the camera could land anywhere, so it's tried everywhere.
+            if a.z >= near && b.z >= near && d.z >= near {
+                let u = v3(a.x / a.z, b.x / b.z, d.x / d.z)
+                let v = v3(a.y / a.z, b.y / b.z, d.y / d.z)
+                left = std.num.max(left, std.f64.ceil((u.least() / half.x + 1.0) / 2.0 * wide - 0.5).to_i64())
+                right = std.num.min(right, floor((u.most() / half.x + 1.0) / 2.0 * wide - 0.5).to_i64())
+                top = std.num.max(top, std.f64.ceil((1.0 - v.most() / half.y) / 2.0 * tall - 0.5).to_i64())
+                bottom = std.num.min(bottom, floor((1.0 - v.least() / half.y) / 2.0 * tall - 0.5).to_i64())
+            }
+            if left > right || top > bottom { continue }
+            let u = b.cross(d)
+            let v = d.cross(a)
+            let w = a.cross(b)
+            let size = a.dot(u)
+            for j in top..=bottom {
+                for i in left..=right {
+                    let px = ((i.to_f64() + 0.5) * 2.0 / wide - 1.0) * half.x
+                    let py = (1.0 - (j.to_f64() + 0.5) * 2.0 / tall) * half.y
+                    let e = u.x * px + u.y * py + u.z
+                    let f = v.x * px + v.y * py + v.z
+                    let g = w.x * px + w.y * py + w.z
+                    if !(e >= 0.0 && f >= 0.0 && g >= 0.0 || e <= 0.0 && f <= 0.0 && g <= 0.0) { continue }
+                    let far = size / (e + f + g) * length3(px, py, 1.0)
+                    let o = (j * WIDE.to_i64() + i).to_u64()
+                    if far > 0.0 && (sight.who[o] == NONE || far < sight.far[o]) {
+                        sight.far[o] = far
+                        sight.who[o] = object
+                    }
+                }
+            }
+        }
+    }
+    sight
+}
+
+/// How far away things are and how squarely they're seen.
+fn Sight.depths(s: Sight, half: f64) -> Vec<f32> {
+    let at: Vec<V3> = Vec.with_capacity(WIDE * TALL)
+    for o in 0..WIDE * TALL {
+        let px = (((o % WIDE).to_f64() + 0.5) * 2.0 / WIDE.to_f64() - 1.0) * half
+        let py = (1.0 - ((o / WIDE).to_f64() + 0.5) * 2.0 / TALL.to_f64()) * half * TALL.to_f64() / WIDE.to_f64()
+        let k = s.far[o] / length3(px, py, 1.0)
+        at.push(v3(px * k, py * k, k))
+    }
+    let square = Vec.filled(WIDE * TALL, 0.0f64)
+    for o in 0..WIDE * (TALL - 1) {
+        if s.who[o] != NONE && s.who[o] == s.who[o + 1] && s.who[o] == s.who[o + WIDE] {
+            square[o] = abs(at[o + 1].sub(at[o]).cross(at[o + WIDE].sub(at[o])).unit().dot(at[o].unit()))
+        }
+    }
+    // The farthest and most squarely seen thing within two pixels, because the finer stone won't end exactly where the coarse one does.
+    let out: Vec<f32> = Vec.with_capacity(WIDE * TALL * 2)
+    for y in 0..TALL {
+        for x in 0..WIDE {
+            let back = 0.0
+            let most = 0.0
+            for j in std.num.max(y, 2) - 2..=std.num.min(TALL - 1, y + 2) {
+                for i in std.num.max(x, 2) - 2..=std.num.min(WIDE - 1, x + 2) {
+                    let o = j * WIDE + i
+                    back = max(back, if s.who[o] == NONE { 1e9 } else { s.far[o] })
+                    most = max(most, square[o])
+                }
+            }
+            out.push(back.to_f32())
+            out.push((if most > 0.0 { most } else { 1.0 }).to_f32())
+        }
+    }
+    out
+}
+
+/// A thing to carve, and how much of the picture it fills.
+struct Near { object: u32, form: Form, view: CloseUp, pixels: u64 }
+
+fn refine(plan: Plan) -> bool needs { Packed, File, std.tasks.Tasks } {
+    let v = plan.view
+    let right = v3(v.right_x.to_f64(), v.right_y.to_f64(), 0.0)
+    let forward = v3(v.forward_x.to_f64(), v.forward_y.to_f64(), v.forward_z.to_f64())
+    let camera = CloseUp { eye: v3(v.x.to_f64(), v.y.to_f64(), v.z.to_f64()), right, up: right.cross(forward), forward, half: 1.0 / v.focal.to_f64(), pixels: PIXELS }
+    let things: Vec<Thing> = []
+    let state = State { switches: plan.switches, study: plan.study }
+    gallery(mut things, state)
+    courtyard(mut things, state)
+    let shown = [Packed.object(t.id, plan.switches, plan.study) for t in things]
+    let scan = Scan {
+        corners: read_block(CORNERS), things: read_block(THINGS), materials: read_block(MATERIALS), ranges: read_block(RANGES), indices: read_block(INDICES)
+    }
+    let sight = scan.look([o for o in shown if o != NONE], camera)
+    camera.depths = sight.depths(camera.half)
+    camera.wide = WIDE
+    camera.tall = TALL
+
+    let rocks: Vec<Near> = []
+    for i in 0..things.len() {
+        let object = shown[i]
+        if object == NONE || scan.things[object.to_u64() * THING + 33] == 0 { continue }
+        let pixels = sight.who.count { w => w == object }
+        if pixels == 0 { continue }
+        let p = place(things[i].at, things[i].turn)
+        let view = CloseUp {
+            eye: p.back(camera.eye.sub(p.at)), right: p.back(camera.right), up: p.back(camera.up), forward: p.back(camera.forward), ..camera.clone()
+        }
+        rocks.push(Near { object, form: things[i].form.clone(), view, pixels })
+    }
+    // The stone that fills most of the picture goes first, because it takes longest.
+    rocks.sort_by { a, b => b.pixels.cmp(a.pixels) }
+    let made = std.tasks.par_map_dynamic(rocks, 1) { r => r.form.make(.Some(r.view.clone())).mesh }
+
+    // world_refine puts the new corners and triangles behind the scene's own, so they count on from there.
+    let room = MOST * 3
+    let old_corners = scan.corners.len()
+    let old_indices = scan.indices.len()
+    let corners: Vec<u32> = []
+    let indices: Vec<u32> = []
+    let patches: Vec<u32> = []
+    for i in 0..rocks.len() {
+        let m = made[i]
+        // From far away a pixel covers more than the usual stone's smallest details, so the usual stone is the better one.
+        if m.idx.len() <= scan.ranges[rocks[i].object.to_u64() * 4 + 1].to_u64() || m.idx.len() > room { continue }
+        room -= m.idx.len()
+        let first = ((old_corners + corners.len()) / 4).to_u32()
+        for n in [rocks[i].object, (old_indices + indices.len()).to_u32(), m.idx.len().to_u32(), 0] { patches.push(n) }
+        push_corners(mut corners, m)
+        for k in m.idx { indices.push(k + first) }
+    }
+    if File.open() == 0 { return false }
+    let head: Vec<u32> = [0x4e464748, (old_corners * 4).to_u32(), (old_indices * 4).to_u32(), (patches.len() / 4).to_u32(), (corners.len() * 4).to_u32(), (indices.len() * 4).to_u32(), 0, 0]
+    File.words(head)
+    File.words(patches)
+    File.words(corners)
+    File.words(indices)
+    File.close() != 0
+}

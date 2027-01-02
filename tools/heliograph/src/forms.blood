@@ -1,0 +1,415 @@
+namespace heliograph
+
+// The shapes the lab is built from. Each is a recipe with its sizes, so things with the same one share their triangles.
+
+enum Form {
+    /// A box with its edges cut off `cut` metres wide.
+    Slab { size: V3, cut: f64 }
+    Ball { r: f64 }
+    Turned { profile: Vec<P2>, sides: u64 }
+    /// A leaning splinter of rock.
+    Blade { width: f64, depth: f64, height: f64, lean: f64 }
+    /// A block of fitted stones, for the weather bench.
+    Masonry { worn: bool, fluted: bool }
+    /// A cloth that lies on a table and hangs over its front edge, which is at 0, 0, 0.
+    Cloth { width: f64, flat: f64, hang: f64 }
+    /// A padded roll along x, standing on z = 0. `front` is how far above the image's middle its front lies, which picks
+    /// the band of stitching.
+    Pad { length: f64, depth: f64, height: f64, soft: f64, front: f64 }
+    /// A polished mineral leaf standing on its tip, with the bands running along it.
+    Leaf { width: f64, height: f64, depth: f64, bow: f64 }
+    /// Webbing slung between two rails along x. Points are y and z from the floor below the seat's middle.
+    Sling { width: f64, front: P2, back: P2, r: f64 }
+    /// A flat plate from an outline of y and z.
+    Plate { points: Vec<P2>, thick: f64 }
+    /// A shallow bronze dish, with the image laid flat across it.
+    Dish { r: f64 }
+    /// A machined round part standing on z, sharp at every corner of its outline. The brushing runs around it.
+    Lathed { outline: Vec<P2>, size: f64, turns: f64 }
+    Bollard
+    /// A cliff split into upright sheets, tallest at the back.
+    Outcrop
+    /// A travertine basin with a raised lip, and the water in it.
+    Basin { r: f64, height: f64, seed: i32 }
+    Pool { r: f64, seed: i32 }
+    /// A slab of cracked ground, and the great disc that stands on the dry plain in the concept art.
+    Ground
+    Disc
+    Ice { size: V3, seed: i32 }
+}
+
+fn Form.key(f: Form) -> u64 {
+    let p = Print {}
+    match f {
+        .Slab { size, cut } => {
+            p.word(1)
+            p.point(size)
+            p.number(cut)
+        }
+        .Ball { r } => {
+            p.word(2)
+            p.number(r)
+        }
+        .Turned { profile, sides } => {
+            p.word(3)
+            p.word(sides)
+            for q in profile { p.flat(q) }
+        }
+        .Blade { width, depth, height, lean } => {
+            p.word(4)
+            p.point(v3(width, depth, height))
+            p.number(lean)
+        }
+        .Masonry { worn, fluted } => {
+            p.word(5)
+            p.word((if worn { 1 } else { 0 }) + (if fluted { 2 } else { 0 }))
+        }
+        .Cloth { width, flat, hang } => {
+            p.word(6)
+            p.point(v3(width, flat, hang))
+        }
+        .Pad { length, depth, height, soft, front } => {
+            p.word(7)
+            p.point(v3(length, depth, height))
+            p.flat(p2(soft, front))
+        }
+        .Leaf { width, height, depth, bow } => {
+            p.word(8)
+            p.point(v3(width, height, depth))
+            p.number(bow)
+        }
+        .Sling { width, front, back, r } => {
+            p.word(9)
+            p.flat(p2(width, r))
+            p.flat(front)
+            p.flat(back)
+        }
+        .Plate { points, thick } => {
+            p.word(10)
+            p.number(thick)
+            for q in points { p.flat(q) }
+        }
+        .Dish { r } => {
+            p.word(11)
+            p.number(r)
+        }
+        .Lathed { outline, size, turns } => {
+            p.word(12)
+            p.flat(p2(size, turns))
+            for q in outline { p.flat(q) }
+        }
+        .Bollard => { p.word(13) }
+        .Outcrop => { p.word(14) }
+        .Basin { r, height, seed } => {
+            p.word(15)
+            p.point(v3(r, height, seed.to_f64()))
+        }
+        .Pool { r, seed } => {
+            p.word(16)
+            p.flat(p2(r, seed.to_f64()))
+        }
+        .Ground => { p.word(17) }
+        .Disc => { p.word(18) }
+        .Ice { size, seed } => {
+            p.word(19)
+            p.point(size)
+            p.number(seed.to_f64())
+        }
+    }
+    p.h
+}
+
+/// `near` is the camera to carve for, in the object's own space.
+fn Form.make(f: Form, near: Option<CloseUp>) -> Made {
+    match f {
+        .Slab { size, cut } => slab_form(size, cut)
+        .Ball { r } => Made { mesh: ball_mesh(r, 64) }
+        .Turned { profile, sides } => Made { mesh: turned(profile, sides) }
+        .Blade { width, depth, height, lean } => Made { mesh: blade(width, depth, height, lean) }
+        .Masonry { worn, fluted } => masonry(worn, fluted, near)
+        .Cloth { width, flat, hang } => Made { mesh: cloth(width, flat, hang) }
+        .Pad { length, depth, height, soft, front } => Made { mesh: pad(length, depth, height, soft, front) }
+        .Leaf { width, height, depth, bow } => Made { mesh: leaf(width, height, depth, bow) }
+        .Sling { width, front, back, r } => Made { mesh: sling(width, front, back, r) }
+        .Plate { points, thick } => Made { mesh: hard(loft([[v3(x, q.x, q.y) for q in points] for x in [-thick / 2.0, thick / 2.0]])) }
+        .Dish { r } => Made { mesh: dish(r) }
+        .Lathed { outline, size, turns } => Made { mesh: lathed(outline, size, turns) }
+        .Bollard => bollard(near)
+        .Outcrop => outcrop(near)
+        .Basin { r, height, seed } => Made { mesh: basin(r, height, seed) }
+        .Pool { r, seed } => Made { mesh: pool(r, seed) }
+        .Ground => ground(near)
+        .Disc => disc(near)
+        .Ice { size, seed } => ice(size, seed, near)
+    }
+}
+
+fn slab_form(size: V3, cut: f64) -> Made {
+    let plain = hard(box_mesh(size))
+    if cut == 0.0 { return Made { mesh: plain } }
+    let rings: Vec<Vec<V3>> = []
+    for at in [p2(-size.z / 2.0, cut), p2(-size.z / 2.0 + cut, 0.0), p2(size.z / 2.0 - cut, 0.0), p2(size.z / 2.0, cut)] {
+        let z = at.x
+        let x = size.x / 2.0 - at.y
+        let y = size.y / 2.0 - at.y
+        let b = cut - at.y * 0.75
+        rings.push([
+            v3(-x + b, -y, z), v3(x - b, -y, z), v3(x, -y + b, z), v3(x, y - b, z),
+            v3(x - b, y, z), v3(-x + b, y, z), v3(-x, y - b, z), v3(-x, -y + b, z),
+        ])
+    }
+    Made { mesh: hard(loft(rings)), block: .Some(plain) }
+}
+
+fn blade(width: f64, depth: f64, height: f64, lean: f64) -> Mesh {
+    let outline = [p2(-0.5, -0.12), p2(-0.18, -0.5), p2(0.5, -0.28), p2(0.42, 0.37), p2(-0.32, 0.5)]
+    // How high each ring is, how far it leans and how wide it is.
+    let rings = [v3(-0.65, 0.0, 1.0), v3(height * 0.68, lean * 0.42, 0.8), v3(height, lean, 0.25)]
+    hard(loft([[v3(width * (r.y + p.x * r.z), depth * p.y * r.z, r.x) for p in outline] for r in rings]))
+}
+
+fn masonry(worn: bool, fluted: bool, near: Option<CloseUp>) -> Made {
+    let plain = block(v3(1.12, 0.72, 1.5), V3 {})
+    let wall = Masonry { width: 0.76, height: 0.49, deep: 0.045, joint: 0.014, uneven: 0.006, chip: if worn { 0.055 } else { 0.0 }, seed: 9 }
+    let face = stones(plain.clone(), wall)
+    if worn { face = weathered(flakes(move face, 0.085, 0.013, v3(0.25, 0.0, 1.0), 3.0, 5), 0.13, 0.035) }
+    if fluted { face = .Flutes(Box.new(face)) }
+    carve(face, plain, Bounds { from: v3(-0.6, -0.4, -0.79), to: v3(0.6, 0.4, 0.79) }, 0.012, if fluted { 2.0 } else { 1.6 }, near)
+}
+
+// ---------- home and workshop ----------
+const BEND: f64 = 0.03
+fn cloth_at(s: f64, x0: f64, hang: f64) -> V3 {
+    let arc = BEND * PI / 2.0
+    let x = x0 + 0.009 * fbm(s * 9.0, if x0 > 0.0 { 5.0 } else { 1.0 }, 0.0, 4)
+    if s < hang {
+        let down = hang - s
+        let k = smooth(0.0, 0.24, down)
+        let fold = 1.0 + cos(TURN * (x0 / 0.19 + 0.12 * sin(down * 7.0 + 1.0)))
+        return v3(x * (1.0 - 0.08 * k), -BEND - 0.004 - 0.026 * k * fold, -BEND - down)
+    }
+    let a = (s - hang) / BEND
+    if s < hang + arc { return v3(x, -0.004 - BEND * cos(a), 0.004 - BEND * (1.0 - sin(a))) }
+    let d = s - hang - arc
+    v3(x + 0.12 * d, d - 0.004, 0.004 + 0.075 * smooth(0.0, 0.14, d) * max(0.0, 0.1 + fbm(x0 * 5.0 + d * 2.0 + 3.0, d * 5.0, 1.0, 3)))
+}
+fn part_of(i: u64, count: u64) -> f64 { i.to_f64() / count.to_f64() }
+fn cloth(width: f64, flat: f64, hang: f64) -> Mesh {
+    let long = hang + BEND * PI / 2.0 + flat
+    let rows = [[cloth_at(part_of(j, 160) * long, (part_of(i, 90) - 0.5) * width, hang) for i in 0u64..91] for j in 0u64..161]
+    // The red repair is a little right of the image's middle.
+    let m = skin(rows, false, 0.003) { j, i => p2((part_of(i, 90) - 0.5) * width + 0.128, part_of(j, 160) * long - hang / 2.0) }
+    for n in 0i32..74 {
+        let x0 = ((n.to_f64() + 0.5) / 74.0 - 0.5) * width
+        let top = cloth_at(0.0, x0, hang)
+        let length = 0.045 + 0.04 * hash(n, 3, 0)
+        let lean = (hash(n, 4, 0) - 0.5) * 0.03
+        let out = (hash(n, 5, 0) - 0.5) * 0.02
+        let thread: Vec<Vec<V3>> = []
+        for j in 0u64..7 {
+            let t = 1.0 - part_of(j, 6)
+            let r = 0.0016 * (1.0 - 0.4 * t)
+            let at = top.add(v3(lean * t * t, 0.0015 + out * t, 0.002 - length * t))
+            thread.push([at.add(v3(r * cos(part_of(i, 5) * TURN), r * sin(part_of(i, 5) * TURN), 0.0)) for i in 0u64..6])
+        }
+        m.join(skin(thread, true, 0.0) { j, i => p2(x0 + 0.128 + i.to_f64() * 0.001, j.to_f64() * 0.006 - hang / 2.0) })
+    }
+    m
+}
+
+/// How far along a line each of its points is.
+fn runs(line: Vec<P2>) -> Vec<f64> {
+    let out: Vec<f64> = [0.0]
+    for i in 1..line.len() { out.push(out[i - 1] + length2(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)) }
+    out
+}
+fn squared(v: f64) -> f64 { if v < 0.0 { -pow(-v, 0.42) } else { pow(v, 0.42) } }
+fn pad(length: f64, depth: f64, height: f64, soft: f64, front: f64) -> Mesh {
+    let section = [p2(depth / 2.0 * squared(cos((part_of(i, 72) - 0.25) * TURN)), height / 2.0 * squared(sin((part_of(i, 72) - 0.25) * TURN))) for i in 0u64..73]
+    let run = runs(section)
+    let middle = run[54]
+    let xs: Vec<f64> = []
+    for j in 0u64..65 {
+        let t = j.to_f64() / 32.0 - 1.0
+        xs.push(length / 2.0 * sin(t * PI / 2.0) * (1.0 - 0.12 * (1.0 - abs(t))))
+    }
+    let rows: Vec<Vec<V3>> = []
+    for x in xs {
+        let end = max(0.0, (abs(x) - length / 2.0 + soft) / soft)
+        let tall = sqrt(max(0.00001, 1.0 - end * end))
+        let deep = 1.0 - 0.05 * end * end
+        let sag = 1.0 - 0.05 * noise(x * 9.0, 4.0, 1.0)
+        rows.push([v3(x, p.x * deep, height / 2.0 + p.y * tall * sag) for p in section])
+    }
+    skin(rows, true, 0.0) { j, i => p2(xs[j], front + middle - run[i]) }
+}
+
+fn leaf(width: f64, height: f64, depth: f64, bow: f64) -> Mesh {
+    let rows: Vec<Vec<V3>> = []
+    for j in 0u64..61 {
+        let t = part_of(j, 60)
+        let body = max(0.004, pow(max(0.0, sin(PI * t)), 0.72))
+        let edge = 1.0 + 0.045 * sin(t * 34.0 + 1.0) + 0.02 * sin(t * 61.0)
+        let lean = bow * (t - 0.5) * (t - 0.5)
+        rows.push([v3(width / 2.0 * body * edge * cos(part_of(i, 48) * TURN), depth / 2.0 * sqrt(body) * sin(part_of(i, 48) * TURN) + lean, height * t) for i in 0u64..49])
+    }
+    skin(rows, true, 0.0) { j, i => p2(rows[j][i].z - height / 2.0, rows[j][i].x) }
+}
+
+// ---------- transit and instruments ----------
+fn sling(width: f64, front: P2, back: P2, r: f64) -> Mesh {
+    let path: Vec<P2> = []
+    for k in 0u64..17 {
+        let a = radians(330.0 - 240.0 * part_of(k, 16))
+        path.push(p2(front.x + r * cos(a), front.y + r * sin(a)))
+    }
+    let a = path[16]
+    let d = p2(back.x - r, back.y)
+    let b = p2(a.x + 0.2, a.y - 0.03)
+    let c = p2(d.x - 0.09, d.y - 0.55)
+    let first = path.len()
+    for k in 1u64..64 {
+        let t = part_of(k, 64)
+        let u = 1.0 - t
+        let wa = u * u * u
+        let wb = 3.0 * u * u * t
+        let wc = 3.0 * u * t * t
+        let wd = t * t * t
+        path.push(p2(wa * a.x + wb * b.x + wc * c.x + wd * d.x, wa * a.y + wb * b.y + wc * c.y + wd * d.y))
+    }
+    let last = path.len()
+    for k in 0u64..17 {
+        let a = radians(180.0 - 240.0 * part_of(k, 16))
+        path.push(p2(back.x + r * cos(a), back.y + r * sin(a)))
+    }
+    let run = runs(path)
+    let rows: Vec<Vec<V3>> = []
+    for j in 0..path.len() {
+        let sag = 0.045 * sin(PI * clamp01((j.to_f64() - first.to_f64()) / (last - first).to_f64()))
+        let row: Vec<V3> = []
+        for i in 0u64..49 {
+            let q = i.to_f64() / 24.0 - 1.0
+            row.push(v3(q * width / 2.0, path[j].x + sag * 0.5 * (1.0 - q * q), path[j].y - sag * (1.0 - q * q)))
+        }
+        rows.push(row)
+    }
+    skin(rows, false, 0.007) { j, i => p2((part_of(i, 48) - 0.5) * width, run[j] - 0.3) }
+}
+
+fn dish(r: f64) -> Mesh {
+    let edge = [
+        p2(0.001, -0.022), p2(0.86, -0.02), p2(0.95, -0.014), p2(0.992, -0.006), p2(1.0, 0.0), p2(0.994, 0.005),
+        p2(0.975, 0.0075), p2(0.94, 0.006), p2(0.8, 0.002), p2(0.5, -0.002), p2(0.001, -0.003),
+    ]
+    let rows = [[v3(r * p.x * cos(part_of(i, 96) * TURN), r * p.x * sin(part_of(i, 96) * TURN), p.y) for i in 0u64..97] for p in edge]
+    skin(rows, true, 0.0) { j, i => p2(rows[j][i].x, rows[j][i].y) }
+}
+
+fn lathed(outline: Vec<P2>, size: f64, turns: f64) -> Mesh {
+    let run = runs(outline)
+    let m = Mesh {}
+    for n in 1..outline.len() {
+        let rows = [[v3(p.x * cos(part_of(i, 128) * TURN), p.x * sin(part_of(i, 128) * TURN), p.y) for i in 0u64..129] for p in [outline[n - 1], outline[n]]]
+        // The image is mirrored past its edge, so a whole number of pairs meets itself.
+        m.join(skin(rows, true, 0.0) { j, i => p2(part_of(i, 128) * 2.0 * size * turns, run[n - 1 + j]) })
+    }
+    m
+}
+
+// ---------- streets and courts ----------
+fn bollard(near: Option<CloseUp>) -> Made {
+    let plain = Solid.Lathe { points: [
+        p2(0.0, 0.0), p2(0.27, 0.0), p2(0.262, 0.09), p2(0.2, 0.2), p2(0.168, 0.36), p2(0.16, 0.58), p2(0.2, 0.7),
+        p2(0.236, 0.8), p2(0.226, 0.9), p2(0.16, 0.98), p2(0.0, 1.0),
+    ] }
+    // Worn where ropes have run.
+    let worn = cut(cut(plain.clone(), post(v3(0.175, -0.3, 0.44), v3(0.175, 0.3, 0.49), 0.03)), post(v3(-0.18, -0.3, 0.4), v3(-0.18, 0.3, 0.45), 0.03))
+    worn = weathered(flakes(move worn, 0.12, 0.014, v3(0.0, 0.0, 1.0), 1.5, 4), 0.16, 0.05)
+    carve(worn, plain, Bounds { from: v3(-0.3, -0.3, -0.02), to: v3(0.3, 0.3, 1.03) }, 0.01, 1.6, near)
+}
+
+// ---------- wilderness ----------
+fn pillar(x: f64, y: f64, radius: f64, height: f64, seed: i32) -> Solid {
+    let sides = 5 + seed % 3
+    let ring: Vec<P2> = []
+    for i in 0..sides {
+        let a = (i.to_f64() + hash(seed, 0, 0) + 0.16 * hash(i, seed, 0)) * TURN / sides.to_f64()
+        let r = radius * (0.91 + 0.15 * hash(seed, i, 0))
+        ring.push(p2(r * cos(a), r * sin(a)))
+    }
+    Solid.Pillar {
+        shaft: Box.new(Solid.Slab { points: ring, bottom: 0.0, top: height + 0.16 }), at: p2(x, y), height
+        tilt: hash(seed, 4, 0) - 0.5, split: height * (0.38 + 0.41 * hash(seed, 17, 0))
+    }
+}
+fn outcrop(near: Option<CloseUp>) -> Made {
+    let plain = Solid.Join { parts: [
+        pillar(-0.51, 0.2, 0.265, 1.35, 2), pillar(-0.105, 0.19, 0.29, 1.91, 6), pillar(0.33, 0.21, 0.28, 1.56, 4),
+        pillar(-0.32, -0.105, 0.235, 0.97, 1), pillar(0.09, -0.1, 0.26, 1.23, 8), pillar(0.49, -0.11, 0.235, 0.69, 5),
+        pillar(-0.59, -0.19, 0.18, 0.48, 7),
+    ] }
+    let rock = weathered(flakes(plain.clone(), 0.14, 0.026, v3(0.04, 0.0, 1.0), 1.8, 7), 0.26, 0.065)
+    carve(rock, plain, Bounds { from: v3(-0.84, -0.4, -0.02), to: v3(0.84, 0.56, 2.2) }, 0.014, 1.6, near)
+}
+
+fn shore(r: f64, a: f64, seed: i32) -> f64 {
+    let s = seed.to_f64()
+    let wide = fbm(cos(a) * 1.3 + s, sin(a) * 1.3, s, 2)
+    let fine = fbm(cos(a) * 4.0 + s, sin(a) * 4.0, s, 2)
+    r * (1.0 + 0.3 * wide + 0.09 * fine + 0.005 * sin(a * 23.0 + s * 2.0))
+}
+fn basin(r: f64, height: f64, seed: i32) -> Mesh {
+    // How far in from the shore the wall is, and how high up.
+    let wall = [p2(p.x, p.y * height) for p in [
+        p2(0.05, 0.0), p2(0.06, 0.2), p2(0.062, 0.4), p2(0.05, 0.58), p2(0.028, 0.74), p2(0.01, 0.87), p2(0.001, 0.94),
+        p2(0.0, 0.98), p2(0.005, 1.0), p2(0.016, 1.005), p2(0.024, 0.99), p2(0.03, 0.9), p2(0.036, 0.8),
+    ]]
+    let run = runs(wall)
+    let rows: Vec<Vec<V3>> = []
+    for j in 0..wall.len() {
+        let p = wall[j]
+        let row: Vec<V3> = []
+        for i in 0u64..181 {
+            let a = part_of(i, 180) * TURN
+            let drip = if j < 8 { 0.012 * noise(cos(a) * r * 32.0, sin(a) * r * 32.0, p.y * 7.0 + seed.to_f64()) } else { 0.0 }
+            let q = shore(r, a, seed) - p.x - drip
+            row.push(v3(q * cos(a), q * sin(a) * 0.82, p.y))
+        }
+        rows.push(row)
+    }
+    let around = 2.0 * 0.9 * max(1.0, floor(PI * r / 0.9 + 0.5))
+    skin(rows, true, 0.0) { j, i => p2(part_of(i, 180) * around, run[j] + seed.to_f64() * 0.11) }
+}
+fn pool(r: f64, seed: i32) -> Mesh {
+    let rows: Vec<Vec<V3>> = []
+    for k in [1.0f64, 0.001] {
+        let row: Vec<V3> = []
+        for i in 0u64..181 {
+            let a = part_of(i, 180) * TURN
+            let q = (shore(r, a, seed) - 0.03) * k
+            row.push(v3(q * cos(a), q * sin(a) * 0.82, 0.0))
+        }
+        rows.push(row)
+    }
+    skin(rows, true, 0.0) { _, _ => P2 {} }
+}
+
+fn ground(near: Option<CloseUp>) -> Made {
+    let points: Vec<P2> = []
+    for i in 0i32..19 {
+        let a = (i.to_f64() + 0.7 * hash(i, 13, 0)) / 19.0 * TURN
+        let r = 0.5 + 0.14 * (hash(i, 12, 0) - 0.5)
+        points.push(p2(r * 1.06 * cos(a), r * 0.9 * sin(a)))
+    }
+    let plain = Solid.Slab { points, bottom: -0.16, top: 0.0 }
+    let dry = weathered(flakes(plain.clone(), 0.09, 0.012, v3(1.0, 0.0, 0.0), 2.0, 3), 0.3, 0.03)
+    carve(dry, plain, Bounds { from: v3(-0.68, -0.6, -0.18), to: v3(0.68, 0.6, 0.03) }, 0.012, 1.6, near)
+}
+fn disc(near: Option<CloseUp>) -> Made {
+    let plain = cut(post(v3(0.0, -0.02, 0.0), v3(0.0, 0.02, 0.0), 0.165), block(v3(0.075, 0.1, 0.075), v3(0.05, 0.0, 0.03)))
+    carve(plain, plain, Bounds { from: v3(-0.18, -0.03, -0.18), to: v3(0.18, 0.03, 0.18) }, 0.005, 1.6, near)
+}
+fn ice(size: V3, seed: i32, near: Option<CloseUp>) -> Made {
+    let plain = boulder(size, seed, 13)
+    carve(weathered(plain.clone(), 0.3, 0.03), plain, Bounds { from: size.scale(-0.56), to: size.scale(0.56) }, 0.014, 1.6, near)
+}

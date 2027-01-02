@@ -1,0 +1,277 @@
+namespace heliograph
+
+/// A shape described by the distance from any spot to its surface, below 0 inside. They can be joined, cut and carved,
+/// and `carve` turns one into triangles. Real stone breaks along planes, so everything here cuts with planes and only
+/// the last few millimetres are noise.
+enum Solid {
+    Block { half: V3, at: V3 }
+    /// A round post from one point along a direction.
+    Post { from: V3, along: V3, length: f64, r: f64 }
+    /// An outline of x and y from one height to another.
+    Slab { points: Vec<P2>, bottom: f64, top: f64 }
+    /// An outline of radius and height, turned around z.
+    Lathe { points: Vec<P2> }
+    /// A loose stone, cut by random planes.
+    Boulder { sides: Vec<Side>, size: V3 }
+    /// An upright sheet of split rock with a slanted top and a joint across it.
+    Pillar { shaft: Box<Solid>, at: P2, height: f64, tilt: f64, split: f64 }
+    Join { parts: Vec<Solid> }
+    Cut { a: Box<Solid>, b: Box<Solid> }
+    /// Hollows with sharp ridges between them, as if flakes had been struck off: `size` across and up to `deep` into
+    /// the stone. Stretched along `along`, they become the grooves a chisel or a glacier leaves.
+    Flakes { a: Box<Solid>, size: f64, deep: f64, u: V3, v: V3, along: V3, stretch: f64, seed: i32 }
+    /// Fitted stones in rows with open joints. Every stone sits a little differently, and its edges are worn.
+    Stones { a: Box<Solid>, wall: Masonry }
+    /// Slanted grooves from top to bottom.
+    Flutes { a: Box<Solid> }
+    /// The last touch for any stone: small unevenness down to the smallest thing a camera can see.
+    Weathered { a: Box<Solid>, big: f64, k: f64 }
+}
+
+@derive(Copy)
+struct Side { n: V3, off: f64 }
+
+@derive(Copy)
+struct Masonry {
+    width: f64
+    height: f64
+    joint: f64 = 0.018
+    deep: f64 = 0.05
+    uneven: f64 = 0.012
+    chip: f64 = 0.02
+    seed: i32 = 0
+}
+
+fn block(size: V3, at: V3) -> Solid { Solid.Block { half: size.scale(0.5), at } }
+fn post(from: V3, to: V3, r: f64) -> Solid {
+    let d = to.sub(from)
+    Solid.Post { from, along: d.unit(), length: d.length(), r }
+}
+fn boulder(size: V3, seed: i32, faces: i32) -> Solid {
+    let sides: Vec<Side> = []
+    for i in 0..faces {
+        let t = (i.to_f64() + 0.5) / faces.to_f64()
+        let z = 1.0 - 2.0 * t
+        let r = sqrt(1.0 - z * z)
+        let a = i.to_f64() * 2.39996 + hash(i, seed, 0) * 0.9
+        let way = v3(r * cos(a), r * sin(a), z + (hash(i, seed, 2) - 0.5) * 0.3)
+        sides.push(Side { n: way.unit(), off: 0.82 + 0.2 * hash(i, seed, 1) })
+    }
+    Solid.Boulder { sides, size }
+}
+fn cut(move a: Solid, move b: Solid) -> Solid { Solid.Cut { a: Box.new(a), b: Box.new(b) } }
+fn flakes(move a: Solid, size: f64, deep: f64, along: V3, stretch: f64, seed: i32) -> Solid {
+    let w = along.unit()
+    let u = w.cross(if abs(w.z) < 0.8 { v3(0.0, 0.0, 1.0) } else { v3(1.0, 0.0, 0.0) }).unit()
+    Solid.Flakes { a: Box.new(a), size, deep, u, v: w.cross(u), along: w, stretch, seed }
+}
+/// A wall that faces y, built of fitted stones.
+fn stones(move a: Solid, wall: Masonry) -> Solid { Solid.Stones { a: Box.new(a), wall } }
+fn weathered(move a: Solid, big: f64, k: f64) -> Solid { Solid.Weathered { a: Box.new(a), big, k } }
+
+/// What carving keeps between questions.
+struct Chisel {
+    /// The shade of the stone that was asked about last, from 0 to 1.
+    tone: f64 = 0.5
+    keys: Vec<i64>
+    points: Vec<f64>
+}
+const CELLS: u64 = 4096
+fn Chisel.new() -> Chisel { Chisel { keys: Vec.filled(CELLS, std.i64.MIN), points: Vec.filled(CELLS * 32, 0.0) } }
+
+/// Where the eight random points are that could be nearest to a spot. They sit in the middle half of their cubes, so
+/// anything left out is at least .75 away. Spots near each other ask for the same ones, so sets are kept.
+@overflow(wrap)
+fn Chisel.near(mut c: Chisel, x: f64, y: f64, z: f64, seed: i32) -> u64 {
+    let i = floor(x - 0.5).to_i64()
+    let j = floor(y - 0.5).to_i64()
+    let k = floor(z - 0.5).to_i64()
+    let key = ((i * 1048583 + j) * 2097169 + k) * 64 + seed.to_i64()
+    let slot = ((key * 0x1e3779b97f4a7c15).to_u64() >> 40) % CELLS
+    let at = slot * 32
+    if c.keys[slot] == key { return at }
+    c.keys[slot] = key
+    for n in 0i64..8 {
+        let p = i + (n & 1)
+        let q = j + (n >> 1 & 1)
+        let r = k + (n >> 2)
+        let e = (p.to_i32() * 7349) ^ (q.to_i32() * 9157) ^ (r.to_i32() * 6271) ^ seed
+        let o = at + n.to_u64() * 4
+        c.points[o] = p.to_f64() + 0.25 + hash(e, 1, 0) * 0.5
+        c.points[o + 1] = q.to_f64() + 0.25 + hash(e, 2, 0) * 0.5
+        c.points[o + 2] = r.to_f64() + 0.25 + hash(e, 3, 0) * 0.5
+        c.points[o + 3] = hash(e, 9, 0) * 0.22
+    }
+    at
+}
+
+/// Distance to an outline, below 0 inside.
+fn outline(points: [P2], u: f64, v: f64) -> f64 {
+    let d = std.f64.INFINITY
+    let inside = false
+    let a = points[points.len() - 1]
+    for b in points {
+        // From the point before this one.
+        let x = a.x - b.x
+        let y = a.y - b.y
+        let p = u - b.x
+        let q = v - b.y
+        let t = clamp01((p * x + q * y) / (x * x + y * y))
+        let e = p - x * t
+        let f = q - y * t
+        d = min(d, e * e + f * f)
+        if (b.y > v) != (a.y > v) && u < x * (v - b.y) / y + b.x { inside = !inside }
+        a = b
+    }
+    if inside { -sqrt(d) } else { sqrt(d) }
+}
+/// The harder of two, with a flat bevel `r` wide where they meet.
+@inline(always)
+fn bevel(a: f64, b: f64, r: f64) -> f64 {
+    let m = max(a, b)
+    if r > 0.0 { max(m, (a + b + r) * 0.70710678) } else { m }
+}
+/// Small bumps from `big` metres across down to what can be seen. They get lower as they get smaller.
+fn grain(x: f64, y: f64, z: f64, cell: f64, big: f64, k: f64) -> f64 {
+    let d = 0.0
+    let w = big
+    let high = k
+    let i: f64 = 0.0
+    while w > cell * 2.2 && i < 9.0 {
+        d += (noise(x / w + i * 7.3, y / w, z / w) - 0.5) * high * w
+        high *= 0.86
+        w *= 0.47
+        i += 1.0
+    }
+    d
+}
+/// Edges chip more in some places than in others.
+fn wear(x: f64, y: f64, z: f64, cell: f64, r: f64) -> f64 {
+    if cell > r * 2.0 { return 0.0 }
+    let n = noise(x * 2.7 + 3.0, y * 2.7, z * 2.7)
+    r * (0.25 + 3.2 * max(0.0, n - 0.55) + 0.5 * noise(x * 11.0, y * 11.0, z * 11.0 + 5.0))
+}
+
+fn Masonry.at(m: Masonry, d: f64, x: f64, y: f64, z: f64, cell: f64, mut c: Chisel) -> f64 {
+    let room = m.deep + m.uneven * 3.0
+    if d > room || d < -room * 2.8 { return d }
+    let sway = if cell < 0.3 { 0.05 * (noise(x * 1.3, y * 1.3, z * 1.3) - 0.5) } else { 0.0 }
+    let u = x + sway
+    let v = z + sway
+    let level = v / m.height
+    let row = floor(level)
+    let r = wear(x, y, z, cell, m.chip)
+    let gap = if cell > m.joint * 5.0 { 0.0 } else { max(m.joint, cell * 1.1) / 2.0 }
+    let best = d + m.deep
+    let tone = 0.1
+    for q in 0..2 {
+        let k = if q == 0 { row } else if level - row > 0.5 { row + 1.0 } else { row - 1.0 }
+        let kn = k.to_i32()
+        let along = u + hash(kn, m.seed, 5) * m.width * 3.0
+        let at = along / m.width
+        let c0 = floor(at)
+        let high = abs(level - k - 0.5) * m.height - m.height / 2.0 + gap
+        if high > best { continue }
+        for p in 0..2 {
+            let n = if p == 0 { c0 } else if at - c0 > 0.5 { c0 + 1.0 } else { c0 - 1.0 }
+            let i = n.to_i32()
+            // Joints move a little from stone to stone. Both stones beside one agree on where it is.
+            let lo = (n + (hash(i, kn, m.seed + 1) - 0.5) * 0.5) * m.width
+            let hi = (n + 1.0 + (hash(i + 1, kn, m.seed + 1) - 0.5) * 0.5) * m.width
+            let wide = max(lo - along, along - hi) + gap
+            if wide > best { continue }
+            let tip = (hash(i, kn, m.seed + 3) - 0.5) * (along - lo) / m.width + (hash(i, kn, m.seed + 4) - 0.5) * (level - k)
+            let top = d + m.uneven * hash(i, kn, m.seed + 2) + m.uneven * 1.5 * tip
+            let shade = 0.15 + 0.85 * hash(i, kn, m.seed + 6)
+            if gap == 0.0 && p == 0 && q == 0 {
+                c.tone = shade
+                return max(top, d)
+            }
+            let here = bevel(bevel(top, wide, r), high, r)
+            if here < best {
+                best = here
+                tone = shade
+            }
+        }
+    }
+    c.tone = tone
+    max(best, d)
+}
+
+/// The distance at a spot. `cell` is the smallest detail worth making there, so a shape can leave out what wouldn't show.
+fn Solid.at(s: Solid, x: f64, y: f64, z: f64, cell: f64, mut c: Chisel) -> f64 {
+    match s {
+        .Block { half, at } => {
+            let u = abs(x - at.x) - half.x
+            let v = abs(y - at.y) - half.y
+            let w = abs(z - at.z) - half.z
+            let m = max(u, max(v, w))
+            if m <= 0.0 { m } else { length3(max(u, 0.0), max(v, 0.0), max(w, 0.0)) }
+        }
+        .Post { from, along, length, r } => {
+            let p = v3(x, y, z).sub(from)
+            let t = p.dot(along)
+            max(sqrt(max(0.0, p.dot(p) - t * t)) - r, max(-t, t - length))
+        }
+        .Slab { points, bottom, top } => max(outline(points, x, y), max(bottom - z, z - top))
+        .Lathe { points } => outline(points, length2(x, y), z)
+        .Boulder { sides, size } => {
+            let k = size.least() / 2.0
+            let p = v3(x / size.x * 2.0, y / size.y * 2.0, z / size.z * 2.0)
+            let r = wear(x, y, z, cell, 0.05) / k
+            let d = p.dot(sides[0].n) - sides[0].off
+            for i in 1..sides.len() { d = bevel(d, p.dot(sides[i].n) - sides[i].off, r) }
+            c.tone = 0.5
+            d * k
+        }
+        .Pillar { shaft, at, height, tilt, split } => {
+            let u = x - at.x - 0.035 * z
+            let v = y - at.y
+            let d = shaft.view().at(u, v, z, cell, mut c)
+            if d > 0.08 { return d }
+            let cap = z - height + tilt * u + 0.21 * v
+            let joint = abs(z - split + 0.12 * u - tilt * v)
+            max(max(d, cap), max((cap + d + 0.033) * 0.71, (d + 0.022 - joint) * 0.71))
+        }
+        .Join { parts } => {
+            let d = std.f64.INFINITY
+            for p in parts { d = min(d, p.at(x, y, z, cell, mut c)) }
+            d
+        }
+        .Cut { a, b } => {
+            let d = a.view().at(x, y, z, cell, mut c)
+            max(d, -b.view().at(x, y, z, cell, mut c))
+        }
+        .Flakes { a, size, deep, u, v, along, stretch, seed } => {
+            let d = a.view().at(x, y, z, cell, mut c)
+            if cell > size * 0.7 { return d + deep * 0.5 }
+            if d > deep * 3.0 || d < -deep * 4.0 { return d }
+            let p = v3(x, y, z)
+            let i = p.dot(u) / size
+            let j = p.dot(v) / size
+            let k = p.dot(along) / size / stretch
+            let at = c.near(i, j, k, seed)
+            let points = c.points.view_of()[at..at + 32]
+            let least = 0.56
+            for n in 0u64..8 {
+                let e = i - points[n * 4]
+                let f = j - points[n * 4 + 1]
+                let g = k - points[n * 4 + 2]
+                least = min(least, e * e + f * f + g * g + points[n * 4 + 3])
+            }
+            d + (1.0 - least / 0.56) * deep
+        }
+        .Stones { a, wall } => {
+            let d = a.view().at(x, y, z, cell, mut c)
+            wall.at(d, x, y, z, cell, mut c)
+        }
+        .Flutes { a } => {
+            let depth = 0.008 * (1.0 + cos(TURN * (x - 0.15 * z) / 0.09))
+            a.view().at(x, y, z, cell, mut c) + depth * clamp01((0.03 - cell) / 0.016)
+        }
+        .Weathered { a, big, k } => {
+            let d = a.view().at(x, y, z, cell, mut c)
+            if d > big * k * 2.0 + cell * 2.0 || d < -big * k * 3.0 - cell * 2.0 { d } else { d + grain(x, y, z, cell, big, k) }
+        }
+    }
+}

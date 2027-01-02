@@ -1,0 +1,272 @@
+namespace heliograph
+
+// A courtyard with one object for every surface in the textures folder, each built the way its concept art uses it.
+
+/// What a surface's images hold, and how its object wears them.
+struct Study {
+    id: str
+    /// The size of its maps in pixels.
+    width: u64 = 1254
+    height: u64 = 1254
+    /// Its colour comes straight from the artwork. The others have a colour map of their own.
+    painted: bool = true
+    layer: Layer = .Whole
+    /// Metres across and up the whole image on its object.
+    size: P2
+    wrap: bool = false
+    wet: f64 = 0.0
+    ior: f64 = 0.0
+    absorption: V3 = V3 {}
+}
+fn studies() -> Vec<Study> {
+    [
+        Study { id: "mended-weave", size: p2(0.62, 0.62) }
+        Study { id: "workshop-binding", size: p2(0.36, 0.36) }
+        Study { id: "thread-door", width: 887, height: 1774, size: p2(1.0, 2.0) }
+        Study { id: "banded-mineral", size: p2(0.34, 0.34) }
+        Study { id: "resonance-bronze", painted: false, size: p2(0.48, 0.48) }
+        Study { id: "shuttle-webbing", size: p2(0.56, 0.56) }
+        Study { id: "rain-trails", painted: false, layer: .Film, size: p2(0.86, 1.2), ior: 1.49, absorption: v3(0.9, 0.5, 0.4) }
+        Study { id: "threshold-drain", width: 2172, height: 724, painted: false, layer: .Cutout, size: p2(0.92, 0.307) }
+        Study { id: "court-screen", width: 887, height: 1774, painted: false, layer: .Cutout, size: p2(1.0, 2.0) }
+        Study { id: "spring-terrace", size: p2(0.9, 0.9) }
+        Study { id: "dry-basin", size: p2(1.5, 1.5), wrap: true }
+        Study { id: "ash-ice", size: p2(1.4, 1.4), wrap: true, wet: 0.9 }
+        Study { id: "split-basalt", size: p2(1.7, 1.7), wrap: true }
+        Study { id: "honed-basalt", size: p2(1.5, 1.5), wrap: true, wet: 0.8 }
+        Study { id: "brushed-alloy", painted: false, size: p2(0.5, 0.5) }
+        Study { id: "salt-crust", painted: false, size: p2(1.0, 1.0), wrap: true }
+    ]
+}
+
+fn home(mut b: Bay, s: State) {
+    let basalt = s.own("honed-basalt")
+    b.slab("opening", "black", v3(-1.16, 1.0, 1.2), v3(0.98, 0.06, 2.16), 0.0)
+    b.slab("jamb", basalt, v3(-0.63, 0.84, 1.24), v3(0.16, 0.36, 2.24), 0.012)
+    b.slab("lintel", basalt, v3(-1.3, 0.84, 2.5), v3(1.5, 0.36, 0.28), 0.012)
+    b.slab("rail", "steel", v3(-1.34, 0.63, 2.27), v3(1.52, 0.022, 0.05), 0.004)
+    b.slab("door.leaf", s.own("thread-door"), v3(-1.5, 0.69, 1.15), v3(1.0, 0.05, 2.0), 0.004)
+    for side in [-1i32, 1] {
+        let x = -1.5 + side.to_f64() * 0.34
+        b.slab("door.strap$side", "steel", v3(x, 0.655, 2.18), v3(0.05, 0.014, 0.2), 0.003)
+        let wheel: Vec<P2> = [p2(0.032, -0.012), p2(0.036, -0.008), p2(0.036, 0.008), p2(0.032, 0.012)]
+        b.put("door.wheel$side", "steel", v3(x, 0.64, 2.3), .Turned { profile: wheel, sides: 32 }, v3(90.0, 0.0, 0.0))
+    }
+    b.slab("door.grip", "alloy", v3(-1.07, 0.655, 1.12), v3(0.022, 0.03, 0.3), 0.006)
+
+    b.slab("bench", basalt, v3(0.82, 0.3, 0.8), v3(2.66, 1.1, 0.09), 0.012)
+    b.slab("bench.foot", "graphite", v3(0.82, 0.42, 0.43), v3(2.34, 0.74, 0.65), 0.03)
+    b.put("cloth", s.own("mended-weave"), v3(0.02, -0.25, 0.845), .Cloth { width: 0.62, flat: 0.58, hang: 0.4 }, V3 {})
+
+    let bound = s.own("workshop-binding")
+    let x = 1.02
+    let z = 0.845
+    b.put("case.base", bound, v3(x, 0.08, z), .Pad { length: 0.8, depth: 0.32, height: 0.07, soft: 0.035, front: 0.112 }, V3 {})
+    b.put("case.front", bound, v3(x, -0.055, z + 0.05), .Pad { length: 0.6, depth: 0.07, height: 0.055, soft: 0.03, front: 0.112 }, V3 {})
+    b.put("case.back", bound, v3(x, 0.215, z + 0.05), .Pad { length: 0.6, depth: 0.07, height: 0.055, soft: 0.03, front: 0.112 }, V3 {})
+    b.put("case.flap", bound, v3(x - 0.31, 0.08, z + 0.05), .Pad { length: 0.2, depth: 0.345, height: 0.075, soft: 0.035, front: 0.05 }, v3(0.0, -5.0, 0.0))
+    b.put("case.end", bound, v3(x + 0.33, 0.08, z + 0.045), .Pad { length: 0.14, depth: 0.33, height: 0.05, soft: 0.03, front: 0.05 }, V3 {})
+    for i in 0i32..9 {
+        let at = v3(x - 0.17 + i.to_f64() * 0.049, 0.08 + 0.006 * (hash(i, 8, 0) - 0.5), z + 0.052)
+        let form = Form.Leaf { width: 0.078, height: 0.17 + 0.02 * hash(i, 9, 0), depth: 0.011, bow: 0.05 }
+        b.put("case.leaf.$i", s.own("banded-mineral"), at, form, v3(-8.0 + 6.0 * hash(i, 6, 0), 12.0 + 5.0 * hash(i, 7, 0), 24.0))
+    }
+
+    b.slab("leaf.stand", basalt, v3(1.84, 0.2, 0.87), v3(0.24, 0.15, 0.05), 0.008)
+    b.put("leaf.large", s.own("banded-mineral"), v3(1.84, 0.2, 0.865), .Leaf { width: 0.25, height: 0.52, depth: 0.03, bow: 0.1 }, v3(-4.0, 0.0, -12.0))
+}
+
+fn transit(mut b: Bay, s: State) {
+    let basalt = s.own("honed-basalt")
+    let x = -1.36
+    let floor = 0.12
+    let front = p2(-0.42, 0.46)
+    let back = p2(0.42, 1.04)
+    let across = v3(0.0, 90.0, 0.0)
+    for side in [-1i32, 1] {
+        let plate = Form.Plate { points: [p2(-0.5, 0.0), p2(0.42, 0.0), p2(0.56, 1.1), p2(0.46, 1.2), p2(-0.56, 0.6)], thick: 0.12 }
+        b.put("seat.side$side", basalt, v3(x + side.to_f64() * 0.69, 0.2, floor), plate, V3 {})
+        for end in [("front", front), ("back", back)] {
+            let name = end.0
+            let at = v3(x + side.to_f64() * 0.625, 0.2 + end.1.x, floor + end.1.y)
+            b.put("seat.$name$side", "steel", at, .Turned { profile: [p2(0.041, -0.008), p2(0.041, 0.008)], sides: 32 }, across)
+        }
+    }
+    for end in [("front", front), ("back", back)] {
+        let name = end.0
+        b.put("seat.rail.$name", "steel", v3(x, 0.2 + end.1.x, floor + end.1.y), .Turned { profile: [p2(0.026, -0.64), p2(0.026, 0.64)], sides: 32 }, across)
+    }
+    b.put("seat.sling", s.own("shuttle-webbing"), v3(x, 0.2, floor), .Sling { width: 1.2, front, back, r: 0.034 }, V3 {})
+
+    let w = 0.02
+    let mid = 1.24
+    b.slab("window.sill", basalt, v3(w, 0.3, 0.34), v3(1.16, 0.46, 0.44), 0.014)
+    for side in [-1i32, 1] {
+        b.slab("window.post$side", "graphite", v3(w + side.to_f64() * 0.475, 0.3, mid), v3(0.1, 0.16, 1.4), 0.014)
+        b.slab("window.bar$side", "graphite", v3(w, 0.3, mid + side.to_f64() * 0.65), v3(1.05, 0.16, 0.1), 0.014)
+    }
+    b.slab("window.pane", s.own("rain-trails"), v3(w, 0.3, mid), v3(0.86, 0.012, 1.2), 0.0)
+    // Towers in the rain, seen through the glass. Nothing in the box is lit from this side, and black keeps the grain out of it.
+    for side in [-1i32, 1] {
+        b.slab("window.hood$side", "black", v3(w + side.to_f64() * 0.51, 0.52, mid), v3(0.03, 0.3, 1.4), 0.0)
+        b.slab("window.cap$side", "black", v3(w, 0.52, mid + side.to_f64() * 0.685), v3(1.05, 0.3, 0.03), 0.0)
+    }
+    b.lamp("window.sky", "rim", "duskLight", v3(w, 0.66, mid), v3(1.05, 0.02, 1.4), 1.0)
+    // Where each tower stands, how wide it is and how tall.
+    let towers = [v3(-0.5, 0.3, 0.28), v3(-0.2, 0.2, 0.62), v3(0.1, 0.16, 0.42), v3(0.44, 0.34, 0.74)]
+    for i in 0u64..4 {
+        let t = towers[i]
+        let points: Vec<P2> = [p2(-t.y / 2.0, 0.0), p2(t.y / 2.0, 0.0), p2(t.y * 0.36, t.z + 0.5), p2(-t.y * 0.12, t.z + 0.62), p2(-t.y * 0.42, t.z + 0.46)]
+        b.put("window.tower.$i", "black", v3(w + t.x * 0.9, 0.58 - 0.05 * (i % 2).to_f64(), 0.56), .Plate { points, thick: 0.05 }, v3(0.0, 0.0, 90.0))
+    }
+
+    let p = 1.02
+    for side in [-1i32, 1] {
+        b.slab("plate.long$side", basalt, v3(p, 0.12 + side.to_f64() * 0.27, 0.42), v3(0.62, 0.08, 0.6), 0.01)
+        b.slab("plate.short$side", basalt, v3(p + side.to_f64() * 0.27, 0.12, 0.42), v3(0.08, 0.46, 0.6), 0.01)
+    }
+    b.slab("plate.water", "water", v3(p, 0.12, 0.6), v3(0.47, 0.47, 0.06), 0.0)
+    for dish in [("large", v3(0.03, 0.22, 1.06), p2(0.23, 15.0)), ("small", v3(-0.09, -0.06, 0.87), p2(0.16, 9.0))] {
+        let name = dish.0
+        let at = dish.1
+        let r = dish.2.x
+        b.put("plate.$name", s.own("resonance-bronze"), v3(p + at.x, at.y, at.z), .Dish(r), v3(dish.2.y, 0.0, 0.0))
+        for i in 0u64..6 {
+            let out = (i.to_f64() - 2.5) * r * 0.2
+            let drop = at.z - 0.61
+            let tine = Form.Turned { profile: [p2(0.004, -drop / 2.0), p2(0.006, drop / 2.0)], sides: 16 }
+            b.put("plate.tine.$name$i", "alloy", v3(p + at.x + out, at.y + 0.02 * (i % 2).to_f64(), at.z - 0.018 - drop / 2.0), tine, V3 {})
+        }
+    }
+
+    let d = 1.79
+    let hub = 1.42
+    b.slab("dial.foot", basalt, v3(d, 0.46, 0.52), v3(0.56, 0.46, 0.82), 0.02)
+    b.slab("dial.housing", "graphite", v3(d, 0.46, hub), v3(0.8, 0.3, 0.84), 0.05)
+    let face: Vec<P2> = [
+        p2(0.365, 0.0), p2(0.365, 0.05), p2(0.352, 0.063), p2(0.3, 0.063), p2(0.294, 0.036), p2(0.236, 0.036), p2(0.23, 0.068),
+        p2(0.152, 0.084), p2(0.146, 0.058), p2(0.074, 0.058), p2(0.068, 0.11), p2(0.058, 0.12), p2(0.0005, 0.12),
+    ]
+    b.put("dial.face", s.own("brushed-alloy"), v3(d, 0.31, hub), .Lathed { outline: face, size: 0.5, turns: 2.0 }, v3(90.0, 0.0, 0.0))
+    for i in 0u64..72 {
+        let a = i.to_f64() * 5.0
+        let long = if i % 6 != 0 { 0.014 } else { 0.028 }
+        let r = 0.334 - long / 2.0
+        let size = v3(if i % 6 != 0 { 0.0022 } else { 0.004 }, 0.0012, long)
+        let at = v3(d + r * sin(radians(a)), 0.2467, hub + r * cos(radians(a)))
+        b.put("dial.tick.$i", if i % 18 != 0 { "graphite" } else { "vermilion" }, at, .Slab { size, cut: 0.0 }, v3(0.0, a, 0.0))
+    }
+    b.put("dial.needle", "vermilion", v3(d + 0.097, 0.225, hub + 0.097), .Slab { size: v3(0.007, 0.004, 0.14), cut: 0.0 }, v3(0.0, 45.0, 0.0))
+}
+
+fn street(mut b: Bay, s: State) {
+    let basalt = s.own("honed-basalt")
+    b.slab("screen.socket", basalt, v3(-1.5, 0.2, 0.19), v3(1.2, 0.42, 0.16), 0.014)
+    b.slab("screen.grille", s.own("court-screen"), v3(-1.5, 0.2, 1.265), v3(1.0, 0.026, 2.0), 0.0)
+    // Tiny, or the shadow of the ribs blurs away before it reaches the wall.
+    b.lamp("screen.lamp", "beam", "emberLight", v3(-2.06, -0.7, 0.24), v3(0.012, 0.012, 0.012), 1.0)
+    b.slab("screen.kerb", basalt, v3(-2.02, -0.81, 0.215), v3(0.34, 0.08, 0.19), 0.01)
+
+    b.slab("steps.low", basalt, v3(-0.2, 0.18, 0.34), v3(1.16, 0.66, 0.44), 0.014)
+    b.slab("steps.high", basalt, v3(-0.02, 0.58, 0.53), v3(0.8, 0.54, 0.82), 0.014)
+
+    let x = 1.0
+    let y = -0.04
+    b.slab("drain.front", basalt, v3(x, y - 0.245, 0.33), v3(1.06, 0.17, 0.42), 0.012)
+    b.slab("drain.rear", basalt, v3(x, y + 0.295, 0.33), v3(1.06, 0.27, 0.42), 0.012)
+    for side in [-1i32, 1] { b.slab("drain.end$side", basalt, v3(x + side.to_f64() * 0.496, y, 0.33), v3(0.068, 0.318, 0.42), 0.004) }
+    b.slab("drain.water", "water", v3(x, y, 0.3), v3(0.93, 0.32, 0.04), 0.0)
+    b.put("drain.grate", s.own("threshold-drain"), v3(x, y, 0.525), .Slab { size: v3(0.92, 0.022, 0.307), cut: 0.0 }, v3(-90.0, 0.0, 0.0))
+    b.lamp("drain.lamp", "beam", "warmLight", v3(x, y + 0.14, 0.38), v3(0.84, 0.016, 0.016), 0.8)
+
+    b.put("bollard", s.own("salt-crust"), v3(1.88, 0.2, 0.12), .Bollard, V3 {})
+}
+
+fn wild(mut b: Bay, s: State) {
+    b.put("outcrop", s.own("split-basalt"), v3(-1.46, 0.32, 0.1), .Outcrop, V3 {})
+
+    // Where each basin stands, how wide it is and how tall.
+    let tiers = [(v3(-0.14, 0.02, 0.1), p2(0.56, 0.2)), (v3(-0.2, 0.16, 0.27), p2(0.43, 0.19)), (v3(-0.11, 0.3, 0.43), p2(0.3, 0.18)), (v3(-0.16, 0.41, 0.58), p2(0.17, 0.16))]
+    for i in 0u64..4 {
+        let at = tiers[i].0
+        let r = tiers[i].1.x
+        let height = tiers[i].1.y
+        let seed = i.to_i32() + 2
+        b.put("springs.tier.$i", s.own("spring-terrace"), at, .Basin { r, height, seed }, V3 {})
+        b.put("springs.pool.$i", "springWater", v3(at.x, at.y, at.z + height * 0.9), .Pool { r, seed }, V3 {})
+    }
+
+    b.slab("plain.plinth", s.own("honed-basalt"), v3(0.96, 0.3, 0.28), v3(0.6, 0.5, 0.36), 0.014)
+    b.put("plain.ground", s.own("dry-basin"), v3(0.96, 0.24, 0.6), .Ground, v3(13.0, 0.0, 0.0))
+    b.put("plain.disc", "graphite", v3(1.1, 0.36, 0.78), .Disc, v3(0.0, 0.0, 24.0))
+
+    let ice = s.own("ash-ice")
+    b.put("ice.large", ice, v3(1.88, 0.42, 0.82), .Ice { size: v3(0.86, 0.8, 1.74), seed: 5 }, v3(0.0, 7.0, -38.0))
+    b.put("ice.left", ice, v3(1.6, -0.18, 0.33), .Ice { size: v3(0.44, 0.4, 0.62), seed: 9 }, v3(0.0, -14.0, 40.0))
+    b.put("ice.right", ice, v3(2.1, -0.3, 0.24), .Ice { size: v3(0.34, 0.36, 0.44), seed: 2 }, v3(0.0, 10.0, 75.0))
+}
+
+/// Surfaces without their relief have a name of their own.
+fn State.own(s: State, id: str) -> str { if s.on(RELIEF) { "piece.$id" } else { "bare.$id" } }
+
+/// Its own +y points away from the gallery.
+fn yard() -> Bay { Bay { name: "court", origin: v3(0.0, -22.5, 0.0), yaw: 180.0 } }
+/// Four alcoves on an arc. Angles turn left, seen from the middle.
+fn alcove(name: str) -> Bay {
+    let turn: f64 = if name == "home" { 54.0 } else if name == "transit" { 18.0 } else if name == "street" { -18.0 } else { -54.0 }
+    Bay { name: name.clone(), origin: yard().point(v3(-8.0 * sin(radians(turn)), 8.0 * cos(radians(turn)), 0.0)), yaw: 180.0 + turn }
+}
+
+fn courtyard(mut things: Vec<Thing>, s: State) {
+    let basalt = s.own("honed-basalt")
+    let b = yard()
+    b.slab("foundation", "graphite", v3(0.0, 0.0, -0.44), v3(21.0, 21.0, 0.64), 0.0)
+    for i in -5i32..=5 {
+        for j in -5i32..=5 {
+            if length2(i.to_f64(), max(0.0, j.to_f64())) < 5.8 {
+                b.slab("tile.$i.$j", basalt, v3(i.to_f64() * 1.75, j.to_f64() * 1.75, -0.06), v3(1.742, 1.742, 0.12), 0.007)
+            }
+        }
+    }
+    for a in [-72i32, -36, 0, 36, 72] {
+        let t = radians(a.to_f64())
+        b.put("pier.$a", basalt, v3(-8.75 * sin(t), 8.75 * cos(t), 2.0), .Slab { size: v3(0.4, 1.5, 4.0), cut: 0.05 }, v3(0.0, 0.0, a.to_f64()))
+    }
+    for side in [-1i32, 1] { b.slab("side$side", basalt, v3(side.to_f64() * 8.9, -3.0, 1.85), v3(0.4, 12.0, 3.7), 0.02) }
+    b.slab("entry", basalt, v3(0.0, -9.0, 1.85), v3(18.2, 0.4, 3.7), 0.02)
+    things.append_move(move b.things)
+
+    for name in ["home", "transit", "street", "wild"] {
+        let a = alcove(name)
+        a.slab("wall", basalt, v3(0.0, 1.13, 1.85), v3(5.7, 0.2, 3.7), 0.01)
+        a.slab("floor", basalt, v3(0.0, 0.05, 0.06), v3(4.9, 2.1, 0.12), 0.014)
+        a.slab("canopy", "graphite", v3(0.0, 0.0, 3.66), v3(5.5, 2.5, 0.2), 0.02)
+        a.lamp("strip", "key", "whiteLight", v3(0.0, -1.1, 3.52), v3(3.6, 0.2, 0.04), 5.0)
+        a.lamp("rake", "rake", "warmLight", v3(-2.27, -0.2, 1.7), v3(0.045, 0.1, 2.2), 2.0)
+        if name == "home" { home(mut a, s) } else if name == "transit" { transit(mut a, s) } else if name == "street" { street(mut a, s) } else { wild(mut a, s) }
+        things.append_move(move a.things)
+    }
+}
+
+/// Where to stand for each object, in its alcove, and what to look at.
+struct Stand { study: str, alcove: str, eye: V3, target: V3, lens: f64, title: str, on: str }
+fn stands() -> Vec<Stand> {
+    [
+        Stand { study: "mended-weave", alcove: "home", eye: v3(-0.42, -1.5, 1.42), target: v3(0.04, -0.16, 0.7), lens: 36.0, title: "Mended cloth", on: "cloth" }
+        Stand { study: "thread-door", alcove: "home", eye: v3(-1.2, -2.3, 1.3), target: v3(-1.42, 0.7, 1.22), lens: 27.0, title: "Thread door", on: "door.leaf" }
+        Stand { study: "workshop-binding", alcove: "home", eye: v3(0.72, -0.95, 1.42), target: v3(1.0, 0.1, 0.9), lens: 42.0, title: "Bound case", on: "case.*" }
+        Stand { study: "banded-mineral", alcove: "home", eye: v3(1.58, -0.85, 1.24), target: v3(1.83, 0.2, 1.11), lens: 34.0, title: "Mineral leaf", on: "leaf.large" }
+        Stand { study: "shuttle-webbing", alcove: "transit", eye: v3(-0.78, -1.95, 1.5), target: v3(-1.36, 0.12, 0.76), lens: 32.0, title: "Shuttle seat", on: "seat.sling" }
+        Stand { study: "rain-trails", alcove: "transit", eye: v3(0.26, -0.95, 1.3), target: v3(0.03, 0.3, 1.24), lens: 36.0, title: "Rain on glass", on: "window.pane" }
+        Stand { study: "resonance-bronze", alcove: "transit", eye: v3(0.8, -0.95, 1.62), target: v3(1.0, 0.1, 0.94), lens: 40.0, title: "Resonance plates", on: "plate.*" }
+        Stand { study: "brushed-alloy", alcove: "transit", eye: v3(1.42, -0.95, 1.56), target: v3(1.78, 0.3, 1.41), lens: 36.0, title: "Machined dial", on: "dial.*" }
+        Stand { study: "court-screen", alcove: "street", eye: v3(-0.85, -2.7, 1.4), target: v3(-1.42, 0.5, 1.22), lens: 27.0, title: "Light screen", on: "screen.grille" }
+        Stand { study: "honed-basalt", alcove: "street", eye: v3(-0.72, -1.6, 1.3), target: v3(-0.12, 0.32, 0.6), lens: 34.0, title: "Cut stone steps", on: "steps.*" }
+        Stand { study: "threshold-drain", alcove: "street", eye: v3(0.78, -1.05, 1.42), target: v3(1.0, -0.02, 0.5), lens: 38.0, title: "Threshold drain", on: "drain.grate" }
+        Stand { study: "salt-crust", alcove: "street", eye: v3(1.6, -1.25, 1.1), target: v3(1.87, 0.2, 0.68), lens: 32.0, title: "Mooring post", on: "bollard" }
+        Stand { study: "split-basalt", alcove: "wild", eye: v3(-1.1, -2.4, 1.5), target: v3(-1.45, 0.3, 1.1), lens: 24.0, title: "Basalt outcrop", on: "outcrop" }
+        Stand { study: "spring-terrace", alcove: "wild", eye: v3(-0.4, -1.55, 1.45), target: v3(-0.15, 0.16, 0.44), lens: 34.0, title: "Spring terraces", on: "springs.*" }
+        Stand { study: "dry-basin", alcove: "wild", eye: v3(0.66, -1.05, 1.5), target: v3(0.97, 0.24, 0.62), lens: 34.0, title: "Dry plain", on: "plain.*" }
+        Stand { study: "ash-ice", alcove: "wild", eye: v3(1.42, -1.9, 1.35), target: v3(1.82, 0.2, 0.86), lens: 32.0, title: "Ash ice", on: "ice.*" }
+    ]
+}

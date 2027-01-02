@@ -1,0 +1,216 @@
+namespace heliograph
+
+// ---------- switches ----------
+// Bits of `State.switches`, in the order of the SW_ numbers in win/native.h.
+const TEXTURES: u32 = 0
+const WET: u32 = 1
+const WEAR: u32 = 2
+const SALT: u32 = 3
+const RELIEF: u32 = 4
+const FLUTES: u32 = 5
+const NORMALS: u32 = 6
+const BRUSHED: u32 = 7
+const BEVELS: u32 = 8
+const INLAYS: u32 = 9
+const DECALS: u32 = 10
+const DEBRIS: u32 = 11
+const COLOUR: u32 = 12
+const SLATS: u32 = 13
+const CLOUDS: u32 = 14
+const FOG: u32 = 15
+const MIST: u32 = 16
+const HDRI: u32 = 17
+const AO: u32 = 18
+const GLASS: u32 = 19
+const SCATTER: u32 = 20
+const SWITCH_COUNT: u32 = 26
+
+/// How the scene is set up. Study 0 is the original stone on the stand.
+@derive(Copy)
+struct State { switches: u32, study: u32 = 0 }
+fn State.on(s: State, switch: u32) -> bool { (s.switches >> switch & 1) != 0 }
+
+// ---------- materials ----------
+// The same numbers as the kinds in shaders/scene.hlsl.
+const PLAIN: u32 = 0
+const STONE: u32 = 1
+const METAL: u32 = 3
+const WATER: u32 = 4
+const DOTS: u32 = 5
+const GLOW: u32 = 6
+
+/// Stands for no image, no object and no camera.
+const NONE: u32 = 4294967295
+
+@derive(Copy)
+struct Material {
+    kind: u32 = 0
+    color: V3 = V3 {}
+    /// The colour it varies towards.
+    color2: Option<V3> = .None
+    rough: f64 = 0.8
+    metal: f64 = 0.0
+    /// Strength and size of the small relief, and how far it stretches along each axis of the object.
+    bump: f64 = 0.0
+    grain: f64 = 4.0
+    stretch: V3 = V3 { x: 1.0, y: 1.0, z: 1.0 }
+    /// 0 is dry and 1 is soaked, which makes it reflect. Under an image it's an even, clear film.
+    wet: f64 = 0.0
+    /// Signed strength along the object's local grain.
+    anisotropy: f64 = 0.0
+    /// Light it gives off. The object becomes a lamp of its own shape.
+    glow: V3 = V3 {}
+    /// A closed see-through body. Absorption and scattering are per metre.
+    ior: f64 = 0.0
+    absorption: V3 = V3 {}
+    scattering: f64 = 0.0
+    tide: f64 = 0.0
+    salt: f64 = 0.0
+    polish: f64 = 0.0
+    scratches: f64 = 0.0
+    crust: u32 = 4294967295
+    normals: u32 = 4294967295
+    /// A stamp on the front.
+    decal: u32 = 4294967295
+    detail: u32 = 4294967295
+    detail_metres: f64 = 1.0
+    /// One image across the whole object, `size` metres wide and tall. Past its edges it runs backwards, so it repeats
+    /// without a seam. `wrap` puts it around a shape that gives its corners no place on it, such as carved stone.
+    base: u32 = 4294967295
+    response: u32 = 4294967295
+    size: P2 = P2 { x: 1.0, y: 1.0 }
+    strength: f64 = 1.0
+    wrap: bool = false
+    layer: Layer = .Whole
+}
+fn Material.glows(m: Material) -> bool { m.glow.most() > 0.0 }
+
+/// Every material by name.
+struct Library {
+    places: Map<str, u32>
+    list: Vec<Material> = []
+}
+fn Library.add(mut l: Library, name: str, m: Material) {
+    l.places.insert(name.clone(), l.list.len().to_u32())
+    l.list.push(m)
+}
+fn Library.find(l: Library, name: str) -> u32 { l.places.get_str(name) ?? NONE }
+fn Library.get(l: Library, name: str) -> Material { l.list[l.find(name).to_u64()] }
+
+// ---------- things ----------
+struct Thing {
+    /// Its own name, and the place it's in before the dot.
+    id: str
+    material: str
+    form: Form
+    at: V3
+    /// Degrees around x, then y, then z.
+    turn: V3
+    /// Its slider on the light desk. Without one it's the part of its name before the dot.
+    light: str = ""
+    /// How strongly its material glows.
+    power: f64 = 1.0
+}
+
+/// A number that differs whenever anything that went into it does.
+struct Print { h: u64 = 14695981039346656037 }
+@overflow(wrap)
+fn Print.word(mut p: Print, v: u64) {
+    p.h = (p.h ^ v) * 0x9e3779b97f4a7c15
+    p.h = p.h ^ (p.h >> 29)
+}
+// Adding 0 makes -0 the same as 0.
+fn Print.number(mut p: Print, v: f64) { p.word((v + 0.0).to_bits()) }
+fn Print.point(mut p: Print, v: V3) {
+    p.number(v.x)
+    p.number(v.y)
+    p.number(v.z)
+}
+fn Print.flat(mut p: Print, v: P2) {
+    p.number(v.x)
+    p.number(v.y)
+}
+fn Print.text(mut p: Print, s: str) {
+    let bytes: [u8] = s
+    for b in bytes { p.word(b.to_u64()) }
+    p.word(256)
+}
+fn Thing.print(t: Thing) -> u64 {
+    let p = Print {}
+    p.text(t.id)
+    p.text(t.material)
+    p.word(t.form.key())
+    p.point(t.at)
+    p.point(t.turn)
+    p.text(t.light)
+    p.number(t.power)
+    p.h
+}
+
+/// From an object's own space to the world: three directions and where it stands.
+@derive(Copy)
+struct Place { x: V3, y: V3, z: V3, at: V3 }
+fn place(at: V3, turn: V3) -> Place {
+    let cx = cos(radians(turn.x))
+    let sx = sin(radians(turn.x))
+    let cy = cos(radians(turn.y))
+    let sy = sin(radians(turn.y))
+    let cz = cos(radians(turn.z))
+    let sz = sin(radians(turn.z))
+    Place {
+        x: v3(cz * cy, sz * cy, -sy), y: v3(cz * sy * sx - sz * cx, sz * sy * sx + cz * cx, cy * sx)
+        z: v3(cz * sy * cx + sz * sx, sz * sy * cx - cz * sx, cy * cx), at
+    }
+}
+fn Place.turned(p: Place, v: V3) -> V3 { p.x.scale(v.x).add(p.y.scale(v.y)).add(p.z.scale(v.z)) }
+fn Place.out(p: Place, v: V3) -> V3 { p.turned(v).add(p.at) }
+/// A direction in the world as the object sees it.
+fn Place.back(p: Place, v: V3) -> V3 { v3(p.x.dot(v), p.y.dot(v), p.z.dot(v)) }
+
+/// A part of the scene with its own origin and direction, so its things and cameras are placed in the same coordinates.
+struct Bay {
+    name: str
+    origin: V3
+    /// Degrees. Positive turns left.
+    yaw: f64
+    things: Vec<Thing> = []
+}
+fn Bay.point(b: Bay, p: V3) -> V3 {
+    let c = cos(radians(b.yaw))
+    let s = sin(radians(b.yaw))
+    v3(b.origin.x + c * p.x - s * p.y, b.origin.y + s * p.x + c * p.y, b.origin.z + p.z)
+}
+fn Bay.put(mut b: Bay, id: str, material: str, at: V3, move form: Form, turn: V3) {
+    b.things.push(Thing { id: "${b.name}.$id", material: material.clone(), form, at: b.point(at), turn: v3(turn.x, turn.y, b.yaw + turn.z) })
+}
+/// A box, with its edges cut off `cut` metres wide.
+fn Bay.slab(mut b: Bay, id: str, material: str, at: V3, size: V3, cut: f64) { b.put(id, material, at, .Slab { size, cut }, V3 {}) }
+fn Bay.orb(mut b: Bay, id: str, material: str, at: V3, r: f64) { b.put(id, material, at, .Ball(r), V3 {}) }
+/// A glowing box on one of the light desk's sliders.
+fn Bay.lamp(mut b: Bay, id: str, light: str, material: str, at: V3, size: V3, power: f64) {
+    b.things.push(Thing {
+        id: "${b.name}.$id", material: material.clone(), form: .Slab { size, cut: 0.0 }, at: b.point(at), turn: v3(0.0, 0.0, b.yaw)
+        light: light.clone(), power
+    })
+}
+
+// ---------- cameras ----------
+struct Link { on: str, to: str }
+struct Spot {
+    id: str
+    title: str
+    chapter: str
+    at: V3
+    /// Degrees: 0 faces +y, and positive turns left.
+    yaw: f64
+    pitch: f64
+    /// Millimetres, as on a 36 mm camera.
+    lens: f64
+    /// Metres to what it looks at.
+    focus: f64
+    left: str = ""
+    right: str = ""
+    back: str = ""
+    /// Clicking a thing with this name leads to another camera. A name may end in a star.
+    links: Vec<Link> = []
+}

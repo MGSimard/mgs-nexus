@@ -1,0 +1,530 @@
+namespace heliograph
+
+// The test scene: a gallery with a bench for each thing light can do, a coast, and the courtyard.
+
+// ---------- the benches ----------
+fn bench(mut b: Bay) {
+    b.slab("base", "graphite", v3(0.0, 0.0, 0.29), v3(4.56, 1.68, 0.58), 0.045)
+    b.slab("table", "grey", v3(0.0, 0.0, 0.62), v3(4.62, 1.74, 0.08), 0.012)
+    b.slab("back", "graphite", v3(0.0, 0.89, 1.99), v3(4.66, 0.15, 2.9), 0.024)
+    for side in [-1i32, 1] { b.slab("rib$side", "steel", v3(side.to_f64() * 2.28, 0.29, 2.06), v3(0.1, 1.1, 2.84), 0.015) }
+}
+
+const ROUGH: [f64; 5] = [0.06, 0.18, 0.32, 0.52, 0.82]
+fn finishes_bay(mut b: Bay, s: State) {
+    b.slab("shelf", "grey", v3(0.0, 0.14, 1.6), v3(4.43, 1.16, 0.07), 0.008)
+    let metal = if s.on(BRUSHED) { "brushed" } else { "metal" }
+    for i in 0u64..5 {
+        let x = (i.to_f64() - 2.0) * 0.84
+        let rough = ROUGH[i]
+        b.orb("metal.$rough", "$metal$i", v3(x, 0.0, 1.01), 0.35)
+        b.orb("base.$rough", "base$i", v3(x, 0.0, 1.985), 0.35)
+    }
+    b.lamp("softbox", "key", "whiteLight", v3(0.0, -1.52, 3.42), v3(3.75, 0.62, 0.06), 1.6)
+}
+
+fn weather_bay(mut b: Bay, s: State) {
+    let dry = if s.on(RELIEF) { "stone" } else { "flatStone" }
+    let wet = if s.on(RELIEF) { "wetStone" } else { "flatWetStone" }
+    let tide = if s.on(SALT) { "1.14" } else { "" }
+    let damp = if s.on(WET) { "$wet$tide" } else { "$dry$tide" }
+    if s.study != 0 {
+        let sample = samples()[s.study.to_u64() - 1]
+        let size = sample.stand_size()
+        let prefix = if s.on(RELIEF) { "study" } else { "flat" }
+        b.slab("control", "$prefix.${sample.id}", v3(-1.42, -0.355, 1.41), v3(size.x, 0.01, size.y), 0.0)
+        b.slab("stand", "graphite", v3(-1.42, -0.3, 1.035), v3(0.08, 0.1, 0.75), 0.0)
+    } else {
+        b.slab("control", dry, v3(-1.42, 0.0, 1.41), v3(1.12, 0.72, 1.5), 0.0)
+    }
+    b.put("cut", dry, v3(0.0, 0.0, 1.41), .Masonry { worn: false, fluted: false }, V3 {})
+    b.put("exposed", damp, v3(1.42, 0.0, 1.41), .Masonry { worn: s.on(WEAR), fluted: s.on(FLUTES) }, V3 {})
+    b.slab("sill", damp, v3(1.42, -0.6, 0.7), v3(1.2, 0.44, 0.08), 0.009)
+    b.lamp("strip", "rake", "warmLight", v3(-2.14, -0.98, 1.73), v3(0.07, 0.14, 1.94), 2.0)
+}
+
+fn machine_bay(mut b: Bay, s: State) {
+    let widths = [0.0f64, 0.004, 0.024]
+    let upright = v3(90.0, 0.0, 0.0)
+    let normals = if s.on(NORMALS) { 1u32 } else { 0 }
+    let decals = if s.on(DECALS) { 1u32 } else { 0 }
+    for i in 0u64..3 {
+        let x = (i.to_f64() - 1.0) * 1.32
+        let cut: f64 = if s.on(BEVELS) { widths[i] } else { 0.0 }
+        b.slab("panel.$i", "panel$normals$decals", v3(x, 0.0, 1.51), v3(1.3, 0.38, 1.7), cut)
+        b.slab("foot.$i", "alloy", v3(x, -0.27, 0.8), v3(1.3, 0.16, 0.28), cut)
+        b.put("collar.$i", "graphite", v3(x, -0.19, 1.61), .Turned { profile: [p2(0.4, -0.01), p2(0.4, 0.055), p2(0.37, 0.08)], sides: 64 }, upright)
+        b.put("dial.$i", "alloy", v3(x, -0.27, 1.61), .Turned { profile: [p2(0.317, 0.0), p2(0.317, 0.045), p2(0.306, 0.055)], sides: 64 }, upright)
+        if !s.on(INLAYS) && !s.on(DECALS) { continue }
+        if !s.on(DECALS) {
+            for j in -6i32..=6 {
+                let a = radians(j.to_f64() * 13.0)
+                let size = v3(0.012, 0.002, if j % 3 != 0 { 0.035 } else { 0.085 })
+                let at = v3(x + 0.456 * sin(a), -0.191, 1.61 + 0.456 * cos(a))
+                b.put("tick.$i.$j", if j != 0 { "enamel" } else { "vermilion" }, at, .Slab { size, cut: 0.0 }, v3(0.0, j.to_f64() * 13.0, 0.0))
+            }
+        }
+        b.slab("index.$i", "vermilion", v3(x, -0.326, 1.79), v3(0.024, 0.002, 0.21), 0.0)
+    }
+    b.lamp("bar", "rake", "whiteLight", v3(0.0, -0.68, 3.13), v3(4.1, 0.12, 0.08), 1.3)
+}
+
+fn bounce_bay(mut b: Bay, s: State) {
+    b.slab("lining", "chalk", v3(0.0, 0.745, 1.72), v3(3.92, 0.12, 2.12), 0.0)
+    b.slab("floor", "chalk", v3(0.0, -0.08, 0.68), v3(3.92, 1.52, 0.04), 0.0)
+    for side in [-1i32, 1] {
+        let paint = if !s.on(COLOUR) { "chalk" } else if side < 0 { "vermilion" } else { "teal" }
+        b.slab("wall$side", paint, v3(side.to_f64() * 1.96, -0.08, 1.72), v3(0.12, 1.53, 2.12), 0.0)
+    }
+    b.slab("hood", "graphite", v3(0.0, -0.08, 2.82), v3(4.04, 1.54, 0.11), 0.0)
+    b.lamp("ceiling", "box", "whiteLight", v3(0.0, -0.15, 2.725), v3(1.3, 0.67, 0.06), 0.8)
+    b.put("block", "chalk", v3(-1.16, -0.02, 1.27), .Slab { size: v3(0.87, 0.82, 1.14), cut: 0.012 }, v3(0.0, 0.0, -19.0))
+    let gaps = [0.0f64, 0.025, 0.12]
+    for i in 0u64..3 { b.orb("gap.$i", "chalk", v3(-0.28 + i.to_f64() * 0.8, -0.2, 1.0 + gaps[i]), 0.3) }
+}
+
+/// How much light each grey card gives back.
+const CARDS: [f64; 7] = [0.015, 0.04, 0.09, 0.18, 0.36, 0.6, 0.88]
+fn film_bay(mut b: Bay) {
+    b.slab("mask", "black", v3(0.0, 0.16, 1.77), v3(4.4, 0.09, 2.22), 0.0)
+    // Each point is four times brighter than the one to its left.
+    let powers = [0.0625f64, 0.25, 1.0, 4.0, 16.0]
+    for i in 0u64..5 {
+        let x = (i.to_f64() - 2.0) * 0.78
+        b.lamp("white.$i", "points", "whiteLight", v3(x, 0.084, 2.37), v3(0.076, 0.05, 0.076), powers[i])
+        b.lamp("red.$i", "points", "redLight", v3(x, 0.084, 1.95), v3(0.076, 0.05, 0.076), powers[i])
+        b.slab("divider.$i", "black", v3(x, 0.03, 2.16), v3(0.43, 0.17, 0.022), 0.0)
+    }
+    for i in 0u64..7 { b.slab("card.$i", "card$i", v3((i.to_f64() - 3.0) * 0.55, -0.12, 1.17), v3(0.52, 0.075, 0.53), 0.0) }
+    b.lamp("wash", "key", "whiteLight", v3(0.0, -1.42, 2.93), v3(3.85, 0.28, 0.04), 0.44)
+}
+
+fn rim_bay(mut b: Bay, s: State) {
+    b.lamp("window", "rim", "whiteLight", v3(0.0, 0.66, 1.75), v3(3.94, 0.06, 1.95), 0.54)
+    if s.on(SLATS) {
+        for i in -9i32..=9 { b.slab("slat.$i", "black", v3(i.to_f64() * 0.206, 0.46, 1.75), v3(0.078, 0.19, 2.08), 0.0) }
+    }
+    let depths = [0.02f64, 0.08, 0.24]
+    for i in 0u64..3 {
+        b.slab("wedge.$i", if s.on(SCATTER) { "jade" } else { "mineral" }, v3(-1.46 + i.to_f64() * 0.53, -0.13, 1.38), v3(0.35, depths[i], 1.44), 0.005)
+    }
+    b.slab("receiver", "chalk", v3(0.5, -0.14, 0.675), v3(1.22, 1.34, 0.03), 0.006)
+    b.orb("lens", if s.on(GLASS) { "glass" } else { "mineral" }, v3(0.55, -0.05, 1.34), 0.31)
+    b.lamp("projector", "beam", "whiteLight", v3(0.82, 0.09, 3.25), v3(0.32, 0.32, 0.045), 4.0)
+    b.orb("mirror", "metal0", v3(1.51, -0.31, 1.03), 0.37)
+}
+
+fn coast(mut b: Bay, s: State) {
+    b.slab("sea", "water", v3(0.0, 700.0, -0.22), v3(2600.0, 1440.0, 0.08), 0.0)
+    let rock = if s.on(WET) { "wetStone" } else { "stone" }
+    let tide = if s.on(SALT) { "0.03" } else { "" }
+    let surface = "$rock$tide"
+    for n in 0u64..4 { b.slab("step.$n", surface, v3(-2.4, 3.31 + 0.62 * n.to_f64(), -0.38 - 0.05 * n.to_f64()), v3(3.75, 0.62, 0.72), 0.018) }
+    b.slab("ledge", surface, v3(3.3, 4.3, -0.35), v3(3.1, 2.6, 0.8), 0.025)
+    if s.on(DEBRIS) {
+        for i in 0i32..34 {
+            let size = hash(i, 23, 0)
+            let r = 0.05 + size * size * size * 0.29
+            let at = v3(2.05 + hash(i, 17, 0) * 2.57, 3.26 + hash(i, 19, 0) * 2.02, 0.05)
+            b.put("fragment.$i", "stone", at, .Blade { width: r, depth: r * 0.74, height: r * 0.55, lean: 0.28 }, v3(0.0, 0.0, hash(i, 22, 0) * 360.0))
+        }
+    }
+    // Four fins: how far away each stands, how far to the side and how tall it is.
+    let fins = [v3(12.0, -4.2, 3.4), v3(24.0, 5.6, 6.0), v3(48.0, -6.6, 10.0), v3(96.0, 5.0, 17.0)]
+    for f in fins {
+        let far = f.x.to_u64()
+        let h = f.z
+        b.put("fin.$far", "stone", v3(f.y, f.x, 0.0), .Blade { width: h * 0.49, depth: h * 0.44, height: h, lean: 0.27 }, V3 {})
+        b.put("spur.$far", "stone", v3(f.y - h * 0.29, f.x - 0.57, 0.0), .Blade { width: h * 0.26, depth: h * 0.5, height: h * 0.61, lean: 0.7 }, V3 {})
+        b.slab("band.$far", "enamel", v3(f.y, f.x - h * 0.17, 1.22), v3(0.48, 0.16, 0.075), 0.0)
+    }
+    b.lamp("beacon", "signal", "redLight", v3(5.0 + 17.0 * 0.49 * 0.27, 96.0, 17.24), v3(0.52, 0.52, 0.5), 4.0)
+    b.lamp("screen", "signal", "screen", v3(-3.85, 6.55, 1.58), v3(0.82, 0.065, 3.54), 1.0)
+    b.slab("post", "steel", v3(-3.85, 6.63, 1.58), v3(0.88, 0.085, 3.58), 0.015)
+}
+
+// ---------- the gallery ----------
+fn bay_at(name: str) -> Bay {
+    let (origin, yaw) = match name {
+        "finish" => (v3(-6.08, -5.36, 0.0), 90.0f64)
+        "stone" => (v3(-6.08, -0.22, 0.0), 90.0f64)
+        "machine" => (v3(6.08, -5.36, 0.0), -90.0f64)
+        "bounce" => (v3(6.08, -0.22, 0.0), -90.0f64)
+        "film" => (v3(-2.62, -9.64, 0.0), 180.0f64)
+        _ => (v3(2.62, -9.64, 0.0), 180.0f64)
+    }
+    Bay { name: name.clone(), origin, yaw }
+}
+
+fn gallery(mut things: Vec<Thing>, s: State) {
+    let b = Bay { name: "hall", origin: V3 {}, yaw: 0.0 }
+    b.slab("foundation", "graphite", v3(0.0, -4.0, -0.44), v3(14.8, 14.0, 0.64), 0.0)
+    for i in 0u64..7 {
+        for j in 0u64..7 {
+            let material = if s.on(WET) && j >= 5 { "wetStone" } else { "stone" }
+            b.slab("tile.$i.$j", material, v3((i.to_f64() - 3.0) * 2.1, 2.0 * j.to_f64() - 10.0, -0.06), v3(2.09, 1.99, 0.12), 0.008)
+        }
+    }
+    b.slab("rear", "graphite", v3(0.0, -10.8, 2.3), v3(14.8, 0.38, 4.6), 0.0)
+    for sign in [-1i32, 1] {
+        let side = sign.to_f64()
+        b.slab("wall$sign", "graphite", v3(side * 7.24, -4.0, 2.3), v3(0.32, 14.0, 4.6), 0.0)
+        b.put("pier$sign", "stone", v3(side * 5.49, 2.7, 2.19), .Slab { size: v3(1.15, 0.64, 4.4), cut: 0.07 }, v3(0.0, side * -12.0, 0.0))
+        b.slab("inset$sign", "alloy", v3(side * 1.05, -2.0, -0.003), v3(0.034, 9.94, 0.012), 0.0)
+        b.slab("soffit$sign", "graphite", v3(side * 4.64, -4.0, 4.5), v3(5.5, 14.0, 0.2), 0.0)
+    }
+    for i in 0u64..6 { b.slab("beam.$i", "steel", v3(0.0, 2.72 - i.to_f64() * 2.66, 4.19), v3(14.2, 0.44, 0.42), 0.024) }
+    things.append_move(move b.things)
+    for name in ["finish", "stone", "machine", "bounce", "film", "rim"] {
+        let a = bay_at(name)
+        bench(mut a)
+        match name {
+            "finish" => finishes_bay(mut a, s)
+            "stone" => weather_bay(mut a, s)
+            "machine" => machine_bay(mut a, s)
+            "bounce" => bounce_bay(mut a, s)
+            "film" => film_bay(mut a)
+            _ => rim_bay(mut a, s)
+        }
+        things.append_move(move a.things)
+    }
+    let c = Bay { name: "coast", origin: V3 {}, yaw: 0.0 }
+    coast(mut c, s)
+    things.append_move(move c.things)
+}
+
+/// Everything in the scene with these switches.
+fn lab_things(l: Library, s: State) -> Vec<Thing> {
+    let things: Vec<Thing> = []
+    gallery(mut things, s)
+    courtyard(mut things, s)
+    // Scans on the gallery's stone and panels.
+    if s.on(TEXTURES) {
+        for t in mut things {
+            let paved = t.id.starts_with("hall.tile.") || t.id.starts_with("coast.step.") || t.id == "coast.ledge" || t.id == "stone.sill"
+            let finish = if paved { "paving" } else if t.id.starts_with("machine.panel.") { "scanned" } else { "cleft" }
+            let name = "$finish.${t.material}"
+            if l.find(name) != NONE { t.material = name }
+        }
+    }
+    things
+}
+
+// ---------- materials ----------
+/// A surface for the stand: a study, or something made from one.
+struct Sample {
+    id: str
+    /// The study it comes from, and that gives it its shape.
+    study: u64
+    source: Source = .Scan
+}
+@derive(Copy, Eq)
+enum Source { Scan, SplitOver, Split, Natural, Machined }
+
+fn samples() -> Vec<Sample> {
+    let out: Vec<Sample> = []
+    let all = studies()
+    for i in 0..all.len() {
+        out.push(Sample { id: all[i].id.clone(), study: i })
+        if all[i].id == "split-basalt" {
+            out.push(Sample { id: "hybrid-basalt", study: i, source: .SplitOver })
+            out.push(Sample { id: "procedural-basalt", study: i, source: .Split })
+            out.push(Sample { id: "natural-basalt", study: i, source: .Natural })
+        }
+        if all[i].id == "brushed-alloy" { out.push(Sample { id: "machined-alloy", study: i, source: .Machined }) }
+    }
+    out
+}
+/// As large as it fits on the stand.
+fn Sample.stand_size(s: Sample) -> P2 {
+    let all = studies()
+    let width = all[s.study].width.to_f64()
+    let height = all[s.study].height.to_f64()
+    let scale = min(1.12 / width, 1.5 / height)
+    p2(width * scale, height * scale)
+}
+
+fn plain(r: f64, g: f64, b: f64, rough: f64, metal: f64) -> Material { Material { color: v3(r, g, b), rough, metal } }
+fn light(r: f64, g: f64, b: f64) -> Material { Material { kind: GLOW, glow: v3(r, g, b) } }
+
+fn lab_materials(pictures: Pictures) -> Library {
+    let l = Library { places: Map.new() }
+    let stone = Material { kind: STONE, color: v3(0.052, 0.059, 0.069), color2: .Some(v3(0.18, 0.177, 0.17)), rough: 0.53, grain: 8.0, bump: 0.32 }
+    let steel = plain(0.37, 0.41, 0.46, 0.29, 0.95)
+    l.add("graphite", plain(0.046, 0.05, 0.061, 0.7, 0.0))
+    l.add("grey", plain(0.18, 0.18, 0.18, 0.7, 0.0))
+    l.add("chalk", plain(0.68, 0.68, 0.68, 0.7, 0.0))
+    l.add("black", plain(0.009, 0.01, 0.012, 0.9, 0.0))
+    l.add("enamel", plain(0.78, 0.76, 0.69, 0.29, 0.0))
+    l.add("steel", steel)
+    l.add("alloy", Material {
+        kind: METAL, color: v3(0.46, 0.32, 0.17), color2: .Some(v3(0.15, 0.07, 0.034)), rough: 0.26, metal: 0.98
+        bump: 0.08, grain: 14.0, stretch: v3(0.32, 1.0, 3.0)
+    })
+    l.add("vermilion", plain(0.63, 0.055, 0.021, 0.7, 0.0))
+    l.add("teal", plain(0.028, 0.42, 0.39, 0.7, 0.0))
+    let mineral = plain(0.54, 0.64, 0.61, 0.19, 0.0)
+    l.add("mineral", mineral)
+    l.add("glass", Material { ior: 1.49, absorption: v3(0.34, 0.075, 0.035), ..plain(0.88, 0.95, 0.98, 0.02, 0.0) })
+    l.add("jade", Material { ior: 1.46, absorption: v3(5.0, 1.3, 2.2), scattering: 19.0, ..mineral })
+    l.add("water", Material { kind: WATER, color: v3(0.008, 0.013, 0.018), rough: 0.055 })
+    l.add("springWater", Material { kind: WATER, color: v3(0.05, 0.085, 0.09), rough: 0.055 })
+    l.add("whiteLight", light(8.0, 8.0, 8.0))
+    l.add("warmLight", light(12.0, 8.2, 5.3))
+    l.add("redLight", light(8.0, 0.24, 0.075))
+    l.add("emberLight", light(210000.0, 140000.0, 84000.0))
+    l.add("duskLight", light(0.42, 0.5, 0.62))
+    l.add("screen", Material { kind: DOTS, color: v3(0.13, 0.12, 0.1), metal: 0.68, rough: 0.29, glow: v3(110.0, 64.0, 32.0) })
+    for i in 0u64..5 {
+        let metal = plain(0.41, 0.42, 0.43, ROUGH[i], 1.0)
+        l.add("base$i", Material { metal: 0.0, ..metal })
+        l.add("metal$i", metal)
+        l.add("brushed$i", Material { anisotropy: 0.86, ..metal })
+    }
+    for i in 0u64..7 { l.add("card$i", plain(CARDS[i], CARDS[i], CARDS[i], 0.7, 0.0)) }
+
+    // Stone is wet or dry, flat or not, and may have a tide line of salt. `cleft` and `paving` lay a scan over it.
+    for look in [("stone", p2(0.0, 0.32)), ("wetStone", p2(1.0, 0.32)), ("flatStone", p2(0.0, 0.0)), ("flatWetStone", p2(1.0, 0.0))] {
+        for tide in ["", "0.03", "1.14"] {
+            let m = Material { wet: look.1.x, bump: look.1.y, ..stone }
+            if tide != "" {
+                m.tide = if tide == "0.03" { 0.03 } else { 1.14 }
+                m.salt = 0.53
+                m.polish = 0.95
+                m.scratches = 0.48
+            }
+            let name = "${look.0}$tide"
+            l.add(name, m)
+            m.bump *= 0.36
+            if tide != "" { m.crust = pictures.crust }
+            l.add("cleft.$name", Material { detail: pictures.split, detail_metres: 2.5, ..m })
+            l.add("paving.$name", Material { detail: pictures.honed, detail_metres: 1.5, ..m })
+        }
+    }
+    for n in 0u32..2 {
+        for d in 0u32..2 {
+            let m = Material { normals: if n == 1 { pictures.milling } else { NONE }, decal: if d == 1 { pictures.marks } else { NONE }, ..steel }
+            l.add("panel$n$d", m)
+            l.add("scanned.panel$n$d", Material { detail: pictures.brushed, detail_metres: 0.65, anisotropy: 0.48, ..m })
+        }
+    }
+
+    let all = studies()
+    let list = samples()
+    for i in 0..list.len() {
+        let sample = list[i]
+        let study = all[sample.study]
+        let scan = Material {
+            color: v3(0.058, 0.053, 0.05), base: pictures.base[i], response: pictures.response[i], layer: study.layer
+            anisotropy: if study.id == "brushed-alloy" { 0.75 } else { 0.0 }
+        }
+        let stand = Material { size: sample.stand_size(), ..scan }
+        l.add("study.${sample.id}", stand)
+        l.add("flat.${sample.id}", Material { strength: 0.0, ..stand })
+        // The outcrop wears the natural stone, and the dial the machined alloy.
+        let worn = match sample.source {
+            .Scan => study.id != "split-basalt" && study.id != "brushed-alloy"
+            .Natural | .Machined => true
+            .SplitOver | .Split => false
+        }
+        if worn {
+            let piece = Material { size: study.size, wrap: study.wrap, wet: study.wet, ior: study.ior, absorption: study.absorption, ..scan }
+            l.add("piece.${study.id}", piece)
+            l.add("bare.${study.id}", Material { strength: 0.0, ..piece })
+        }
+    }
+    l
+}
+
+// ---------- pictures ----------
+/// Every image in the scene, and where each is in the list.
+struct Pictures {
+    images: Vec<Image> = []
+    /// For each sample.
+    base: Vec<u32> = []
+    response: Vec<u32> = []
+    split: u32 = 0
+    honed: u32 = 0
+    brushed: u32 = 0
+    crust: u32 = 0
+    milling: u32 = 0
+    marks: u32 = 0
+    sky: u32 = 0
+}
+fn Pictures.keep(mut p: Pictures, move i: Image) -> u32 {
+    p.images.push(i)
+    p.images.len().to_u32() - 1
+}
+
+enum Order { Scan { study: Study }, Tile { name: str, tiling: Tiling }, Stone { natural: bool }, Milling, Marks, Sky }
+fn Order.fill(o: Order) -> Vec<Image> needs { Codec } fails { Unreadable } {
+    match o {
+        .Scan { study } => {
+            let Surface { base, response } = load_study(study)?
+            [base, response]
+        }
+        .Tile { name, tiling } => [load_tile(name, tiling)?]
+        .Stone { natural } => {
+            let Surface { base, response } = basalt(natural, .None)
+            [base, response]
+        }
+        .Milling => [milling()]
+        .Marks => [scale_marks()]
+        .Sky => [studio_sky()]
+    }
+}
+
+fn lab_pictures() -> Pictures needs { Codec, std.tasks.Tasks } fails { Unreadable } {
+    let all = studies()
+    let orders: Vec<Order> = [Order.Scan { study: s.clone() } for s in all]
+    orders.push(.Stone(true))
+    orders.push(.Stone(false))
+    orders.push(.Tile { name: "split-basalt.png", tiling: Tiling { size: 1024, depth: 1.55, contrast: 4.2, rough: -0.8 } })
+    orders.push(.Tile { name: "honed-basalt.png", tiling: Tiling { size: 768, depth: 0.76, contrast: 3.6, rough: -1.3 } })
+    orders.push(.Tile { name: "brushed-alloy.png", tiling: Tiling { size: 768, depth: 0.52, contrast: 4.5, rough: -1.8 } })
+    orders.push(.Tile { name: "salt-crust.png", tiling: Tiling { size: 768, depth: 0.55, contrast: 5.6, rough: 0.65 } })
+    orders.push(.Milling)
+    orders.push(.Marks)
+    orders.push(.Sky)
+    let filled = std.tasks.par_map_dynamic(orders, 1) { o => try o.fill() }
+    let p = Pictures {}
+    // Where each order's first image is.
+    let first: Vec<u32> = []
+    for f in move filled {
+        first.push(p.images.len().to_u32())
+        let images = (move f)?
+        for i in move images { p.keep(move i) }
+    }
+    let scans = all.len()
+    p.split = first[scans + 2]
+    p.honed = first[scans + 3]
+    p.brushed = first[scans + 4]
+    p.crust = first[scans + 5]
+    p.milling = first[scans + 6]
+    p.marks = first[scans + 7]
+    p.sky = first[scans + 8]
+    for s in samples() {
+        let scan = first[s.study]
+        match s.source {
+            .Scan => {
+                p.base.push(scan)
+                p.response.push(scan + 1)
+            }
+            .Natural | .Split => {
+                let made = first[scans + (if s.source == .Natural { 0 } else { 1 })]
+                p.base.push(made)
+                p.response.push(made + 1)
+            }
+            .SplitOver => {
+                let under = Surface { base: p.images[scan.to_u64()].clone(), response: p.images[scan.to_u64() + 1].clone() }
+                let Surface { base, response } = basalt(false, .Some(under))
+                let at = p.keep(move base)
+                p.base.push(at)
+                let on = p.keep(move response)
+                p.response.push(on)
+            }
+            .Machined => {
+                let on = p.keep(brushed(p.images[scan.to_u64() + 1], 67.0, 0.085, 0.12))
+                p.base.push(scan)
+                p.response.push(on)
+            }
+        }
+    }
+    p
+}
+
+// ---------- cameras ----------
+fn Spot.toured(mut all: Vec<Spot>, id: str, chapter: str, title: str, at: V3, yaw: f64, pitch: f64, lens: f64, focus: f64) {
+    all.push(Spot { id: id.clone(), title: title.clone(), chapter: chapter.clone(), at, yaw, pitch, lens, focus })
+}
+const SURFACES: str = "Surfaces & construction"
+const LIGHT: str = "Light & optics"
+const COAST: str = "Coast"
+const OBJECTS: str = "Objects"
+
+fn lab_spots() -> Vec<Spot> {
+    let all: Vec<Spot> = []
+    let usual = 5.45
+    let facing = v3(0.0, -5.5, 1.86)
+    // A camera in front of one of the gallery's benches.
+    let finish = bay_at("finish")
+    let stone = bay_at("stone")
+    let machine = bay_at("machine")
+    let bounce = bay_at("bounce")
+    let film = bay_at("film")
+    let rim = bay_at("rim")
+    Spot.toured(mut all, "gallery", SURFACES, "The gallery", v3(0.0, -7.56, 1.88), 0.0, -2.0, 23.0, 10.0)
+    Spot.toured(mut all, "finish", SURFACES, "Roughness & metal", finish.point(facing), finish.yaw, -3.0, 41.0, usual)
+    Spot.toured(mut all, "stone", SURFACES, "Wet stone & wear", stone.point(v3(0.0, -5.4, 2.48)), stone.yaw, -11.0, 39.0, usual)
+    Spot.toured(mut all, "study", SURFACES, "Material close-up", stone.point(v3(-1.42, -2.88, 1.41)), stone.yaw, 0.0, 32.0, 2.52)
+    Spot.toured(mut all, "machine", SURFACES, "Edges & seams", machine.point(facing), machine.yaw, -3.0, 42.0, usual)
+    Spot.toured(mut all, "dial", SURFACES, "Dial close-up", machine.point(v3(1.16, -1.95, 2.1)), machine.yaw + 23.0, -10.0, 51.0, 1.92)
+    Spot.toured(mut all, "bounce", LIGHT, "Contact & bounce", bounce.point(v3(0.0, -5.3, 1.94)), bounce.yaw, -3.0, 40.0, usual)
+    Spot.toured(mut all, "rim", LIGHT, "Backlight & slats", rim.point(v3(0.0, -5.36, 1.93)), rim.yaw, -4.0, 41.0, usual)
+    Spot.toured(mut all, "caustics", LIGHT, "Glass caustics", rim.point(v3(1.1, -2.55, 1.58)), rim.yaw + 13.0, -11.0, 43.0, 2.55)
+    Spot.toured(mut all, "film", LIGHT, "Highlights & grey", film.point(v3(0.0, -5.65, 1.82)), film.yaw, -1.0, 43.0, usual)
+    Spot.toured(mut all, "shore", COAST, "Water & reflections", v3(0.75, 1.02, 1.16), 28.0, -12.0, 24.0, 6.6)
+    Spot.toured(mut all, "scatter", COAST, "Chips & shadows", v3(2.27, 1.74, 1.27), -20.0, -25.0, 32.0, 2.8)
+    Spot.toured(mut all, "distance", COAST, "Fog & silhouettes", v3(0.0, 2.52, 1.45), 0.0, 3.0, 28.0, 10.0)
+    Spot.toured(mut all, "focus", COAST, "Near & far", v3(-3.04, 2.22, 1.52), -5.0, 2.0, 49.0, 4.24)
+    Spot.toured(mut all, "court", OBJECTS, "The courtyard", yard().point(v3(0.0, -5.7, 1.9)), 180.0, -2.0, 18.0, 12.7)
+    let alcoves = [("home", "Home & workshop"), ("transit", "Transit & instruments"), ("street", "Streets & courts"), ("wild", "Wilderness")]
+    for a in alcoves {
+        let b = alcove(a.0)
+        Spot.toured(mut all, a.0, OBJECTS, a.1, b.point(v3(0.0, -5.1, 1.78)), b.yaw, -5.0, 37.0, usual)
+    }
+    let count = all.len()
+    for i in 0..count {
+        all[i].left = all[(i + count - 1) % count].id.clone()
+        all[i].right = all[(i + 1) % count].id.clone()
+        if i > 0 { all[i].back = "gallery" }
+    }
+    // Close-ups hang off their alcove and lead to each other, so they stay out of the tour.
+    for a in alcoves {
+        let b = alcove(a.0)
+        let name = a.0
+        link(mut all, "court", "$name.*", a.0)
+        let here: Vec<Stand> = []
+        for s in move stands() {
+            if s.alcove == name { here.push(move s) }
+        }
+        for i in 0..here.len() {
+            let s = here[i]
+            let d = s.target.sub(s.eye)
+            let flat = length2(d.x, d.y)
+            all.push(Spot {
+                id: s.study.clone(), title: s.title.clone(), chapter: "Objects up close", at: b.point(s.eye)
+                yaw: b.yaw - std.f64.atan2(d.x, d.y) * 180.0 / PI, pitch: std.f64.atan2(d.z, flat) * 180.0 / PI, lens: s.lens, focus: length2(flat, d.z)
+                left: here[(i + here.len() - 1) % here.len()].study.clone(), right: here[(i + 1) % here.len()].study.clone(), back: a.0.clone()
+            })
+            link(mut all, a.0, "$name.${s.on}", s.study)
+        }
+    }
+    link(mut all, "gallery", "coast.sea", "distance")
+    link(mut all, "rim", "rim.lens", "caustics")
+    link(mut all, "machine", "machine.dial.*", "dial")
+    link(mut all, "shore", "coast.screen", "focus")
+    all
+}
+fn link(mut all: Vec<Spot>, from: str, on: str, to: str) {
+    for s in mut all {
+        if s.id == from { s.links.push(Link { on: on.clone(), to: to.clone() }) }
+    }
+}
+
+// ---------- the start ----------
+/// The switches that start on.
+const START: u32 = 1 << 0 | 1 << 1 | 1 << 2 | 1 << 4 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12 | 1 << 13 | 1 << 14 | 1 << 15 | 1 << 18 | 1 << 19 | 1 << 20
+const EXPOSURE: f64 = 1.4
+
+/// What lies beyond the scene, in the order of `horizon` to `radii` in shaders/scene.hlsl. `panorama` is where its image is.
+fn lab_sky(s: State, panorama: [f64; 3]) -> [f64; 32] {
+    let sun = v3(-0.38, 0.36, 0.8).unit()
+    let h: [f64; 3] = if s.on(HDRI) { panorama } else { [0.0, 0.0, 0.0] }
+    let m: [f64; 7] = if s.on(MIST) { [-2.0, 10.0, 0.44, 0.16, 9.0, 7.0, 1.8] } else { [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0] }
+    [
+        0.52, 0.56, 0.62, if s.on(CLOUDS) { 1.35 } else { 0.0 }, 0.19, 0.22, 0.28, if s.on(FOG) { 0.018 } else { 0.0 },
+        sun.x, sun.y, sun.z, 9.0, 0.63, 0.66, 0.72, EXPOSURE, 0.12, 0.13, 0.15, if s.on(AO) { 0.48 } else { 0.0 },
+        h[0], h[1], h[2], 0.0, m[0], m[1], m[2], m[3], m[4], m[5], m[6], 0.0,
+    ]
+}

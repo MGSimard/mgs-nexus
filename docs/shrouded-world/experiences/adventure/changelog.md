@@ -4,19 +4,57 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-01
 
+### Deleted the browser version of Heliograph
+
+[Heliograph](../../../../tools/heliograph/README.md) is only a Windows program now, in Blood, C and HLSL. The TypeScript, the web page and the packages they needed are gone, and the Windows version moved out of its own subfolder into `tools/heliograph`. Two versions meant making every change twice, and the Windows one still needed Node to build its scene and carve stone for a finished picture.
+
+Blood now makes the scene, its shapes, the carved stone and the images, and a build takes about three seconds. The result is the same scene with the same cameras. The light desk saves to a plain text file.
+
+The map, the side-by-side comparison, the raw light as EXR, the agent's tools, the texture baker and the shape tools no scene used went with the browser version. They're in git history at `dba6ec2`.
+
+The guide and the [two](development/heliograph-research.md) [studies](development/helio-research.md) are much shorter. They described code that explains itself and a version that's gone, which hid the questions that are still open.
+
+### Gave native Heliograph the rest of the Render Lab
+
+The [Windows build](../../../../tools/heliograph/README.md) only had two of the Lab's six views, and changing a light or a switch meant going back to the browser. It now has all six views and a side panel with the light desk, lens and film, every switch and the full list of cameras. Bloom, glare, depth of field, the pinned reference, Play and the five greys came along too. Finished Cinematic pictures carve the stone again for their own camera, as the Lab does.
+
+Glass was an opaque mineral until you found its switch, because the Lab started that way for comparisons. Clear glass, the translucent fins, ambient occlusion and the scanned stone now start on, here and in the browser. The switches are there to take something away and see what it adds.
+
+### Brought the Render Lab's lighting to native Heliograph
+
+The [Windows build](../../../../tools/heliograph/README.md) now traces the Lab's Cinematic and Textured views on the card's ray tracing hardware. That brings bounced light, soft shadows, reflections of the scene, glass, lens blur, the denoiser and the film curve. The rasterized preview it replaces had no shadows or bounced light and its surfaces only reflected the sky, so a view there couldn't tell us how a finished picture would look. Tab switches between the two views.
+
+A rough picture follows the camera during flight, and the full one takes over at rest. F5 now renders a finished picture with 48 samples at twice the size while you keep flying. At first that picture didn't fit in the card's memory next to the other programs on the desktop, and cleaning it took about six seconds. It's now traced in three bands, and a headless render takes about seven seconds from start to finish instead of thirteen.
+
+### Opened native Heliograph in the original Render Lab
+
+The [Windows build](../../../../tools/heliograph/README.md) now loads the gallery, coast and courtyard from the original scene builder. Both versions start at the same camera. This replaces the separate sphere scene and its material comparison controls so the two versions share the same development scene. The arrow keys follow the camera tour and F5 saves the current view.
+
+### Added two named cameras and a live material edit
+
+The [native bench](../../../../tools/heliograph/README.md) can now queue a front view, switch the centre metal sphere's finish and queue both the front view and a close-up. F9 runs the sequence during flight. The filenames identify the revision each shot used, and the title records the longest gap between preview frames. This gives us a way to spot a mixed revision or a pause while saving. Both cameras are also available without a window.
+
+### Compared Helio and Heliograph against the tools already in Blood
+
+The [renderer study](development/heliograph-research.md) now follows a still across a live edit, including when the GPU can release the old scene. It also works out the extra pixels needed at a tile boundary. The [Helio study](development/helio-research.md) compares the crossing with the observatory to find where a table of every state becomes costly. It identifies how a light desk edit could change the click map on a saved picture.
+
+### Studied live editing and the Helio language
+
+The [renderer study](development/heliograph-research.md) traces where the preview can pause during an edit and estimates how much memory the Render Lab's lighting layers would need on the RX 6600 XT. The [language study](development/helio-research.md) uses the bench and the unfinished crossing to compare authoring formats and show when several game states can share a picture. Both propose experiments before choosing the architecture.
+
 ### Pinned native Heliograph to Blood 0.0.30
 
-The [native package](../../../../tools/heliograph/native/package.blood) now pins Blood 0.0.30 so builds use the same compiler as we explore the engine and Helio language.
+The [native package](../../../../tools/heliograph/package.blood) now pins Blood 0.0.30 so builds use the same compiler as we explore the engine and Helio language.
 
 ### Built the native Heliograph preview
 
-The Windows release built with Blood 0.0.28. The pixel shader compiler warned that the softbox reflection could be uninitialized. The [shader](../../../../tools/heliograph/native/preview.hlsl) now starts that contribution at zero and calculates it only when the ray can reach the light. Both shader stages compiled without warnings.
+The Windows release built with Blood 0.0.28. The pixel shader compiler warned that the softbox reflection could be uninitialized. The [shader](https://github.com/MGSimard/mgs-nexus/blob/dba6ec2/tools/heliograph/native/preview.hlsl) now starts that contribution at zero and calculates it only when the ray can reach the light. Both shader stages compiled without warnings.
 
 ### Started the native Windows version of Heliograph
 
 Chose Direct3D 12 for the first native renderer so the editor can drive the Radeon RX 6600 XT directly. A timed flight through a representative level would give us a way to compare Vulkan later if we want it. This leaves the choice of how Nexus plays the exported game open.
 
-The [native preview](../../../../tools/heliograph/native/README.md) starts with Roughness & metal. Its ten samples, shelf and camera give us a familiar subject for both free flight and a headless render. The full Render Lab stays available for the other studies.
+The [native preview](../../../../tools/heliograph/README.md) starts with Roughness & metal. Its ten samples, shelf and camera give us a familiar subject for both free flight and a headless render. The full Render Lab stays available for the other studies.
 
 ### Compared material finishes on the objects that use them
 

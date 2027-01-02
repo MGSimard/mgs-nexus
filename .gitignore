@@ -9,11 +9,9 @@ test-results/
 node_modules/
 
 /tools/heliograph/renders/
-/tools/heliograph/shots/
-/tools/heliograph/.chrome/
-/tools/heliograph/native/Heliograph.exe
-/tools/heliograph/native/Heliograph.pdb
-/tools/heliograph/native/target/
+/tools/heliograph/Heliograph.exe
+/tools/heliograph/Heliograph.pdb
+/tools/heliograph/target/
 
 npm-debug.log*
 yarn-debug.log*

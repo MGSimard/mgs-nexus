@@ -8,7 +8,7 @@ For the interface: `animus-intent → animus-ui-prototype → animus-ui-design �
 
 [The Shrouded World](docs/shrouded-world/README.md) is the setting for [Adventure](docs/shrouded-world/experiences/adventure/README.md), a pre-rendered point-and-click game. The game notes contain story spoilers.
 
-Run `pnpm heliograph` to open the local [Heliograph scene editor](tools/heliograph/README.md) at [localhost:5180](http://localhost:5180/).
+[Heliograph](tools/heliograph/README.md) is the scene editor and renderer for the site's game. It's a Windows program of its own.
 
 ## Cloudflare Workers
 

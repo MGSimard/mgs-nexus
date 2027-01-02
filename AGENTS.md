@@ -10,7 +10,7 @@ What a page is for matters more than how it's built today. Before you change a p
 
 ## Agent skills
 
-Before any work on the Shrouded World or its game Adventure, read [their own rules](docs/shrouded-world/AGENTS.md). Those replace the rules here on decision records and Animus skills.
+Before any work on the Shrouded World or its game Adventure, read [their own rules](docs/shrouded-world/AGENTS.md). Those replace the rules here on decision records.
 
 Open the matching skill before you start:
 
@@ -20,7 +20,7 @@ Open the matching skill before you start:
 - Adding, changing, reviewing or cleaning up a test: `animus-testing`
 - Opening or merging a pull request, or writing its description: `animus-pr`
 - Saving a post from X to Bookmarks: `bookmark-x-post`
-- Editing a skill, this file or anything in `docs/agents/`: `animus-write`
+- Editing a skill, an `AGENTS.md` file or anything in `docs/agents/`: `animus-write`
 
 For the interface:
 
@@ -70,6 +70,8 @@ This covers every project in this repo, the Shrouded World and Adventure include
 ## Checks are the user's job
 
 Make the edit and hand it back right away. Never run tests, lint, types, format, builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
+
+**Native Heliograph build exception.** When a change needs recompiling, rebuild [the Windows executable](tools/heliograph/README.md#build-and-open) without waiting for a separate request. Fix compilation errors and rebuild so the user can launch the current version for visual testing. If the build fails, say so before linking to any older executable.
 
 - Open the site in a browser whenever you need to see a page before you change it. Checking the finished change stays with the user.
 - Run one heavy thing at a time: a build, a test run, a browser or a batch of images. That includes what your subagents run. Several at once have crashed the user's PC.

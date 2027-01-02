@@ -1,0 +1,314 @@
+namespace heliograph
+
+/// Four half floats a pixel, which is how the card keeps them.
+struct Image {
+    width: u64
+    height: u64
+    pixels: Vec<f16>
+}
+
+/// One surface's images. `base` holds linear red, green and blue, then how open a hollow is, what a cutout keeps or how
+/// much water covers it. `response` holds two slopes, roughness and metal.
+struct Surface { base: Image, response: Image }
+
+/// Reads pictures from the textures folder. Every thread may use it.
+shareable extern service Codec {
+    /// Scales the picture to this size, four bytes a pixel.
+    fn image(name: [u8], width: u32, height: u32, mut pixels: [u8]) -> i32 = "hg_image"
+}
+
+struct Unreadable { name: str }
+
+fn read_image(name: str, width: u64, height: u64) -> Vec<u8> needs { Codec } fails { Unreadable } {
+    let pixels = Vec.zeroed_u8(width * height * 4)
+    if Codec.image(name, width.to_u32(), height.to_u32(), mut pixels) == 0 { fail Unreadable { name: name.clone() } }
+    pixels
+}
+
+fn half(v: f64) -> f16 { v.to_f32().to_f16() }
+fn full(v: f16) -> f64 { v.to_f32().to_f64() }
+
+fn image_of(width: u64, height: u64, at: |f64, f64| -> [f64; 4]) -> Image {
+    let pixels: Vec<f16> = Vec.with_capacity(width * height * 4)
+    for y in 0..height {
+        for x in 0..width {
+            for v in at((x.to_f64() + 0.5) / width.to_f64(), (y.to_f64() + 0.5) / height.to_f64()) { pixels.push(half(v)) }
+        }
+    }
+    Image { width, height, pixels }
+}
+
+// ---------- drawn by formula ----------
+fn studio_window(u: f64, v: f64, x: f64, y: f64, w: f64, h: f64) -> f64 { clamp01(80.0 * min(w - abs(u - x), h - abs(v - y))) }
+/// A studio with three soft windows, all around.
+fn studio_sky() -> Image {
+    image_of(512, 256) { u, v =>
+        let warm = 7.0 * studio_window(u, v, 0.31, 0.29, 0.084, 0.08)
+        let cool = 10.0 * studio_window(u, v, 0.62, 0.36, 0.026, 0.13) + 3.0 * studio_window(u, v, 0.87, 0.21, 0.07, 0.04)
+        let band = (v - 0.49) / 0.055
+        let fill = 0.035 + 0.13 * (1.0 - v) + 0.28 * std.f64.exp(-(band * band))
+        [fill + warm + 0.63 * cool, fill + 0.79 * warm + 0.82 * cool, fill + 0.56 * warm + cool, 1.0]
+    }
+}
+/// The grooves a mill leaves, as directions.
+fn milling() -> Image {
+    image_of(256, 256) { u, v =>
+        let x = 0.08 * cos(12.0 * PI * u)
+        let z = 0.31 * cos(64.0 * PI * v + 0.42 * sin(6.0 * PI * u))
+        let k = 0.5 / length3(x, z, 1.0)
+        [0.5 + x * k, 0.5 + z * k, 0.5 + k, 1.0]
+    }
+}
+/// A dial's scale as ink.
+fn scale_marks() -> Image {
+    image_of(512, 512) { u, v =>
+        let x = (u - 0.5) * 1.04
+        let z = (0.5 - v) * 1.04
+        let step = radians(13.0)
+        let i = floor(std.f64.atan2(x, z) / step + 0.5)
+        let a = i * step
+        let across = abs(x * cos(a) - z * sin(a))
+        let along = abs(x * sin(a) + z * cos(a) - 0.456)
+        let d = max(across - 0.006, along - (if i.to_i64() % 3 != 0 { 0.0175 } else { 0.0425 }))
+        let alpha = if abs(i) > 6.0 { 0.0 } else { clamp01(0.5 - d * 490.0) }
+        if i == 0.0 { [0.63, 0.055, 0.021, alpha] } else { [0.78, 0.76, 0.69, alpha] }
+    }
+}
+
+// ---------- from artwork ----------
+/// How a surface's own image covers what's under it.
+@derive(Copy, Eq)
+enum Layer { Whole, Cutout, Film }
+
+fn srgb() -> [f64; 256] {
+    let out = [0.0f64; 256]
+    for i in 0u64..256 {
+        let c = i.to_f64() / 255.0
+        out[i] = if c <= 0.04045 { c / 12.92 } else { pow((c + 0.055) / 1.055, 2.4) }
+    }
+    out
+}
+
+/// A study's maps, at most 1024 pixels wide and tall. `painted` ones take their colour straight from the artwork.
+fn load_study(s: Study) -> Surface needs { Codec } fails { Unreadable } {
+    let scale = min(1.0, 1024.0 / std.num.max(s.width, s.height).to_f64())
+    let width = floor(s.width.to_f64() * scale + 0.5).to_u64()
+    let height = floor(s.height.to_f64() * scale + 0.5).to_u64()
+    let id = s.id.clone()
+    let color = read_image(if s.painted { "$id.png" } else { "pbr/$id/basecolor.png" }, width, height)?
+    let normals = read_image("pbr/$id/normal.png", width, height)?
+    let orm = read_image("pbr/$id/orm.png", width, height)?
+    let cover = match s.layer {
+        .Whole => orm.clone()
+        .Cutout => read_image("pbr/$id/opacity.png", width, height)?
+        .Film => read_image("pbr/$id/wetness.png", width, height)?
+    }
+    let linear = srgb()
+    let base: Vec<f16> = Vec.with_capacity(color.len())
+    let response: Vec<f16> = Vec.with_capacity(color.len())
+    for p in 0..width * height {
+        let i = p * 4
+        for k in 0u64..3 { base.push(half(linear[color[i + k].to_u64()])) }
+        base.push(half(cover[i].to_f64() / 255.0))
+        let z = max(12.0, normals[i + 2].to_f64() - 128.0)
+        response.push(half((normals[i].to_f64() - 128.0) / z))
+        response.push(half((normals[i + 1].to_f64() - 128.0) / z))
+        response.push(half(orm[i + 1].to_f64() / 255.0))
+        response.push(half(orm[i + 2].to_f64() / 255.0))
+    }
+    Surface { base: Image { width, height, pixels: base }, response: Image { width, height, pixels: response } }
+}
+
+/// A scan that repeats without a seam, with its brightness turned into relief.
+@derive(Copy)
+struct Tiling { size: u64, depth: f64, contrast: f64, rough: f64 }
+
+fn blend(a: f64, b: f64, i: u64, overlap: u64) -> f64 {
+    let t = i.to_f64() / overlap.to_f64()
+    a + (b - a) * t * t * (3.0 - 2.0 * t)
+}
+fn load_tile(name: str, t: Tiling) -> Image needs { Codec } fails { Unreadable } {
+    let size = t.size
+    let overlap = size / 8
+    let width = size + overlap
+    let scan = read_image(name, width, width)?
+    let light = [(0.2126 * scan[i * 4].to_f64() + 0.7152 * scan[i * 4 + 1].to_f64() + 0.0722 * scan[i * 4 + 2].to_f64()) / 255.0 for i in 0..width * width]
+    // The scan runs on past both edges, and blends into its other side there. This comes before the slopes are taken, or
+    // the repeat line would turn into a ridge in grazing light.
+    let field: Vec<f64> = Vec.with_capacity(size * size)
+    let sum: f64 = 0.0
+    for y in 0..size {
+        for x in 0..size {
+            let v = light[x + width * y]
+            if x < overlap { v = blend(light[x + size + width * y], v, x, overlap) }
+            if y < overlap {
+                let far = light[x + width * (y + size)]
+                if x < overlap { far = blend(light[x + size + width * (y + size)], far, x, overlap) }
+                v = blend(far, v, y, overlap)
+            }
+            field.push(v)
+            sum += v
+        }
+    }
+    let mean = sum / field.len().to_f64()
+    let pixels: Vec<f16> = Vec.with_capacity(field.len() * 4)
+    for y in 0..size {
+        for x in 0..size {
+            let v = field[x + size * y] - mean
+            pixels.push(half(max(0.35, min(2.8, 1.0 + t.contrast * v))))
+            pixels.push(half(t.depth * (field[(x + size - 1) % size + size * y] - field[(x + 1) % size + size * y])))
+            pixels.push(half(t.depth * (field[x + size * ((y + size - 1) % size)] - field[x + size * ((y + 1) % size)])))
+            pixels.push(half(t.rough * v))
+        }
+    }
+    Image { width: size, height: size, pixels }
+}
+
+// ---------- basalt ----------
+@overflow(wrap)
+fn grit_at(x: i32, y: i32) -> f64 {
+    let n = (x * 374761393).to_u32() ^ (y * 668265263).to_u32() ^ 1427
+    n = (n ^ (n >> 13)) * 1274126177
+    (n ^ (n >> 16)).to_i32().to_f64() / 2147483648.0
+}
+/// Smooth random values from -1 to 1.
+fn cloud(x: f64, y: f64) -> f64 {
+    let fi = floor(x)
+    let fj = floor(y)
+    let i = fi.to_i32()
+    let j = fj.to_i32()
+    let u = x - fi
+    let v = y - fj
+    u = u * u * (3.0 - 2.0 * u)
+    v = v * v * (3.0 - 2.0 * v)
+    let a = grit_at(i, j) * (1.0 - u) + grit_at(i + 1, j) * u
+    let b = grit_at(i, j + 1) * (1.0 - u) + grit_at(i + 1, j + 1) * u
+    a + (b - a) * v
+}
+
+/// One spot of stone. Its height is in millimetres.
+@derive(Copy)
+struct Rock { red: f64, green: f64, blue: f64, open: f64, rough: f64, height: f64 }
+
+/// Weathered rock with pits and flecks that follow no tool's direction, and four long seams.
+fn natural_rock(x: f64, y: f64, grit: f64, chips: f64) -> Rock {
+    let u = x + 12.0 * cloud(x / 43.0, y / 38.0) + 3.0 * chips
+    let v = y + 15.0 * cloud(y / 51.0, -x / 42.0) + 2.0 * grit
+    let face = cloud((u + 0.6 * v) / 108.0, (v - 0.6 * u) / 96.0)
+    let facets = cloud(u / 23.0, v / 26.0) + 0.34 * chips
+    let band: f64 = if y < 243.0 { 0.0 } else if y < 550.0 { 1.0 } else if y < 820.0 { 2.0 } else { 3.0 }
+    let at: P2 = if y < 243.0 { p2(121.0, 0.14) } else if y < 550.0 { p2(365.0, -0.12) } else if y < 820.0 { p2(720.0, 0.065) } else { p2(916.0, -0.08) }
+    let seam = y - at.x + at.y * (x - 512.0) + 19.0 * cloud(x / 140.0, band) + 4.0 * cloud(x / 28.0, band) + 1.6 * chips
+    let reach = clamp01(0.52 + cloud(x / 135.0, band + 19.0))
+    let crack = max(0.0, 1.0 - abs(seam) / (1.0 + 4.0 * reach)) * reach
+    let rim = max(0.0, 1.0 - abs(seam) / 19.0) * reach
+    let pit = max(0.0, -chips - 0.91) * 1.5
+    let fleck = max(0.0, chips + 0.32 * grit - 1.09)
+    let weather = max(0.0, cloud(v / 117.0, u / 108.0) + 0.35 * facets + 0.17 * grit - 0.43)
+    let tone = 0.058 + 0.009 * face + 0.009 * facets + 0.018 * grit + 0.014 * chips
+    let shade = tone * (1.0 - 0.74 * crack - 0.21 * rim - 0.43 * pit) + 0.24 * fleck
+    Rock {
+        red: shade * 0.92 + 0.036 * weather, green: shade + 0.019 * weather, blue: shade * 1.07 + 0.008 * weather
+        open: 1.0 - 0.48 * crack - 0.32 * pit
+        rough: min(1.0, 0.77 + 0.1 * weather + 0.14 * pit + 0.1 * crack - 0.26 * fleck)
+        height: 9.0 * face + 4.0 * facets + 1.05 * grit + 0.9 * chips - 10.0 * crack - 5.0 * rim - 4.0 * pit + 5.0 * std.f64.tanh(seam / 3.0) * rim
+    }
+}
+/// Rock that split along its length. `over` holds the surface it's laid over, if any.
+fn split_rock(x: f64, y: f64, grit: f64, chips: f64, over: Option<Rock>) -> Rock {
+    let u = x + 0.23 * y + 19.0 * cloud(x / 117.0, y / 155.0) + 4.0 * cloud(x / 17.0, y / 27.0) + chips
+    let v = y + 0.68 * x + 12.0 * cloud(x / 66.0, y / 54.0) + 3.0 * chips
+    let face = cloud(u / 85.0, v / 270.0)
+    let split = cloud(u / 23.0, v / 180.0) + 0.32 * face
+    let flake = cloud(u / 8.0, v / 62.0)
+    let lip = std.f64.tanh(14.0 * (split + 0.18 * flake))
+    let fissure = max(0.0, 1.0 - abs(split + 0.18 * flake) * 12.0)
+    let joint = max(0.0, 1.0 - abs(cloud(u / 220.0, v / 89.0)) * 46.0)
+    let crack = max(fissure, joint)
+    let fleck = max(0.0, chips + 0.22 * grit - 0.96)
+    let detail = 1.4 * flake + 0.65 * chips + 0.48 * grit - 3.8 * crack
+    let shade = 1.0 + 0.13 * chips + 0.12 * grit + 0.09 * flake - 0.46 * crack
+    let rock = 0.043 + 0.018 * face + 0.006 * lip
+    let under = over ?? Rock { red: rock * 0.94, green: rock, blue: rock * 1.09, open: 1.0, rough: 0.75 - 0.09 * face, height: 0.0 }
+    Rock {
+        red: under.red * shade + 0.21 * fleck, green: under.green * shade + 0.17 * fleck, blue: under.blue * shade + 0.11 * fleck
+        open: under.open * (1.0 - 0.48 * crack)
+        rough: min(1.0, under.rough + 0.16 * crack - 0.23 * fleck - 0.06 * lip)
+        height: detail + (if over.is_some() { 0.9 * lip } else { 6.0 * face + 3.5 * lip + 2.0 * split })
+    }
+}
+
+/// Natural stone, or split stone by itself or over a scan of it.
+fn basalt(natural: bool, scan: Option<view Surface>) -> Surface {
+    let width = 1024u64
+    let height = 1024u64
+    let base: Vec<f16> = Vec.with_capacity(width * height * 4)
+    let rough: Vec<f64> = Vec.with_capacity(width * height)
+    let relief: Vec<f64> = Vec.with_capacity(width * height)
+    for y in 0..height {
+        for x in 0..width {
+            let grit = grit_at(x.to_i32(), y.to_i32())
+            let fx = x.to_f64()
+            let fy = y.to_f64()
+            let chips = cloud(fx / 5.0, fy / 7.0) + 0.45 * cloud(fx / 2.0, fy / 3.0)
+            let i = (y * width + x) * 4
+            let r = if natural { natural_rock(fx, fy, grit, chips) } else {
+                let under: Option<Rock> = match scan {
+                    .None => .None
+                    .Some(s) => .Some(Rock {
+                        red: full(s.base.pixels[i]), green: full(s.base.pixels[i + 1]), blue: full(s.base.pixels[i + 2])
+                        open: full(s.base.pixels[i + 3]), rough: full(s.response.pixels[i + 2]), height: 0.0
+                    })
+                }
+                split_rock(fx, fy, grit, chips, under)
+            }
+            base.push(half(r.red))
+            base.push(half(r.green))
+            base.push(half(r.blue))
+            base.push(half(r.open))
+            rough.push(r.rough)
+            relief.push(r.height)
+        }
+    }
+    // Heights are millimetres across a 2.5 m sample. Image rows point down, and the surface's own y points up.
+    let scale = width.to_f64() / 5000.0
+    let response: Vec<f16> = Vec.with_capacity(base.len())
+    for p in 0..relief.len() {
+        let x = p % width
+        let left = if x > 0 { p - 1 } else { p }
+        let right = if x < width - 1 { p + 1 } else { p }
+        let above = if p >= width { p - width } else { p }
+        let below = if p + width < relief.len() { p + width } else { p }
+        let lean = p2((relief[left] - relief[right]) * scale, (relief[below] - relief[above]) * scale)
+        if scan is .Some(s) { lean = p2(lean.x + full(s.response.pixels[p * 4]), lean.y + full(s.response.pixels[p * 4 + 1])) }
+        response.push(half(lean.x))
+        response.push(half(lean.y))
+        response.push(half(rough[p]))
+        response.push(0.0)
+    }
+    Surface { base: Image { width, height, pixels: base }, response: Image { width, height, pixels: response } }
+}
+
+// ---------- brushed metal ----------
+@overflow(wrap)
+fn stroke(i: i32) -> f64 {
+    let n = (i.to_u32() ^ 0x517cc1b7) * 0x45d9f3b
+    ((n ^ (n >> 16)) * 0x45d9f3b).to_f64() / 4294967296.0 - 0.5
+}
+/// Adds fine grooves along x to an image's slopes and roughness.
+fn brushed(from: Image, length: f64, slope: f64, roughness: f64) -> Image {
+    let out = Image { width: from.width, height: from.height, pixels: from.pixels.clone() }
+    for y in 0..out.height {
+        let groove = stroke(y.to_i32())
+        for x in 0..out.width {
+            let i = (y * out.width + x) * 4
+            let u = x.to_f64() / length
+            let row = (y * 127).to_i32() + floor(u).to_i32()
+            let t = u - floor(u)
+            let mark = 0.48 * groove + stroke(row) * (1.0 - t) + stroke(row + 1) * t
+            out.pixels[i + 1] = half(full(out.pixels[i + 1]) + slope * mark)
+            out.pixels[i + 2] = half(min(1.0, max(0.12, full(out.pixels[i + 2]) + roughness * mark + 0.034)))
+        }
+    }
+    out
+}

@@ -1,0 +1,518 @@
+namespace heliograph
+
+// Turns a solid into triangles that follow every sharp edge. Space is split into cubes, small ones only where the
+// surface is. Each cube on the surface gets one point, placed where the planes through it meet, so corners and creases
+// stay crisp (dual contouring, Ju et al. 2002).
+
+/// One camera to make detail for. Anything it can't see stays coarse.
+struct CloseUp {
+    eye: V3
+    right: V3
+    up: V3
+    forward: V3
+    /// Half the picture's width at 1 m.
+    half: f64
+    /// Pixels across.
+    pixels: f64
+    /// A small picture of what it sees, `wide` by `tall`: how far, then how squarely it looks at the surface, from 0 to 1.
+    depths: Vec<f32> = []
+    wide: u64 = 0
+    tall: u64 = 0
+}
+
+/// How small the smallest details are.
+struct Size {
+    usual: f64
+    scale: f64 = 1.0
+    near: Option<CloseUp> = .None
+}
+
+fn Size.at(s: Size, x: f64, y: f64, z: f64) -> f64 {
+    match s.near {
+        .None => s.usual * s.scale
+        .Some(c) => c.size_at(v3(x, y, z), s.usual) * s.scale
+    }
+}
+
+fn pixel_of(at: f64, count: u64) -> u64 { std.num.min(count - 1, max(0.0, floor(at * count.to_f64())).to_u64()) }
+
+fn CloseUp.size_at(c: CloseUp, at: V3, usual: f64) -> f64 {
+    let p = at.sub(c.eye)
+    let far = p.length()
+    let size = max(0.0016, max(far, 0.4) * 2.0 * c.half / c.pixels * 1.7)
+    let deep = p.dot(c.forward)
+    let right = p.dot(c.right)
+    let up = p.dot(c.up) * 16.0 / 9.0
+    let out = if deep <= 0.0 { 9.0 } else { max(abs(right), abs(up)) / c.half / deep - 1.03 }
+    if out <= 0.0 {
+        let i = pixel_of((right / deep / c.half + 1.0) / 2.0, c.wide)
+        let j = pixel_of((1.0 - up / deep / c.half) / 2.0, c.tall)
+        let o = (j * c.wide + i) * 2
+        // What lies behind is hidden and needs no detail, and a surface seen edge-on needs less.
+        if far <= c.depths[o].to_f64() * 1.03 + 0.35 { return size / sqrt(max(0.05, c.depths[o + 1].to_f64())) }
+        out = 9.0
+    }
+    max(size, min(size * (1.0 + out * 14.0), usual * 2.0))
+}
+
+const DEPTH: u32 = 12
+const ACROSS: u32 = 4096
+const LIMIT: u64 = 1600000
+
+/// Values by whole-number key above 0. A `Map` keeps its order too, which takes more time and memory than this needs.
+struct Table {
+    keys: Vec<u64>
+    values: Vec<f64>
+    used: u64 = 0
+}
+fn Table.new(size: u64) -> Table { Table { keys: Vec.filled(size, 0), values: Vec.filled(size, 0.0) } }
+fn Table.slot(t: Table, key: u64) -> u64 {
+    let mask = t.keys.len() - 1
+    let i = key.wrapping_mul(0x9e3779b97f4a7c15) >> 20 & mask
+    while t.keys[i] != 0 && t.keys[i] != key { i = i + 1 & mask }
+    i
+}
+fn Table.set(mut t: Table, key: u64, value: f64) {
+    if t.used * 2 > t.keys.len() {
+        let more = Table.new(t.keys.len() * 2)
+        for i in 0..t.keys.len() {
+            if t.keys[i] != 0 {
+                let j = more.slot(t.keys[i])
+                more.keys[j] = t.keys[i]
+                more.values[j] = t.values[i]
+            }
+        }
+        more.used = t.used
+        t = move more
+    }
+    let i = t.slot(key)
+    if t.keys[i] == 0 { t.used += 1 }
+    t.keys[i] = key
+    t.values[i] = value
+}
+
+@derive(Copy)
+struct Cube {
+    i: u32 = 0
+    j: u32 = 0
+    k: u32 = 0
+    /// The first of its eight children, or 0.
+    child: u32 = 0
+    /// Its point plus one, or 0 while it has none.
+    point: u32 = 0
+    level: u8 = 0
+    /// A bit for each corner that lies inside.
+    signs: u8 = 0
+}
+
+/// Where the surface crosses an edge of a cube, and which way it faces there.
+@derive(Copy)
+struct Crossing { at: V3, n: V3 }
+
+struct Job {
+    solid: Solid
+    size: Size
+    mid: V3
+    half: V3
+    /// The corner of the biggest cube, and the size of the smallest one.
+    origin: V3
+    unit: f64
+    /// How fast the distance may change per metre. A surface with holes has a steeper one than this.
+    steep: f64
+}
+
+struct Grid {
+    cubes: Vec<Cube>
+    leaves: u64 = 0
+    corners: Table
+    /// Where each edge's crossing is in the list.
+    edges: Table
+    crossings: Vec<Crossing> = []
+    pos: Vec<V3> = []
+    idx: Vec<u32> = []
+    chisel: Chisel
+}
+
+@inline(always)
+fn Job.within(job: Job, d: f64, x: f64, y: f64, z: f64) -> f64 {
+    max(d, max(abs(x - job.mid.x) - job.half.x, max(abs(y - job.mid.y) - job.half.y, abs(z - job.mid.z) - job.half.z)))
+}
+fn Job.at(job: Job, x: f64, y: f64, z: f64, mut c: Chisel) -> f64 {
+    job.within(job.solid.at(x, y, z, job.size.at(x, y, z), mut c), x, y, z)
+}
+/// Without the finest detail, for questions about the shape around a spot.
+fn Job.broad(job: Job, p: V3, mut c: Chisel) -> f64 {
+    job.within(job.solid.at(p.x, p.y, p.z, max(0.07, job.size.at(p.x, p.y, p.z)), mut c), p.x, p.y, p.z)
+}
+
+fn key_of(i: u32, j: u32, k: u32) -> u64 { 1 + i.to_u64() + 4097 * (j.to_u64() + 4097 * k.to_u64()) }
+
+fn Grid.corner(mut g: Grid, job: Job, i: u32, j: u32, k: u32) -> f64 {
+    let key = key_of(i, j, k)
+    let slot = g.corners.slot(key)
+    if g.corners.keys[slot] == key { return g.corners.values[slot] }
+    let v = job.at(job.origin.x + i.to_f64() * job.unit, job.origin.y + j.to_f64() * job.unit, job.origin.z + k.to_f64() * job.unit, mut g.chisel)
+    g.corners.set(key, v)
+    v
+}
+
+/// Splits a cube as far as its surface needs. False when that takes too many cubes.
+fn Grid.fill(mut g: Grid, job: Job, n: u64, i: u32, j: u32, k: u32, level: u32) -> bool {
+    let w = ACROSS >> level
+    let h = w.to_f64() * job.unit
+    let x = job.origin.x + (i.to_f64() + w.to_f64() / 2.0) * job.unit
+    let y = job.origin.y + (j.to_f64() + w.to_f64() / 2.0) * job.unit
+    let z = job.origin.z + (k.to_f64() + w.to_f64() / 2.0) * job.unit
+    g.cubes[n] = Cube { i, j, k, level: level.to_u8() }
+    // The smallest cubes only need their corners, which they share with their neighbours.
+    if level == DEPTH || h <= job.size.at(x, y, z) {
+        let signs = 0u32
+        for c in 0u32..8 {
+            if g.corner(job, i + (c & 1) * w, j + (c >> 1 & 1) * w, k + (c >> 2) * w) < 0.0 { signs = signs | 1u32 << c }
+        }
+        g.cubes[n].signs = signs.to_u8()
+        if signs != 0 && signs != 255 { g.leaves += 1 }
+        return g.leaves <= LIMIT
+    }
+    let v = job.at(x, y, z, mut g.chisel)
+    if abs(v) > job.steep * h * 0.8660254 {
+        g.cubes[n].signs = if v < 0.0 { 255 } else { 0 }
+        return true
+    }
+    let first = g.cubes.len()
+    for _ in 0..8 { g.cubes.push(Cube {}) }
+    g.cubes[n].child = first.to_u32()
+    let q = w >> 1
+    for c in 0u32..8 {
+        if !g.fill(job, first + c.to_u64(), i + (c & 1) * q, j + (c >> 1 & 1) * q, k + (c >> 2) * q, level + 1) { return false }
+    }
+    true
+}
+
+/// Four cubes share each edge, so what one finds is kept for the others.
+fn Grid.crossing(mut g: Grid, job: Job, i: u32, j: u32, k: u32, axis: u32, w: u32, level: u8, va: f64, vb: f64) -> Crossing {
+    let key = (key_of(i, j, k) * 3 + axis.to_u64()) * 16 + level.to_u64()
+    let slot = g.edges.slot(key)
+    if g.edges.keys[slot] == key { return g.crossings[g.edges.values[slot].to_u64()] }
+    let from = v3(job.origin.x + i.to_f64() * job.unit, job.origin.y + j.to_f64() * job.unit, job.origin.z + k.to_f64() * job.unit)
+    let h = w.to_f64() * job.unit
+    let way = v3(if axis == 0 { h } else { 0.0 }, if axis == 1 { h } else { 0.0 }, if axis == 2 { h } else { 0.0 })
+    let lo = 0.0
+    let hi = 1.0
+    let vl = va
+    let vh = vb
+    for _ in 0..3 {
+        let t = min(hi - (hi - lo) * 0.08, max(lo + (hi - lo) * 0.08, lo + (hi - lo) * vl / (vl - vh)))
+        let v = job.at(from.x + t * way.x, from.y + t * way.y, from.z + t * way.z, mut g.chisel)
+        if (v < 0.0) == (vl < 0.0) {
+            lo = t
+            vl = v
+        } else {
+            hi = t
+            vh = v
+        }
+        if abs(v) < h * 0.015 { break }
+    }
+    let p = from.add(way.scale(lo + (hi - lo) * vl / (vl - vh)))
+    let e = h * 0.05
+    let a = job.at(p.x + e, p.y - e, p.z - e, mut g.chisel)
+    let b = job.at(p.x - e, p.y - e, p.z + e, mut g.chisel)
+    let c = job.at(p.x - e, p.y + e, p.z - e, mut g.chisel)
+    let d = job.at(p.x + e, p.y + e, p.z + e, mut g.chisel)
+    let found = Crossing { at: p, n: v3(a - b - c + d, c + d - a - b, b + d - a - c).unit() }
+    g.edges.set(key, g.crossings.len().to_f64())
+    g.crossings.push(found)
+    found
+}
+
+/// The point that stands for the surface inside one cube.
+fn Grid.point_of(mut g: Grid, job: Job, n: u64) -> u32 {
+    let cube = g.cubes[n]
+    if cube.point != 0 { return cube.point - 1 }
+    let w = ACROSS >> cube.level.to_u32()
+    let h = w.to_f64() * job.unit
+    let s = cube.signs.to_u32()
+    let met = [Crossing { at: V3 {}, n: V3 {} }; 12]
+    let many = 0u64
+    let p = V3 {}
+    if s != 0 && s != 255 {
+        for axis in 0u32..3 {
+            for c in 0u32..8 {
+                if (c >> axis & 1) != 0 { continue }
+                let d = c | 1u32 << axis
+                if (s >> c & 1) == (s >> d & 1) { continue }
+                let i = cube.i + (c & 1) * w
+                let j = cube.j + (c >> 1 & 1) * w
+                let k = cube.k + (c >> 2) * w
+                let va = g.corner(job, i, j, k)
+                let vb = g.corner(job, cube.i + (d & 1) * w, cube.j + (d >> 1 & 1) * w, cube.k + (d >> 2) * w)
+                let found = g.crossing(job, i, j, k, axis, w, cube.level, va, vb)
+                met[many] = found
+                p = p.add(found.at)
+                many += 1
+            }
+        }
+    }
+    let low = v3(job.origin.x + cube.i.to_f64() * job.unit, job.origin.y + cube.j.to_f64() * job.unit, job.origin.z + cube.k.to_f64() * job.unit)
+    if many != 0 {
+        p = v3(p.x / many.to_f64(), p.y / many.to_f64(), p.z / many.to_f64())
+        // The point closest to all the planes at once. The small extra weight keeps it in the middle where they agree.
+        let a = 0.012 * many.to_f64()
+        let b = 0.0
+        let c = 0.0
+        let d = a
+        let e = 0.0
+        let f = a
+        let to = V3 {}
+        for i in 0..many {
+            let o = met[i]
+            a += o.n.x * o.n.x
+            b += o.n.x * o.n.y
+            c += o.n.x * o.n.z
+            d += o.n.y * o.n.y
+            e += o.n.y * o.n.z
+            f += o.n.z * o.n.z
+            to = to.add(o.n.scale(o.n.dot(o.at.sub(p))))
+        }
+        let x = v3(d * f - e * e, c * e - b * f, b * e - c * d)
+        let y = v3(x.y, a * f - c * c, b * c - a * e)
+        let z = v3(x.z, y.z, a * d - b * b)
+        let det = a * x.x + b * x.y + c * x.z
+        p = p.add(v3(x.dot(to) / det, y.dot(to) / det, z.dot(to) / det))
+    } else {
+        // A bigger cube beside smaller ones can hold surface that none of its own corners noticed. Without a point here
+        // there would be a hole.
+        p = low.add(v3(h / 2.0, h / 2.0, h / 2.0))
+        for _ in 0..2 {
+            let e = h * 0.05
+            let v = job.at(p.x, p.y, p.z, mut g.chisel)
+            let x = job.at(p.x + e, p.y, p.z, mut g.chisel) - v
+            let y = job.at(p.x, p.y + e, p.z, mut g.chisel) - v
+            let z = job.at(p.x, p.y, p.z + e, mut g.chisel) - v
+            p = p.sub(v3(x, y, z).unit().scale(v))
+        }
+    }
+    g.pos.push(v3(min(low.x + h, max(low.x, p.x)), min(low.y + h, max(low.y, p.y)), min(low.z + h, max(low.z, p.z))))
+    g.cubes[n].point = g.pos.len().to_u32()
+    g.pos.len().to_u32() - 1
+}
+
+fn Grid.face(mut g: Grid, a: u32, b: u32, c: u32) {
+    if a == b || b == c || c == a { return }
+    g.idx.push(a)
+    g.idx.push(b)
+    g.idx.push(c)
+}
+fn Grid.apart(g: Grid, a: u32, b: u32) -> f64 {
+    let d = g.pos[a.to_u64()].sub(g.pos[b.to_u64()])
+    d.dot(d)
+}
+/// The child of a cube on one side of it, or the cube itself when it has none.
+@inline(always)
+fn Grid.part(g: Grid, n: u64, c: u32) -> u64 {
+    let child = g.cubes[n].child.to_u64()
+    if child != 0 { child + c.to_u64() } else { n }
+}
+
+// Four cubes meet at every edge. Where the surface crosses it, their four points make a face.
+
+/// The cubes around an edge along `d`: `b` is one step along the next axis, `c` along the one after, and `e` along both.
+fn Grid.around(mut g: Grid, job: Job, a: u64, b: u64, c: u64, e: u64, d: u32) {
+    let u = 1u32 << (d + 1) % 3
+    let v = 1u32 << (d + 2) % 3
+    let o = 1u32 << d
+    if (g.cubes[a].child | g.cubes[b].child | g.cubes[c].child | g.cubes[e].child) != 0 {
+        for w in 0u32..2 {
+            let k = w * o
+            g.around(job, g.part(a, u | v | k), g.part(b, v | k), g.part(c, u | k), g.part(e, k), d)
+        }
+        return
+    }
+    let n = a
+    let near = u | v
+    if g.cubes[b].level > g.cubes[n].level {
+        n = b
+        near = v
+    }
+    if g.cubes[c].level > g.cubes[n].level {
+        n = c
+        near = u
+    }
+    if g.cubes[e].level > g.cubes[n].level {
+        n = e
+        near = 0
+    }
+    let signs = g.cubes[n].signs.to_u32()
+    let first = (signs >> near & 1) != 0
+    if first == ((signs >> (near | o) & 1) != 0) { return }
+    let p = g.point_of(job, a)
+    let q = g.point_of(job, b)
+    let r = g.point_of(job, c)
+    let s = g.point_of(job, e)
+    if g.apart(p, s) <= g.apart(q, r) {
+        if first {
+            g.face(p, q, s)
+            g.face(p, s, r)
+        } else {
+            g.face(p, s, q)
+            g.face(p, r, s)
+        }
+    } else if first {
+        g.face(p, q, r)
+        g.face(q, s, r)
+    } else {
+        g.face(p, r, q)
+        g.face(q, r, s)
+    }
+}
+/// Two cubes that share a side across `d`.
+fn Grid.beside(mut g: Grid, job: Job, a: u64, b: u64, d: u32) {
+    if (g.cubes[a].child | g.cubes[b].child) == 0 { return }
+    let o = 1u32 << d
+    let u = (d + 1) % 3
+    let v = (d + 2) % 3
+    for c in 0u32..4 {
+        let k = (c & 1) << u | (c >> 1) << v
+        g.beside(job, g.part(a, k | o), g.part(b, k), d)
+    }
+    let p = 1u32 << u
+    let q = 1u32 << v
+    for w in 0u32..2 {
+        let s = w << v
+        let t = w << u
+        g.around(job, g.part(a, o | s), g.part(b, s), g.part(a, o | p | s), g.part(b, p | s), v)
+        g.around(job, g.part(a, o | t), g.part(a, o | q | t), g.part(b, t), g.part(b, q | t), u)
+    }
+}
+fn Grid.inside(mut g: Grid, job: Job, n: u64) {
+    let first = g.cubes[n].child.to_u64()
+    if first == 0 { return }
+    for c in 0u64..8 { g.inside(job, first + c) }
+    for d in 0u32..3 {
+        let u = (d + 1) % 3
+        let v = (d + 2) % 3
+        let o = 1u64 << d
+        for c in 0u32..4 {
+            let k = first + ((c & 1) << u | (c >> 1) << v).to_u64()
+            g.beside(job, k, k + o, d)
+        }
+        for w in 0u64..2 {
+            let k = first + w * o
+            g.around(job, k, k + (1u64 << u), k + (1u64 << v), k + (1u64 << u) + (1u64 << v), d)
+        }
+    }
+}
+
+/// None when the shape would take too many cubes at this size.
+fn contour(solid: Solid, size: Size, from: V3, to: V3, steep: f64) -> Option<Mesh> {
+    let half = to.sub(from).scale(0.5)
+    let mid = from.add(half)
+    // Cubes halve in size, so the biggest one is chosen to land on the finest size asked for.
+    let least = std.f64.INFINITY
+    for i in 0u64..729 {
+        let x = from.x + half.x * (i % 9).to_f64() / 4.0
+        let y = from.y + half.y * (i / 9 % 9).to_f64() / 4.0
+        let z = from.z + half.z * (i / 81).to_f64() / 4.0
+        least = min(least, size.at(x, y, z))
+    }
+    let whole = 2.0 * half.most() * 1.0137
+    // Not quite centred, so the corners of cubes never land exactly on a flat side.
+    let biggest = min(whole * 2.0, least * 0.9999 * pow(2.0, std.f64.ceil(std.f64.log2(whole / least))))
+    let job = Job {
+        solid: solid.clone(), size: size.clone(), mid, half, steep
+        origin: mid.sub(v3(biggest * 0.50137, biggest * 0.50071, biggest * 0.50213)), unit: biggest / 4096.0
+    }
+    let g = Grid {
+        cubes: [Cube {}], corners: Table.new(32768), edges: Table.new(32768), chisel: Chisel.new()
+    }
+    if !g.fill(job, 0, 0, 0, 0, 0) { return .None }
+    g.inside(job, 0)
+    .Some(g.dress(job))
+}
+
+fn to_byte(v: f64) -> u8 { (clamp01(v) * 255.0 + 0.5).to_u8() }
+
+/// Smooths the shading where faces nearly agree and keeps it hard across a crease. Each corner also learns its stone,
+/// how hollow its spot is and how exposed.
+fn Grid.dress(mut g: Grid, job: Job) -> Mesh {
+    let limit = cos(radians(32.0))
+    let n: Vec<V3> = Vec.with_capacity(g.idx.len() / 3)
+    let sizes: Vec<f64> = Vec.with_capacity(g.idx.len() / 3)
+    let count = Vec.filled(g.pos.len() + 1, 0u64)
+    for t in 0..g.idx.len() / 3 {
+        let a = g.pos[g.idx[t * 3].to_u64()]
+        let way = g.pos[g.idx[t * 3 + 1].to_u64()].sub(a).cross(g.pos[g.idx[t * 3 + 2].to_u64()].sub(a))
+        n.push(way)
+        sizes.push(max(way.length(), 1e-30))
+        for k in 0u64..3 { count[g.idx[t * 3 + k].to_u64() + 1] += 1 }
+    }
+    for i in 1..count.len() { count[i] += count[i - 1] }
+    // The faces around each point, one point after the other.
+    let fans = Vec.filled(g.idx.len(), 0u64)
+    let next = count.clone()
+    for c in 0..g.idx.len() {
+        let v = g.idx[c].to_u64()
+        fans[next[v]] = c
+        next[v] += 1
+    }
+    let m = Mesh { idx: Vec.filled(g.idx.len(), 0) }
+    for v in 0..g.pos.len() {
+        let first = m.corners()
+        let p = g.pos[v]
+        for i in count[v]..count[v + 1] {
+            let t = fans[i] / 3
+            let sum = V3 {}
+            for j in count[v]..count[v + 1] {
+                let q = fans[j] / 3
+                if n[t].dot(n[q]) >= limit * sizes[t] * sizes[q] { sum = sum.add(n[q]) }
+            }
+            let way = sum.unit()
+            let same = first
+            while same < m.corners() && m.normal(same).dot(way) < 0.9998 { same += 1 }
+            if same == m.corners() {
+                push3(mut m.pos, p)
+                push3(mut m.nor, way)
+                // Looked up a little way into this face, so two stones that share a corner each keep their own shade.
+                let middle = g.pos[g.idx[t * 3].to_u64()].add(g.pos[g.idx[t * 3 + 1].to_u64()]).add(g.pos[g.idx[t * 3 + 2].to_u64()]).scale(1.0 / 3.0)
+                let at = p.add(middle.sub(p).scale(0.4))
+                let hollow = 1.0 - job.broad(at.add(way.scale(0.14)), mut g.chisel) / 0.14
+                let worn = 1.0 + job.broad(at.sub(way.scale(0.05)), mut g.chisel) / 0.05
+                g.chisel.tone = 0.5
+                job.broad(at.sub(way.scale(0.002)), mut g.chisel)
+                m.marks.push(to_byte(g.chisel.tone))
+                m.marks.push(to_byte(hollow))
+                m.marks.push(to_byte(worn))
+            }
+            m.idx[fans[i]] = same.to_u32()
+        }
+    }
+    m
+}
+
+/// A finished shape. `block` is the plain version, shown in Grey box and Wireframe.
+struct Made {
+    mesh: Mesh
+    block: Option<Mesh> = .None
+    /// It can be made again with detail for one camera.
+    carved: bool = false
+}
+
+@derive(Copy)
+struct Bounds { from: V3, to: V3 }
+
+fn carve_at(solid: Solid, size: Size, room: Bounds, steep: f64) -> Mesh {
+    let s = size.clone()
+    while true {
+        if contour(solid, s, room.from, room.to, steep) is .Some(m) { return m }
+        s.scale *= 1.4
+    }
+    Mesh {}
+}
+/// Makes a solid into a mesh. `cell` is the size of its smallest details, and `plain` the shape before the stonework.
+/// Finished pictures make everything again with detail for their own camera.
+fn carve(solid: Solid, plain: Solid, room: Bounds, cell: f64, steep: f64, near: Option<CloseUp>) -> Made {
+    let mesh = carve_at(solid, Size { usual: cell, near: near.clone() }, room, steep)
+    if near.is_some() { return Made { mesh, carved: true } }
+    let large = room.to.sub(room.from).most() / 40.0
+    Made { mesh, block: .Some(carve_at(plain, Size { usual: large }, room, steep)), carved: true }
+}

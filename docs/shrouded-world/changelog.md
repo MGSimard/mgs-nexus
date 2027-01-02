@@ -4,6 +4,12 @@ How [the Shrouded World](README.md) came together. Add significant changes under
 
 Entries before the split on December 30 also cover the game. Later game decisions are in [Adventure’s changelog](experiences/adventure/changelog.md).
 
+## 2027-01-01
+
+### Opened the Shrouded World and Adventure to Animus skills
+
+Removed the restriction in the [project rules](AGENTS.md) so research and other work can use the same skills as the rest of the repository.
+
 ## 2026-12-31
 
 ### Dropped the civic and emergency procedures
