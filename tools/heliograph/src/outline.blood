@@ -1,0 +1,707 @@
+namespace heliograph
+
+// When every cut goes straight through, the solid is one outline pushed along a line. The Boolean is then solved on
+// that flat outline, so faces stay flat, rims are as round as their segments and nothing is sampled.
+
+/// How far the middle of a segment may lie inside the circle it follows, in metres.
+const SAG: f64 = 0.00025
+
+/// The flat drawing. `n` is the way the outline is pushed, and u x v = n.
+@derive(Copy)
+struct Plane { n: V3, u: V3, v: V3 }
+fn Plane.at(f: Plane, p: P2, h: f64) -> V3 { f.n.scale(h).add(f.u.scale(p.x)).add(f.v.scale(p.y)) }
+
+/// One side of an outline, with the way its surface faces at each end. The solid is on its left.
+@derive(Copy)
+struct Rim { a: P2, b: P2, na: P2, nb: P2 }
+struct Ring { rims: Vec<Rim>, low: P2, high: P2 }
+
+/// The Boolean over the rings.
+enum Flat {
+    Inside { ring: u64 }
+    Both { op: BooleanOp, a: Box<Flat>, b: Box<Flat> }
+}
+/// An outline and where it starts and ends along `n`.
+struct Prism { flat: Flat, from: f64, to: f64 }
+
+/// A formula's axes and origin after every move around it. Scaling makes them longer or shorter.
+@derive(Copy)
+struct Frame {
+    x: V3 = V3 { x: 1.0, y: 0.0, z: 0.0 }
+    y: V3 = V3 { x: 0.0, y: 1.0, z: 0.0 }
+    z: V3 = V3 { x: 0.0, y: 0.0, z: 1.0 }
+    at: V3 = V3 {}
+}
+fn Frame.way(f: Frame, v: V3) -> V3 { f.x.scale(v.x).add(f.y.scale(v.y)).add(f.z.scale(v.z)) }
+fn Frame.out(f: Frame, v: V3) -> V3 { f.way(v).add(f.at) }
+fn Frame.holds(f: Frame, pose: Place, scale: V3) -> Frame {
+    Frame { x: f.way(pose.x.scale(scale.x)), y: f.way(pose.y.scale(scale.y)), z: f.way(pose.z.scale(scale.z)), at: f.out(pose.at) }
+}
+/// Where the first shape in the formula sits. An opening runs along one of its axes.
+fn Solid.frame(s: Solid, f: Frame) -> Frame {
+    match s {
+        .Moved { child, pose, scale } => child.view().frame(f.holds(pose, scale))
+        .Copies { child, .. } => child.view().frame(f)
+        .Boolean { a, .. } => a.view().frame(f)
+        .Cut { a, .. } => a.view().frame(f)
+        _ => f
+    }
+}
+
+fn P2.sub(a: P2, b: P2) -> P2 { p2(a.x - b.x, a.y - b.y) }
+fn P2.cross(a: P2, b: P2) -> f64 { a.x * b.y - a.y * b.x }
+fn P2.dot(a: P2, b: P2) -> f64 { a.x * b.x + a.y * b.y }
+fn P2.unit(a: P2) -> P2 {
+    let l = length2(a.x, a.y)
+    if l > 0.0 { p2(a.x / l, a.y / l) } else { a }
+}
+/// Twice the area of a triangle, above 0 when it turns left.
+fn turn(a: P2, b: P2, c: P2) -> f64 { b.sub(a).cross(c.sub(a)) }
+
+fn straight(points: Vec<P2>) -> Vec<Rim> {
+    let out: Vec<Rim> = []
+    for i in 0..points.len() {
+        let a = points[i]
+        let b = points[(i + 1) % points.len()]
+        let n = p2(b.y - a.y, a.x - b.x).unit()
+        if a.x != b.x || a.y != b.y { out.push(Rim { a, b, na: n, nb: n }) }
+    }
+    out
+}
+/// Part of a circle, from one angle to another in `steps` segments.
+fn arc(centre: P2, r: f64, from: f64, to: f64, steps: u64) -> Vec<Rim> {
+    let out: Vec<Rim> = []
+    let na = p2(cos(from), sin(from))
+    for i in 1..=steps {
+        let t = from + (to - from) * i.to_f64() / steps.to_f64()
+        // A full circle ends exactly where it began.
+        let nb = if i == steps && to - from == TURN { p2(cos(from), sin(from)) } else { p2(cos(t), sin(t)) }
+        out.push(Rim { a: p2(centre.x + r * na.x, centre.y + r * na.y), b: p2(centre.x + r * nb.x, centre.y + r * nb.y), na, nb })
+        na = nb
+    }
+    out
+}
+/// Segments for a whole circle. It's a multiple of 4, so each quarter starts on a corner.
+fn segments(r: f64) -> u64 {
+    let many = TURN / (2.0 * sqrt(2.0 * SAG / r))
+    std.f64.ceil(max(48.0, min(1024.0, many)) / 4.0).to_u64() * 4
+}
+
+struct Drawing { plane: Plane, rings: Vec<Ring> = [] }
+
+/// Adds an outline of `across` and `up` through `at`, pushed `half` of `along` both ways. None when it isn't pushed
+/// along the drawing's own line.
+fn Drawing.ring(mut d: Drawing, at: V3, across: V3, up: V3, along: V3, half: f64, rims: Vec<Rim>, from: f64, to: f64) -> Option<Prism> {
+    let n = d.plane.n
+    let tall = along.dot(n)
+    if along.sub(n.scale(tall)).length() > 1e-9 * along.length() || abs(across.dot(n)) > 1e-9 * across.length() ||
+        abs(up.dot(n)) > 1e-9 * up.length() { return .None }
+    let e = p2(across.dot(d.plane.u), across.dot(d.plane.v))
+    let f = p2(up.dot(d.plane.u), up.dot(d.plane.v))
+    let o = p2(at.dot(d.plane.u), at.dot(d.plane.v))
+    let flip = e.cross(f) < 0.0
+    let sign = if flip { -1.0 } else { 1.0 }
+    let ring = Ring { rims: [], low: p2(std.f64.INFINITY, std.f64.INFINITY), high: p2(std.f64.NEG_INFINITY, std.f64.NEG_INFINITY) }
+    for i in 0..rims.len() {
+        let r = rims[if flip { rims.len() - 1 - i } else { i }]
+        let a = p2(o.x + e.x * r.a.x + f.x * r.a.y, o.y + e.y * r.a.x + f.y * r.a.y)
+        let b = p2(o.x + e.x * r.b.x + f.x * r.b.y, o.y + e.y * r.b.x + f.y * r.b.y)
+        // Stretching an outline turns its normals the other way.
+        let na = p2(sign * (f.y * r.na.x - e.y * r.na.y), sign * (e.x * r.na.y - f.x * r.na.x)).unit()
+        let nb = p2(sign * (f.y * r.nb.x - e.y * r.nb.y), sign * (e.x * r.nb.y - f.x * r.nb.x)).unit()
+        ring.rims.push(if flip { Rim { a: b, b: a, na: nb, nb: na } } else { Rim { a, b, na, nb } })
+        ring.low = p2(min(ring.low.x, a.x), min(ring.low.y, a.y))
+        ring.high = p2(max(ring.high.x, a.x), max(ring.high.y, a.y))
+    }
+    let mid = at.dot(n)
+    let h = abs(tall) * half
+    let close = 1e-9 * (1.0 + abs(mid) + h)
+    let lo = if mid - h < from + close { from } else { mid - h }
+    let hi = if mid + h > to - close { to } else { mid + h }
+    if hi - lo <= close { return .None }
+    d.rings.push(move ring)
+    .Some(Prism { flat: .Inside { ring: d.rings.len() - 1 }, from: lo, to: hi })
+}
+
+/// Only what lies between `from` and `to` counts. None when the solid isn't one outline all the way through.
+fn Drawing.prism(mut d: Drawing, s: Solid, f: Frame, from: f64, to: f64) -> Option<Prism> {
+    match s {
+        .Moved { child, pose, scale } => d.prism(child.view(), f.holds(pose, scale), from, to)
+        .Copies { child, count, step } => {
+            let .Some(all) = d.prism(child.view(), f, from, to) else { return .None }
+            for i in 1..count {
+                let moved = Frame { at: f.out(step.scale(i.to_f64())), ..f }
+                let .Some(more) = d.prism(child.view(), moved, from, to) else { return .None }
+                if !all.level(more) { return .None }
+                all.flat = .Both { op: .Union, a: Box.new(all.flat.clone()), b: Box.new(move more.flat) }
+            }
+            .Some(all)
+        }
+        .Boolean { op, a, b, blend } => if blend == 0.0 { d.both(op, a.view(), b.view(), f, from, to) } else { .None }
+        .Cut { a, b } => d.both(.Difference, a.view(), b.view(), f, from, to)
+        .Block { half, at } => {
+            let n = d.plane.n
+            let x = abs(f.x.dot(n)) / f.x.length()
+            let y = abs(f.y.dot(n)) / f.y.length()
+            let z = abs(f.z.dot(n)) / f.z.length()
+            let mid = f.out(at)
+            if z >= x && z >= y { return d.ring(mid, f.x, f.y, f.z, half.z, oblong(half.x, half.y), from, to) }
+            if y >= x { return d.ring(mid, f.z, f.x, f.y, half.y, oblong(half.z, half.x), from, to) }
+            d.ring(mid, f.y, f.z, f.x, half.x, oblong(half.y, half.z), from, to)
+        }
+        .Cylinder { radius, half } => {
+            let steps = segments(radius * max(f.x.length(), f.y.length()))
+            d.ring(f.at, f.x, f.y, f.z, half, arc(P2 {}, radius, 0.0, TURN, steps), from, to)
+        }
+        .Opening { centre, radius, depth, sill } => {
+            let steps = segments(radius * max(f.x.length(), f.z.length())) / 2
+            let left = centre.x - radius
+            let right = centre.x + radius
+            let rims = arc(p2(centre.x, centre.z), radius, 0.0, PI, steps)
+            // The jambs start on the very corner where the arc ends.
+            let end = rims[rims.len() - 1].b
+            let under = straight([end, p2(left, sill), p2(right, sill), rims[0].a])
+            under.truncate(under.len() - 1)
+            if centre.z <= sill { under = straight([end, rims[0].a]).slice(0, 1) }
+            rims.append_copy(under)
+            d.ring(f.out(v3(0.0, centre.y, 0.0)), f.x, f.z, f.y, depth, rims, from, to)
+        }
+        .Stair { half, count } => {
+            let points: Vec<P2> = [p2(-half.y, -half.z), p2(half.y, -half.z)]
+            let many = count.to_u64()
+            for k in 0..many {
+                let i = (many - k).to_f64()
+                let z = 2.0 * half.z * i / count - half.z
+                points.push(p2(2.0 * half.y * i / count - half.y, z))
+                points.push(p2(2.0 * half.y * (i - 1.0) / count - half.y, z))
+            }
+            d.ring(f.at, f.y, f.z, f.x, half.x, straight(points), from, to)
+        }
+        _ => .None
+    }
+}
+fn oblong(x: f64, y: f64) -> Vec<Rim> { straight([p2(-x, -y), p2(x, -y), p2(x, y), p2(-x, y)]) }
+fn Prism.level(a: Prism, b: Prism) -> bool {
+    let close = 1e-9 * (1.0 + max(abs(a.from), abs(a.to)))
+    abs(a.from - b.from) <= close && abs(a.to - b.to) <= close
+}
+fn Drawing.both(mut d: Drawing, op: BooleanOp, a: Solid, b: Solid, f: Frame, from: f64, to: f64) -> Option<Prism> {
+    let .Some(l) = d.prism(a, f, from, to) else { return .None }
+    let .Some(r) = (if op == .Union { d.prism(b, f, from, to) } else { d.prism(b, f, l.from, l.to) }) else { return .None }
+    // A cut that stops inside, or parts of different thickness, make a step. That isn't one outline.
+    if op != .Intersection && !l.level(r) { return .None }
+    .Some(Prism { from: r.from, to: r.to, flat: .Both { op, a: Box.new(move l.flat), b: Box.new(move r.flat) } })
+}
+
+fn Ring.holds(r: Ring, p: P2) -> bool {
+    if p.x < r.low.x || p.x > r.high.x || p.y < r.low.y || p.y > r.high.y { return false }
+    let inside = false
+    for e in r.rims {
+        if (e.a.y > p.y) != (e.b.y > p.y) && p.x < e.a.x + (e.b.x - e.a.x) * (p.y - e.a.y) / (e.b.y - e.a.y) { inside = !inside }
+    }
+    inside
+}
+fn Drawing.holds(d: Drawing, flat: Flat, p: P2) -> bool {
+    match flat {
+        .Inside { ring } => d.rings[ring].holds(p)
+        .Both { op, a, b } => {
+            let l = d.holds(a.view(), p)
+            match op {
+                .Union => l || d.holds(b.view(), p)
+                .Difference => l && !d.holds(b.view(), p)
+                .Intersection => l && d.holds(b.view(), p)
+            }
+        }
+    }
+}
+
+// ---------- the flat Boolean ----------
+/// Corners by place. Two closer than `tol` are the same one, so edges that touch share it.
+struct Spots { at: Vec<P2> = [], after: Vec<u64> = [], cells: Table, tol: f64 }
+fn Spots.cell(s: Spots, p: P2, i: i64, j: i64) -> u64 {
+    let x = (floor(p.x / s.tol / 4.0).to_i64() + i + (1i64 << 30)).to_u64()
+    let y = (floor(p.y / s.tol / 4.0).to_i64() + j + (1i64 << 30)).to_u64()
+    1 + x + (y << 31)
+}
+fn Spots.find(mut s: Spots, p: P2) -> u64 {
+    for i in -1i64..2 {
+        for j in -1i64..2 {
+            let key = s.cell(p, i, j)
+            let slot = s.cells.slot(key)
+            if s.cells.keys[slot] != key { continue }
+            let n = s.cells.values[slot].to_u64()
+            while n != 0 {
+                let d = s.at[n - 1].sub(p)
+                if d.dot(d) <= s.tol * s.tol { return n - 1 }
+                n = s.after[n - 1]
+            }
+        }
+    }
+    let key = s.cell(p, 0, 0)
+    let slot = s.cells.slot(key)
+    s.after.push(if s.cells.keys[slot] == key { s.cells.values[slot].to_u64() } else { 0 })
+    s.at.push(p)
+    s.cells.set(key, s.at.len().to_f64())
+    s.at.len() - 1
+}
+
+/// A side of the finished outline between two corners. The solid is on its left.
+@derive(Copy)
+struct Seam { a: u64, b: u64, na: P2, nb: P2 }
+
+/// Notes every place where one side meets another.
+fn meet(a: Rim, b: Rim, tol: f64, mut on_a: Vec<P2>, mut on_b: Vec<P2>) {
+    if max(a.a.x, a.b.x) + tol < min(b.a.x, b.b.x) || max(b.a.x, b.b.x) + tol < min(a.a.x, a.b.x) ||
+        max(a.a.y, a.b.y) + tol < min(b.a.y, b.b.y) || max(b.a.y, b.b.y) + tol < min(a.a.y, a.b.y) { return }
+    let r = a.b.sub(a.a)
+    let s = b.b.sub(b.a)
+    let touched = false
+    for p in [b.a, b.b] {
+        let q = p.sub(a.a)
+        let t = q.dot(r) / r.dot(r)
+        if t >= 0.0 && t <= 1.0 && abs(r.cross(q)) <= tol * length2(r.x, r.y) {
+            on_a.push(p)
+            touched = true
+        }
+    }
+    for p in [a.a, a.b] {
+        let q = p.sub(b.a)
+        let t = q.dot(s) / s.dot(s)
+        if t >= 0.0 && t <= 1.0 && abs(s.cross(q)) <= tol * length2(s.x, s.y) {
+            on_b.push(p)
+            touched = true
+        }
+    }
+    let over = r.cross(s)
+    if touched || over == 0.0 { return }
+    let q = b.a.sub(a.a)
+    let t = q.cross(s) / over
+    let w = q.cross(r) / over
+    if t > 0.0 && t < 1.0 && w > 0.0 && w < 1.0 {
+        let p = p2(a.a.x + r.x * t, a.a.y + r.y * t)
+        on_a.push(p)
+        on_b.push(p)
+    }
+}
+
+/// The sides left after the Boolean. None when they don't close, which a near miss too small to tell apart can cause.
+fn Drawing.solve(d: Drawing, flat: Flat, mut spots: Spots) -> Option<Vec<Seam>> {
+    let first: Vec<u64> = []
+    let cuts: Vec<Vec<P2>> = []
+    for r in d.rings {
+        first.push(cuts.len())
+        for e in r.rims {
+            spots.find(e.a)
+            cuts.push([])
+        }
+    }
+    let tol = spots.tol
+    for i in 0..d.rings.len() {
+        for j in i + 1..d.rings.len() {
+            let p: view Ring = d.rings[i]
+            let q: view Ring = d.rings[j]
+            if p.high.x + tol < q.low.x || q.high.x + tol < p.low.x || p.high.y + tol < q.low.y || q.high.y + tol < p.low.y { continue }
+            for k in 0..p.rims.len() {
+                for l in 0..q.rims.len() {
+                    let on_p: Vec<P2> = []
+                    let on_q: Vec<P2> = []
+                    meet(p.rims[k], q.rims[l], tol, mut on_p, mut on_q)
+                    if on_p.len() > 0 { cuts[first[i] + k].append_copy(on_p) }
+                    if on_q.len() > 0 { cuts[first[j] + l].append_copy(on_q) }
+                }
+            }
+        }
+    }
+    let links: Vec<Seam> = []
+    let seen = Table.new(1024)
+    for i in 0..d.rings.len() {
+        for k in 0..d.rings[i].rims.len() {
+            let e = d.rings[i].rims[k]
+            let way = e.b.sub(e.a)
+            let long = way.dot(way)
+            let stops = cuts[first[i] + k].clone()
+            stops.push(e.b)
+            stops.sort_by { p, q => p.sub(e.a).dot(way).cmp(q.sub(e.a).dot(way)) }
+            let a = spots.find(e.a)
+            let na = e.na
+            for p in stops {
+                let b = spots.find(p)
+                let t = clamp01(p.sub(e.a).dot(way) / long)
+                let nb = p2(e.na.x + (e.nb.x - e.na.x) * t, e.na.y + (e.nb.y - e.na.y) * t).unit()
+                if a == b { continue }
+                let key = 1 + std.num.min(a, b) * 4294967296 + std.num.max(a, b)
+                if seen.keys[seen.slot(key)] != key {
+                    seen.set(key, 1.0)
+                    let v = spots.at[a]
+                    let w = spots.at[b]
+                    let out = p2(w.y - v.y, v.x - w.x).unit()
+                    let mid = p2((v.x + w.x) / 2.0, (v.y + w.y) / 2.0)
+                    let off = tol * 8.0
+                    let left = d.holds(flat, p2(mid.x - out.x * off, mid.y - out.y * off))
+                    let right = d.holds(flat, p2(mid.x + out.x * off, mid.y + out.y * off))
+                    if left != right {
+                        let side = if left { 1.0 } else { -1.0 }
+                        let facing = if na.dot(out) * side < 0.0 { -1.0 } else { 1.0 }
+                        let l = Seam { a, b, na: p2(na.x * facing, na.y * facing), nb: p2(nb.x * facing, nb.y * facing) }
+                        links.push(if left { l } else { Seam { a: b, b: a, na: l.nb, nb: l.na } })
+                    }
+                }
+                a = b
+                na = nb
+            }
+        }
+    }
+    let open = Vec.filled(spots.at.len(), 0i64)
+    for l in links {
+        open[l.a] += 1
+        open[l.b] -= 1
+    }
+    for n in open { if n != 0 { return .None } }
+    .Some(links)
+}
+
+// ---------- triangles ----------
+/// Loops of corners with the solid on their left. Where several meet in one corner, each turns as sharply as it can,
+/// so two parts that only touch stay apart.
+fn walk(links: Vec<Seam>, spots: Spots) -> Vec<Vec<u64>> {
+    let first = Vec.filled(spots.at.len(), 0u64)
+    let after = Vec.filled(links.len(), 0u64)
+    for i in 0..links.len() {
+        after[i] = first[links[i].a]
+        first[links[i].a] = i + 1
+    }
+    let used = Vec.filled(links.len(), false)
+    let out: Vec<Vec<u64>> = []
+    for start in 0..links.len() {
+        if used[start] { continue }
+        let path: Vec<u64> = []
+        let i = start
+        while !used[i] {
+            used[i] = true
+            path.push(links[i].a)
+            let at = links[i].b
+            let back = spots.at[links[i].a].sub(spots.at[at])
+            let best = std.f64.INFINITY
+            let n = first[at]
+            let next = i
+            while n != 0 {
+                if !used[n - 1] || n - 1 == start {
+                    let way = spots.at[links[n - 1].b].sub(spots.at[at])
+                    let angle = std.f64.atan2(-back.cross(way), back.dot(way))
+                    if angle <= 0.0 { angle += TURN }
+                    if angle < best {
+                        best = angle
+                        next = n - 1
+                    }
+                }
+                n = after[n - 1]
+            }
+            i = next
+        }
+        out.push(path)
+    }
+    out
+}
+
+fn area_of(path: Vec<u64>, spots: Spots) -> f64 {
+    let sum = 0.0
+    let o = spots.at[path[0]]
+    for i in 1..path.len() - 1 { sum += turn(o, spots.at[path[i]], spots.at[path[i + 1]]) }
+    sum / 2.0
+}
+
+/// A polygon whose corners are cut off one by one. Holes are joined to the outside first by an edge that runs both ways.
+struct Clip { id: Vec<u64> = [], at: Vec<P2> = [], before: Vec<u64> = [], after: Vec<u64> = [] }
+fn Clip.add(mut c: Clip, path: Vec<u64>, spots: Spots) -> u64 {
+    let first = c.id.len()
+    let many = path.len()
+    for i in 0..many {
+        c.id.push(path[i])
+        c.at.push(spots.at[path[i]])
+        c.before.push(first + (i + many - 1) % many)
+        c.after.push(first + (i + 1) % many)
+    }
+    first
+}
+fn within(a: P2, b: P2, c: P2, p: P2) -> bool { turn(a, b, p) >= 0.0 && turn(b, c, p) >= 0.0 && turn(c, a, p) >= 0.0 }
+/// Whether the line from a corner to `p` starts inside the polygon.
+fn Clip.faces(c: Clip, a: u64, p: P2) -> bool {
+    let at = c.at[a]
+    let prev = c.at[c.before[a]]
+    let next = c.at[c.after[a]]
+    if turn(prev, at, next) > 0.0 { turn(at, next, p) >= 0.0 && turn(at, p, prev) >= 0.0 }
+    else { turn(at, p, prev) > 0.0 || turn(at, next, p) > 0.0 }
+}
+/// The corner that a hole can be joined to (Eberly, Triangulation by Ear Clipping). `hole` is its leftmost corner.
+fn Clip.bridge(c: Clip, outer: u64, hole: u64) -> Option<u64> {
+    let h = c.at[hole]
+    let far = std.f64.NEG_INFINITY
+    let best: Option<u64> = .None
+    let p = outer
+    while true {
+        let a = c.at[p]
+        let n = c.after[p]
+        let b = c.at[n]
+        if h.y <= a.y && h.y >= b.y && a.y != b.y {
+            let x = a.x + (h.y - a.y) * (b.x - a.x) / (b.y - a.y)
+            if x <= h.x && x > far {
+                far = x
+                best = .Some(if a.x < b.x { p } else { n })
+            }
+        }
+        p = n
+        if p == outer { break }
+    }
+    let .Some(m) = best else { return .None }
+    // Anything in the way between the two is closer, and can be seen from the hole.
+    let corner = c.at[m]
+    let hit = p2(far, h.y)
+    let low = std.f64.INFINITY
+    p = m
+    while true {
+        let a = c.at[p]
+        if h.x > a.x && a.x >= corner.x && (if h.y < corner.y { within(h, corner, hit, a) } else { within(hit, corner, h, a) } || p == m) {
+            let steep = abs(h.y - a.y) / (h.x - a.x)
+            if c.faces(p, h) && (steep < low || (steep == low && a.x > c.at[m].x)) {
+                low = steep
+                best = .Some(p)
+            }
+        }
+        p = c.after[p]
+        if p == m { break }
+    }
+    best
+}
+/// Joins two corners with an edge there and back.
+fn Clip.join(mut c: Clip, a: u64, b: u64) {
+    let a2 = c.id.len()
+    let b2 = a2 + 1
+    for n in [a, b] {
+        c.id.push(c.id[n])
+        c.at.push(c.at[n])
+    }
+    let an = c.after[a]
+    let bp = c.before[b]
+    c.before.push(b2)
+    c.after.push(an)
+    c.before.push(bp)
+    c.after.push(a2)
+    c.after[a] = b
+    c.before[b] = a
+    c.before[an] = a2
+    c.after[bp] = b2
+}
+fn Clip.free(c: Clip, a: u64, b: u64, d: u64) -> bool {
+    let p = c.after[d]
+    while p != a {
+        let i = c.id[p]
+        if i != c.id[a] && i != c.id[b] && i != c.id[d] && within(c.at[a], c.at[b], c.at[d], c.at[p]) { return false }
+        p = c.after[p]
+    }
+    true
+}
+/// False when it gets stuck.
+fn Clip.cut(mut c: Clip, start: u64, flat: f64, mut out: Vec<u64>) -> bool {
+    let b = start
+    let left = 1u64
+    while c.after[b] != start {
+        left += 1
+        b = c.after[b]
+    }
+    let tried = 0u64
+    while left > 2 {
+        let a = c.before[b]
+        let d = c.after[b]
+        let size = turn(c.at[a], c.at[b], c.at[d])
+        // What's left of an edge that ran both ways.
+        let spent = c.id[a] == c.id[b] || c.id[b] == c.id[d] || c.id[a] == c.id[d]
+        // Once round without a corner to cut leaves only ones on a straight line. Those triangles have no area, but
+        // leaving them out would open a seam where a side ends.
+        if spent || (size > flat && c.faces(a, c.at[d]) && c.faces(d, c.at[a]) && c.free(a, b, d)) || (tried >= left && abs(size) <= flat) {
+            if !spent { for n in [a, b, d] { out.push(c.id[n]) } }
+            c.after[a] = d
+            c.before[d] = a
+            left -= 1
+            tried = 0
+            b = c.after[d]
+        } else {
+            tried += 1
+            if tried > left * 2 { return false }
+            b = d
+        }
+    }
+    true
+}
+
+const ALONE: u64 = std.u64.MAX
+fn following(e: u64) -> u64 { if e % 3 == 2 { e - 2 } else { e + 1 } }
+fn preceding(e: u64) -> u64 { if e % 3 == 0 { e + 2 } else { e - 1 } }
+/// Swaps the diagonals of neighbours until the triangles are as even as their corners allow (Delaunay).
+fn even_out(mut tris: Vec<u64>, spots: Spots, flat: f64) {
+    let twin = Vec.filled(tris.len(), ALONE)
+    let edges = Table.new(1024)
+    for e in 0..tris.len() {
+        let a = tris[e]
+        let b = tris[following(e)]
+        edges.set(1 + a * 4294967296 + b, e.to_f64())
+    }
+    for e in 0..tris.len() {
+        let key = 1 + tris[following(e)] * 4294967296 + tris[e]
+        let slot = edges.slot(key)
+        if edges.keys[slot] == key { twin[e] = edges.values[slot].to_u64() }
+    }
+    // An edge that runs the same way twice has no single neighbour.
+    for e in 0..tris.len() { if twin[e] != ALONE && twin[twin[e]] != e { twin[e] = ALONE } }
+    let todo = [e for e in 0..tris.len()]
+    let budget = tris.len() * 64
+    while todo.len() > 0 && budget > 0 {
+        budget -= 1
+        let e = todo[todo.len() - 1]
+        todo.truncate(todo.len() - 1)
+        let t = twin[e]
+        if t == ALONE { continue }
+        let e1 = following(e)
+        let e2 = preceding(e)
+        let t1 = following(t)
+        let t2 = preceding(t)
+        let a = spots.at[tris[e]]
+        let b = spots.at[tris[t]]
+        let c = spots.at[tris[e2]]
+        let d = spots.at[tris[t2]]
+        if turn(a, d, c) <= flat || turn(d, b, c) <= flat { continue }
+        let p = a.sub(d)
+        let q = b.sub(d)
+        let r = c.sub(d)
+        let most = max(p.dot(p), max(q.dot(q), r.dot(r)))
+        let round = p.dot(p) * q.cross(r) - q.dot(q) * p.cross(r) + r.dot(r) * p.cross(q)
+        if round <= 1e-9 * most * most && turn(a, b, c) > flat && turn(b, a, d) > flat { continue }
+        let ad = twin[t1]
+        let bc = twin[e1]
+        tris[e1] = tris[t2]
+        tris[t1] = tris[e2]
+        twin[e] = ad
+        twin[t] = bc
+        twin[e1] = t1
+        twin[t1] = e1
+        if ad != ALONE { twin[ad] = e }
+        if bc != ALONE { twin[bc] = t }
+        for n in [e, e2, t, t2] { todo.push(n) }
+    }
+}
+
+/// The whole shape, or None when it isn't one outline all the way through.
+fn Solid.extruded(s: Solid, room: Bounds) -> Option<Mesh> {
+    let f = s.frame(Frame {})
+    for p in [Plane { n: f.y, u: f.z, v: f.x }, Plane { n: f.x, u: f.y, v: f.z }, Plane { n: f.z, u: f.x, v: f.y }] {
+        let n = p.n.unit()
+        let u = p.u.unit()
+        if abs(n.dot(u)) > 1e-9 { continue }
+        let d = Drawing { plane: Plane { n, u, v: n.cross(u) } }
+        let .Some(prism) = d.prism(s, Frame {}, std.f64.NEG_INFINITY, std.f64.INFINITY) else { continue }
+        // Corners closer than this can't be told apart once they're stored.
+        let spots = Spots { cells: Table.new(4096), tol: 1e-7 * room.to.sub(room.from).length() }
+        let .Some(links) = d.solve(prism.flat, mut spots) else { continue }
+        if d.fill(prism, links, spots) is .Some(mesh) { return .Some(mesh) }
+    }
+    .None
+}
+
+fn Drawing.fill(d: Drawing, prism: Prism, links: Vec<Seam>, spots: Spots) -> Option<Mesh> {
+    let paths = walk(links, spots)
+    let areas: Vec<f64> = []
+    let whole = 0.0
+    for path in paths {
+        if path.len() < 3 { return .None }
+        areas.push(area_of(path, spots))
+        whole += areas[areas.len() - 1]
+    }
+    let extent = 1.0
+    for p in spots.at { extent = max(extent, max(abs(p.x), abs(p.y))) }
+    let flat = 1e-13 * extent * extent
+    // Each hole belongs to the smallest outline around it.
+    let owner: Vec<u64> = []
+    for i in 0..paths.len() {
+        let mine = i
+        if areas[i] < 0.0 {
+            let a = spots.at[paths[i][0]]
+            let b = spots.at[paths[i][1]]
+            let out = p2(b.y - a.y, a.x - b.x).unit()
+            let p = p2((a.x + b.x) / 2.0 - out.x * spots.tol * 8.0, (a.y + b.y) / 2.0 - out.y * spots.tol * 8.0)
+            for j in 0..paths.len() {
+                if areas[j] <= 0.0 || (mine != i && areas[j] >= areas[mine]) { continue }
+                let inside = false
+                for k in 0..paths[j].len() {
+                    let v = spots.at[paths[j][k]]
+                    let w = spots.at[paths[j][(k + 1) % paths[j].len()]]
+                    if (v.y > p.y) != (w.y > p.y) && p.x < v.x + (w.x - v.x) * (p.y - v.y) / (w.y - v.y) { inside = !inside }
+                }
+                if inside { mine = j }
+            }
+            if mine == i { return .None }
+        }
+        owner.push(mine)
+    }
+    let tris: Vec<u64> = []
+    for i in 0..paths.len() {
+        if areas[i] <= 0.0 { continue }
+        let clip = Clip {}
+        let outer = clip.add(paths[i], spots)
+        // From left to right, so a hole is only ever joined to what's already part of the outline.
+        let holes: Vec<u64> = []
+        for j in 0..paths.len() {
+            if owner[j] != i || j == i { continue }
+            let first = clip.add(paths[j], spots)
+            let best = first
+            for k in first..clip.id.len() {
+                let p = clip.at[k]
+                let q = clip.at[best]
+                if p.x < q.x || (p.x == q.x && p.y < q.y) { best = k }
+            }
+            holes.push(best)
+        }
+        let order = [clip.at[h].x for h in holes]
+        let rank = [k for k in 0..holes.len()]
+        rank.sort_by { a, b => order[a].cmp(order[b]) }
+        for k in rank {
+            let .Some(to) = clip.bridge(outer, holes[k]) else { return .None }
+            clip.join(to, holes[k])
+        }
+        if !clip.cut(outer, flat, mut tris) { return .None }
+    }
+    let covered = 0.0
+    for t in 0..tris.len() / 3 {
+        let size = turn(spots.at[tris[t * 3]], spots.at[tris[t * 3 + 1]], spots.at[tris[t * 3 + 2]])
+        if size < -flat { return .None }
+        covered += size / 2.0
+    }
+    if abs(covered - whole) > 1e-9 * (1.0 + whole) { return .None }
+    even_out(mut tris, spots, flat)
+
+    let m = Mesh {}
+    for top in [true, false] {
+        let n = if top { d.plane.n } else { d.plane.n.scale(-1.0) }
+        let corner = Vec.filled(spots.at.len(), ALONE)
+        for l in links {
+            if corner[l.a] != ALONE { continue }
+            corner[l.a] = m.corners()
+            push3(mut m.pos, d.plane.at(spots.at[l.a], if top { prism.to } else { prism.from }))
+            push3(mut m.nor, n)
+        }
+        for t in 0..tris.len() / 3 {
+            let a = corner[tris[t * 3]]
+            let b = corner[tris[t * 3 + 1]]
+            let c = corner[tris[t * 3 + 2]]
+            if top { m.face(a, b, c) } else { m.face(a, c, b) }
+        }
+    }
+    for l in links {
+        let i = m.corners()
+        for end in [(l.a, prism.from, l.na), (l.b, prism.from, l.nb), (l.b, prism.to, l.nb), (l.a, prism.to, l.na)] {
+            push3(mut m.pos, d.plane.at(spots.at[end.0], end.1))
+            push3(mut m.nor, d.plane.u.scale(end.2.x).add(d.plane.v.scale(end.2.y)))
+        }
+        m.face(i, i + 1, i + 2)
+        m.face(i, i + 2, i + 3)
+    }
+    .Some(m)
+}

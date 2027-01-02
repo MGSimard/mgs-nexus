@@ -13,6 +13,8 @@ struct Surface { base: Image, response: Image }
 
 /// Reads pictures from the textures folder. Every thread may use it.
 shareable extern service Codec {
+    /// Its width and height in pixels.
+    fn size(name: [u8], mut to: [u32]) -> i32 = "hg_image_size"
     /// Scales the picture to this size, four bytes a pixel.
     fn image(name: [u8], width: u32, height: u32, mut pixels: [u8]) -> i32 = "hg_image"
 }
@@ -89,19 +91,22 @@ fn srgb() -> [f64; 256] {
     out
 }
 
-/// A study's maps, at most 1024 pixels wide and tall. `painted` ones take their colour straight from the artwork.
-fn load_study(s: Study) -> Surface needs { Codec } fails { Unreadable } {
-    let scale = min(1.0, 1024.0 / std.num.max(s.width, s.height).to_f64())
-    let width = floor(s.width.to_f64() * scale + 0.5).to_u64()
-    let height = floor(s.height.to_f64() * scale + 0.5).to_u64()
-    let id = s.id.clone()
-    let color = read_image(if s.painted { "$id.png" } else { "pbr/$id/basecolor.png" }, width, height)?
-    let normals = read_image("pbr/$id/normal.png", width, height)?
-    let orm = read_image("pbr/$id/orm.png", width, height)?
-    let cover = match s.layer {
+/// A scan's maps, at most 1024 pixels wide and tall. `color` is the picture its colour comes from, or nothing when the
+/// maps have one of their own.
+fn load_scan(color: str, maps: str, layer: Layer) -> Surface needs { Codec } fails { Unreadable } {
+    let size = [0u32; 2]
+    let slopes = "$maps/normal.png"
+    if Codec.size(slopes, mut size) == 0 { fail Unreadable { name: slopes } }
+    let scale = min(1.0, 1024.0 / std.num.max(size[0], size[1]).to_f64())
+    let width = floor(size[0].to_f64() * scale + 0.5).to_u64()
+    let height = floor(size[1].to_f64() * scale + 0.5).to_u64()
+    let color = read_image(if color == "" { "$maps/basecolor.png" } else { color.clone() }, width, height)?
+    let normals = read_image(slopes, width, height)?
+    let orm = read_image("$maps/orm.png", width, height)?
+    let cover = match layer {
         .Whole => orm.clone()
-        .Cutout => read_image("pbr/$id/opacity.png", width, height)?
-        .Film => read_image("pbr/$id/wetness.png", width, height)?
+        .Cutout => read_image("$maps/opacity.png", width, height)?
+        .Film => read_image("$maps/wetness.png", width, height)?
     }
     let linear = srgb()
     let base: Vec<f16> = Vec.with_capacity(color.len())
@@ -311,4 +316,42 @@ fn brushed(from: Image, length: f64, slope: f64, roughness: f64) -> Image {
         }
     }
     out
+}
+
+// ---------- what a texture asks for ----------
+enum Order {
+    /// The pictures of one surface. `brush` adds fine grooves: their length in pixels, depth and roughness. `split` lays
+    /// split stone over it.
+    Scan { color: str, maps: str, layer: Layer, brush: V3, split: bool }
+    Tile { name: str, tiling: Tiling }
+    Stone { natural: bool }
+    Milling
+    Marks
+    Studio
+}
+fn Order.layer(o: Order) -> Layer {
+    match o {
+        .Scan { layer, .. } => layer
+        _ => .Whole
+    }
+}
+/// A whole surface has two images, and everything else has one.
+fn Order.fill(o: Order) -> Vec<Image> needs { Codec } fails { Unreadable } {
+    match o {
+        .Scan { color, maps, layer, brush, split } => {
+            let scan = load_scan(color, maps, layer)?
+            if split { scan = basalt(false, .Some(scan)) }
+            let Surface { base, response } = move scan
+            if brush.x > 0.0 { response = brushed(response, brush.x, brush.y, brush.z) }
+            [base, response]
+        }
+        .Tile { name, tiling } => [load_tile(name, tiling)?]
+        .Stone { natural } => {
+            let Surface { base, response } = basalt(natural, .None)
+            [base, response]
+        }
+        .Milling => [milling()]
+        .Marks => [scale_marks()]
+        .Studio => [studio_sky()]
+    }
 }

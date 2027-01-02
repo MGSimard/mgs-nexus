@@ -1,0 +1,119 @@
+namespace heliograph
+
+shareable extern service Shapes {
+    fn heights(base: f64, rise: f64, mut values: [f64]) -> i32 = "hg_heights"
+    fn sizes(key: u64, part: u32, mut sizes: [u32]) -> i32 = "hg_mesh_sizes"
+    fn read(key: u64, part: u32, mut pos: [f32], mut nor: [f32], mut idx: [u32], mut marks: [u8], mut paper: [f32]) -> i32 = "hg_mesh_read"
+    fn write(key: u64, part: u32, flags: u32, cell: f32, asked: f32, pos: [f32], nor: [f32], idx: [u32], marks: [u8], paper: [f32]) = "hg_mesh_write"
+}
+
+fn cached_mesh(key: u64, part: u32, mut sizes: Vec<u32>) -> Option<Mesh> needs { Shapes } {
+    if Shapes.sizes(key, part, mut sizes) == 0 { return .None }
+    let n = sizes[0].to_u64()
+    let m = Mesh {
+        pos: Vec.filled(n, 0.0f32), nor: Vec.filled(n, 0.0f32)
+        idx: Vec.filled(sizes[1].to_u64(), 0u32), marks: Vec.zeroed_u8(sizes[2].to_u64())
+        paper: Vec.filled(sizes[3].to_u64(), 0.0f32)
+    }
+    if Shapes.read(key, part, mut m.pos, mut m.nor, mut m.idx, mut m.marks, mut m.paper) == 0 { return .None }
+    .Some(move m)
+}
+
+fn remember_mesh(key: u64, part: u32, flags: u32, made: Made, m: Mesh) needs { Shapes } {
+    Shapes.write(key, part, flags, made.cell.to_f32(), made.asked.to_f32(), m.pos, m.nor, m.idx, m.marks, m.paper)
+}
+
+fn Form.cached(f: Form) -> Made needs { Shapes } {
+    let key = f.key()
+    let sizes = Vec.filled(7, 0u32)
+    if cached_mesh(key, 0, mut sizes) is .Some(mesh) {
+        let flags = sizes[4]
+        let made = Made {
+            mesh: move mesh, carved: flags >= 2
+            cell: std.f32.from_bits(sizes[5]).to_f64(), asked: std.f32.from_bits(sizes[6]).to_f64()
+        }
+        if flags % 2 == 0 { return made }
+        if cached_mesh(key, 1, mut sizes) is .Some(block) {
+            made.block = .Some(move block)
+            return made
+        }
+    }
+    let made = f.make(.None)
+    if made.mesh.idx.len() == 0 { return made }
+    let flags = if made.carved { 2u32 } else { 0u32 }
+    if made.block is .Some(b) {
+        remember_mesh(key, 1, 0, made, b)
+        flags += 1
+    }
+    remember_mesh(key, 0, flags, made, made.mesh)
+    made
+}
+
+// Each strip closes the front, back, floor and roof. Only exposed ends get
+// vertical faces, or there would be coincident walls inside the solid.
+struct Profile { half: f64, mesh: Mesh = Mesh {} }
+
+fn Profile.end(mut p: Profile, a: P2, b: P2) {
+    if a.x == b.x && a.y == b.y { return }
+    let i = p.mesh.corners()
+    for v in [v3(a.x, -p.half, a.y), v3(a.x, p.half, a.y), v3(b.x, p.half, b.y), v3(b.x, -p.half, b.y)] {
+        push3(mut p.mesh.pos, v)
+    }
+    p.mesh.face(i, i + 1, i + 2)
+    p.mesh.face(i, i + 2, i + 3)
+}
+
+// A riser ends partway along this edge. Both strips need a vertex
+// there or the triangles meet at a T junction.
+fn Profile.side(mut p: Profile, tip: u64, low: u64, high: u64, split: f64, reverse: bool) {
+    let a = p.mesh.corner(low)
+    let b = p.mesh.corner(high)
+    let first = if reverse { high } else { low }
+    let last = if reverse { low } else { high }
+    if split.to_f32() > a.z.to_f32() && split.to_f32() < b.z.to_f32() {
+        let middle = p.mesh.corners()
+        push3(mut p.mesh.pos, v3(a.x, a.y, split))
+        p.mesh.face(tip, first, middle)
+        first = middle
+    }
+    p.mesh.face(tip, first, last)
+}
+
+fn Profile.strip(mut p: Profile, a: P2, b: P2, top: f64, left: f64, right: f64) {
+    let c = p2(b.x, top)
+    let d = p2(a.x, top)
+    for y in [-p.half, p.half] {
+        let i = p.mesh.corners()
+        for v in [a, b, c, d] { push3(mut p.mesh.pos, v3(v.x, y, v.y)) }
+        p.side(i, i + 1, i + 2, right, y > 0.0)
+        p.side(i + 2, i, i + 3, left, y < 0.0)
+    }
+    p.end(a, b)
+    p.end(c, d)
+}
+
+fn staircase(size: V3, count: u64) -> Made needs { Shapes } {
+    let half = size.scale(0.5)
+    let p = Profile { half: half.x }
+    let rise = size.z / count.to_f64()
+    let zs = [(i + 1).to_f64() for i in 0..count]
+    if Shapes.heights(-half.z, rise, mut zs) == 0 {
+        for i in 0..count { zs[i] = rise * (i + 1).to_f64() - half.z }
+    }
+    let x = -half.y
+    let z = -half.z
+    for i in 0..count {
+        let next = size.y * ((i + 1).to_f64() / count.to_f64()) - half.y
+        p.end(p2(x, zs[i]), p2(x, z))
+        p.strip(p2(x, -half.z), p2(next, -half.z), zs[i], z, zs[i])
+        x = next
+        z = zs[i]
+    }
+    p.end(p2(x, -half.z), p2(x, z))
+    for i in 0..p.mesh.corners() {
+        let v = p.mesh.corner(i)
+        put3(mut p.mesh.pos, i, v3(-v.y, v.x, v.z))
+    }
+    p.mesh.shade()
+    Made { mesh: move p.mesh }
+}

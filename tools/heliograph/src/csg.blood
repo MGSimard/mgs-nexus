@@ -1,0 +1,293 @@
+namespace heliograph
+
+@derive(Copy, Eq)
+enum BooleanOp { Union, Difference, Intersection }
+
+fn smooth_min(a: f64, b: f64, k: f64) -> f64 {
+    if k <= 0.0 { return min(a, b) }
+    let h = max(0.0, k - abs(a - b))
+    min(a, b) - h * h / (4.0 * k)
+}
+
+fn extrude(a: f64, b: f64) -> f64 {
+    min(max(a, b), 0.0) + length2(max(a, 0.0), max(b, 0.0))
+}
+
+fn cylinder(radius: f64, height: f64) -> Mesh {
+    let m = Mesh {}
+    for z in [-height * 0.5, height * 0.5] {
+        for p in circle(radius, z, 96) {
+            push3(mut m.pos, p)
+            push3(mut m.nor, v3(p.x / radius, p.y / radius, 0.0))
+        }
+    }
+    for i in 0u64..96 {
+        let j = (i + 1) % 96
+        m.face(i, j, j + 96)
+        m.face(i, j + 96, i + 96)
+    }
+    for sign in [-1.0f64, 1.0] {
+        let start = m.corners()
+        for p in circle(radius, sign * height * 0.5, 96) {
+            push3(mut m.pos, p)
+            push3(mut m.nor, v3(0.0, 0.0, sign))
+        }
+        for i in 1u64..95 {
+            if sign < 0.0 { m.face(start, start + i + 1, start + i) }
+            else { m.face(start, start + i, start + i + 1) }
+        }
+    }
+    m
+}
+
+// Coordinates stay local to the object. A scene transform changes an instance,
+// while a transform inside the formula changes the cached mesh.
+struct Model {
+    solid: Solid
+    room: Bounds
+    key: u64
+    detail: f64 = std.f64.INFINITY
+    stretch: f64 = 1.0
+    cost: u64 = 1
+}
+
+fn uniform(k: f64) -> V3 { v3(k, k, k) }
+fn lower(a: V3, b: V3) -> V3 { v3(min(a.x, b.x), min(a.y, b.y), min(a.z, b.z)) }
+fn upper(a: V3, b: V3) -> V3 { v3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)) }
+fn product(a: V3, b: V3) -> V3 { v3(a.x * b.x, a.y * b.y, a.z * b.z) }
+fn centred(half: V3) -> Bounds { Bounds { from: half.scale(-1.0), to: half } }
+fn Bounds.grown(b: Bounds, r: f64) -> Bounds { Bounds { from: b.from.sub(uniform(r)), to: b.to.add(uniform(r)) } }
+fn Bounds.transformed(b: Bounds, pose: Place, scale: V3) -> Bounds {
+    let mid = pose.out(product(b.from.add(b.to).scale(0.5), scale))
+    let h = product(b.to.sub(b.from).scale(0.5), scale)
+    let side = V3 {}
+    for v in [pose.x.scale(h.x), pose.y.scale(h.y), pose.z.scale(h.z)] {
+        side = side.add(v3(abs(v.x), abs(v.y), abs(v.z)))
+    }
+    Bounds { from: mid.sub(side), to: mid.add(side) }
+}
+
+fn Model.surface(m: Model) -> Made {
+    if m.solid.extruded(m.room) is .Some(mesh) { return Made { mesh } }
+    let length = m.room.to.sub(m.room.from).most()
+    let thin = m.room.to.sub(m.room.from).least()
+    let asked = min(min(length / 96.0, thin / 4.0), m.detail)
+    let cell = max(length / 512.0, asked)
+    let room = m.room.grown(2.0 * cell)
+    let made = carve_at(m.solid, Size { usual: cell, stone: false }, room, 1.001)
+    made.asked = asked
+    made
+}
+
+fn arch_solid(mut s: Settings) -> Form fails { Broken } {
+    let width = s.size("width")?
+    let height = s.size("height")?
+    let depth = s.size("depth")?
+    let offset = s.number("offset", .Length, 0.0)?
+    let r = width * 0.5
+    if height < r { fail Broken { mark: s.mark, why: "The arch height must include its semicircle." } }
+    let half = v3(r, depth * 0.5, height * 0.5)
+    let at = v3(offset, 0.0, 0.0)
+    let p = Print {}
+    p.word(40)
+    p.point(half)
+    p.number(offset)
+    let model = Model {
+        solid: .Opening { centre: v3(offset, 0.0, half.z - r), radius: r, depth: half.y, sill: -half.z }
+        room: Bounds { from: at.sub(half), to: at.add(half) }
+        key: p.h
+    }
+    .Composite { model: Box.new(move model) }
+}
+
+fn opening(room: Bounds, width: f64, height: f64, offset: f64) -> Solid {
+    let mid = room.from.add(room.to).scale(0.5)
+    let r = width * 0.5
+    let over = room.to.sub(room.from).most()
+    Solid.Opening {
+        centre: v3(mid.x + offset, mid.y, room.from.z + height - r)
+        radius: r, depth: over, sill: room.from.z - over
+    }
+}
+
+fn Model.owned(m: Model) -> Model { m.clone() }
+
+fn model_of(f: Form, mark: Mark) -> Model fails { Broken } {
+    let key = f.key()
+    match f {
+        .Composite { model } => model.view().owned()
+        .Slab { size, cut: width } => {
+            if width < 0.0 || width * 2.0 >= size.least() { fail Broken { mark, why: "The bevel must fit inside the box." } }
+            let half = size.scale(0.5)
+            let solid = if width == 0.0 { block(size, V3 {}) } else { Solid.Chamfer { half, width } }
+            Model { solid: move solid, room: centred(half), key }
+        }
+        .Steps { size, count } => {
+            let half = size.scale(0.5)
+            Model { solid: .Stair { half, count: count.to_f64() }, room: centred(half), key, detail: min(size.y, size.z) / (count.to_f64() * 3.0) }
+        }
+        // Keep the original radius through transforms and repeat. The bounds
+        // of the whole row of cutters say nothing about a single bore.
+        .Cylinder { radius, height } => Model {
+            solid: .Cylinder { radius, half: height * 0.5 }, room: centred(v3(radius, radius, height * 0.5)), key
+            detail: radius / 20.0
+        }
+        .Ball { r } => Model { solid: .Sphere { r }, room: centred(uniform(r)), key }
+        _ => { fail Broken { mark, why: "This shape has no solid interior for a Boolean. Use a box, wall, stairs, cylinder, ball or a field." } }
+    }
+}
+
+fn Model.combine(a: Model, b: Model, op: BooleanOp, blend: f64, mark: Mark) -> Model fails { Broken } {
+    let stretch = max(a.stretch, b.stretch)
+    let room: Bounds = match op {
+        .Union => {
+            let both = Bounds { from: lower(a.room.from, b.room.from), to: upper(a.room.to, b.room.to) }
+            both.grown(blend * stretch * 0.25)
+        }
+        .Difference => a.room
+        .Intersection => Bounds { from: upper(a.room.from, b.room.from), to: lower(a.room.to, b.room.to) }
+    }
+    if room.to.sub(room.from).least() <= 0.0 { fail Broken { mark, why: "These solids have no overlap." } }
+    let p = Print {}
+    p.word(match op { .Union => 30, .Difference => 31, .Intersection => 32 })
+    p.word(a.key)
+    p.word(b.key)
+    p.number(blend)
+    let detail = min(a.detail, b.detail)
+    let small = min(a.room.to.sub(a.room.from).least(), b.room.to.sub(b.room.from).least())
+    detail = min(detail, small / 4.0)
+    if blend > 0.0 { detail = min(detail, blend / 3.0) }
+    Model {
+        solid: .Boolean { op, a: Box.new(a.solid.clone()), b: Box.new(b.solid.clone()), blend }
+        room, key: p.h, detail, stretch, cost: a.cost + b.cost
+    }
+}
+
+fn arg_number(args: Vec<Arg>, i: u64, unit: Unit, name: str, mark: Mark) -> f64 fails { Broken } {
+    if i >= args.len() { fail Broken { mark, why: "$name needs another argument." } }
+    number_in(args[i].value, unit, name, 1, mark)?
+}
+
+fn vector_arg(args: Vec<Arg>, start: u64, unit: Unit, name: str, mark: Mark) -> V3 fails { Broken } {
+    if args.len() == start + 1 {
+        if args[start].value is .Row { items } {
+            if items.len() == 3 {
+                return v3(number_in(items[0], unit, name, 3, mark)?, number_in(items[1], unit, name, 3, mark)?, number_in(items[2], unit, name, 3, mark)?)
+            }
+        } else if name == "scale" { return uniform(arg_number(args, start, unit, name, mark)?) }
+        else if name == "rotate" { return v3(0.0, 0.0, arg_number(args, start, unit, name, mark)?) }
+    }
+    if args.len() != start + 3 { fail Broken { mark, why: "$name needs three coordinates." } }
+    v3(arg_number(args, start, unit, name, mark)?, arg_number(args, start + 1, unit, name, mark)?, arg_number(args, start + 2, unit, name, mark)?)
+}
+
+fn operand(v: Value, mark: Mark) -> Model fails { Broken } {
+    let f = form_of(v, mark)?
+    model_of(f, mark)?
+}
+
+fn compose(name: str, args: Vec<Arg>, mark: Mark) -> Form fails { Broken } {
+    if args.len() < 2 { fail Broken { mark, why: "$name needs at least two arguments." } }
+    for arg in args {
+        if arg.name != "" { fail Broken { mark, why: "Give the arguments to $name in order, without names." } }
+    }
+    let first = form_of(args[0].value, mark)?
+    let a = model_of(first, mark)?
+    let p = Print {}
+    p.word(a.key)
+    match name {
+        "translate" | "rotate" | "scale" => {
+            let unit = if name == "translate" { Unit.Length } else if name == "rotate" { Unit.Angle } else { Unit.Plain }
+            let v = vector_arg(args, 1, unit, name, mark)?
+            let at = if name == "translate" { v } else { V3 {} }
+            let turn = if name == "rotate" { v } else { V3 {} }
+            let scale = if name == "scale" { v } else { uniform(1.0) }
+            if scale.least() <= 0.0 { fail Broken { mark, why: "Scale factors must be positive." } }
+            let pose = place(at, turn)
+            p.word(33)
+            p.point(at)
+            p.point(turn)
+            p.point(scale)
+            a.room = a.room.transformed(pose, scale)
+            a.stretch *= scale.most() / scale.least()
+            a.detail *= scale.least()
+            a.solid = .Moved { child: Box.new(a.solid.clone()), pose, scale }
+            a.key = p.h
+        }
+        "repeat" => {
+            let n = arg_number(args, 1, .Plain, name, mark)?
+            if n != floor(n) || n < 1.0 || n > 128.0 { fail Broken { mark, why: "Repeat takes a whole count from 1 to 128." } }
+            let step = vector_arg(args, 2, .Length, name, mark)?
+            let delta = step.scale(n - 1.0)
+            a.room.from = a.room.from.add(lower(delta, V3 {}))
+            a.room.to = a.room.to.add(upper(delta, V3 {}))
+            a.cost *= n.to_u64()
+            p.word(34)
+            p.word(n.to_u64())
+            p.point(step)
+            a.solid = .Copies { child: Box.new(a.solid.clone()), count: n.to_u64(), step }
+            a.key = p.h
+        }
+        "shell" | "offset" | "detail" => {
+            if args.len() != 2 { fail Broken { mark, why: "$name takes a shape and a length." } }
+            let amount = arg_number(args, 1, .Length, name, mark)?
+            if amount <= 0.0 && name != "offset" { fail Broken { mark, why: "$name needs a positive length." } }
+            if name == "detail" {
+                p.word(35)
+                a.detail = amount
+            } else {
+                let hollow = name == "shell"
+                p.word(if hollow { 36 } else { 37 })
+                if hollow { a.detail = min(a.detail, amount / 3.0) }
+                else if amount > 0.0 { a.room = a.room.grown(amount * a.stretch) }
+                a.solid = .Skin { child: Box.new(a.solid.clone()), amount, hollow }
+            }
+            p.number(amount)
+            a.key = p.h
+        }
+        _ => {
+            let soft = name == "smooth_union" || name == "smooth_difference" || name == "smooth_intersection"
+            let op = if name == "union" || name == "smooth_union" { BooleanOp.Union }
+                else if name == "difference" || name == "smooth_difference" { BooleanOp.Difference }
+                else { BooleanOp.Intersection }
+            if soft && args.len() != 3 { fail Broken { mark, why: "$name takes two shapes and a blending radius." } }
+            let blend = if soft { arg_number(args, 2, .Length, name, mark)? } else { 0.0 }
+            if soft && blend <= 0.0 { fail Broken { mark, why: "The blending radius must be positive." } }
+            let end = if soft { 2u64 } else { args.len() }
+            if end > 128 { fail Broken { mark, why: "Use at most 128 operands in one call." } }
+            for i in 1..end {
+                if args[i].value is .Call { name: tool, .. } {
+                    if op == .Difference && tool == "arch" {
+                        let s = shape_settings(args[i].value, mark)?
+                        if s.take("depth").is_some() {
+                            let b = operand(args[i].value, mark)?
+                            a = a.combine(b, op, blend, mark)?
+                            continue
+                        }
+                        let width = s.size("width")?
+                        let height = s.size("height")?
+                        let offset = s.number("offset", .Length, 0.0)?
+                        s.end()?
+                        let span = a.room.to.sub(a.room.from)
+                        if width + 2.0 * abs(offset) >= span.x || height >= span.z || height < width * 0.5 {
+                            fail Broken { mark, why: "Leave wall on both sides and above the arch. Its height must be at least half its width." }
+                        }
+                        let stamp = Print {}
+                        stamp.word(38)
+                        stamp.point(v3(width, height, offset))
+                        let b = Model { solid: opening(a.room, width, height, offset), room: a.room, key: stamp.h }
+                        a = a.combine(b, op, blend, mark)?
+                        continue
+                    }
+                }
+                let b = operand(args[i].value, mark)?
+                a = a.combine(b, op, blend, mark)?
+            }
+        }
+    }
+    let span = a.room.to.sub(a.room.from)
+    if !(span.least() > 0.0 && span.most() < 1e10) || a.cost > 256 {
+        fail Broken { mark, why: "This shape is too large or complex. Split it into separate objects." }
+    }
+    .Composite { model: Box.new(move a) }
+}

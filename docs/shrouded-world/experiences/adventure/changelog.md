@@ -2,7 +2,77 @@
 
 What changed in [the game](README.md) and why, newest first. Keep earlier entries intact when an idea changes again. Decisions about the world go in the [world changelog](../../changelog.md), which also holds the game’s history before December 30, 2026.
 
+## 2027-01-02
+
+### Cut openings exactly in Heliograph
+
+A wall with arches and round windows used to be sampled on a grid like any other Boolean. [Cuts that go straight through](../../../../tools/heliograph/README.md#exact-and-sampled-shapes) are now solved on the flat outline, which also replaces the separate builder for a single arch. The wall of the [arcade](../../../../tools/heliograph/lab/booleans.helio) went from 158,060 triangles to 2,196.
+
+The bronze lantern had torn edges. Where the lattice meets the ball at a shallow angle, the metal was thinner than the grid and got cut off in steps of up to 18 mm. The grid is now finer along those edges, and the largest gap measured is 2 mm. The lantern went from 205,832 triangles to 578,794.
+
+Asking for finer detail could quietly do nothing. A lantern with 5 mm detail came out at 13.7 mm to fit memory. There is now room for twice as many cells, and an agent that builds or edits a scene is told which shapes came out coarser than asked.
+
+### Keep round openings smooth in Heliograph
+
+The [arcade](../../../../tools/heliograph/lab/booleans.helio) had flat spots and spikes around its windows because the whole wall set the sampling size. Each cylindrical cutter now carries its radius through rotation and repetition. The mesher fits the rim to both surfaces and uses fewer triangles on the flat wall away from cuts.
+
+Where two surfaces pass through the same grid cell, the mesher follows each path separately. This cleared 487 edges shared by more than two triangles in the bronze lantern. Stair risers and arch jambs now meet the adjoining triangles at matching vertices.
+
+### Research before adding to Heliograph
+
+The [Heliograph plan](../../../../tools/heliograph/PLAN.md#research-before-implementation) gives eight proposed additions a research question each. MGSimard starts each one with `animus-research` and decides what to build from the findings, so the rest of the plan can move ahead independently.
+
+### Combine solids in Helio
+
+[Shape formulas](../../../../tools/heliograph/README.md#boolean-modelling) can join, subtract and intersect solids, blend their edges, hollow them out and move or repeat the operands. A bounded mathematical field can take part in the same formula. The [arcade](../../../../tools/heliograph/lab/booleans.helio) shares one spacing across three arches and their round windows. Its lanterns share a mesh computed from a field. Simple shapes and the original single arch keep their direct mesh builders.
+
+### Shape a doorway in Helio
+
+The [arch scene](../../../../tools/heliograph/lab/arch.helio) cuts an opening through a wall and sets the width, run, rise and step count of the stairs in front. LLVM can compile the arch and stair profiles while the editor runs. The packer saves each mesh by its shape and dimensions so widening the opening leaves the stairs and other unchanged meshes available for reuse.
+
+### Lock the mouse while looking around in Heliograph
+
+Dragging to look used to let the pointer leave the window and stop at the edge of the screen. It now hides during the drag, so you can keep turning, and comes back where you pressed when you let go.
+
+### Save scene edits on Windows
+
+Heliograph now closes its read handle before replacing the scene file. Keeping it open could block a valid save. The same fix covers the editor and MCP.
+
+### Heliograph accepts agent edits
+
+The [MCP server](../../../../tools/heliograph/README.md#projects-and-agents) runs inside Heliograph. An agent can inspect a project, compile an edit before saving it and render any of the six views from a named camera or a side of an object. The editor can reload the change while the person using it keeps flying. The command line also opens, builds and renders a named Helio project.
+
+### Incremental scene uploads in Heliograph
+
+Changing a colour used to upload the textures and rebuild every ray-tracing tree. The editor now shares unchanged GPU resources between scene versions. Moving an object keeps its mesh tree, and reshaping it rebuilds that mesh and the tree over the objects. An F5 render can finish with the version it started with.
+
 ## 2027-01-01
+
+### Flight and stationary rendering in Heliograph
+
+[F9](../../../../tools/heliograph/README.md#benchmark) times flight, then stops in the gallery and measures how long Cinematic takes to refine the view and save a picture. Textured and Fullbright use simpler meshes and smaller textures while moving. When the camera stops, ray tracing takes over.
+
+Cinematic now shows a first draft after one sample. F5 combines the saved light settings while tracing so the whole picture fits on the card without retracing overlapping strips.
+
+### Edit a room in Heliograph
+
+The [side panel](../../../../tools/heliograph/README.md#edit-a-scene) can add boxes and lights, change a selected object's position, rotation and material, resize boxes, copy or delete an object and undo edits. Helio now accepts an `edit` block so moving one tile leaves its neighbours, the repeat that made them and the author's comments intact.
+
+### Reload the scene while flying
+
+Saving a Helio file or texture now updates [Heliograph](../../../../tools/heliograph/README.md) without losing the view or selection. A broken edit leaves the last good scene in place so you can keep flying while you fix it. Pictures already queued with F5 finish with the scene they started with.
+
+### Wrote the test scene in Helio
+
+Heliograph's [test scene](../../../../tools/heliograph/lab/lab.helio) moved out of Blood and into Helio files: objects, materials, textures, lights, the sky and cameras. Changing any of it used to mean changing the engine and building it again. Now you edit the file and open Heliograph. Live reload is the next step of the [plan](../../../../tools/heliograph/PLAN.md).
+
+The switches that swapped parts of the scene, such as **Wet** and **Salt**, are gone, and so is the list of materials for the stand. They existed because the scene couldn't be edited. Every material they showed is still in the [materials file](../../../../tools/heliograph/lab/materials.helio). The switches for clouds, fog, mist, the panorama and occlusion stay.
+
+The scene looks the same, except that about twenty stones got a new name and show another patch of the same pattern.
+
+### Wrote the plan for Heliograph
+
+The [plan](../../../../tools/heliograph/PLAN.md) lists what's decided, the targets and nine steps in order. Most of it was agreed in a conversation and never written down, so the guide still treated Helio as an open question. Helio is settled as our own compiled language for the whole game, and the comparison with other formats is gone from its [study](development/helio-research.md).
 
 ### Deleted the browser version of Heliograph
 

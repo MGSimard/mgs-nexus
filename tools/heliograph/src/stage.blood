@@ -1,0 +1,839 @@
+namespace heliograph
+
+// Makes the scene from Helio's statements. Everything a file can ask for by name is matched up here, so a wrong name
+// is an error with a line and never a hole in the scene.
+
+// ---------- settings ----------
+struct Setting { name: str, mark: Mark, values: Vec<Value>, used: bool = false }
+/// What a block says about itself.
+struct Settings {
+    /// For an error, such as "A camera".
+    what: str
+    mark: Mark
+    like: str = ""
+    /// It holds nothing but settings.
+    leaf: bool = true
+    /// An object can have its own version of a material inside it.
+    wears: bool = false
+    list: Vec<Setting> = []
+    inside: Vec<Settings> = []
+}
+
+fn Settings.take(mut s: Settings, name: str) -> Option<u64> {
+    for i in 0..s.list.len() {
+        if s.list[i].name == name {
+            s.list[i].used = true
+            return .Some(i)
+        }
+    }
+    .None
+}
+/// Every setting has to mean something, so a misspelled one is never ignored.
+fn Settings.end(s: Settings) fails { Broken } {
+    for one in s.list {
+        if !one.used { fail Broken { mark: one.mark, why: "${s.what} has no setting called \"${one.name}\"." } }
+    }
+}
+
+fn amounts(count: u64, unit: Unit) -> str {
+    let (one, many, such) = match unit {
+        .Length => ("a length", "lengths", ", such as 1.2m")
+        .Angle => ("an angle", "angles", ", such as 90deg")
+        _ => ("a number", "numbers", " without a unit")
+    }
+    if count == 1 { "$one$such" } else { "$count $many$such" }
+}
+fn number_in(v: Value, unit: Unit, name: str, count: u64, mark: Mark) -> f64 fails { Broken } {
+    let n = v.number(mark)?
+    if n.unit != unit && n.unit != .Any { fail Broken { mark, why: "\"$name\" takes ${amounts(count, unit)}." } }
+    n.value
+}
+/// Up to three numbers, or None when it isn't set.
+fn Settings.numbers(mut s: Settings, name: str, count: u64, unit: Unit) -> Option<[f64; 3]> fails { Broken } {
+    let .Some(i) = s.take(name) else { return .None }
+    let one = s.list[i]
+    if one.values.len() != count { fail Broken { mark: one.mark, why: "\"$name\" takes ${amounts(count, unit)}." } }
+    let out = [0.0f64; 3]
+    for k in 0..count { out[k] = number_in(one.values[k], unit, name, count, one.mark)? }
+    .Some(out)
+}
+fn Settings.number(mut s: Settings, name: str, unit: Unit, usual: f64) -> f64 fails { Broken } {
+    if s.numbers(name, 1, unit)? is .Some(n) { n[0] } else { usual }
+}
+fn Settings.point(mut s: Settings, name: str, unit: Unit, usual: V3) -> V3 fails { Broken } {
+    if s.numbers(name, 3, unit)? is .Some(n) { v3(n[0], n[1], n[2]) } else { usual }
+}
+/// One angle turns it around z. Three turn it around x, then y, then z.
+fn Settings.turn(mut s: Settings, usual: V3) -> V3 fails { Broken } {
+    let .Some(i) = s.take("turn") else { return usual }
+    if s.list[i].values.len() == 1 { v3(0.0, 0.0, s.number("turn", .Angle, 0.0)?) } else { s.point("turn", .Angle, usual)? }
+}
+fn Settings.must(mut s: Settings, name: str, unit: Unit) -> f64 fails { Broken } {
+    if s.numbers(name, 1, unit)? is .Some(n) { return n[0] }
+    fail Broken { mark: s.mark, why: "${s.what} needs \"$name\"." }
+}
+/// A length that has to be there and more than 0.
+fn Settings.size(mut s: Settings, name: str) -> f64 fails { Broken } {
+    let n = s.must(name, .Length)?
+    if n <= 0.0 { fail Broken { mark: s.mark, why: "\"$name\" has to be more than 0." } }
+    n
+}
+fn Settings.flag(mut s: Settings, name: str, usual: bool) -> bool fails { Broken } {
+    let .Some(i) = s.take(name) else { return usual }
+    let one = s.list[i]
+    if one.values.len() == 0 { return true }
+    if one.values.len() != 1 { fail Broken { mark: one.mark, why: "\"$name\" is yes or no." } }
+    one.values[0].truth(one.mark)?
+}
+fn word_in(v: Value, name: str, mark: Mark) -> str fails { Broken } {
+    match v {
+        .Word { name: word } => word.clone()
+        _ => { fail Broken { mark, why: "\"$name\" takes a name." } }
+    }
+}
+/// A name, or nothing when it isn't set.
+fn Settings.word(mut s: Settings, name: str) -> str fails { Broken } {
+    let .Some(i) = s.take(name) else { return "" }
+    let one = s.list[i]
+    if one.values.len() != 1 { fail Broken { mark: one.mark, why: "\"$name\" takes one name." } }
+    word_in(one.values[0], name, one.mark)?
+}
+fn Settings.text(mut s: Settings, name: str) -> str fails { Broken } {
+    let .Some(i) = s.take(name) else { return "" }
+    let one = s.list[i]
+    if one.values.len() == 1 {
+        if one.values[0] is .Text { text } { return text.clone() }
+    }
+    fail Broken { mark: one.mark, why: "\"$name\" takes text in quotes." }
+}
+/// Where a setting stands, or its block when it isn't set.
+fn Settings.at(s: Settings, name: str) -> Mark {
+    for one in s.list { if one.name == name { return one.mark } }
+    s.mark
+}
+/// An outline, as a list of two lengths each.
+fn Settings.points(mut s: Settings, name: str) -> Vec<P2> fails { Broken } {
+    let out: Vec<P2> = []
+    if s.take(name) is .Some(i) {
+        let one = s.list[i]
+        if one.values.len() == 1 {
+            if one.values[0] is .List { items } {
+                for v in items {
+                    let .Row { items: pair } = v else { break }
+                    if pair.len() != 2 { break }
+                    out.push(p2(number_in(pair[0], .Length, name, 2, one.mark)?, number_in(pair[1], .Length, name, 2, one.mark)?))
+                }
+                if out.len() != items.len() { out.clear() }
+            }
+        }
+    }
+    if out.len() < 2 { fail Broken { mark: s.at(name), why: "${s.what} needs \"$name\", such as [10mm 0, 10mm 50mm]." } }
+    out
+}
+
+// ---------- shapes ----------
+/// The settings of each shape, in the order they're given in.
+fn takes(shape: str) -> Option<Vec<str>> {
+    match shape {
+        "wall" => .Some(["width", "depth", "height"])
+        "stairs" => .Some(["width", "depth", "height", "steps"])
+        "arch" => .Some(["width", "height", "offset", "depth"])
+        "box" => .Some(["width", "depth", "height", "cut"])
+        "cylinder" => .Some(["radius", "height"])
+        "ball" | "sphere" | "dish" => .Some(["radius"])
+        "turned" => .Some(["profile", "sides"])
+        "lathed" => .Some(["profile", "image", "turns"])
+        "splinter" => .Some(["width", "depth", "height", "lean"])
+        "masonry" => .Some(["worn", "fluted"])
+        "cloth" => .Some(["width", "flat", "hang"])
+        "pad" => .Some(["length", "depth", "height", "soft", "front"])
+        "leaf" => .Some(["width", "height", "depth", "bow"])
+        "sling" => .Some(["width", "front", "back", "rail"])
+        "plate" => .Some(["outline", "thick"])
+        "basin" => .Some(["radius", "height", "seed"])
+        "pool" => .Some(["radius", "seed"])
+        "ice" => .Some(["width", "depth", "height", "seed"])
+        "mooring_post" | "outcrop" | "cracked_ground" | "great_disc" => .Some([])
+        _ => .None
+    }
+}
+/// The shapes themselves are in forms.blood.
+fn form_of(v: Value, mark: Mark) -> Form fails { Broken } {
+    if v is .Field { model } { return .Composite { model: model.clone() } }
+    if v is .Call { name, args } {
+        match name {
+            "union" | "difference" | "intersection" | "smooth_union" | "smooth_difference" | "smooth_intersection" |
+            "translate" | "rotate" | "scale" | "repeat" | "offset" | "shell" | "detail" => {
+                return compose(name, args, mark)?
+            }
+            _ => {}
+        }
+    }
+    let s = shape_settings(v, mark)?
+    let shape = match v {
+        .Word { name } => name.clone()
+        .Call { name, .. } => name.clone()
+        _ => ""
+    }
+    let form: Form = match shape {
+        "stairs" => .Steps { size: v3(s.size("width")?, s.size("depth")?, s.size("height")?), count: s.count("steps", 8, 1)?.to_u64() }
+        "arch" => arch_solid(mut s)?
+        "wall" | "box" => .Slab { size: v3(s.size("width")?, s.size("depth")?, s.size("height")?), cut: s.number("cut", .Length, 0.0)? }
+
+        "ball" | "sphere" => .Ball(s.size("radius")?)
+        "cylinder" => .Cylinder { radius: s.size("radius")?, height: s.size("height")? }
+        "dish" => .Dish(s.size("radius")?)
+        "turned" => .Turned { profile: s.points("profile")?, sides: s.count("sides", 32, 3)?.to_u64() }
+        "lathed" => .Lathed { outline: s.points("profile")?, size: s.size("image")?, turns: s.must("turns", .Plain)? }
+        "splinter" => .Blade { width: s.size("width")?, depth: s.size("depth")?, height: s.size("height")?, lean: s.number("lean", .Plain, 0.0)? }
+        "masonry" => .Masonry { worn: s.flag("worn", false)?, fluted: s.flag("fluted", false)? }
+        "cloth" => .Cloth { width: s.size("width")?, flat: s.size("flat")?, hang: s.size("hang")? }
+        "pad" => .Pad { length: s.size("length")?, depth: s.size("depth")?, height: s.size("height")?, soft: s.size("soft")?, front: s.number("front", .Length, 0.0)? }
+        "leaf" => .Leaf { width: s.size("width")?, height: s.size("height")?, depth: s.size("depth")?, bow: s.number("bow", .Length, 0.0)? }
+        "sling" => .Sling { width: s.size("width")?, front: s.flat("front")?, back: s.flat("back")?, r: s.size("rail")? }
+        "plate" => .Plate { points: s.points("outline")?, thick: s.size("thick")? }
+        "basin" => .Basin { r: s.size("radius")?, height: s.size("height")?, seed: s.count("seed", 1, 0)? }
+        "pool" => .Pool { r: s.size("radius")?, seed: s.count("seed", 1, 0)? }
+        "ice" => .Ice { size: v3(s.size("width")?, s.size("depth")?, s.size("height")?), seed: s.count("seed", 1, 0)? }
+        "mooring_post" => .Bollard
+        "outcrop" => .Outcrop
+        "cracked_ground" => .Ground
+        _ => .Disc
+    }
+    s.end()?
+    form
+}
+fn shape_settings(v: Value, mark: Mark) -> Settings fails { Broken } {
+    let (shape, args): (str, Vec<Arg>) = match v {
+        .Word { name } => (name.clone(), [])
+        .Call { name, args } => (name.clone(), args.clone())
+        _ => { fail Broken { mark, why: "\"shape\" takes a shape, such as box(1m, 1m, 2m)." } }
+    }
+    let .Some(names) = takes(shape) else { fail Broken { mark, why: "There's no shape called \"$shape\"." } }
+    let s = Settings { what: "\"$shape\"", mark }
+    for i in 0..args.len() {
+        if args[i].name == "" && i >= names.len() { fail Broken { mark, why: "\"$shape\" takes fewer values than this." } }
+        let name = if args[i].name == "" { names[i].clone() } else { args[i].name.clone() }
+        let values: Vec<Value> = match args[i].value {
+            .Row { items } => items.clone()
+            one => [one.clone()]
+        }
+        s.list.push(Setting { name, mark, values })
+    }
+    s
+}
+fn Settings.flat(mut s: Settings, name: str) -> P2 fails { Broken } {
+    if s.numbers(name, 2, .Length)? is .Some(n) { return p2(n[0], n[1]) }
+    fail Broken { mark: s.mark, why: "${s.what} needs \"$name\"." }
+}
+fn Settings.count(mut s: Settings, name: str, usual: i32, least: i32) -> i32 fails { Broken } {
+    let n = s.number(name, .Plain, usual.to_f64())?
+    if n != floor(n) || n < least.to_f64() || n > 100000.0 { fail Broken { mark: s.at(name), why: "\"$name\" has to be a whole number from $least up." } }
+    n.to_i32()
+}
+
+// ---------- building ----------
+/// Where a statement stands: the places it's in and the repeats it's in, with the world's view of the innermost place.
+struct Where {
+    path: str = ""
+    trail: str = ""
+    place: Place = Place {}
+    /// Settings mean something in a place, but not in a repeat or outside everything.
+    settings: bool = false
+    top: bool = false
+    depth: u32 = 0
+}
+fn Where.name(w: Where, name: str) -> str { if w.path == "" { "$name${w.trail}" } else { "${w.path}.$name${w.trail}" } }
+
+struct Shot { id: str, place: Place, settings: Settings }
+/// Which material a thing asked for, with its own changes to it.
+struct Wish { like: str, own: Option<Settings>, mark: Mark }
+
+struct Builder {
+    scope: Scope = Scope {}
+    /// How many names were given outside every block. Parts see these and nothing else from outside.
+    globals: u64 = 0
+    stage: Stage = Stage {}
+    wishes: Vec<Wish> = []
+    shots: Vec<Shot> = []
+    taken: Map<str, Mark>
+    places: Map<str, Place>
+    materials: Map<str, u32>
+    textures: Map<str, u32>
+}
+
+fn Script.find(s: Script, kind: str, name: str) -> Option<u64> {
+    for i in 0..s.top.len() {
+        match s.top[i].act {
+            .Part { name: part, .. } => { if kind == "part" && part == name { return .Some(i) } }
+            .Block { kind: k, name: n, .. } => { if k == kind && n == name { return .Some(i) } }
+            _ => {}
+        }
+    }
+    .None
+}
+
+fn title_of(kind: str) -> str {
+    match kind {
+        "object" => "An object"
+        _ => "A $kind"
+    }
+}
+
+/// Names never move from one thing to another, so two things can't share one.
+fn Builder.claim(mut b: Builder, script: Script, id: str, mark: Mark) fails { Broken } {
+    if b.taken.get_cloned_str(id) is .Some(first) { fail Broken { mark, why: "\"$id\" already exists, at ${script.line(first)}." } }
+    if id.len() > 63 { fail Broken { mark, why: "\"$id\" is too long. A name has room for 63 letters with its places." } }
+    b.taken.insert(id.clone(), mark)
+}
+
+/// Reads what a block says about itself.
+fn Builder.gather(mut b: Builder, body: Vec<Statement>, mut out: Settings) fails { Broken } {
+    for s in body {
+        match s.act {
+            .Let { name, row } => {
+                let v = b.scope.row(row)?
+                b.scope.add(name, move v)
+            }
+            .If { when, body: then, otherwise } => {
+                let count = b.scope.names.len()
+                if b.scope.truth(when)? { b.gather(then, mut out)? } else { b.gather(otherwise, mut out)? }
+                b.scope.leave(count)
+            }
+            .Set { name, row } => {
+                for old in out.list {
+                    if old.name == name && name != "click" { fail Broken { mark: s.mark, why: "\"$name\" is already set, on line ${old.mark.line}." } }
+                }
+                let values = b.scope.values(row)?
+                out.list.push(Setting { name: name.clone(), mark: s.mark, values })
+            }
+            .Block { kind, name, like, body: inner } => {
+                if !out.leaf { continue }
+                if !out.wears || kind != "material" { fail Broken { mark: s.mark, why: "${out.what} can't have a $kind inside it." } }
+                out.inside.push(b.settings("A material", if like == "" { name.clone() } else { like.clone() }, inner, s.mark)?)
+            }
+            _ => { if out.leaf { fail Broken { mark: s.mark, why: "${out.what} can only hold settings." } } }
+        }
+    }
+}
+fn Builder.settings(mut b: Builder, what: str, like: str, body: Vec<Statement>, mark: Mark) -> Settings fails { Broken } {
+    let out = Settings { what: what.clone(), mark, like: like.clone(), wears: what == "An object" || what == "A light" }
+    let count = b.scope.names.len()
+    b.gather(body, mut out)?
+    b.scope.leave(count)
+    out
+}
+
+fn Builder.run(mut b: Builder, script: Script, body: Vec<Statement>, at: Where) fails { Broken } {
+    let count = b.scope.names.len()
+    for s in body {
+        match s.act {
+            .Let { name, row } => {
+                let v = b.scope.row(row)?
+                b.scope.add(name, move v)
+                if at.top { b.globals = b.scope.names.len() }
+            }
+            .If { when, body: then, otherwise } => {
+                let inner = Where { top: false, ..at.clone() }
+                if b.scope.truth(when)? { b.run(script, then, inner)? } else { b.run(script, otherwise, inner)? }
+            }
+            .Repeat { name, from, to, by, body: inner } => {
+                let first = b.whole(from)?
+                let last = b.whole(to)?
+                let step = if by is .Some(e) { b.whole(e)? } else { 1i64 }
+                if step <= 0 || last - first > 100000 { fail Broken { mark: s.mark, why: "This repeats too often. \"by\" has to be 1 or more." } }
+                let i = first
+                while i <= last {
+                    b.scope.add(name, .Number { value: i.to_f64(), unit: .Plain })
+                    b.run(script, inner, Where { trail: "${at.trail}.$i", settings: false, top: false, ..at.clone() })?
+                    b.scope.leave(b.scope.names.len() - 1)
+                    i += step
+                }
+            }
+            .Each { name, list, body: inner } => {
+                let .List { items } = b.scope.value(list)? else { fail Broken { mark: s.mark, why: "\"over\" takes a list, such as [-1, 1]." } }
+                for i in 0..items.len() {
+                    b.scope.add(name, items[i].clone())
+                    b.run(script, inner, Where { trail: "${at.trail}.$i", settings: false, top: false, ..at.clone() })?
+                    b.scope.leave(b.scope.names.len() - 1)
+                }
+            }
+            .Block { kind, name, like, body: inner } => { b.block(script, kind, name, like, inner, s.mark, at)? }
+            .Set { name, .. } => { if !at.settings { fail Broken { mark: s.mark, why: "\"$name\" is a setting, so it belongs inside a block." } } }
+            .Part { .. } | .Use { .. } => { if !at.top { fail Broken { mark: s.mark, why: "This belongs outside every block." } } }
+        }
+    }
+    if !at.top { b.scope.leave(count) }
+}
+fn Builder.whole(b: Builder, e: Expr) -> i64 fails { Broken } {
+    let n = b.scope.number(e)?
+    if n.unit == .Length || n.unit == .Angle || n.value != floor(n.value) { fail Broken { mark: e.mark, why: "A repeat counts in whole numbers." } }
+    n.value.to_i64()
+}
+
+fn Builder.block(mut b: Builder, script: Script, kind: str, name: str, like: str, body: Vec<Statement>, mark: Mark, at: Where) fails { Broken } {
+    let listed = kind == "material" || kind == "texture" || kind == "sky" || kind == "tour" || kind == "edit"
+    if listed {
+        // These are read once everything else is known.
+        if !at.top { fail Broken { mark, why: "A $kind belongs outside every block." } }
+        return
+    }
+    if name == "" { fail Broken { mark, why: "This $kind needs a name." } }
+    if like != "" { fail Broken { mark, why: "Only a material can be like another one." } }
+    let id = at.name(name)
+    if kind == "camera" {
+        for s in b.shots { if s.id == id { fail Broken { mark, why: "There's already a camera called \"$id\", at ${script.line(s.settings.mark)}." } } }
+        if id.len() > 47 { fail Broken { mark, why: "\"$id\" is too long for a camera." } }
+        let settings = b.settings("A camera", "", body, mark)?
+        b.shots.push(Shot { id: move id, place: at.place, settings })
+        return
+    }
+    b.claim(script, id, mark)?
+    if kind == "object" || kind == "light" { b.object(kind, move id, body, mark, at.place)? } else { b.group(script, kind, move id, body, mark, at)? }
+}
+
+fn Builder.object(mut b: Builder, kind: str, move id: str, body: Vec<Statement>, mark: Mark, outer: Place) fails { Broken } {
+    let what = title_of(kind)
+    let s = b.settings(what, "", body, mark)?
+    let at = s.point("at", .Length, V3 {})?
+    let turn = s.turn(V3 {})?
+    let .Some(shape) = s.take("shape") else { fail Broken { mark, why: "$what needs a \"shape\"." } }
+    if s.list[shape].values.len() != 1 { fail Broken { mark: s.list[shape].mark, why: "\"shape\" takes one shape." } }
+    let form = form_of(s.list[shape].values[0], s.list[shape].mark)?
+    let plain = s.word("material")?
+    let wish = Wish { like: move plain, own: .None, mark: s.at("material") }
+    if s.inside.len() > 0 {
+        if s.inside.len() > 1 || wish.like != "" { fail Broken { mark, why: "$what has one material." } }
+        let own = s.inside.pop() ?? Settings { what: "", mark }
+        wish = Wish { like: own.like.clone(), mark: own.mark, own: .Some(move own) }
+    } else if wish.like == "" { fail Broken { mark, why: "$what needs a \"material\"." } }
+    let light = ""
+    let power = 1.0
+    if kind == "light" {
+        light = s.word("group")?
+        power = s.number("power", .Plain, 1.0)?
+        if light == "" || light.len() > 15 { fail Broken { mark, why: "A light needs a \"group\" with a name of up to 15 letters. It's the light's slider on the light desk." } }
+    }
+    s.end()?
+    b.stage.things.push(Thing { id, material: b.wishes.len().to_u32(), form, place: outer.holds(place(at, turn)), light, power, mark })
+    b.wishes.push(move wish)
+}
+
+/// A place, or one use of a part, which is a place with the part's contents already in it.
+fn Builder.group(mut b: Builder, script: Script, kind: str, move id: str, body: Vec<Statement>, mark: Mark, outer: Where) fails { Broken } {
+    let part = script.find("part", kind)
+    if part.is_none() && kind != "place" { fail Broken { mark, why: "There's no part called \"$kind\"." } }
+    if outer.depth > 24 { fail Broken { mark, why: "\"$kind\" keeps using itself." } }
+    let what = title_of(kind)
+    let own = Settings { what: what.clone(), mark, leaf: false }
+    let count = b.scope.names.len()
+    b.gather(body, mut own)?
+    b.scope.leave(count)
+
+    let usual = Settings { what, mark, leaf: false }
+    let inside = Scope { names: b.scope.names.slice(0, b.globals), values: b.scope.values.slice(0, b.globals) }
+    if part is .Some(n) {
+        if script.top[n].act is .Part { settings, body: inner, .. } {
+            for w in settings {
+                if own.take(w.name) is .Some(i) {
+                    let values = own.list[i].values
+                    inside.add(w.name, if values.len() == 1 { values[0].clone() } else { .Row(values.clone()) })
+                } else if w.usual is .Some(row) {
+                    let v = inside.row(row)?
+                    inside.add(w.name, move v)
+                } else { fail Broken { mark, why: "${own.what} needs \"${w.name}\"." } }
+            }
+            let kept = std.mem.replace(mut b.scope, move inside)
+            b.gather(inner, mut usual)?
+            inside = std.mem.replace(mut b.scope, move kept)
+            inside.leave(b.globals + settings.len())
+        }
+    }
+    let at = own.point("at", .Length, usual.point("at", .Length, V3 {})?)?
+    let turn = own.turn(usual.turn(V3 {})?)?
+    own.end()?
+    usual.end()?
+    let here = Where { path: id.clone(), place: outer.place.holds(place(at, turn)), settings: true, depth: outer.depth + 1 }
+    b.places.insert(move id, here.place)
+    if part is .Some(n) {
+        if script.top[n].act is .Part { body: inner, .. } {
+            let kept = std.mem.replace(mut b.scope, move inside)
+            b.run(script, inner, here)?
+            b.scope = move kept
+        }
+    }
+    b.run(script, body, here)?
+}
+
+// ---------- materials and textures ----------
+fn Builder.material(mut b: Builder, script: Script, name: str, asked: Mark, depth: u32) -> u32 fails { Broken } {
+    if b.materials.get_cloned_str(name) is .Some(old) { return old }
+    let .Some(n) = script.find("material", name) else { fail Broken { mark: asked, why: "There's no material called \"$name\"." } }
+    let .Block { like, body, .. } = script.top[n].act else { fail Broken { mark: asked, why: "\"$name\" isn't a material." } }
+    if depth > 24 { fail Broken { mark: asked, why: "\"$name\" is like itself." } }
+    let mark = script.top[n].mark
+    let s = b.settings("A material", like, body, mark)?
+    let m = b.paint(script, mut s, depth)?
+    let at = b.stage.materials.len().to_u32()
+    b.stage.materials.push(m)
+    b.stage.paints.push(Paint { name: name.clone(), index: at })
+    b.materials.insert(name.clone(), at)
+    at
+}
+/// A material from its settings. Whatever they leave out comes from the one it's like.
+fn Builder.paint(mut b: Builder, script: Script, mut s: Settings, depth: u32) -> Material fails { Broken } {
+    let m = Material {}
+    if s.like != "" {
+        let like = s.like.clone()
+        m = b.stage.materials[b.material(script, like, s.mark, depth + 1)?.to_u64()]
+    }
+    let surface = s.word("surface")?
+    if surface != "" {
+        m.kind = match surface {
+            "plain" => PLAIN
+            "stone" => STONE
+            "metal" => METAL
+            "water" => WATER
+            "dots" => DOTS
+            _ => { fail Broken { mark: s.at("surface"), why: "There's no surface called \"$surface\". Use plain, stone, metal, water or dots." } }
+        }
+    }
+    m.color = s.point("color", .Plain, m.color)?
+    if s.numbers("varies_to", 3, .Plain)? is .Some(c) { m.color2 = .Some(v3(c[0], c[1], c[2])) }
+    m.rough = s.number("roughness", .Plain, m.rough)?
+    m.metal = s.number("metal", .Plain, m.metal)?
+    m.bump = s.number("relief", .Plain, m.bump)?
+    m.grain = s.number("grain", .Plain, m.grain)?
+    m.stretch = s.point("stretch", .Plain, m.stretch)?
+    m.wet = s.number("wetness", .Plain, m.wet)?
+    m.anisotropy = s.number("anisotropy", .Plain, m.anisotropy)?
+    m.glow = s.point("glow", .Plain, m.glow)?
+    if m.glows() && m.kind == PLAIN { m.kind = GLOW }
+    m.ior = s.number("ior", .Plain, m.ior)?
+    m.absorption = s.point("absorption", .Plain, m.absorption)?
+    m.scattering = s.number("scattering", .Plain, m.scattering)?
+    m.tide = s.number("tide", .Length, m.tide)?
+    m.salt = s.number("salt", .Plain, m.salt)?
+    m.polish = s.number("polish", .Plain, m.polish)?
+    m.scratches = s.number("scratches", .Plain, m.scratches)?
+    m.crust = b.texture_for(script, mut s, "crust", 0, m.crust)?
+    m.normals = b.texture_for(script, mut s, "grooves", 0, m.normals)?
+    m.decal = b.texture_for(script, mut s, "decal", 0, m.decal)?
+    if s.take("detail") is .Some(i) {
+        m.detail = b.texture_for(script, mut s, "detail", 1, m.detail)?
+        m.detail_metres = number_in(s.list[i].values[1], .Length, "detail", 1, s.list[i].mark)?
+    }
+    if s.take("image") is .Some(i) {
+        m.image = b.texture_for(script, mut s, "image", 2, m.image)?
+        m.size = p2(number_in(s.list[i].values[1], .Length, "image", 2, s.list[i].mark)?, number_in(s.list[i].values[2], .Length, "image", 2, s.list[i].mark)?)
+        m.layer = b.stage.textures[m.image.to_u64()].order.layer()
+    }
+    m.strength = s.number("image_relief", .Plain, m.strength)?
+    m.wrap = s.flag("wrap", m.wrap)?
+    s.end()?
+    m
+}
+/// The texture a setting names, which `sizes` lengths follow.
+fn Builder.texture_for(mut b: Builder, script: Script, mut s: Settings, name: str, sizes: u64, usual: u32) -> u32 fails { Broken } {
+    let .Some(i) = s.take(name) else { return usual }
+    let mark = s.list[i].mark
+    if s.list[i].values.len() != sizes + 1 {
+        fail Broken { mark, why: if sizes == 0 { "\"$name\" takes a texture." } else if sizes == 1 { "\"$name\" takes a texture and how wide it is, such as 1.5m." } else { "\"$name\" takes a texture, its width and its height." } }
+    }
+    let wanted = word_in(s.list[i].values[0], name, mark)?
+    let at = b.texture(script, wanted, mark)?
+    let fits = match b.stage.textures[at.to_u64()].order {
+        .Scan { .. } | .Stone { .. } => name == "image"
+        .Tile { .. } => name == "detail" || name == "crust"
+        .Milling => name == "grooves"
+        .Marks => name == "decal"
+        .Studio => name == "panorama"
+    }
+    if !fits { fail Broken { mark, why: "\"$wanted\" is another kind of texture, so it can't be used for \"$name\"." } }
+    at
+}
+fn Builder.texture(mut b: Builder, script: Script, name: str, asked: Mark) -> u32 fails { Broken } {
+    if b.textures.get_cloned_str(name) is .Some(old) { return old }
+    let .Some(n) = script.find("texture", name) else { fail Broken { mark: asked, why: "There's no texture called \"$name\"." } }
+    let .Block { body, .. } = script.top[n].act else { fail Broken { mark: asked, why: "\"$name\" isn't a texture." } }
+    let mark = script.top[n].mark
+    let s = b.settings("A texture", "", body, mark)?
+    let maps = s.text("maps")?
+    let tile = s.text("tile")?
+    let draw = s.word("draw")?
+    let order: Order = if maps != "" {
+        let cutout = s.flag("cutout", false)?
+        let film = s.flag("film", false)?
+        if cutout && film || draw != "" && draw != "split_basalt" { fail Broken { mark, why: "This texture asks for two things that don't go together." } }
+        .Scan {
+            color: s.text("color")?, maps: move maps, layer: if cutout { .Cutout } else if film { .Film } else { .Whole }
+            brush: s.point("brush", .Plain, V3 {})?, split: draw != ""
+        }
+    } else if tile != "" {
+        .Tile { name: move tile, tiling: Tiling {
+            size: s.count("pixels", 1024, 8)?.to_u64(), depth: s.must("depth", .Plain)?, contrast: s.must("contrast", .Plain)?, rough: s.must("roughness", .Plain)?
+        } }
+    } else {
+        match draw {
+            "natural_basalt" => .Stone(true)
+            "split_basalt" => .Stone(false)
+            "milling" => .Milling
+            "scale_marks" => .Marks
+            "studio" => .Studio
+            _ => { fail Broken { mark: s.at("draw"), why: "A texture needs \"maps\", \"tile\" or \"draw\" with the name of a drawing." } }
+        }
+    }
+    s.end()?
+    let at = b.stage.textures.len().to_u32()
+    b.stage.textures.push(Texture { name: name.clone(), mark, order })
+    b.textures.insert(name.clone(), at)
+    at
+}
+
+// ---------- the sky ----------
+/// How much of something there is. With `off` behind it, its switch in the panel starts off.
+fn Settings.dose(mut s: Settings, name: str, unit: Unit, bit: u32, mut start: u32) -> f64 fails { Broken } {
+    let .Some(i) = s.take(name) else { return 0.0 }
+    let mark = s.list[i].mark
+    let count = s.list[i].values.len()
+    let off = false
+    if count == 2 { if s.list[i].values[1] is .Word { name: word } { off = word == "off" } }
+    if count != 1 && !off { fail Broken { mark, why: "\"$name\" takes ${amounts(1, unit)}, and can have \"off\" behind it." } }
+    if !off { start = start | 1u32 << bit }
+    number_in(s.list[i].values[0], unit, name, 1, mark)?
+}
+fn Builder.sky(mut b: Builder, script: Script, body: Vec<Statement>, mark: Mark) fails { Broken } {
+    let s = b.settings("A sky", "", body, mark)?
+    let sky = Sky {}
+    let start = 0u32
+    sky.horizon = s.point("horizon", .Plain, sky.horizon)?
+    sky.zenith = s.point("zenith", .Plain, sky.zenith)?
+    sky.sun_from = s.point("sun_from", .Plain, sky.sun_from)?
+    sky.sun_color = s.point("sun_color", .Plain, sky.sun_color)?
+    sky.ambient = s.point("ambient", .Plain, sky.ambient)?
+    sky.exposure = s.number("exposure", .Plain, sky.exposure)?
+    sky.clouds = s.dose("clouds", .Plain, CLOUDS, mut start)?
+    sky.fog = s.dose("fog", .Plain, FOG, mut start)?
+    sky.fog_height = s.number("fog_height", .Length, sky.fog_height)?
+    sky.occlusion = s.dose("occlusion", .Length, OCCLUSION, mut start)?
+    sky.mist = s.dose("mist", .Plain, MIST, mut start)?
+    sky.mist_at = s.point("mist_at", .Length, sky.mist_at)?
+    sky.mist_size = s.point("mist_size", .Length, sky.mist_size)?
+    if s.take("panorama") is .Some(i) {
+        let off = false
+        if s.list[i].values.len() == 2 { if s.list[i].values[1] is .Word { name } { off = name == "off" } }
+        if off { s.list[i].values.truncate(1) } else { start = start | 1u32 << PANORAMA }
+        sky.panorama = b.texture_for(script, mut s, "panorama", 0, NONE)?
+    }
+    sky.start = start
+    s.end()?
+    b.stage.sky = sky
+}
+
+// ---------- cameras ----------
+struct Click { camera: u32, on: str, to: str, mark: Mark }
+fn Stage.camera(s: Stage, name: str, asked: Mark) -> u32 fails { Broken } {
+    for i in 0..s.spots.len() { if s.spots[i].id == name { return i.to_u32() } }
+    fail Broken { mark: asked, why: "There's no camera called \"$name\"." }
+}
+fn degrees(radians: f64) -> f64 { radians * 180.0 / PI }
+
+fn Builder.cameras(mut b: Builder, script: Script) fails { Broken } {
+    let clicks: Vec<Click> = []
+    for shot in move std.mem.take(mut b.shots) {
+        let s = move shot.settings
+        let me = b.stage.spots.len().to_u32()
+        let base = shot.place
+        let inside = s.word("in")?
+        if inside != "" {
+            let .Some(p) = b.places.get_cloned_str(inside) else { fail Broken { mark: s.at("in"), why: "There's no place called \"$inside\"." } }
+            base = p
+        }
+        let at = s.point("at", .Length, V3 {})?
+        let yaw = s.number("yaw", .Angle, 0.0)?
+        let pitch = s.number("pitch", .Angle, 0.0)?
+        let far = 5.0
+        if s.numbers("look", 3, .Length)? is .Some(n) {
+            let d = v3(n[0], n[1], n[2]).sub(at)
+            far = d.length()
+            yaw = degrees(-std.f64.atan2(d.x, d.y))
+            pitch = degrees(std.f64.atan2(d.z, length2(d.x, d.y)))
+        }
+        let level = cos(radians(pitch))
+        let forward = base.turned(v3(-sin(radians(yaw)) * level, cos(radians(yaw)) * level, sin(radians(pitch))))
+        let title = s.text("title")?
+        let chapter = s.text("chapter")?
+        if title.len() > 39 || chapter.len() > 31 { fail Broken { mark: s.mark, why: "A title has room for 39 letters and a chapter for 31." } }
+        let lens = s.number("lens", .Length, 0.035)? * 1000.0
+        if lens < 1.0 { fail Broken { mark: s.at("lens"), why: "\"lens\" has to be 1mm or more." } }
+        let focus = s.number("focus", .Length, far)?
+        for i in 0..s.list.len() {
+            if s.list[i].name != "click" { continue }
+            s.list[i].used = true
+            let one = s.list[i]
+            if one.values.len() != 2 { fail Broken { mark: one.mark, why: "\"click\" takes an object or a place, and the camera it leads to." } }
+            clicks.push(Click { camera: me, on: word_in(one.values[0], "click", one.mark)?, to: word_in(one.values[1], "click", one.mark)?, mark: one.mark })
+        }
+        s.end()?
+        b.stage.spots.push(Spot {
+            title: if title == "" { shot.id.clone() } else { title }, chapter: if chapter == "" { "Cameras" } else { chapter }, id: move shot.id
+            at: base.out(at), yaw: degrees(std.f64.atan2(-forward.x, forward.y)), pitch: degrees(std.f64.atan2(forward.z, length2(forward.x, forward.y)))
+            lens, focus, left: me, right: me, back: me
+        })
+    }
+    if b.stage.spots.len() == 0 { fail Broken { mark: Mark {}, why: "A scene needs at least one camera." } }
+
+    // A tour leads from one camera to the next and around again.
+    for t in script.top {
+        if t.act is .Block { kind, body, .. } {
+            if kind != "tour" { continue }
+            let s = b.settings("A tour", "", body, t.mark)?
+            let stops: Vec<u32> = []
+            if s.take("cameras") is .Some(i) {
+                let list = s.list[i]
+                for v in list.values {
+                    match v {
+                        .List { items } => { for name in items { stops.push(b.stage.camera(word_in(name, "cameras", list.mark)?, list.mark)?) } }
+                        one => { stops.push(b.stage.camera(word_in(one, "cameras", list.mark)?, list.mark)?) }
+                    }
+                }
+            }
+            let back = s.word("back")?
+            let home = if back == "" { NONE } else { b.stage.camera(back, s.at("back"))? }
+            s.end()?
+            let count = stops.len()
+            for i in 0..count {
+                let me = stops[i].to_u64()
+                if b.stage.spots[me].left != stops[i] || b.stage.spots[me].right != stops[i] { fail Broken { mark: t.mark, why: "\"${b.stage.spots[me].id}\" is already in a tour." } }
+                b.stage.spots[me].left = stops[(i + count - 1) % count]
+                b.stage.spots[me].right = stops[(i + 1) % count]
+                if home != NONE { b.stage.spots[me].back = home }
+            }
+        }
+    }
+
+    for c in clicks {
+        let to = b.stage.camera(c.to, c.mark)?
+        let inside = "${c.on}."
+        let found = false
+        for i in 0..b.stage.things.len() {
+            if b.stage.things[i].id != c.on && !b.stage.things[i].id.starts_with(inside) { continue }
+            b.stage.links.push(Link { camera: c.camera, object: i.to_u32(), to })
+            found = true
+        }
+        if !found { fail Broken { mark: c.mark, why: "There's no object or place called \"${c.on}\"." } }
+    }
+}
+
+// A repeat can make hundreds of objects from one line. Apply an edit to the named
+// instance after expansion, so its neighbours keep following the original formula.
+fn Builder.edit(mut b: Builder, script: Script, body: Vec<Statement>, mark: Mark) fails { Broken } {
+    let s = b.settings("An edit", "", body, mark)?
+    let target = s.text("target")?
+    let i = 0u64
+    while i < b.stage.things.len() && b.stage.things[i].id != target { i += 1 }
+    if i == b.stage.things.len() { fail Broken { mark, why: "There's no object called \"$target\"." } }
+    if s.flag("delete", false)? {
+        s.end()?
+        if b.stage.things.len() == 1 { fail Broken { mark, why: "A scene needs at least one object." } }
+        let old = std.mem.take(mut b.stage.things)
+        let n = 0u64
+        for t in move old {
+            if n != i { b.stage.things.push(move t) }
+            n += 1
+        }
+        let links = std.mem.take(mut b.stage.links)
+        for link in move links {
+            if link.object == i.to_u32() { continue }
+            if link.object > i.to_u32() { link.object -= 1 }
+            b.stage.links.push(move link)
+        }
+        return
+    }
+    let t = b.stage.things[i].clone()
+    let copy = s.word("copy")?
+    if copy != "" {
+        b.claim(script, copy, mark)?
+        t.id = copy.clone()
+        t.mark = mark
+    }
+    t.place.at = s.point("at", .Length, t.place.at)?
+    if s.take("turn") is .Some(_) { t.place = place(t.place.at, s.turn(V3 {})?) }
+    if s.numbers("size", 3, .Length)? is .Some(d) {
+        let .Slab { cut, .. } = t.form else { fail Broken { mark, why: "Only boxes have a size here." } }
+        if d[0] <= 0.0 || d[1] <= 0.0 || d[2] <= 0.0 { fail Broken { mark, why: "A box needs three positive lengths." } }
+        t.form = .Slab { size: v3(d[0], d[1], d[2]), cut }
+    }
+    let material = s.text("material")?
+    if material != "" { t.material = b.material(script, material, mark, 0)? }
+    let m = b.stage.materials[t.material.to_u64()]
+    if t.light != "" {
+        t.power = s.number("power", .Plain, t.power)?
+        m.glow = s.point("glow", .Plain, m.glow)?
+    }
+    if m.glows() != (t.light != "") { fail Broken { mark, why: "Only lights use glowing materials." } }
+    m.color = s.point("color", .Plain, m.color)?
+    m.rough = s.number("roughness", .Plain, m.rough)?
+    m.metal = s.number("metal", .Plain, m.metal)?
+    s.end()?
+    if s.take("color") is .Some(_) || s.take("roughness") is .Some(_) || s.take("metal") is .Some(_) || s.take("glow") is .Some(_) {
+        t.material = b.stage.materials.len().to_u32()
+        b.stage.materials.push(m)
+    }
+    if copy != "" { b.stage.things.push(move t) } else { b.stage.things[i] = move t }
+}
+
+// ---------- everything ----------
+/// The light desk has room for the sky and seven more.
+const GROUPS: u64 = 7
+
+fn stage_of(script: Script) -> Stage fails { Broken } {
+    for i in 0..script.top.len() {
+        if script.top[i].act is .Block { kind, name, .. } {
+            if kind != "material" && kind != "texture" && kind != "sky" { continue }
+            if name == "" && kind != "sky" { fail Broken { mark: script.top[i].mark, why: "This $kind needs a name." } }
+            if script.find(kind, name) is .Some(first) {
+                if first != i { fail Broken { mark: script.top[i].mark, why: "There's already a $kind like this, at ${script.line(script.top[first].mark)}." } }
+            }
+        }
+    }
+    let b = Builder { taken: Map.new(), places: Map.new(), materials: Map.new(), textures: Map.new() }
+    b.run(script, script.top, Where { top: true })?
+    if b.stage.things.len() == 0 { fail Broken { mark: Mark {}, why: "A scene needs at least one object." } }
+
+    // Ones that nothing uses are read too, so a mistake in them shows up now.
+    for s in script.top {
+        if s.act is .Block { kind, name, body, .. } {
+            if kind == "material" { let _ = b.material(script, name, s.mark, 0)? }
+            if kind == "texture" { let _ = b.texture(script, name, s.mark)? }
+            if kind == "sky" { b.sky(script, body, s.mark)? }
+        }
+    }
+    let worn: Vec<u32> = []
+    for w in move std.mem.take(mut b.wishes) {
+        if move w.own is .Some(own) {
+            let m = b.paint(script, mut own, 0)?
+            worn.push(b.stage.materials.len().to_u32())
+            b.stage.materials.push(m)
+        } else { worn.push(b.material(script, w.like, w.mark, 0)?) }
+    }
+    let groups: Vec<str> = []
+    for i in 0..b.stage.things.len() {
+        b.stage.things[i].material = worn[i]
+        let glows = b.stage.materials[worn[i].to_u64()].glows()
+        let t = b.stage.things[i]
+        if glows && t.light == "" { fail Broken { mark: t.mark, why: "This object glows, so it has to be a light with a \"group\"." } }
+        if !glows && t.light != "" { fail Broken { mark: t.mark, why: "A light needs a material that glows." } }
+        if glows && !groups.contains(t.light) {
+            if groups.len() == GROUPS { fail Broken { mark: t.mark, why: "There's room for $GROUPS groups of lights, and \"${t.light}\" is one more." } }
+            groups.push(t.light.clone())
+        }
+    }
+    b.cameras(script)?
+    for statement in script.top {
+        if statement.act is .Block { kind, body, .. } {
+            if kind == "edit" { b.edit(script, body, statement.mark)? }
+        }
+    }
+    move b.stage
+}

@@ -5,8 +5,6 @@ namespace heliograph
 
 /// The packed scene, where the processor needs to read it back.
 extern service Packed {
-    /// The object a named thing shows with these switches, or NONE.
-    fn object(name: [u8], switches: u32, study: u32) -> u32 = "hg_packed_object"
     /// How many numbers of four bytes a block holds.
     fn size(block: u32) -> u64 = "hg_packed_size"
     fn read(block: u32, mut to: [u32]) = "hg_packed_read"
@@ -20,14 +18,6 @@ const RANGES: u32 = 7
 /// Numbers in the record of one thing and of one material.
 const THING: u64 = 36
 const MATERIAL: u64 = 60
-
-/// What to carve for: the switches, the material on the stand and a camera.
-@repr(C)
-struct Plan {
-    switches: u32 = 0
-    study: u32 = 0
-    view: View = View {}
-}
 
 /// The width of a finished picture. Twice as many take about three times as long and three times the memory.
 const PIXELS: f64 = 1280.0
@@ -55,13 +45,13 @@ struct Scan {
     indices: Vec<u32>
 }
 
-fn Scan.look(s: Scan, shown: Vec<u32>, c: CloseUp) -> Sight {
+fn Scan.look(s: Scan, c: CloseUp) -> Sight {
     let sight = Sight { far: Vec.filled(WIDE * TALL, 0.0), who: Vec.filled(WIDE * TALL, NONE) }
     let wide = WIDE.to_f64()
     let tall = TALL.to_f64()
     let half = p2(c.half, c.half * tall / wide)
     let near = 0.001
-    for object in shown {
+    for object in 0..(s.things.len() / THING).to_u32() {
         let t = object.to_u64() * THING
         // Stone shows through cutouts and glass, so they hide nothing.
         if s.things[t + 31] != 0 || number(s.materials, s.things[t + 25].to_u64() * MATERIAL + 19) > 0.0 { continue }
@@ -161,35 +151,30 @@ fn Sight.depths(s: Sight, half: f64) -> Vec<f32> {
 /// A thing to carve, and how much of the picture it fills.
 struct Near { object: u32, form: Form, view: CloseUp, pixels: u64 }
 
-fn refine(plan: Plan) -> bool needs { Packed, File, std.tasks.Tasks } {
-    let v = plan.view
+/// `stage` comes from the text inside the packed scene, so its things are the packed objects in the same order.
+fn refine(v: View, stage: Stage) -> bool needs { Shapes, Packed, File, std.tasks.Tasks } {
     let right = v3(v.right_x.to_f64(), v.right_y.to_f64(), 0.0)
     let forward = v3(v.forward_x.to_f64(), v.forward_y.to_f64(), v.forward_z.to_f64())
     let camera = CloseUp { eye: v3(v.x.to_f64(), v.y.to_f64(), v.z.to_f64()), right, up: right.cross(forward), forward, half: 1.0 / v.focal.to_f64(), pixels: PIXELS }
-    let things: Vec<Thing> = []
-    let state = State { switches: plan.switches, study: plan.study }
-    gallery(mut things, state)
-    courtyard(mut things, state)
-    let shown = [Packed.object(t.id, plan.switches, plan.study) for t in things]
     let scan = Scan {
         corners: read_block(CORNERS), things: read_block(THINGS), materials: read_block(MATERIALS), ranges: read_block(RANGES), indices: read_block(INDICES)
     }
-    let sight = scan.look([o for o in shown if o != NONE], camera)
+    let sight = scan.look(camera)
     camera.depths = sight.depths(camera.half)
     camera.wide = WIDE
     camera.tall = TALL
 
     let rocks: Vec<Near> = []
-    for i in 0..things.len() {
-        let object = shown[i]
-        if object == NONE || scan.things[object.to_u64() * THING + 33] == 0 { continue }
+    for i in 0..stage.things.len() {
+        let object = i.to_u32()
+        if scan.things[i * THING + 33] == 0 { continue }
         let pixels = sight.who.count { w => w == object }
         if pixels == 0 { continue }
-        let p = place(things[i].at, things[i].turn)
+        let p = stage.things[i].place
         let view = CloseUp {
             eye: p.back(camera.eye.sub(p.at)), right: p.back(camera.right), up: p.back(camera.up), forward: p.back(camera.forward), ..camera.clone()
         }
-        rocks.push(Near { object, form: things[i].form.clone(), view, pixels })
+        rocks.push(Near { object, form: stage.things[i].form.clone(), view, pixels })
     }
     // The stone that fills most of the picture goes first, because it takes longest.
     rocks.sort_by { a, b => b.pixels.cmp(a.pixels) }

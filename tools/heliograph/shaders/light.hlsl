@@ -61,7 +61,7 @@ float4 turned(Surface s, float3 v, float3 l, float3 o) {
     return float4(s.coat*fresnel(.02, f.z).x*f.x + through*(fresnel(f0, b.z)*b.x + matte), dot(o, float3(f.y, b.y, nl/PI)));
 }
 
-// ---------- lamps: glowing balls, and objects that glow ----------
+// ---------- lamps: objects that glow ----------
 /** A guess at how much a lamp matters from here. It must be above 0 for every lamp, or its light goes missing. */
 float pull(uint i, float3 p, float3 n) {
     float3 to = lamps[i].at - p; float r = lamps[i].r, d2 = dot(to, to), d = sqrt(d2) + 1e-6, side = dot(n, n) < .5 ? 1. : clamp(dot(n, to)/d + r/d + .05, .03, 1.);
@@ -71,17 +71,12 @@ struct Aim { float3 dir; float dist; float3 light; float chance; };
 Aim aimAt(float3 dir, float dist, float3 light, float chance) { Aim a; a.dir = dir; a.dist = dist; a.light = light; a.chance = chance; return a; }
 Aim aim(uint i, float3 p, float2 u, float which) {
     Lamp l = lamps[i];
-    if (l.count == 0) {
-        float3 to = l.at - p; float d2 = dot(to, to), r2 = l.r*l.r; if (d2 <= r2*1.0001) return aimAt(float3(0, 0, 1), 0., 0., 0.);
-        float s2 = r2/d2, k = s2/(1. + sqrt(1. - s2)), c = u.x*k, sin2 = c*(2. - c), f = 2.*PI*u.y, d = sqrt(d2);
-        return aimAt(mul(float3(sqrt(sin2)*cos(f), sqrt(sin2)*sin(f), 1. - c), basis(to/d)), d*(1. - c) - sqrt(max(r2 - d2*sin2, 0.)), l.color/(PI*r2), 1./(2.*PI*k));
-    }
+    if (!l.count || l.total <= 0.) return aimAt(0., 0., 0., 0.);
     uint lo = l.first, hi = l.first + l.count - 1; [loop] while (lo < hi) { uint mid = (lo + hi)/2; if (emitters[mid].edge < which) lo = mid + 1; else hi = mid; }
     uint3 t = cornersOf(emitters[lo].tri); float3 a = toWorld(l.thing, corners[t.x].p), b = toWorld(l.thing, corners[t.y].p), c = toWorld(l.thing, corners[t.z].p);
     float q = sqrt(u.x); float3 to = a*(1. - q) + b*(q*(1. - u.y)) + c*(q*u.y) - p, n = normalize(cross(b - a, c - a)); float d2 = dot(to, to), d = sqrt(d2); float3 e = spread(l.thing, n);
     return aimAt(to/d, d, e, top3(e)/l.total*d2/max(abs(dot(n, to/d)), 1e-4));
 }
-float ball(float3 ro, float3 rd, float3 c, float r) { float3 o = ro - c; float b = dot(o, rd); float3 e = o - b*rd; float q = r*r - dot(e, e); if (q < 0.) return 1e9; float t = -b - sqrt(q); return t > 0. ? t : 1e9; }
 /** Skips most shadow rays that would hardly show, and counts the rest for more, so the average stays right. */
 float worth(float3 c) { float p = min(1., top3(c)*F.keyColor.w/.003); return dice() < p ? 1./p : 0.; }
 
@@ -130,14 +125,14 @@ float dielectric(float c, float eta) {
     // `cone` is how wide the ray has spread. Once it covers several holes of a lamp, it sees their average.
     float blur = 0., cone = 0.; uint inside = NONE; int volumeSteps = 0;
     [loop] for (int b = 0; b < 14 + volumeSteps; b++) {
-        Hit h = shoot(ro, rd, 6000.); float end = h.t; uint bulb = NONE, i;
-        [loop] for (i = 0; i < F.lamps; i++) { if ((lamps[i].flags & 1) > 0 || lamps[i].count > 0) continue; float t = ball(ro, rd, lamps[i].at, lamps[i].r); if (t < end) { end = t; bulb = i; } }
+        Hit h = shoot(ro, rd, 6000.); float end = h.t;
+        // Every lamp is a mesh in the ray tracing tree. Its hit already comes from shoot().
         // One call to look() for every bounce keeps the shader half the size. The distance only decides how much small detail is worth drawing.
-        bool solid = h.thing != NONE && bulb == NONE; Point q = (Point)0;
+        bool solid = h.thing != NONE; Point q = (Point)0;
         if (solid) q = look(ro, rd, h, b == 0 ? h.t : max((far + h.t)*(blur > .3 ? 8. : 1.), blur >= .5 ? 500. : 0.));
         // What the camera sees first, whatever the fog does. At the edge of a lamp or the sky these stay 0.
         if (b == 0) {
-            float3 lit = bulb != NONE ? lamps[bulb].color/(PI*lamps[bulb].r*lamps[bulb].r) : q.s.glow;
+            float3 lit = q.s.glow;
             store(guideAt(at, 0), float4(q.s.color, bright(lit))); store(guideAt(at, 1), float4(q.s.n, log2(min(end, 6000.) + .1)));
         }
         if (inside != NONE) {
@@ -157,11 +152,6 @@ float dielectric(float c, float eta) {
                 if (b > 3) { float live = clamp(top3(th), .05, .95); if (dice() > live) break; th /= live; }
                 continue;
             }
-        }
-        if (bulb != NONE) {
-            Lamp l = lamps[bulb]; float3 to = l.at - last; float s2 = min(l.r*l.r/dot(to, to), 1.), w = 1.;
-            if (chance >= 0.) { float g = pull(bulb, last, lastN)/pulls*(1. + sqrt(1. - s2))/(2.*PI*s2); w = chance == 0. ? 0. : chance/(chance + g); }
-            add(l.flags >> 1, th*w*l.color/(PI*l.r*l.r)); break;
         }
         if (!solid) { add(0, th*sky(rd)); break; }
         far += h.t; float3 v = -rd; Surface s = q.s;
@@ -186,7 +176,7 @@ float dielectric(float c, float eta) {
 
         // Aim at one lamp.
         pulls = 0.; uint one = NONE; float won = 0., u = dice();
-        [loop] for (i = 0; i < F.lamps; i++) { float w = pull(i, q.p, s.n); pulls += w; float k = w/pulls; if (u < k) { one = i; won = w; u /= k; } else u = (u - k)/(1. - k); }
+        [loop] for (uint i = 0; i < F.lamps; i++) { float w = pull(i, q.p, s.n); if (w <= 0.) continue; pulls += w; float k = w/pulls; if (u < k) { one = i; won = w; u /= k; } else u = (u - k)/(1. - k); }
         if (one != NONE) {
             float2 spot = dice2(); Aim a = aim(one, start, spot, dice());
             if (a.chance > 0. && dot(a.dir, q.face) > 0.) {

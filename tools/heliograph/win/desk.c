@@ -15,6 +15,7 @@ static const Scene *scene;
 static wchar_t file[MAX_PATH];
 static Entry *now, *kept;
 static UINT count, kept_count;
+static size_t capacity;
 static int solo = -1;
 static bool readable;
 static const double white[3] = {1, 1, 1};
@@ -52,6 +53,7 @@ HRESULT desk_open(const Scene *world, const wchar_t *path) {
     char line[256];
     size_t room = ((size_t)scene->header->cameras + 1) * LAYER_MAX;     // every slider can add one
     while (in && fgets(line, sizeof(line), in)) ++room;
+    capacity = room;
     now = calloc(room, sizeof(*now));
     kept = calloc(room, sizeof(*kept));
     HRESULT hr = !now || !kept ? E_OUTOFMEMORY : missing && missing != ENOENT ? HRESULT_FROM_WIN32(ERROR_OPEN_FAILED) : S_OK;
@@ -68,6 +70,19 @@ HRESULT desk_open(const Scene *world, const wchar_t *path) {
     readable = SUCCEEDED(hr);
     keep();
     return hr;
+}
+
+bool desk_reserve(UINT cameras) {
+    size_t room = max(count, kept_count) + ((size_t)cameras + 1) * LAYER_MAX;
+    if (room <= capacity) return true;
+    Entry *a = realloc(now, room * sizeof(*a));
+    if (!a) return false;
+    now = a;
+    Entry *b = realloc(kept, room * sizeof(*b));
+    if (!b) return false;
+    kept = b;
+    capacity = room;
+    return true;
 }
 
 static const char *view_of(UINT camera) {

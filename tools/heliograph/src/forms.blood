@@ -3,6 +3,9 @@ namespace heliograph
 // The shapes the lab is built from. Each is a recipe with its sizes, so things with the same one share their triangles.
 
 enum Form {
+    Composite { model: Box<Model> }
+    Cylinder { radius: f64, height: f64 }
+    Steps { size: V3, count: u64 }
     /// A box with its edges cut off `cut` metres wide.
     Slab { size: V3, cut: f64 }
     Ball { r: f64 }
@@ -41,6 +44,16 @@ enum Form {
 fn Form.key(f: Form) -> u64 {
     let p = Print {}
     match f {
+        .Composite { model } => { return model.view().key }
+        .Cylinder { radius, height } => {
+            p.word(22)
+            p.flat(p2(radius, height))
+        }
+        .Steps { size, count } => {
+            p.word(21)
+            p.point(size)
+            p.word(count)
+        }
         .Slab { size, cut } => {
             p.word(1)
             p.point(size)
@@ -120,8 +133,11 @@ fn Form.key(f: Form) -> u64 {
 }
 
 /// `near` is the camera to carve for, in the object's own space.
-fn Form.make(f: Form, near: Option<CloseUp>) -> Made {
+fn Form.make(f: Form, near: Option<CloseUp>) -> Made needs { Shapes } {
     match f {
+        .Composite { model } => model.view().surface()
+        .Cylinder { radius, height } => Made { mesh: cylinder(radius, height) }
+        .Steps { size, count } => staircase(size, count)
         .Slab { size, cut } => slab_form(size, cut)
         .Ball { r } => Made { mesh: ball_mesh(r, 64) }
         .Turned { profile, sides } => Made { mesh: turned(profile, sides) }

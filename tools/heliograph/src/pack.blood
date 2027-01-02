@@ -1,7 +1,6 @@
 namespace heliograph
 
-// Builds target/lab.bin: every look the switches can give the scene, its triangles and its images, ready for the card.
-// win/native.h has the layout.
+// Builds target/lab.bin: the scene with its triangles and images, ready for the card. win/native.h has the layout.
 
 extern service File {
     fn open() -> i32 = "hg_file_open"
@@ -10,119 +9,6 @@ extern service File {
     fn halves(data: [f16]) = "hg_file_halves"
     /// Gives the file its name once everything is in it. 0 when something went wrong on the way.
     fn close() -> i32 = "hg_file_close"
-}
-
-// ---------- every look of every thing ----------
-/// Something in the scene, which may look different from state to state.
-struct Slot {
-    id: str
-    /// The switches that change it.
-    mask: u32 = 0
-    /// Whether the material on the stand does.
-    studied: bool = false
-    /// Where its choices start.
-    first: u32 = 0
-}
-/// The looks found so far, each of them one object in the file.
-struct Looks {
-    library: Library
-    objects: Vec<Thing> = []
-    known: Map<u64, u32>
-    slots: Vec<Slot> = []
-    places: Map<str, u64>
-    states: Map<u64, Vec<u32>>
-}
-/// Which object each slot shows in a state.
-fn Looks.at(mut l: Looks, s: State) -> Vec<u32> {
-    let key = s.switches.to_u64() * 64 + s.study.to_u64()
-    if l.states.get_cloned(key) is .Some(old) { return old }
-    let shown = Vec.filled(l.slots.len(), NONE)
-    for t in move lab_things(l.library, s) {
-        let slot = l.places.get_str(t.id) ?? l.slots.len()
-        if slot == l.slots.len() {
-            l.places.insert(t.id.clone(), slot)
-            l.slots.push(Slot { id: t.id.clone() })
-            shown.push(NONE)
-        }
-        let print = t.print()
-        let object = l.known.get(print) ?? NONE
-        if object == NONE {
-            object = l.objects.len().to_u32()
-            l.known.insert(print, object)
-            l.objects.push(move t)
-        }
-        shown[slot] = object
-    }
-    l.states.insert(key, shown.clone())
-    shown
-}
-/// Notes which slots differ between two states. `bit` is the switch between them, or 32 for the material on the stand.
-fn Looks.compare(mut l: Looks, a: Vec<u32>, b: Vec<u32>, bit: u32) {
-    for i in 0..l.slots.len() {
-        let was = if i < a.len() { a[i] } else { NONE }
-        let now = if i < b.len() { b[i] } else { NONE }
-        if was == now { continue }
-        if bit == 32 { l.slots[i].studied = true } else { l.slots[i].mask = l.slots[i].mask | 1u32 << bit }
-    }
-}
-
-struct Dice { seed: u32 = 1 }
-@overflow(wrap)
-fn Dice.roll(mut d: Dice, n: u64) -> u64 {
-    d.seed = d.seed * 1103515245 + 12345
-    d.seed.to_u64() * n >> 32
-}
-
-/// Puts the lowest bits of `n` where the mask has its bits.
-fn spread(n: u32, mask: u32) -> u32 {
-    let out = 0u32
-    let k = 0u32
-    for bit in 0..SWITCH_COUNT {
-        if (mask >> bit & 1) == 0 { continue }
-        out = out | (n >> k & 1) << bit
-        k += 1
-    }
-    out
-}
-fn bits_in(mask: u32) -> u32 {
-    let n = 0u32
-    for bit in 0..SWITCH_COUNT { n += mask >> bit & 1 }
-    n
-}
-
-/// Finds what every switch changes, then lists the object each slot shows for each way its own switches can stand.
-fn Looks.choices(mut l: Looks) -> Vec<u32> {
-    let studies = samples().len()
-    let every = 1u32 << SWITCH_COUNT
-    let dice = Dice {}
-    let starts: Vec<u32> = [START, 0, every - 1]
-    for _ in 0..9 { starts.push(dice.roll(every.to_u64()).to_u32()) }
-    // What changes a thing can depend on the other switches, so each one is flipped from several states.
-    for switches in starts {
-        let study = 1 + dice.roll(studies).to_u32()
-        let plain = l.at(State { switches })
-        let studied = l.at(State { switches, study })
-        l.compare(plain, studied, 32)
-        for bit in 0..SWITCH_COUNT {
-            let flipped = l.at(State { switches: switches ^ 1u32 << bit })
-            l.compare(plain, flipped, bit)
-            let both = l.at(State { switches: switches ^ 1u32 << bit, study })
-            l.compare(studied, both, bit)
-        }
-    }
-    let out: Vec<u32> = []
-    for i in 0..l.slots.len() {
-        l.slots[i].first = out.len().to_u32()
-        let mask = l.slots[i].mask
-        let last = if l.slots[i].studied { studies } else { 0 }
-        for study in 0..=last {
-            for n in 0u32..1u32 << bits_in(mask) {
-                let shown = l.at(State { switches: START & (mask ^ 4294967295) | spread(n, mask), study: study.to_u32() })
-                out.push(if i < shown.len() { shown[i] } else { NONE })
-            }
-        }
-    }
-    out
 }
 
 // ---------- images ----------
@@ -136,12 +22,14 @@ struct Atlas {
     top: u64 = 0
     tall: u64 = 0
 }
-/// Its size, and its corner as one number that texel() in scene.hlsl takes apart.
-fn Atlas.place(mut a: Atlas, images: Vec<Image>, image: u32) -> [f64; 3] {
-    if image == NONE { return [0.0, 0.0, 0.0] }
-    let n = image.to_u64()
-    let width = images[n].width
-    let height = images[n].height
+/// Every image in use, and where each texture's first one is among them.
+struct Pictures { images: Vec<Image>, first: Vec<u32> }
+/// The size of a texture's image, and its corner as one number that texel() in scene.hlsl takes apart.
+fn Atlas.place(mut a: Atlas, p: Pictures, texture: u32, image: u64) -> [f64; 3] {
+    if texture == NONE { return [0.0, 0.0, 0.0] }
+    let n = p.first[texture.to_u64()].to_u64() + image
+    let width = p.images[n].width
+    let height = p.images[n].height
     if a.spots[n].is_none() {
         if a.left + width > ROW {
             a.top += a.tall
@@ -216,11 +104,10 @@ fn push_corners(mut to: Vec<u32>, m: Mesh) {
 
 /// Where a shape's triangles start, and how many there are. `block` is the plain version.
 @derive(Copy)
-struct Range { first: u64, count: u64, block: u64, block_count: u64, paper: u64, carved: bool }
+struct Range { first: u64, count: u64, block: u64, block_count: u64, paper: u64, carved: bool, cell: f64, asked: f64 }
 
 struct World {
     things: Vec<Thing>
-    places: Vec<Place>
     /// Which shape each thing has, and where the shapes' triangles are.
     shape: Vec<u64>
     made: Vec<Made>
@@ -263,7 +150,7 @@ fn World.buried(w: World, from: V3, way: V3) -> bool {
     let inside = false
     for i in 0..w.things.len() {
         if w.cutout[i] || !w.bounds[i].meets(from, way) { continue }
-        let p = w.places[i]
+        let p = w.things[i].place
         let o = p.back(from.sub(p.at))
         let q = p.back(way)
         let m = w.made[w.shape[i]].mesh
@@ -306,7 +193,7 @@ struct Lamp {
 }
 fn World.lamp(w: World, who: u64, m: Material) -> Lamp {
     let t = w.things[who]
-    let p = w.places[who]
+    let p = t.place
     let glow = m.glow.scale(t.power)
     let mesh = w.made[w.shape[who]].mesh
     let triangles: Vec<u32> = []
@@ -350,7 +237,6 @@ fn World.lamp(w: World, who: u64, m: Material) -> Lamp {
     Lamp { mid, reach, color: glow.scale(total / 2.0 * max(1.0, bare) / 48.0), strength: total * glow.most(), triangles, edges }
 }
 
-/// Everything in front of the blocks: header, sky, cameras, studies, slots, choices, links and ranges.
 fn push_text(mut to: Vec<u8>, text: str, size: u64) {
     let bytes: [u8] = text
     // The last byte stays 0, because C reads up to it.
@@ -358,40 +244,53 @@ fn push_text(mut to: Vec<u8>, text: str, size: u64) {
     to.push_bytes(bytes)
     for _ in bytes.len()..size { to.push(0) }
 }
-fn matches(pattern: str, id: str) -> bool {
-    if pattern.ends_with("*") { id.starts_with(pattern[0..pattern.len() - 1]) } else { pattern == id }
-}
 fn write_words(data: Vec<u32>) needs { File } {
     File.words(data)
     let odd = data.len() % 4
     if odd != 0 { File.words(Vec.filled(4 - odd, 0u32)) }
 }
 
-/// Builds the whole scene and writes it. False when an image or the file itself is in the way.
-fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable } {
-    let pictures = lab_pictures()?
-    let looks = Looks { library: lab_materials(pictures), known: Map.new(), places: Map.new(), states: Map.new() }
-    let choices = looks.choices()
-    let Looks { library, objects, slots, .. } = move looks
+/// Builds the whole scene and writes it. False when the file itself is in the way.
+fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File, std.tasks.Tasks } fails { Broken } {
+    let things = stage.things
 
-    // Images go on the sheet in the order the objects use them. With the tall ones together it has fewer gaps.
+    // ---------- pictures ----------
+    // Only the ones something in the scene wears.
+    let used = Vec.filled(stage.textures.len(), false)
+    for t in things {
+        let m = stage.materials[t.material.to_u64()]
+        for texture in [m.image, m.detail, m.crust, m.normals, m.decal] { if texture != NONE { used[texture.to_u64()] = true } }
+    }
+    if stage.sky.panorama != NONE { used[stage.sky.panorama.to_u64()] = true }
+    let wanted = [i for i in 0..used.len() if used[i]]
+    let orders: Vec<Order> = [stage.textures[i].order.clone() for i in wanted]
+    let filled = std.tasks.par_map_dynamic(orders, 1) { o => try o.fill() }
+    let images: Vec<Image> = []
+    // Where each texture's first image is.
+    let image_of = Vec.filled(stage.textures.len(), NONE)
+    let n = 0u64
+    for f in move filled {
+        image_of[wanted[n]] = images.len().to_u32()
+        match move f {
+            .Ok(made) => images.append_move(move made)
+            .Err(e) => { fail Broken { mark: stage.textures[wanted[n]].mark, why: "textures/${e.name} can't be read." } }
+        }
+        n += 1
+    }
+    let pictures = Pictures { images, first: image_of }
+
+    // Images go on the sheet in the order of their height. With the tall ones together it has fewer gaps.
     let tall: Vec<u64> = []
-    for t in objects {
-        let m = library.get(t.material)
+    for t in things {
+        let m = stage.materials[t.material.to_u64()]
         let most = 0u64
-        for image in [m.base, m.detail, m.decal, m.normals] {
-            if image != NONE { most = std.num.max(most, pictures.images[image.to_u64()].height) }
+        for texture in [m.image, m.detail, m.decal, m.normals] {
+            if texture != NONE { most = std.num.max(most, pictures.images[pictures.first[texture.to_u64()].to_u64()].height) }
         }
         tall.push(most)
     }
-    let order = [i for i in 0..objects.len()]
+    let order = [i for i in 0..things.len()]
     order.sort_by { a, b => tall[b].cmp(tall[a]) }
-    let place_of = Vec.filled(objects.len(), 0u32)
-    for i in 0..order.len() { place_of[order[i]] = i.to_u32() }
-    for i in 0..choices.len() {
-        if choices[i] != NONE { choices[i] = place_of[choices[i].to_u64()] }
-    }
-    let things = [objects[i].clone() for i in order]
 
     // ---------- shapes ----------
     let shapes: Map<u64, u64> = Map.new()
@@ -406,7 +305,13 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
         }
         shape.push(n)
     }
-    let made = std.tasks.par_map_dynamic(forms, 1) { f => f.make(.None) }
+    let made = std.tasks.par_map_dynamic(forms, 1) { f => f.cached() }
+    for i in 0..things.len() {
+        if made[shape[i]].mesh.idx.len() == 0 {
+            let id = things[i].id
+            fail Broken { mark: things[i].mark, why: "The shape of $id is empty. Check the overlap or choose a smaller detail size." }
+        }
+    }
     let corners: Vec<u32> = []
     let indices: Vec<u32> = []
     let ranges: Vec<Range> = []
@@ -415,6 +320,7 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
         let r = Range {
             first: indices.len(), count: m.mesh.idx.len(), block: indices.len(), block_count: m.mesh.idx.len()
             paper: if m.mesh.paper.len() > 0 { m.mesh.corners() } else { 0 }, carved: m.carved
+            cell: m.cell, asked: m.asked
         }
         push_corners(mut corners, m.mesh)
         for i in m.mesh.idx { indices.push(i + at) }
@@ -430,31 +336,27 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
 
     // ---------- materials ----------
     let atlas = Atlas { spots: Vec.filled(pictures.images.len(), .None) }
-    let rows: Map<u32, u32> = Map.new()
+    let row_of = Vec.filled(stage.materials.len(), NONE)
+    let rows = 0u32
     let materials: Vec<u32> = []
-    let material: Vec<u32> = []
-    for t in things {
-        let id = library.find(t.material)
-        assert id != NONE
-        let n = rows.get(id) ?? NONE
-        if n == NONE {
-            n = rows.len().to_u32()
-            rows.insert(id, n)
-            push_material(mut materials, library.list[id.to_u64()], mut atlas, pictures.images)
-        }
-        material.push(n)
+    for i in order {
+        let id = things[i].material.to_u64()
+        if row_of[id] != NONE { continue }
+        row_of[id] = rows
+        rows += 1
+        push_material(mut materials, stage.materials[id], mut atlas, pictures)
     }
-    let panorama = atlas.place(pictures.images, pictures.sky)
+    let panorama = atlas.place(pictures, stage.sky.panorama, 0)
+    atlas.width = (atlas.width + 31) / 32 * 32
 
     // ---------- lamps ----------
-    let places = [place(t.at, t.turn) for t in things]
     let world = World {
-        bounds: [bounds_of(made[shape[i]].mesh, places[i]) for i in 0..things.len()]
-        cutout: [library.get(t.material).layer == .Cutout for t in things]
-        things, places, shape, made, ranges
+        bounds: [bounds_of(made[shape[i]].mesh, things[i].place) for i in 0..things.len()]
+        cutout: [stage.materials[t.material.to_u64()].layer == .Cutout for t in things]
+        things: things.clone(), shape, made, ranges
     }
-    let glowing = [i for i in 0..world.things.len() if library.get(world.things[i].material).glows()]
-    let lamps = std.tasks.par_map_dynamic(glowing, 1) { i => world.lamp(i, library.get(world.things[i].material)) }
+    let glowing = [i for i in 0..things.len() if things[i].light != ""]
+    let lamps = std.tasks.par_map_dynamic(glowing, 1) { i => world.lamp(i, stage.materials[world.things[i].material.to_u64()]) }
     let layers: Vec<str> = ["sky"]
     let lights: Vec<u32> = []
     let emitters: Vec<u32> = []
@@ -463,11 +365,8 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
         let who = glowing[g]
         let t = world.things[who]
         let l = lamps[g]
-        let name = if t.light != "" { t.light.clone() } else { t.id[0..t.id.find(".") ?? t.id.len()].clone() }
-        let layer = layers.index_of(name) ?? layers.len()
-        if layer == layers.len() { layers.push(name) }
-        // The light desk has room for the sky and seven more.
-        assert layers.len() <= 8
+        let layer = layers.index_of(t.light) ?? layers.len()
+        if layer == layers.len() { layers.push(t.light.clone()) }
         push_point(mut lights, l.mid)
         push_float(mut lights, l.reach)
         push_point(mut lights, l.color)
@@ -488,7 +387,7 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
     let records: Vec<u32> = []
     for i in 0..world.things.len() {
         let t = world.things[i]
-        let p = world.places[i]
+        let p = t.place
         let r = world.ranges[world.shape[i]]
         for way in [p.x, p.y, p.z] {
             push_point(mut records, way)
@@ -496,7 +395,7 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
         }
         push_all(mut records, [p.x.x, p.y.x, p.z.x, p.at.x, p.x.y, p.y.y, p.z.y, p.at.y, p.x.z, p.y.z, p.z.z, p.at.z])
         records.push(0)
-        records.push(material[i])
+        records.push(row_of[t.material.to_u64()])
         records.push((r.first / 3).to_u32())
         records.push(if lamp_of[i] != 0 { 1 } else { 0 })
         push_float(mut records, t.power)
@@ -505,96 +404,90 @@ fn pack_lab() -> bool needs { Codec, File, std.tasks.Tasks } fails { Unreadable 
         records.push(if world.cutout[i] { 1 } else { 0 })
         records.push(r.paper.to_u32())
         records.push(if r.carved { 1 } else { 0 })
-        records.push(0)
-        records.push(0)
+        push_float(mut records, r.cell)
+        push_float(mut records, r.asked)
     }
 
     // ---------- cameras ----------
-    let spots = lab_spots()
     let cameras: Vec<u8> = []
+    for c in stage.spots {
+        push_text(mut cameras, c.id, 48)
+        push_text(mut cameras, c.title, 40)
+        push_text(mut cameras, c.chapter, 32)
+        for v in [c.at.x, c.at.y, c.at.z, radians(c.yaw), radians(c.pitch), c.lens] { cameras.push_u32_le(v.to_f32().to_bits()) }
+        for to in [c.left, c.right, c.back] { cameras.push_u32_le(to) }
+        cameras.push_u32_le(c.focus.to_f32().to_bits())
+    }
+    let names: Vec<u8> = []
+    for i in 0..world.things.len() {
+        let t = world.things[i]
+        push_text(mut names, t.id, 64)
+        let size = if t.form is .Slab { size: d, .. } { d } else { V3 {} }
+        for v in [size.x, size.y, size.z] { names.push_u32_le(v.to_f32().to_bits()) }
+        names.push_u32_le(t.material)
+        let bounds = world.bounds[i]
+        for v in [bounds.from.x, bounds.from.y, bounds.from.z, bounds.to.x, bounds.to.y, bounds.to.z] { names.push_u32_le(v.to_f32().to_bits()) }
+    }
+    let paints = 0u32
+    for paint in stage.paints {
+        if paint.name.len() > 63 { continue }
+        push_text(mut names, paint.name, 64)
+        names.push_u32_le(paint.index)
+        let m = stage.materials[paint.index.to_u64()]
+        names.push_u32_le(if m.glows() { 1 } else { 0 })
+        let c = if m.glows() { m.glow } else { m.color }
+        for v in [c.x, c.y, c.z, m.rough, m.metal, 0.0] { names.push_u32_le(v.to_f32().to_bits()) }
+        paints += 1
+    }
     let links: Vec<u32> = []
-    for c in 0..spots.len() {
-        let s = spots[c]
-        push_text(mut cameras, s.id, 48)
-        push_text(mut cameras, s.title, 40)
-        push_text(mut cameras, s.chapter, 32)
-        for v in [s.at.x, s.at.y, s.at.z, radians(s.yaw), radians(s.pitch), s.lens] { cameras.push_u32_le(v.to_f32().to_bits()) }
-        cameras.push_u32_le(spot_called(spots, s.left, c))
-        cameras.push_u32_le(spot_called(spots, s.right, c))
-        cameras.push_u32_le(spot_called(spots, s.back, c))
-        cameras.push_u32_le(s.focus.to_f32().to_bits())
-        for i in 0..slots.len() {
-            for l in s.links {
-                if matches(l.on, slots[i].id) {
-                    links.push(c.to_u32())
-                    links.push(i.to_u32())
-                    links.push(spot_called(spots, l.to, c))
-                    break
-                }
-            }
-        }
-    }
-    let studies: Vec<u8> = []
-    push_text(mut studies, "Original stone", 24)
-    for s in samples() { push_text(mut studies, title_of(s.id), 24) }
-    let table: Vec<u8> = []
-    for s in slots {
-        push_text(mut table, s.id, 40)
-        table.push_u32_le(s.mask)
-        table.push_u32_le(if s.studied { 1 } else { 0 })
-        table.push_u32_le(s.first)
-    }
+    for l in stage.links { for v in [l.camera, l.object, l.to] { links.push(v) } }
     let sky: Vec<u32> = []
-    for n in 0u32..32 { push_all(mut sky, lab_sky(State { switches: n << CLOUDS }, panorama)) }
+    for bits in 0u32..32 { push_all(mut sky, stage.sky.numbers(bits, panorama)) }
     let draws: Vec<u32> = []
     for i in 0..world.things.len() {
         let r = world.ranges[world.shape[i]]
         for v in [r.first, r.count, r.block, r.block_count] { draws.push(v.to_u32()) }
     }
 
+    // ---------- the text ----------
+    // Stone carved for one picture reads the scene again from here, so it matches even after an edit.
+    let texts: Vec<u8> = []
+    for f in script.files {
+        push_text(mut texts, f.name, 56)
+        texts.push_u32_le(f.text.len().to_u32())
+        texts.push_u32_le(0)
+    }
+    for f in script.files { texts.push_bytes(f.text) }
+    while texts.len() % 16 != 0 { texts.push(0) }
+
     // ---------- the file ----------
     let header: Vec<u8> = []
-    for v in [0x424c4748u32, 3, world.things.len().to_u32(), slots.len().to_u32(), spots.len().to_u32(), glowing.len().to_u32(), atlas.width.to_u32(), layers.len().to_u32()] { header.push_u32_le(v) }
-    for v in [START, samples().len().to_u32() + 1, choices.len().to_u32(), (links.len() / 3).to_u32()] { header.push_u32_le(v) }
-    let images = atlas.width * atlas.height() * 2
-    for size in [corners.len(), records.len(), materials.len(), lights.len(), images, indices.len(), emitters.len(), 0] { header.push_u32_le((size * 4).to_u32()) }
+    for v in [0x424c4748u32, 8, world.things.len().to_u32(), stage.spots.len().to_u32(), glowing.len().to_u32(), atlas.width.to_u32(), layers.len().to_u32(), stage.sky.start] { header.push_u32_le(v) }
+    for v in [stage.links.len().to_u32(), script.files.len().to_u32(), texts.len().to_u32(), paints] { header.push_u32_le(v) }
+    let pixels = atlas.width * atlas.height() * 2
+    for size in [corners.len(), records.len(), materials.len(), lights.len(), pixels, indices.len(), emitters.len(), 0] { header.push_u32_le((size * 4).to_u32()) }
     for i in 0u64..8 { push_text(mut header, if i < layers.len() { layers[i].clone() } else { "" }, 16) }
     if File.open() == 0 { return false }
     File.bytes(header)
     File.words(sky)
     File.bytes(cameras)
-    File.bytes(studies)
-    File.bytes(table)
-    File.words(choices)
+    File.bytes(names)
     File.words(links)
     File.words(draws)
+    File.bytes(texts)
     write_words(corners)
     write_words(records)
     write_words(materials)
     write_words(lights)
     write_atlas(atlas, pictures.images)
-    if images % 4 != 0 { File.words(Vec.filled(4 - images % 4, 0u32)) }
+    if pixels % 4 != 0 { File.words(Vec.filled(4 - pixels % 4, 0u32)) }
     write_words(indices)
     write_words(emitters)
     File.close() != 0
 }
 
-fn spot_called(spots: Vec<Spot>, id: str, otherwise: u64) -> u32 {
-    if id == "" { return otherwise.to_u32() }
-    for i in 0..spots.len() { if spots[i].id == id { return i.to_u32() } }
-    assert false
-    0
-}
-/// "split-basalt" as "Split basalt".
-fn title_of(id: str) -> str {
-    let out: Vec<u8> = []
-    let bytes: [u8] = id
-    for b in bytes { out.push(if b == 45 { 32 } else if out.len() == 0 { b - 32 } else { b }) }
-    out.into_str_lossy()
-}
-
 /// In the order of `Material` in shaders/scene.hlsl.
-fn push_material(mut to: Vec<u32>, m: Material, mut atlas: Atlas, images: Vec<Image>) {
+fn push_material(mut to: Vec<u32>, m: Material, mut atlas: Atlas, p: Pictures) {
     push_point(mut to, m.color)
     push_float(mut to, m.kind.to_f64())
     push_point(mut to, m.color2 ?? m.color)
@@ -603,21 +496,21 @@ fn push_material(mut to: Vec<u32>, m: Material, mut atlas: Atlas, images: Vec<Im
     push_float(mut to, m.anisotropy)
     push_point(mut to, m.glow)
     push_float(mut to, m.ior)
-    push_all(mut to, atlas.place(images, m.normals))
+    push_all(mut to, atlas.place(p, m.normals, 0))
     push_float(mut to, if m.normals == NONE { 0.0 } else { 0.54 })
-    push_all(mut to, atlas.place(images, m.decal))
+    push_all(mut to, atlas.place(p, m.decal, 0))
     push_float(mut to, if m.normals == NONE { 1.0 } else { 0.33 })
     push_all(mut to, if m.decal == NONE { [0.0, 0.0, 1.0, 1.0] } else { [0.0, 0.1, 1.04, 1.04] })
     push_all(mut to, [m.tide, m.salt, m.polish, m.scratches])
     push_point(mut to, m.absorption)
     push_float(mut to, m.scattering)
-    push_all(mut to, atlas.place(images, m.detail))
+    push_all(mut to, atlas.place(p, m.detail, 0))
     push_float(mut to, m.detail_metres)
-    push_all(mut to, atlas.place(images, m.crust))
+    push_all(mut to, atlas.place(p, m.crust, 0))
     push_float(mut to, 1.0)
-    push_all(mut to, atlas.place(images, m.base))
+    push_all(mut to, atlas.place(p, m.image, 0))
     push_float(mut to, m.size.x)
-    push_all(mut to, atlas.place(images, m.response))
+    push_all(mut to, atlas.place(p, m.image, 1))
     push_float(mut to, m.size.y)
     push_all(mut to, [m.strength, if m.layer == .Film { 1.0 } else { 0.0 }, if m.wrap { 1.0 } else { 0.0 }, 0.0])
 }

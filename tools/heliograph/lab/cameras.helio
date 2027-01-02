@@ -1,0 +1,374 @@
+// The panel lists the cameras in this order, under their chapters. Close-ups hang off their alcove's camera, so they
+// stay out of the main tour.
+
+tour main {
+    cameras [
+        gallery, finish, stone, study, machine, dial, bounce,
+        rim, caustics, film, shore, scatter, distance, focus,
+        court, home, transit, street, wild
+    ]
+    back gallery
+}
+tour home {
+    cameras [mended_weave, thread_door, workshop_binding, banded_mineral]
+    back home
+}
+tour transit {
+    cameras [shuttle_webbing, rain_trails, resonance_bronze, brushed_alloy]
+    back transit
+}
+tour street {
+    cameras [court_screen, honed_basalt, threshold_drain, salt_crust]
+    back street
+}
+tour wild {
+    cameras [split_basalt, spring_terrace, dry_basin, ash_ice]
+    back wild
+}
+
+// ---------- surfaces & construction ----------
+camera gallery {
+    title "The gallery"
+    chapter "Surfaces & construction"
+    at 0 -7.56m 1.88m
+    pitch -2deg
+    lens 23mm
+    focus 10m
+    click coast.sea distance
+}
+
+camera finish {
+    title "Roughness & metal"
+    chapter "Surfaces & construction"
+    in finish
+    at 0 -5.5m 1.86m
+    pitch -3deg
+    lens 41mm
+    focus 5.45m
+}
+
+camera stone {
+    title "Wet stone & wear"
+    chapter "Surfaces & construction"
+    in stone
+    at 0 -5.4m 2.48m
+    pitch -11deg
+    lens 39mm
+    focus 5.45m
+}
+
+camera study {
+    title "Material close-up"
+    chapter "Surfaces & construction"
+    in stone
+    at -1.42m -2.88m 1.41m
+    lens 32mm
+    focus 2.52m
+}
+
+camera machine {
+    title "Edges & seams"
+    chapter "Surfaces & construction"
+    in machine
+    at 0 -5.5m 1.86m
+    pitch -3deg
+    lens 42mm
+    focus 5.45m
+    click machine.dial dial
+}
+
+camera dial {
+    title "Dial close-up"
+    chapter "Surfaces & construction"
+    in machine
+    at 1.16m -1.95m 2.1m
+    yaw 23deg
+    pitch -10deg
+    lens 51mm
+    focus 1.92m
+}
+
+// ---------- light & optics ----------
+camera bounce {
+    title "Contact & bounce"
+    chapter "Light & optics"
+    in bounce
+    at 0 -5.3m 1.94m
+    pitch -3deg
+    lens 40mm
+    focus 5.45m
+}
+
+camera rim {
+    title "Backlight & slats"
+    chapter "Light & optics"
+    in rim
+    at 0 -5.36m 1.93m
+    pitch -4deg
+    lens 41mm
+    focus 5.45m
+    click rim.lens caustics
+}
+
+camera caustics {
+    title "Glass caustics"
+    chapter "Light & optics"
+    in rim
+    at 1.1m -2.55m 1.58m
+    yaw 13deg
+    pitch -11deg
+    lens 43mm
+    focus 2.55m
+}
+
+camera film {
+    title "Highlights & grey"
+    chapter "Light & optics"
+    in film
+    at 0 -5.65m 1.82m
+    pitch -1deg
+    lens 43mm
+    focus 5.45m
+}
+
+// ---------- coast ----------
+camera shore {
+    title "Water & reflections"
+    chapter "Coast"
+    at 0.75m 1.02m 1.16m
+    yaw 28deg
+    pitch -12deg
+    lens 24mm
+    focus 6.6m
+    click coast.screen focus
+}
+
+camera scatter {
+    title "Chips & shadows"
+    chapter "Coast"
+    at 2.27m 1.74m 1.27m
+    yaw -20deg
+    pitch -25deg
+    lens 32mm
+    focus 2.8m
+}
+
+camera distance {
+    title "Fog & silhouettes"
+    chapter "Coast"
+    at 0 2.52m 1.45m
+    pitch 3deg
+    lens 28mm
+    focus 10m
+}
+
+camera focus {
+    title "Near & far"
+    chapter "Coast"
+    at -3.04m 2.22m 1.52m
+    yaw -5deg
+    pitch 2deg
+    lens 49mm
+    focus 4.24m
+}
+
+// ---------- objects ----------
+camera court {
+    title "The courtyard"
+    chapter "Objects"
+    in court
+    at 0 -5.7m 1.9m
+    pitch -2deg
+    lens 18mm
+    focus 12.7m
+    click home home
+    click transit transit
+    click street street
+    click wild wild
+}
+
+camera home {
+    title "Home & workshop"
+    chapter "Objects"
+    in home
+    at 0 -5.1m 1.78m
+    pitch -5deg
+    lens 37mm
+    focus 5.45m
+    click home.cloth mended_weave
+    click home.door.leaf thread_door
+    click home.case workshop_binding
+    click home.leaf.large banded_mineral
+}
+
+camera transit {
+    title "Transit & instruments"
+    chapter "Objects"
+    in transit
+    at 0 -5.1m 1.78m
+    pitch -5deg
+    lens 37mm
+    focus 5.45m
+    click transit.seat.sling shuttle_webbing
+    click transit.window.pane rain_trails
+    click transit.plate resonance_bronze
+    click transit.dial brushed_alloy
+}
+
+camera street {
+    title "Streets & courts"
+    chapter "Objects"
+    in street
+    at 0 -5.1m 1.78m
+    pitch -5deg
+    lens 37mm
+    focus 5.45m
+    click street.screen.grille court_screen
+    click street.steps honed_basalt
+    click street.drain.grate threshold_drain
+    click street.bollard salt_crust
+}
+
+camera wild {
+    title "Wilderness"
+    chapter "Objects"
+    in wild
+    at 0 -5.1m 1.78m
+    pitch -5deg
+    lens 37mm
+    focus 5.45m
+    click wild.outcrop split_basalt
+    click wild.springs spring_terrace
+    click wild.plain dry_basin
+    click wild.ice ash_ice
+}
+
+// ---------- objects up close ----------
+camera mended_weave {
+    title "Mended cloth"
+    chapter "Objects up close"
+    in home
+    at -0.42m -1.5m 1.42m
+    look 0.04m -0.16m 0.7m
+    lens 36mm
+}
+camera thread_door {
+    title "Thread door"
+    chapter "Objects up close"
+    in home
+    at -1.2m -2.3m 1.3m
+    look -1.42m 0.7m 1.22m
+    lens 27mm
+}
+camera workshop_binding {
+    title "Bound case"
+    chapter "Objects up close"
+    in home
+    at 0.72m -0.95m 1.42m
+    look 1m 0.1m 0.9m
+    lens 42mm
+}
+camera banded_mineral {
+    title "Mineral leaf"
+    chapter "Objects up close"
+    in home
+    at 1.58m -0.85m 1.24m
+    look 1.83m 0.2m 1.11m
+    lens 34mm
+}
+camera shuttle_webbing {
+    title "Shuttle seat"
+    chapter "Objects up close"
+    in transit
+    at -0.78m -1.95m 1.5m
+    look -1.36m 0.12m 0.76m
+    lens 32mm
+}
+camera rain_trails {
+    title "Rain on glass"
+    chapter "Objects up close"
+    in transit
+    at 0.26m -0.95m 1.3m
+    look 0.03m 0.3m 1.24m
+    lens 36mm
+}
+camera resonance_bronze {
+    title "Resonance plates"
+    chapter "Objects up close"
+    in transit
+    at 0.8m -0.95m 1.62m
+    look 1m 0.1m 0.94m
+    lens 40mm
+}
+camera brushed_alloy {
+    title "Machined dial"
+    chapter "Objects up close"
+    in transit
+    at 1.42m -0.95m 1.56m
+    look 1.78m 0.3m 1.41m
+    lens 36mm
+}
+camera court_screen {
+    title "Light screen"
+    chapter "Objects up close"
+    in street
+    at -0.85m -2.7m 1.4m
+    look -1.42m 0.5m 1.22m
+    lens 27mm
+}
+camera honed_basalt {
+    title "Cut stone steps"
+    chapter "Objects up close"
+    in street
+    at -0.72m -1.6m 1.3m
+    look -0.12m 0.32m 0.6m
+    lens 34mm
+}
+camera threshold_drain {
+    title "Threshold drain"
+    chapter "Objects up close"
+    in street
+    at 0.78m -1.05m 1.42m
+    look 1m -0.02m 0.5m
+    lens 38mm
+}
+camera salt_crust {
+    title "Mooring post"
+    chapter "Objects up close"
+    in street
+    at 1.6m -1.25m 1.1m
+    look 1.87m 0.2m 0.68m
+    lens 32mm
+}
+camera split_basalt {
+    title "Basalt outcrop"
+    chapter "Objects up close"
+    in wild
+    at -1.1m -2.4m 1.5m
+    look -1.45m 0.3m 1.1m
+    lens 24mm
+}
+camera spring_terrace {
+    title "Spring terraces"
+    chapter "Objects up close"
+    in wild
+    at -0.4m -1.55m 1.45m
+    look -0.15m 0.16m 0.44m
+    lens 34mm
+}
+camera dry_basin {
+    title "Dry plain"
+    chapter "Objects up close"
+    in wild
+    at 0.66m -1.05m 1.5m
+    look 0.97m 0.24m 0.62m
+    lens 34mm
+}
+camera ash_ice {
+    title "Ash ice"
+    chapter "Objects up close"
+    in wild
+    at 1.42m -1.9m 1.35m
+    look 1.82m 0.2m 0.86m
+    lens 32mm
+}

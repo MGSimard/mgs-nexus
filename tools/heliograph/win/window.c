@@ -5,6 +5,11 @@
 #include <stdlib.h>
 
 static Scene scene;
+static wchar_t home[MAX_PATH];
+static bool run_bench, flight_only, resting, saving_benchmark, progress;
+static Camera before_bench;
+static Shot before_shot;
+static char select_after[64];
 static Settings settings;
 static Shot now;
 static HWND window, canvas, panel;
@@ -14,21 +19,18 @@ static const wchar_t *output;
 static UINT current, edition, look, still_slot, shown, samples, chosen = NO_OBJECT;
 static bool flying, playing, dirty, closing, captured, rendered, still_done;
 static bool shader_error, queue_full, requested;
-static bool pinned, pin_new, sliding, clicked, hovering;
+static bool pinned, pin_new, sliding, clicked, hovering, locked;
 static View pinned_view;
 static float pace, split = 0.5f;
-static POINT cursor, pressed;
+static POINT cursor, pressed, grabbed, held;
 static int hover = -1;
 static Motion pending;
 static LARGE_INTEGER frequency, previous;
-static wchar_t last_title[256], status[128];
+static wchar_t last_title[1200], status[1024], scene_error[1024];
 static ULONGLONG next_watch, modified;
 
 static const wchar_t *const modes[MODE_COUNT] = {L"Wireframe", L"Grey box", L"Fullbright", L"Textured", L"1997", L"Cinematic"};
-static const char *const switches[SWITCH_COUNT] = {
-    "textures", "wet", "wear", "salt", "relief", "flutes", "normals", "brushed", "bevels", "inlays", "decals", "debris",
-    "colour", "slats", "clouds", "fog", "mist", "hdri", "ao", "glass", "scatter", "aces", "bloom", "glare", "focus", "far"
-};
+static const char *const switches[SWITCH_COUNT] = {"clouds", "fog", "mist", "hdri", "ao", "aces", "bloom", "glare", "focus", "far"};
 // The film and the lens glow work on light that's already there.
 enum { FILM_ONLY = 1 << SW_ACES | 1 << SW_BLOOM | 1 << SW_GLARE };
 
@@ -41,7 +43,7 @@ static int32_t error(const wchar_t *action, HRESULT hr) {
 }
 
 static void update_title(void) {
-    wchar_t text[256], picture[64] = L"Preparing shaders", still[64] = L"";
+    wchar_t text[1200], picture[64] = L"Preparing shaders", still[64] = L"";
     UINT saving = stills_active();
     HRESULT result = stills_result();
     if (FAILED(result)) swprintf_s(still, ARRAYSIZE(still), L" | Save failed (0x%08lX)", (unsigned long)result);
@@ -55,15 +57,18 @@ static void update_title(void) {
         else swprintf_s(picture, ARRAYSIZE(picture), L"%ls, %u samples", modes[settings.mode], samples);
     }
     if (playing && hover >= 0) swprintf_s(picture, ARRAYSIZE(picture), L"To %hs", scene.cameras[hover].title);
-    swprintf_s(status, ARRAYSIZE(status), L"%ls%ls%ls", picture, shader_error ? L" | Shader error" : L"", still);
+    if (benchmarking) wcscpy_s(status, ARRAYSIZE(status), saving_benchmark ? L"Benchmark | Rendering gallery" : resting ? L"Benchmark | Cinematic" : L"Benchmark | Flight");
+    else if (*scene_error) wcscpy_s(status, ARRAYSIZE(status), scene_error);
+    else if (*bench_status) wcscpy_s(status, ARRAYSIZE(status), bench_status);
+    else swprintf_s(status, ARRAYSIZE(status), L"%ls%ls%ls", picture, shader_error ? L" | Shader error" : L"", still);
     swprintf_s(text, ARRAYSIZE(text), L"%hs%ls | %ls | Heliograph", scene.cameras[current].title, flying ? L", flight" : L"", status);
     if (wcscmp(last_title, text)) {
         wcscpy_s(last_title, ARRAYSIZE(last_title), text);
         SetWindowTextW(window, text);
     }
     if (panel) panel_sync(&(PanelState){
-        .camera = current, .flying = flying, .pinned = pinned, .playing = playing, .status = status,
-        .chosen = chosen == NO_OBJECT ? NULL : scene.slots[chosen].name
+        .camera = current, .undo = editor_undoable(), .flying = flying, .pinned = pinned, .playing = playing, .status = status,
+        .chosen = chosen == NO_OBJECT ? NULL : scene.names[chosen].text
     });
 }
 
@@ -114,6 +119,21 @@ static void show_panel(bool on) {
     arrange();
 }
 
+static void edit(int action) {
+    if (playing || !samples) return;
+    if (editor_apply(window, &scene, chosen, now.view, action, select_after)) {
+        wcscpy_s(scene_error, ARRAYSIZE(scene_error), L"Updating scene");
+        update_title();
+    }
+}
+
+static void request_benchmark(void) {
+    if (stills_active() || pending.save || benchmarking) return;
+    if (captured) ReleaseCapture();   // the benchmark drops mouse messages, so the button's release would never arrive
+    bench_mode = settings.mode == MODE_CINEMATIC ? MODE_TEXTURED : settings.mode;
+    run_bench = true;
+}
+
 static LRESULT CALLBACK frame_events(HWND hwnd, UINT message, WPARAM key, LPARAM data) {
     switch (message) {
     case WM_CLOSE:
@@ -137,7 +157,9 @@ static LRESULT CALLBACK frame_events(HWND hwnd, UINT message, WPARAM key, LPARAM
         return 0;
     }
     case WM_PANEL:
-        if (key == PANEL_CAMERA) visit((UINT)data);
+        if (key == PANEL_BENCH) request_benchmark();
+        if (key == PANEL_EDIT) edit((int)data);
+        if (key == PANEL_CAMERA && (UINT)data < scene.header->cameras) visit((UINT)data);
         if (key == PANEL_RENDER) render();
         if (key == PANEL_PIN) pin();
         if (key == PANEL_PLAY) play(!playing);
@@ -167,7 +189,14 @@ static void slide(float to) {
 static void press(WPARAM key) {
     if (key >= '1' && key < '1' + MODE_COUNT) settings.mode = (UINT)key - '1';
     const LabCamera *camera = &scene.cameras[current];
+    if (GetKeyState(VK_CONTROL) < 0) {
+        if (key == 'Z') edit(UNDO_EDIT);
+        if (key == 'D') edit(COPY_OBJECT);
+        return;
+    }
     switch (key) {
+    case VK_DELETE: edit(DELETE_OBJECT); break;
+    case VK_RETURN: edit(EDIT_OBJECT); break;
     case VK_ESCAPE:
         if (playing) play(false);
         else if (chosen != NO_OBJECT) chosen = NO_OBJECT;
@@ -180,6 +209,7 @@ static void press(WPARAM key) {
     case VK_TAB: if (IsWindowVisible(panel)) SetFocus(panel); break;
     case VK_F1: show_panel(!IsWindowVisible(panel)); break;
     case VK_F5: render(); break;
+    case VK_F9: request_benchmark(); break;
     case 'C': pin(); break;
     case 'G': settings.greys = !settings.greys; break;
     case 'P': play(!playing); break;
@@ -187,6 +217,30 @@ static void press(WPARAM key) {
     case VK_OEM_PERIOD: slide(split + 0.02f); break;
     }
     dirty = true;
+}
+
+/** Puts the hidden mouse back in the middle of the screen, where no edge can stop it. */
+static void hold_mouse(void) {
+    MONITORINFO screen = {.cbSize = sizeof(screen)};
+    if (GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &screen))
+        SetCursorPos((screen.rcMonitor.left + screen.rcMonitor.right) / 2, (screen.rcMonitor.top + screen.rcMonitor.bottom) / 2);
+    // Read it back, because Windows can refuse or round the move and the view would then drift.
+    GetCursorPos(&held);
+}
+
+static void lock_mouse(void) {
+    grabbed = pressed;
+    ClientToScreen(canvas, &grabbed);
+    locked = true;
+    SetCursor(NULL);
+    hold_mouse();
+}
+
+static void unlock_mouse(void) {
+    if (!locked) return;
+    locked = false;
+    SetCursorPos(grabbed.x, grabbed.y);
+    SetCursor(LoadCursorW(NULL, IDC_ARROW));
 }
 
 static LRESULT CALLBACK canvas_events(HWND hwnd, UINT message, WPARAM key, LPARAM data) {
@@ -220,6 +274,7 @@ static LRESULT CALLBACK canvas_events(HWND hwnd, UINT message, WPARAM key, LPARA
         return 0;
     case WM_CAPTURECHANGED:
         captured = sliding = false;
+        unlock_mouse();
         return 0;
     case WM_LBUTTONUP:
         if (captured && !sliding && labs(at.x - pressed.x) + labs(at.y - pressed.y) < 4) clicked = true;
@@ -229,11 +284,18 @@ static LRESULT CALLBACK canvas_events(HWND hwnd, UINT message, WPARAM key, LPARA
     case WM_MOUSEMOVE:
         hovering = playing;
         if (sliding) slide((float)at.x / canvas_width());
-        else if (captured && !playing && labs(at.x - pressed.x) + labs(at.y - pressed.y) >= 4) {
-            pressed = (POINT){-9999, -9999};   // from here on it's a drag, even if it ends where it began
+        else if (locked && !playing) {
+            // A queued message can hold a spot from before the mouse was put back, so ask for the real one.
+            GetCursorPos(&at);
+            if (at.x == held.x && at.y == held.y) return 0;
+            pending.drag_x += at.x - held.x;
+            pending.drag_y += at.y - held.y;
+            hold_mouse();
+        } else if (captured && !playing && labs(at.x - pressed.x) + labs(at.y - pressed.y) >= 4) {
             pending.drag_x += at.x - cursor.x;
             pending.drag_y += at.y - cursor.y;
-            cursor = at;
+            lock_mouse();
+            pressed = (POINT){-9999, -9999};   // from here on it's a drag, even if it ends where it began
         }
         if (playing) cursor = at;
         return 0;
@@ -268,7 +330,7 @@ static bool create_windows(void) {
     return true;
 }
 
-/** Turns switches on or off from a list such as "glass,wet". */
+/** Turns switches on or off from a list such as "bloom,mist". */
 static bool set_switches(const wchar_t *list, bool on) {
     while (*list) {
         size_t length = wcscspn(list, L",");
@@ -289,40 +351,68 @@ int32_t hg_open(Camera *camera) {
     int argc;
     args = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!args) return error(L"Cannot read the command line.", HRESULT_FROM_WIN32(GetLastError()));
+    static wchar_t automatic[MAX_PATH];
+    const wchar_t *pose = NULL;
+    int option = 1;
+    if (argc > 2 && !wcscmp(args[1], L"--packed")) option = 3;
+    if (argc == 2 && args[1][0] != L'-') option = 2;
+    if (argc > 2 && !wcscmp(args[1], L"render")) option = 3;
     const wchar_t *asked_view = NULL, *asked_mode = NULL, *with = L"", *without = L"";
     const struct { const wchar_t *name; const wchar_t **value; } options[] = {
-        {L"--render", &output}, {L"--camera", &asked_view}, {L"--mode", &asked_mode}, {L"--with", &with}, {L"--without", &without}
+        {L"--pose", &pose}, {L"--render", &output}, {L"--camera", &asked_view}, {L"--mode", &asked_mode}, {L"--with", &with}, {L"--without", &without}
     };
-    for (int i = 1; i < argc; i += 2) {
+    if (argc >= 2 && (!wcscmp(args[1], L"--benchmark") || !wcscmp(args[1], L"--flight"))) {
+        flight_only = !wcscmp(args[1], L"--flight");
+        if (argc > 3) return 0;
+        if (argc == 3) {
+            if (!wcscmp(args[2], L"--baseline")) baseline = true;
+            else {
+                for (bench_mode = 0; bench_mode < MODE_COUNT; ++bench_mode)
+                    if (!_wcsicmp(args[2], modes[bench_mode])) break;
+                if (bench_mode == MODE_COUNT) return 0;
+            }
+        }
+        run_bench = true;
+        output = bench_png;
+        argc = 1;
+    }
+    for (int i = option; i < argc; i += 2) {
         UINT o = 0;
         while (o < ARRAYSIZE(options) && wcscmp(args[i], options[o].name)) ++o;
         if (o == ARRAYSIZE(options) || i + 1 == argc || !*args[i + 1]) {
-            fwprintf(stderr, L"Usage: Heliograph.exe [--render picture.png] [--camera name] [--mode cinematic|1997] [--with glass,wet] [--without fog]\n");
+            fwprintf(stderr, L"Usage: Heliograph.exe [mcp | [build | render] scene.helio] [--render picture.png] [--camera name] [--mode view]\n");
             return 0;
         }
         *options[o].value = args[i + 1];
     }
 
-    wchar_t folder[MAX_PATH], path[MAX_PATH], lights[MAX_PATH];
+    wchar_t folder[MAX_PATH], lights[MAX_PATH];
     DWORD length = GetModuleFileNameW(NULL, folder, ARRAYSIZE(folder));
     wchar_t *name = length && length < ARRAYSIZE(folder) ? wcsrchr(folder, L'\\') : NULL;
     if (!name) return error(L"Cannot locate Heliograph.", E_FAIL);
     *name = 0;
+    wcscpy_s(home, MAX_PATH, folder);
+    if (!output && option == 3) {
+        wchar_t renders[MAX_PATH];
+        if (_snwprintf_s(renders, MAX_PATH, _TRUNCATE, L"%ls\\renders", folder) < 0 ||
+            _snwprintf_s(automatic, MAX_PATH, _TRUNCATE, L"%ls\\scene-%lu-%llu.png", renders, GetCurrentProcessId(), GetTickCount64()) < 0) return 0;
+        CreateDirectoryW(renders, NULL);
+        output = automatic;
+    }
     if (_snwprintf_s(shaders, ARRAYSIZE(shaders), _TRUNCATE, L"%ls\\shaders", folder) < 0 ||
-        _snwprintf_s(path, ARRAYSIZE(path), _TRUNCATE, L"%ls\\target\\lab.bin", folder) < 0 ||
         _snwprintf_s(lights, ARRAYSIZE(lights), _TRUNCATE, L"%ls\\lights.txt", folder) < 0)
         return error(L"Heliograph's path is too long.", E_FAIL);
     modified = shaders_stamp(shaders);
     if (!modified) return error(L"Put the shaders folder beside Heliograph.exe.", HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND));
-    HRESULT hr = lab_open(&scene, path);
-    if (FAILED(hr)) return error(L"Cannot load the scene. Delete target\\lab.bin and start Heliograph again.", hr);
+    HRESULT hr = lab_open(&scene, scene_path);
+    if (FAILED(hr)) return error(L"Cannot load the packed scene.", hr);
 
     settings = (Settings){.mode = MODE_CINEMATIC, .switches = scene.header->switches, .stop = 1.4f, .halo = 0.048f, .rays = 0.036f};
     if (!set_switches(with, true) || !set_switches(without, false)) return error(L"Unknown switch.", E_INVALIDARG);
     if (asked_mode) {
         UINT m = 0;
         while (m < MODE_COUNT && _wcsicmp(asked_mode, modes[m])) ++m;
-        if (m == MODE_COUNT || (output && m < MODE_CLASSIC)) return error(L"Unknown mode. Finished pictures are Cinematic or 1997.", E_INVALIDARG);
+        if (m == MODE_COUNT) return error(L"Unknown view mode.", E_INVALIDARG);
         settings.mode = m;
     }
     if (asked_view) {
@@ -335,13 +425,29 @@ int32_t hg_open(Camera *camera) {
     }
     *camera = scene.cameras[current].pose;
 
+    if (pose && output) {
+        if (swscanf_s(pose, L"%f,%f,%f,%f,%f,%f", &camera->x, &camera->y, &camera->z,
+            &camera->yaw, &camera->pitch, &camera->lens) != 6 || !(camera->lens > 0)) return 0;
+        flying = true;
+        settings.switches &= ~(1u << SW_FOCUS);
+    }
     hr = desk_open(&scene, lights);
     if (FAILED(hr)) error(L"Cannot read lights.txt, so every light is at its normal strength.", hr);
     if (!output && !create_windows()) return error(L"Cannot open the window.", HRESULT_FROM_WIN32(GetLastError()));
+    if (window) {
+        reload_open(folder);
+    }
     hr = gpu_open(canvas, &scene, shaders);
     if (hr == DXGI_ERROR_UNSUPPORTED) return error(L"Heliograph needs a graphics card with DirectX Raytracing 1.1.", hr);
     if (FAILED(hr)) return error(L"Cannot start Direct3D 12.", hr);
-    hr = stills_open(&scene, folder, window != NULL);
+    Version *first = NULL;
+    hr = world_build(&first, scene, L"");
+    if (FAILED(hr)) {
+        scene = (Scene){0};
+        return error(L"Cannot build the scene.", hr);
+    }
+    world_use(first);
+    hr = stills_open(folder, window != NULL);
     if (FAILED(hr)) return error(L"Cannot start the PNG writer.", hr);
     if (window) {
         ShowWindow(window, SW_SHOW);
@@ -386,6 +492,56 @@ static bool watch_shaders(void) {
     return true;
 }
 
+static void watch_scene(Camera *camera) {
+    bool keep_pose = false;
+    Version *next = reload_poll(scene_error, &keep_pose);
+    if (!next) return;
+    const Scene *fresh = world_scene(next);
+    UINT cameras = fresh->header->cameras;
+    if (!desk_reserve(cameras) || !panel_reserve(cameras)) {
+        world_drop(next);
+        wcscpy_s(scene_error, ARRAYSIZE(scene_error), L"Not enough memory for the scene");
+        return;
+    }
+    UINT view = 0, selection = NO_OBJECT;
+    for (; view < cameras; ++view)
+        if (!strcmp(fresh->cameras[view].name, scene.cameras[current].name)) break;
+    const char *wanted = *select_after ? select_after : chosen != NO_OBJECT ? scene.names[chosen].text : NULL;
+    if (wanted)
+        for (UINT i = 0; i < fresh->header->objects; ++i)
+            if (!strcmp(fresh->names[i].text, wanted)) {
+                selection = i;
+                break;
+            }
+    int solo = desk_solo();
+    if (solo >= 0) {
+        desk_alone(-1);
+        for (UINT i = 0; i < fresh->header->layers; ++i)
+            if (!strcmp(fresh->header->layer[i], scene.header->layer[solo])) desk_alone((int)i);
+    }
+    if (view == cameras) {
+        view = 0;
+        flying = true;
+        playing = false;
+    } else if (!flying) {
+        if (keep_pose && memcmp(camera, &fresh->cameras[view].pose, sizeof(*camera))) flying = true;
+        else *camera = fresh->cameras[view].pose;
+    }
+    UINT changed = scene.header->switches ^ fresh->header->switches;
+    settings.switches = (settings.switches & ~changed) | (fresh->header->switches & changed);
+    current = view;
+    chosen = selection;
+    *select_after = 0;
+    hover = -1;
+    hovering = true;
+    scene = *fresh;
+    world_use(next);
+    samples = 0;
+    dirty = true;
+    ++edition;
+    update_title();
+}
+
 /** Brings the picture up to date with the panel, and works out how much of it has to be traced again. */
 static HRESULT settle(void) {
     static UINT highlighted;
@@ -394,17 +550,16 @@ static HRESULT settle(void) {
     float gain[LAYER_MAX][4];
     desk_gains(flying ? UINT_MAX : current, gain);
     bool quick = settings.mode == MODE_FULLBRIGHT || settings.mode == MODE_TEXTURED;
-    UINT object = chosen == NO_OBJECT ? NO_OBJECT : lab_object(&scene, chosen, settings.switches, settings.study);
-    if (!begun || old->switches != settings.switches || old->study != settings.study) TRY(world_show(WORLD_VIEW, settings.switches, settings.study));
-    bool light = !begun || (old->switches ^ settings.switches) & ~(UINT)FILM_ONLY || old->study != settings.study || old->mode != settings.mode ||
+    now.version = gpu.live;
+    bool light = !begun || (old->switches ^ settings.switches) & ~(UINT)FILM_ONLY || old->mode != settings.mode ||
         old->metres != settings.metres || old->stop != settings.stop || old->rotation != settings.rotation || now.focus != scene.cameras[current].focus;
     bool changed = memcmp(old, &settings, sizeof(settings)) || memcmp(now.gain, gain, sizeof(gain));
-    if (light || (quick && (memcmp(now.gain, gain, sizeof(gain)) || highlighted != object))) ++edition;
-    else if (changed || highlighted != object) ++look;
-    if (light || changed || highlighted != object) dirty = true;
+    if (light || (quick && (memcmp(now.gain, gain, sizeof(gain)) || highlighted != chosen))) ++edition;
+    else if (changed || highlighted != chosen) ++look;
+    if (light || changed || highlighted != chosen) dirty = true;
     begun = true;
-    highlighted = object;
-    gpu_choose(object);
+    highlighted = chosen;
+    gpu_choose(chosen);
     now.settings = settings;
     now.focus = scene.cameras[current].focus;
     now.name = flying ? "flight" : scene.cameras[current].name;
@@ -413,35 +568,32 @@ static HRESULT settle(void) {
 }
 
 /** Where a click at this spot leads in Play, or -1. Otherwise only what it hits. */
-static int link_at(POINT at, UINT *slot) {
+static int link_at(POINT at, UINT *object) {
     RECT r;
     GetClientRect(canvas, &r);
     float x = (float)at.x / max(1, r.right), y = (float)at.y / max(1, r.bottom);
-    UINT object = NO_OBJECT;
-    *slot = NO_OBJECT;
+    *object = NO_OBJECT;
     if (x < 0 || y < 0 || x >= 1 || y >= 1) return -1;
     if (playing) {
         const LabCamera *c = &scene.cameras[current];
         UINT to = y > 0.9f ? c->back : x < 0.07f ? c->left : x > 0.93f ? c->right : current;
         if (to != current) return (int)to;
     }
-    if (FAILED(gpu_pick(&now, x, y, &object)) || object == NO_OBJECT) return -1;
-    for (UINT i = 0; i < scene.header->slots && *slot == NO_OBJECT; ++i)
-        if (lab_object(&scene, i, settings.switches, settings.study) == object) *slot = i;
+    if (FAILED(gpu_pick(&now, x, y, object)) || *object == NO_OBJECT) return -1;
     for (UINT i = 0; playing && i < scene.header->links; ++i)
-        if (scene.links[i].camera == current && scene.links[i].slot == *slot) return (int)scene.links[i].to;
+        if (scene.links[i].camera == current && scene.links[i].object == *object) return (int)scene.links[i].to;
     return -1;
 }
 
 static void point(void) {
-    UINT slot;
+    UINT object;
     if (clicked) {
-        int to = link_at(cursor, &slot);
+        int to = link_at(cursor, &object);
         if (playing && to >= 0) visit((UINT)to);
-        if (!playing) chosen = slot == chosen ? NO_OBJECT : slot;
+        if (!playing) chosen = object == chosen ? NO_OBJECT : object;
         dirty = true;
     } else if (hovering && playing) {
-        int to = link_at(cursor, &slot);
+        int to = link_at(cursor, &object);
         if (to != hover) PostMessageW(canvas, WM_SETCURSOR, (WPARAM)canvas, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
         hover = to;
     }
@@ -456,9 +608,89 @@ static void describe(Screen *screen, bool visible) {
     };
 }
 
+static int benchmark(Motion *motion, Camera *camera, Screen *screen) {
+    *motion = (Motion){.reset = 1};
+    if (!benchmarking) {
+        run_bench = false;
+        if (!shaders_ready()) {
+            WaitForSingleObject(shaders_thread(), INFINITE);
+            HRESULT hr = shaders_poll();
+            if (hr != S_OK) return shaders_failed(hr) - 1;
+        }
+        HRESULT hr = bench_start(home, window != NULL);
+        if (SUCCEEDED(hr)) hr = gpu_resize(2560, 1440, false);
+        if (FAILED(hr)) return error(L"Cannot start the benchmark.", hr) - 1;
+        before_bench = *camera;
+        before_shot = now;
+        now = (Shot){.version = gpu.live, .name = "gallery", .settings = {.mode = bench_mode,
+            .switches = scene.header->switches, .stop = 1.4f}};
+        for (int i = 0; i < LAYER_MAX; ++i) for (int j = 0; j < 3; ++j) now.gain[i][j] = 1;
+        gpu_choose(NO_OBJECT);
+        pinned = pin_new = false;
+        gpu_pin(false);
+        resting = saving_benchmark = progress = false;
+        if (window) update_title();
+    }
+    if (bench_pose(camera)) {
+        describe(screen, true);
+        screen->mode = bench_mode;
+        screen->flight = !baseline && (bench_mode == MODE_TEXTURED || bench_mode == MODE_FULLBRIGHT);
+        screen->edition = ++edition;
+        return 1;
+    }
+    if (!flight_only && !resting) {
+        resting = true;
+        bench_rest();
+        now.settings.mode = MODE_CINEMATIC;
+        ++edition;
+        samples = 0;
+        for (UINT i = 0; i < scene.header->cameras; ++i) if (!strcmp(scene.cameras[i].name, "gallery")) {
+            *camera = scene.cameras[i].pose;
+            now.focus = scene.cameras[i].focus;
+        }
+        if (window) update_title();
+    }
+    if (resting && !saving_benchmark && (shown != FULL || samples < 16)) {
+        describe(screen, true);
+        screen->mode = MODE_CINEMATIC;
+        return 1;
+    }
+    if (resting && !saving_benchmark) {
+        saving_benchmark = true;
+        bench_picture();
+        stills_room();
+        motion->save = 1;
+        describe(screen, false);
+        if (window) update_title();
+        return 1;
+    }
+    if (saving_benchmark && !rendered && (!window || stills_active())) {
+        HRESULT hr = stills_prepare();
+        if (FAILED(hr)) return error(L"Cannot prepare the benchmark picture.", hr) - 1;
+        if (!stills_next()) {
+            if (window) MsgWaitForMultipleObjects(0, NULL, FALSE, 10, QS_ALLINPUT);
+            else WaitForSingleObject(refine_handle(), INFINITE);
+        }
+        describe(screen, false);
+        return 1;
+    }
+    HRESULT hr = saving_benchmark && FAILED(stills_result()) ? stills_result() : bench_finish(saving_benchmark);
+    if (FAILED(hr)) return error(L"Cannot save the benchmark.", hr) - 1;
+    if (!window) return 0;
+    *camera = before_bench;
+    now = before_shot;
+    pending = (Motion){0};
+    ++edition;
+    dirty = true;
+    QueryPerformanceCounter(&previous);
+    update_title();
+    return 2;
+}
+
 /** Returns 1 when there's something to draw, 0 to close and -1 when something broke. */
 int32_t hg_poll(uint32_t busy, Motion *motion, Camera *camera, Screen *screen) {
     HRESULT hr;
+    if (!window && (run_bench || benchmarking)) return benchmark(motion, camera, screen);
     if (output) {
         static bool asked;
         if (rendered) return 0;
@@ -467,6 +699,17 @@ int32_t hg_poll(uint32_t busy, Motion *motion, Camera *camera, Screen *screen) {
             WaitForSingleObject(shaders_thread(), INFINITE);
             hr = shaders_poll();
             if (hr != S_OK) return shaders_failed(hr) - 1;
+        }
+        if (settings.mode < MODE_CLASSIC) {
+            if (asked && !busy) {
+                hr = gpu_save(0, output);
+                return FAILED(hr) ? error(L"Cannot save the view.", hr) - 1 : 0;
+            }
+            asked = true;
+            if (FAILED(gpu_resize(STILL_WIDTH, STILL_HEIGHT, false)) || FAILED(settle())) return -1;
+            motion->reset = 1;
+            describe(screen, true);
+            return 1;
         }
         if (!asked) {
             asked = true;
@@ -487,12 +730,20 @@ int32_t hg_poll(uint32_t busy, Motion *motion, Camera *camera, Screen *screen) {
         MSG msg;
         while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) closing = true;
+            if (benchmarking && ((msg.message >= WM_KEYFIRST && msg.message <= WM_KEYLAST) ||
+                (msg.message >= WM_MOUSEFIRST && msg.message <= WM_MOUSELAST) || msg.message == WM_PANEL)) continue;
+            if (msg.message == WM_KEYDOWN || msg.message == WM_LBUTTONDOWN) *bench_status = 0;
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
-            if (pending.save || pending.reset) break;
+            if (pending.save || pending.reset || run_bench) break;
         }
         if (closing) return 0;
+        if (run_bench || benchmarking) {
+            int step = benchmark(motion, camera, screen);
+            if (step != 2) return step;
+        }
         if (!watch_shaders()) return -1;
+        if (!pending.save && !pending.reset) watch_scene(camera);
 
         RECT rect;
         GetClientRect(canvas, &rect);
@@ -510,7 +761,7 @@ int32_t hg_poll(uint32_t busy, Motion *motion, Camera *camera, Screen *screen) {
             }
             if (GetFocus() == canvas && !playing) {
                 pending.forward = (float)(down('W') - down('S'));
-                pending.right = (float)(down('D') - down('A'));
+                pending.right = down(VK_CONTROL) ? 0 : (float)(down('D') - down('A'));
                 pending.climb = (float)(down('E') - down('Q'));
                 pending.fast = down(VK_SHIFT);
             }
@@ -538,6 +789,7 @@ int32_t hg_poll(uint32_t busy, Motion *motion, Camera *camera, Screen *screen) {
             pending = (Motion){0};
             dirty = false;
             describe(screen, visible);
+            screen->flight = moving && (settings.mode == MODE_TEXTURED || settings.mode == MODE_FULLBRIGHT);
             return 1;
         }
         update_title();
@@ -582,6 +834,7 @@ void hg_show(uint32_t target, uint32_t count) {
         still_done = gpu_show(target, stills_next(), count, still_slot);
         return;
     }
+    progress = benchmarking && resting;
     shown = target;
     samples = count;
     gpu_show(target, &now, count, 0);
@@ -597,6 +850,11 @@ void hg_show(uint32_t target, uint32_t count) {
 float hg_submit(void) {
     float took = 0;
     HRESULT hr = gpu_submit(&took);
+    if (benchmarking && SUCCEEDED(hr)) {
+        bench_frame();
+        if (progress) bench_progress(shown, samples);
+        progress = false;
+    }
     if (SUCCEEDED(hr) && still_done) {
         still_done = false;
         if (output) {
@@ -620,10 +878,13 @@ float hg_submit(void) {
 }
 
 void hg_close(void) {
+    bench_close();
+    editor_close();
+    reload_close();
     stills_close();
+    if (!gpu.live) lab_close(&scene);
     gpu_close();
     desk_close();
-    lab_close(&scene);
     if (window) DestroyWindow(window);
     if (args) LocalFree(args);
 }

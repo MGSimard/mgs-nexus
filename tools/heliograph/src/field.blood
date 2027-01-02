@@ -1,0 +1,173 @@
+namespace heliograph
+
+// A field is compiled once per shape. Samples only read numbers and earlier
+// registers, so the contourer never resolves a Helio name or allocates a scope.
+@derive(Copy)
+enum MathOp { X, Y, Z, Constant, Add, Subtract, Multiply, Minimum, Maximum, Length, Absolute, Sin, Cos, Noise }
+
+@derive(Copy)
+struct Instruction {
+    op: MathOp
+    a: u64 = 0
+    b: u64 = 0
+    c: u64 = 0
+    value: f64 = 0.0
+}
+
+struct Formula {
+    half: V3
+    code: Vec<Instruction> = []
+    slope: f64 = 1.0
+    key: Print = Print {}
+}
+
+fn Formula.sample(f: Formula, x: f64, y: f64, z: f64) -> f64 {
+    let r = [0.0f64; 64]
+    let h = f.half
+    let wall = max(abs(x) - h.x, max(abs(y) - h.y, abs(z) - h.z))
+    for i in 0..f.code.len() {
+        let step = f.code[i]
+        let a = r[step.a]
+        let b = r[step.b]
+        r[i] = match step.op {
+            .X => max(-h.x, min(x, h.x))
+            .Y => max(-h.y, min(y, h.y))
+            .Z => max(-h.z, min(z, h.z))
+            .Constant => step.value
+            .Add => a + b
+            .Subtract => a - b
+            .Multiply => a * b
+            .Minimum => min(a, b)
+            .Maximum => max(a, b)
+            .Length => length2(a, b)
+            .Absolute => abs(a)
+            .Sin => sin(a)
+            .Cos => cos(a)
+            .Noise => noise(a, b, r[step.c])
+        }
+    }
+    max(wall, r[f.code.len() - 1] / f.slope)
+}
+
+// Bound both the magnitude and gradient on the box. Grid.fill skips cells
+// by distance, so an unbounded gradient can make a narrow surface disappear.
+@derive(Copy)
+struct Term { at: u64, magnitude: f64, slope: f64 }
+
+fn Formula.emit(mut f: Formula, step: Instruction, magnitude: f64, slope: f64, mark: Mark) -> Term fails { Broken } {
+    let at = f.code.len()
+    if at >= 64 { fail Broken { mark, why: "A field has room for 64 operations and inputs." } }
+    if !(magnitude < 1e30 && slope < 1e30) { fail Broken { mark, why: "The field grows too large inside its box." } }
+    f.key.word(match step.op {
+        .X => 1, .Y => 2, .Z => 3, .Constant => 4, .Add => 5, .Subtract => 6, .Multiply => 7
+        .Minimum => 8, .Maximum => 9, .Length => 10, .Absolute => 11, .Sin => 12, .Cos => 13, .Noise => 14
+    })
+    f.key.number(step.value)
+    f.code.push(step)
+    Term { at, magnitude, slope }
+}
+
+fn Formula.constant(mut f: Formula, value: f64, mark: Mark) -> Term fails { Broken } {
+    f.emit(Instruction { op: .Constant, value }, abs(value), 0.0, mark)?
+}
+
+fn Formula.binary(mut f: Formula, op: MathOp, a: Term, b: Term, mark: Mark) -> Term fails { Broken } {
+    let step = Instruction { op, a: a.at, b: b.at }
+    match op {
+        .Multiply => f.emit(step, a.magnitude * b.magnitude, a.slope * b.magnitude + b.slope * a.magnitude, mark)?
+        .Minimum | .Maximum => f.emit(step, max(a.magnitude, b.magnitude), max(a.slope, b.slope), mark)?
+        .Length => f.emit(step, length2(a.magnitude, b.magnitude), length2(a.slope, b.slope), mark)?
+        _ => f.emit(step, a.magnitude + b.magnitude, a.slope + b.slope, mark)?
+    }
+}
+
+fn Formula.compile(mut f: Formula, scope: Scope, e: Expr) -> Term fails { Broken } {
+    let mark = e.mark
+    match e.node {
+        .Number { .. } | .Word { .. } => {
+            if e.node is .Word { name } {
+                if name == "x" { return f.emit(Instruction { op: .X }, f.half.x, 1.0, mark)? }
+                if name == "y" { return f.emit(Instruction { op: .Y }, f.half.y, 1.0, mark)? }
+                if name == "z" { return f.emit(Instruction { op: .Z }, f.half.z, 1.0, mark)? }
+            }
+            let n = scope.number(e)?
+            f.constant(if n.unit == .Angle { radians(n.value) } else { n.value }, mark)?
+        }
+        .Minus { of } => {
+            let a = f.constant(0.0, mark)?
+            let b = f.compile(scope, of.view())?
+            f.binary(.Subtract, a, b, mark)?
+        }
+        .Pair { op, a, b } => {
+            let left = f.compile(scope, a.view())?
+            if op == .Over {
+                let divisor = scope.number(b.view())?
+                let n = if divisor.unit == .Angle { radians(divisor.value) } else { divisor.value }
+                if n == 0.0 { fail Broken { mark, why: "This divides by 0." } }
+                let right = f.constant(1.0 / n, mark)?
+                return f.binary(.Multiply, left, right, mark)?
+            }
+            let right = f.compile(scope, b.view())?
+            let action: MathOp = match op {
+                .Add => .Add
+                .Take => .Subtract
+                .Times => .Multiply
+                _ => { fail Broken { mark, why: "Use +, -, * or division by a constant in a field." } }
+            }
+            f.binary(action, left, right, mark)?
+        }
+        .Call { name, args } => {
+            for arg in args {
+                if arg.name != "" || arg.row.items.len() != 1 { fail Broken { mark, why: "Give one expression per argument inside a field." } }
+            }
+            if args.len() == 1 {
+                let a = f.compile(scope, args[0].row.items[0])?
+                if name == "abs" { return f.emit(Instruction { op: .Absolute, a: a.at }, a.magnitude, a.slope, mark)? }
+                if name == "sin" || name == "cos" {
+                    return f.emit(Instruction { op: if name == "sin" { .Sin } else { .Cos }, a: a.at }, 1.0, a.slope, mark)?
+                }
+            }
+            if args.len() == 2 && (name == "min" || name == "max" || name == "length") {
+                let a = f.compile(scope, args[0].row.items[0])?
+                let b = f.compile(scope, args[1].row.items[0])?
+                let action: MathOp = if name == "min" { .Minimum } else if name == "max" { .Maximum } else { .Length }
+                return f.binary(action, a, b, mark)?
+            }
+            if name == "noise" && args.len() == 3 {
+                let a = f.compile(scope, args[0].row.items[0])?
+                let b = f.compile(scope, args[1].row.items[0])?
+                let c = f.compile(scope, args[2].row.items[0])?
+                if max(a.magnitude, max(b.magnitude, c.magnitude)) > 1e15 {
+                    fail Broken { mark, why: "The noise coordinates are too large." }
+                }
+                // The cubic used to interpolate noise has a maximum slope of 1.5.
+                let step = Instruction { op: .Noise, a: a.at, b: b.at, c: c.at }
+                return f.emit(step, 1.0, 1.5 * (a.slope + b.slope + c.slope), mark)?
+            }
+            fail Broken { mark, why: "Fields take abs, sin or cos of one value, min, max or length of two, or noise of three." }
+        }
+        _ => { fail Broken { mark, why: "A field needs a numeric expression in x, y and z." } }
+    }
+}
+
+fn Scope.field(s: Scope, args: Vec<Given>, mark: Mark) -> Value fails { Broken } {
+    if args.len() != 4 { fail Broken { mark, why: "Use field(width, depth, height, expression)." } }
+    for arg in args {
+        if arg.name != "" || arg.row.items.len() != 1 { fail Broken { mark, why: "Give four separate arguments to field." } }
+    }
+    let h = [0.0f64; 3]
+    for i in 0u64..3 {
+        let n = s.number(args[i].row.items[0])?
+        if n.unit != .Length || !(n.value > 0.0 && n.value < 1e10) { fail Broken { mark, why: "Field dimensions must be positive lengths." } }
+        h[i] = n.value * 0.5
+    }
+    let half = v3(h[0], h[1], h[2])
+    let f = Formula { half }
+    f.key.word(39)
+    f.key.point(half)
+    let last = f.compile(s, args[3].row.items[0])?
+    f.slope = max(1.0, last.slope)
+    let key = f.key.h
+    let model = Model { solid: .Formula { program: Box.new(move f) }, room: centred(half), key }
+    .Field { model: Box.new(move model) }
+}

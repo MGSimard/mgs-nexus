@@ -1,0 +1,122 @@
+// Pictures from the textures folder, and a few drawn by formula.
+//
+// "maps" is a folder with a surface's own pictures. "color" takes the colour from somewhere else, "cutout" leaves holes
+// and "film" is water running over it. "tile" repeats one picture in every direction and reads its relief from it.
+
+texture mended_weave {
+    maps "pbr/mended-weave"
+    color "mended-weave.png"
+}
+texture workshop_binding {
+    maps "pbr/workshop-binding"
+    color "workshop-binding.png"
+}
+texture thread_door {
+    maps "pbr/thread-door"
+    color "thread-door.png"
+}
+texture banded_mineral {
+    maps "pbr/banded-mineral"
+    color "banded-mineral.png"
+}
+texture resonance_bronze {
+    maps "pbr/resonance-bronze"
+}
+texture shuttle_webbing {
+    maps "pbr/shuttle-webbing"
+    color "shuttle-webbing.png"
+}
+texture rain_trails {
+    maps "pbr/rain-trails"
+    film
+}
+texture threshold_drain {
+    maps "pbr/threshold-drain"
+    cutout
+}
+texture court_screen {
+    maps "pbr/court-screen"
+    cutout
+}
+texture spring_terrace {
+    maps "pbr/spring-terrace"
+    color "spring-terrace.png"
+}
+texture dry_basin {
+    maps "pbr/dry-basin"
+    color "dry-basin.png"
+}
+texture ash_ice {
+    maps "pbr/ash-ice"
+    color "ash-ice.png"
+}
+texture honed_basalt {
+    maps "pbr/honed-basalt"
+    color "honed-basalt.png"
+}
+texture split_basalt {
+    maps "pbr/split-basalt"
+    color "split-basalt.png"
+}
+// The same scan with finer splits drawn over it.
+texture hybrid_basalt {
+    maps "pbr/split-basalt"
+    color "split-basalt.png"
+    draw split_basalt
+}
+texture natural_basalt {
+    draw natural_basalt
+}
+texture procedural_basalt {
+    draw split_basalt
+}
+texture brushed_alloy {
+    maps "pbr/brushed-alloy"
+}
+// Grooves 67 pixels long on top, with their depth and how much rougher they are.
+texture machined_alloy {
+    maps "pbr/brushed-alloy"
+    brush 67 0.085 0.12
+}
+texture salt_crust {
+    maps "pbr/salt-crust"
+}
+
+texture split_tile {
+    tile "split-basalt.png"
+    pixels 1024
+    depth 1.55
+    contrast 4.2
+    roughness -0.8
+}
+texture honed_tile {
+    tile "honed-basalt.png"
+    pixels 768
+    depth 0.76
+    contrast 3.6
+    roughness -1.3
+}
+texture brushed_tile {
+    tile "brushed-alloy.png"
+    pixels 768
+    depth 0.52
+    contrast 4.5
+    roughness -1.8
+}
+texture salt_tile {
+    tile "salt-crust.png"
+    pixels 768
+    depth 0.55
+    contrast 5.6
+    roughness 0.65
+}
+
+texture milling {
+    draw milling
+}
+texture scale_marks {
+    draw scale_marks
+}
+texture studio {
+    draw studio
+}

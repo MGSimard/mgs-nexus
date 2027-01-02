@@ -1,15 +1,13 @@
 // Puts a picture on the screen: the light desk, bloom and glare, and the film.
 uint2 whole() { return uint2(F.size.x, F.tall); }
 uint2 haloSize() { return (whole() + 1)/2; }
-/**
- * Every layer times its slider on the light desk, in one picture as large as the whole thing. A finished picture arrives in
- * bands, and light spreads from one to the next, so nothing after this can start before the last band is in.
- */
+// F5 already applied the desk while tracing. The window keeps every slider independent.
 [numthreads(8, 8, 1)] void mix(uint3 id : SV_DispatchThreadID) {
     uint2 px = uint2(id.x, id.y + P.row); if (any(px >= F.size)) return;
     uint i = px.y*F.size.x + px.x; float3 c = 0.;
-    if (F.mode == CINEMATIC) { [unroll] for (uint g = 0; g < LAYERS; g++) c += unpack(from[layerAt(i, g)]).rgb*F.gain[g].rgb; }
-    else if (F.mode == CLASSIC) { [unroll] for (uint g = 0; g < LAYERS; g++) c += light[layerAt(i, g)].rgb*F.gain[g].rgb/float(P.n); }
+    if (F.fine > 1) c = unpack(from[i]).rgb;
+    else if (F.mode == CINEMATIC) { [unroll] for (uint g = 0; g < LAYERS; g++) if (g < F.layers) c += unpack(from[layerAt(i, g)]).rgb*F.gain[g].rgb; }
+    else if (F.mode == CLASSIC) { [unroll] for (uint g = 0; g < LAYERS; g++) if (g < F.layers) c += light[layerAt(i, g)].rgb*F.gain[g].rgb/float(P.n); }
     else c = light[layerAt(i, 0)].rgb/float(P.n);
     into[i + F.top*F.size.x] = pack(c*F.keyColor.w, 0.);
 }
@@ -52,22 +50,6 @@ float3 spreadLight(float2 uv) {
 
 // ---------- film ----------
 float4 corner(uint i : SV_VertexID) : SV_Position { return float4(float(i & 1)*4. - 1., float(i >> 1)*4. - 1., 0., 1.); }
-float3 encode(float3 c) { return select(c < .0031308, c*12.92, 1.055*pow(max(c, 1e-8), 1./2.4) - .055); }
-/**
- * Bends any brightness into what a screen can show. The curve works on the strongest of the three colours and carries the
- * other two along, so a red lamp stays red however bright it is. A curve on each colour alone turns every bright lamp white.
- */
-float3 film(float3 c) {
-    if (F.aces) {
-        // Fitted ACES RRT and sRGB display transform. The display transfer function follows downsampling.
-        float3 v = mul(c, float3x3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777));
-        float3 fit = (v*(v + .0245786) - .000090537)/(v*(.983729*v + .432951) + .238081);
-        return saturate(mul(fit, float3x3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602)));
-    }
-    float m = top3(c); if (m <= 1e-7) return 0.; float k = pow(m, 1.32), y = k/(k + .58);
-    // Very bright light still loses some colour, as it does to the eye: up to two fifths of it, over six stops.
-    return y*pow(max(c/m, 1e-4), 1. - .4*smoothstep(0., 6., log2(m)));
-}
 float3 mixed(uint2 q) { return unpack(from[q.y*F.size.x + q.x]).rgb; }
 float3 smoothly(float2 uv) {
     float2 all = float2(whole()), g = uv*all - .5, i = floor(g), f = g - i; float3 c = 0.;
@@ -96,6 +78,7 @@ float4 develop(float4 at : SV_Position) : SV_Target {
     float2 p = at.xy; float edge = p.x - F.split*F.shown.x;
     if (F.split > 0. && abs(edge) < 1.) return 1.;
     if (F.split > 0. && edge < 0.) { uint v = pinned.Load(uint(p.y)*F.pitch + uint(p.x)*4); return float4(float3((v >> 16) & 255, (v >> 8) & 255, v & 255)/255., 1.); }
+    if (F.overlay_only) discard;
     float3 c = developed(p);
     // Five greys, evenly spaced to the eye, show whether a picture still reads without its detail and colour.
     if (F.greys) return float4(((floor(clamp(bright(c), 0., .999)*5.) + .5)/5.).xxx, 1.);

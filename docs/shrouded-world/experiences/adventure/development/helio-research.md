@@ -1,20 +1,6 @@
-# How much language does Helio need?
+# Puzzles, pictures and saves in Helio
 
-**Proposals.** Heliograph reads no chapter files yet, and nothing here is settled. The crossing and the observatory are examples from possible stories.
-
-Helio has two jobs: describe what's in the world, and describe what a player can change. One fact can feed both. A delivery that arrives changes the register and opens a route.
-
-## Three ways to write a chapter
-
-| Approach                                                                                               | Good at                                                       | Costs                                              |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
-| Plain Blood                                                                                            | Anything computed, such as carved stone                       | A rebuild for every edit                           |
-| An existing format, such as [TOML](https://github.com/anomalyco/blood/blob/v0.0.30/pkg/toml/README.md) | Small edits by hand or by an agent, with a parser that exists | Conditions get wordy                               |
-| A `.helio` language of its own                                                                         | Reads in the author's terms                                   | A parser, good errors and edits that keep comments |
-
-Start with the same records in Blood and in a data file. A language of its own has to earn its place by making edits we repeat much shorter or safer.
-
-Whichever wins, everything a player or a link refers to needs a permanent name. In the test scene a sample's roughness is part of its name, so changing its finish changes what it is.
+**Proposals** for steps 7 and 9 of the [plan](../../../../../tools/heliograph/PLAN.md). The crossing and the observatory are examples from possible stories.
 
 ## Rules the website can play
 
@@ -42,9 +28,3 @@ Save the click map with the picture it belongs to. Finished pictures carve finer
 ## What the website gets
 
 Pictures, click maps, sounds and a table of the states already walked. Each entry has a state, an action and where it leads, so the website needs no Helio reader. If a chapter like the observatory makes the table too large, compare a small rule reader with [Blood built for WebAssembly](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/ffi.md#webassembly). Saves hold the view and the facts by name, so an old save survives a new export.
-
-## Try first
-
-1. Write Roughness & metal in Blood and in one data file. Move a sample, change a finish and break a reference. Compare the edits and the errors.
-2. Play the crossing with placeholder pictures, including a wrong attempt, an early guess and a reload.
-3. Turn one mirror as a layer and as full pictures, and look for the shortcut.

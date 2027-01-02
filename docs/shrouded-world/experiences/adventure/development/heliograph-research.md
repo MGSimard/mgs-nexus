@@ -1,27 +1,18 @@
 # What's still open in the renderer
 
-**Proposals.** What [Heliograph](../../../../../tools/heliograph/README.md) could do next, and what would decide it. Nothing here is settled.
+**Proposals** for steps 4 and 9 of the [plan](../../../../../tools/heliograph/PLAN.md), and what would decide them.
 
 ## Editing while flying
 
-Shaders already reload on save without stopping flight. Materials, shapes and placements need a rebuild and a restart. To make those live too:
+Blood packs the scene in the background. It reuses meshes by shape and dimensions across saves. Changing a formula regenerates the affected mesh in full. The uploader compares each block with the live version and shares unchanged buffers and texture atlases. A mesh keeps its ray-tracing tree if the same triangles appear in the same order and positions. Moving an object changes the tree over the objects. A colour change leaves both levels intact unless it also changes how rays treat a cutout.
 
-1. Build the changed part on another thread. Keep showing the old scene, and keep it if the edit fails.
-2. Swap everything that changed between two frames, so no picture mixes old and new.
-3. Free the old scene once the card has finished with it. A finished picture that's halfway through still needs the scene it started with.
-
-| Edit                          | What the card has to rebuild                       |
-| ----------------------------- | -------------------------------------------------- |
-| A material's values           | Nothing                                            |
-| Move, add or remove an object | The tree over all objects                          |
-| A shape with the same corners | That shape's tree can be updated, then the top one |
-| Stone that's carved again     | That shape's tree from scratch, then the top one   |
+Measure file notification, packing, upload and the wait for the first visible frame separately. For a material edit, check how much time goes into packing unchanged textures. For a shape edit, compare replacing the changed vertex and index buffers with uploading only the affected ranges.
 
 ## Larger finished pictures
 
-A 1280 × 720 picture is traced at twice the size in three overlapping bands, which take about 440 MiB in total. In one piece it took about 1.5 GB, spilled out of the card's memory and made cleaning take six seconds.
+F5 traces a 1280 ? 720 picture at 2560 ? 1440 in one piece. The light settings are fixed at capture, so the tracer combines the groups as it goes. Only the live Cinematic view needs separate groups for relighting.
 
-The overlap adds 20% more pixels to trace, and smaller bands add more. For larger pictures, compare that with tracing every pixel once and lending the denoiser the rows it needs from the band next to it.
+For larger pictures, measure memory before splitting the picture again. Overlapping bands used to add 20% more pixels to trace. Compare that cost with sharing the rows the denoiser needs across band boundaries.
 
 ## The denoiser
 
@@ -33,4 +24,4 @@ Every ray uses inline ray tracing in compute shaders. If glass, wet stone and sc
 
 ## What to measure
 
-Record a route through a representative level as camera poses over time, with a stop, an edit and a return. Key presses won't replay the same way after a stall. Report the slowest frames as well as the median, because an average hides a pause. The same route works for comparing Vulkan later.
+The [benchmark](../../../../../tools/heliograph/README.md#benchmark) replays fixed poses, then times the stationary gallery and a finished picture. Keep those results separate. Extend the route with an edit and a return to the same pose to measure the first frame showing the change and the slowest frame during the rebuild.

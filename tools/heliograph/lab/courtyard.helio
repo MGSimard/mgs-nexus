@@ -1,0 +1,594 @@
+// A courtyard with one object for every surface in the textures folder, each built the way its concept art uses it.
+
+place court {
+    at 0 -22.5m 0
+    turn 180deg
+
+    object foundation {
+        shape box(21m, 21m, 0.64m)
+        material graphite
+        at 0 0 -0.44m
+    }
+    // Paving as far as the alcoves, which stand on an arc.
+    repeat i from -5 to 5 {
+        repeat j from -5 to 5 {
+            if length(i, max(0, j)) < 5.8 {
+                object tile {
+                    shape box(1.742m, 1.742m, 0.12m, cut: 7mm)
+                    material honed_basalt
+                    at (i * 1.75m) (j * 1.75m) -0.06m
+                }
+            }
+        }
+    }
+    repeat a from -72 to 72 by 36 {
+        let angle = a * 1deg
+        object pier {
+            shape box(0.4m, 1.5m, 4m, cut: 50mm)
+            material honed_basalt
+            at (-8.75m * sin(angle)) (8.75m * cos(angle)) 2m
+            turn angle
+        }
+    }
+    repeat side over [-1, 1] {
+        object side {
+            shape box(0.4m, 12m, 3.7m, cut: 20mm)
+            material honed_basalt
+            at (side * 8.9m) -3m 1.85m
+        }
+    }
+    object entry {
+        shape box(18.2m, 0.4m, 3.7m, cut: 20mm)
+        material honed_basalt
+        at 0 -9m 1.85m
+    }
+}
+
+// Alcoves stand 8 m from the middle of the courtyard. The angle turns left, seen from there.
+part alcove(angle) {
+    at (8m * sin(angle)) (-22.5m - 8m * cos(angle)) 0
+    turn 180deg + angle
+
+    object wall {
+        shape box(5.7m, 0.2m, 3.7m, cut: 10mm)
+        material honed_basalt
+        at 0 1.13m 1.85m
+    }
+    object floor {
+        shape box(4.9m, 2.1m, 0.12m, cut: 14mm)
+        material honed_basalt
+        at 0 0.05m 0.06m
+    }
+    object canopy {
+        shape box(5.5m, 2.5m, 0.2m, cut: 20mm)
+        material graphite
+        at 0 0 3.66m
+    }
+    light strip {
+        shape box(3.6m, 0.2m, 40mm)
+        material white_light
+        group key
+        power 5
+        at 0 -1.1m 3.52m
+    }
+    light rake {
+        shape box(45mm, 0.1m, 2.2m)
+        material warm_light
+        group rake
+        power 2
+        at -2.27m -0.2m 1.7m
+    }
+}
+
+// ---------- home and workshop ----------
+alcove home {
+    angle 54deg
+
+    object opening {
+        shape box(0.98m, 60mm, 2.16m)
+        material black
+        at -1.16m 1m 1.2m
+    }
+    object jamb {
+        shape box(0.16m, 0.36m, 2.24m, cut: 12mm)
+        material honed_basalt
+        at -0.63m 0.84m 1.24m
+    }
+    object lintel {
+        shape box(1.5m, 0.36m, 0.28m, cut: 12mm)
+        material honed_basalt
+        at -1.3m 0.84m 2.5m
+    }
+    object rail {
+        shape box(1.52m, 22mm, 50mm, cut: 4mm)
+        material steel
+        at -1.34m 0.63m 2.27m
+    }
+    place door {
+        at -1.5m 0.69m 1.15m
+
+        object leaf {
+            shape box(1m, 50mm, 2m, cut: 4mm)
+            material thread_door
+        }
+        repeat side over [-1, 1] {
+            object strap {
+                shape box(50mm, 14mm, 0.2m, cut: 3mm)
+                material steel
+                at (side * 0.34m) -35mm 1.03m
+            }
+            object wheel {
+                shape turned([32mm -12mm, 36mm -8mm, 36mm 8mm, 32mm 12mm])
+                material steel
+                at (side * 0.34m) -50mm 1.15m
+                turn 90deg 0 0
+            }
+        }
+        object grip {
+            shape box(22mm, 30mm, 0.3m, cut: 6mm)
+            material alloy
+            at 0.43m -35mm -30mm
+        }
+    }
+
+    object bench {
+        shape box(2.66m, 1.1m, 90mm, cut: 12mm)
+        material honed_basalt
+        at 0.82m 0.3m 0.8m
+    }
+    object bench_foot {
+        shape box(2.34m, 0.74m, 0.65m, cut: 30mm)
+        material graphite
+        at 0.82m 0.42m 0.43m
+    }
+    object cloth {
+        shape cloth(0.62m, flat: 0.58m, hang: 0.4m)
+        material mended_weave
+        at 0.02m -0.25m 0.845m
+    }
+
+    // "front" picks the band of stitching each roll shows.
+    place case {
+        at 1.02m 80mm 0.845m
+
+        object base {
+            shape pad(0.8m, 0.32m, 70mm, soft: 35mm, front: 112mm)
+            material workshop_binding
+        }
+        object front {
+            shape pad(0.6m, 70mm, 55mm, soft: 30mm, front: 112mm)
+            material workshop_binding
+            at 0 -0.135m 50mm
+        }
+        object back {
+            shape pad(0.6m, 70mm, 55mm, soft: 30mm, front: 112mm)
+            material workshop_binding
+            at 0 0.135m 50mm
+        }
+        object flap {
+            shape pad(0.2m, 0.345m, 75mm, soft: 35mm, front: 50mm)
+            material workshop_binding
+            at -0.31m 0 50mm
+            turn 0 -5deg 0
+        }
+        object end {
+            shape pad(0.14m, 0.33m, 50mm, soft: 30mm, front: 50mm)
+            material workshop_binding
+            at 0.33m 0 45mm
+        }
+        repeat i from 0 to 8 {
+            object leaf {
+                shape leaf(78mm, 0.17m + 20mm * random(i, 9), 11mm, bow: 50mm)
+                material banded_mineral
+                at (-0.17m + i * 49mm) (6mm * (random(i, 8) - 0.5)) 52mm
+                turn (-8deg + 6deg * random(i, 6)) (12deg + 5deg * random(i, 7)) 24deg
+            }
+        }
+    }
+
+    place leaf {
+        at 1.84m 0.2m 0.865m
+
+        object stand {
+            shape box(0.24m, 0.15m, 50mm, cut: 8mm)
+            material honed_basalt
+            at 0 0 5mm
+        }
+        object large {
+            shape leaf(0.25m, 0.52m, 30mm, bow: 0.1m)
+            material banded_mineral
+            turn -4deg 0 -12deg
+        }
+    }
+}
+
+// ---------- transit and instruments ----------
+// A round bar across the seat with a bolt at each end.
+part rail {
+    turn 0 90deg 0
+
+    object bar {
+        shape turned([26mm -0.64m, 26mm 0.64m])
+        material steel
+    }
+    repeat side over [-1, 1] {
+        object bolt {
+            shape turned([41mm -8mm, 41mm 8mm])
+            material steel
+            at 0 0 (side * 0.625m)
+        }
+    }
+}
+
+// What stands outside the window, seen through the rain.
+part tower(width, tall) {
+    object wall {
+        shape plate([
+            -0.5 * width 0,
+            0.5 * width 0,
+            0.36 * width tall + 0.5m,
+            -0.12 * width tall + 0.62m,
+            -0.42 * width tall + 0.46m
+        ], thick: 50mm)
+        material black
+        turn 90deg
+    }
+}
+
+// A bronze dish on six tines that stand in the water, this far below it.
+part chime(radius, tilt, drop) {
+    object dish {
+        shape dish(radius)
+        material resonance_bronze
+        turn tilt 0 0
+    }
+    repeat i from 0 to 5 {
+        object tine {
+            shape turned([4mm -0.5 * drop, 6mm 0.5 * drop], sides: 16)
+            material alloy
+            at ((i - 2.5) * radius * 0.2) (20mm * (i % 2)) (-18mm - 0.5 * drop)
+        }
+    }
+}
+
+alcove transit {
+    angle 18deg
+
+    place seat {
+        at -1.36m 0.2m 0.12m
+
+        repeat side over [-1, 1] {
+            object side {
+                shape plate([-0.5m 0, 0.42m 0, 0.56m 1.1m, 0.46m 1.2m, -0.56m 0.6m], thick: 0.12m)
+                material honed_basalt
+                at (side * 0.69m) 0 0
+            }
+        }
+        rail front {
+            at 0 -0.42m 0.46m
+        }
+        rail back {
+            at 0 0.42m 1.04m
+        }
+        object sling {
+            shape sling(1.2m, front: -0.42m 0.46m, back: 0.42m 1.04m, rail: 34mm)
+            material shuttle_webbing
+        }
+    }
+
+    place window {
+        at 20mm 0.3m 1.24m
+
+        object sill {
+            shape box(1.16m, 0.46m, 0.44m, cut: 14mm)
+            material honed_basalt
+            at 0 0 -0.9m
+        }
+        object pane {
+            shape box(0.86m, 12mm, 1.2m)
+            material rain_trails
+        }
+        // Nothing in the box behind the glass is lit from this side, and black keeps the grain out of it.
+        repeat side over [-1, 1] {
+            object post {
+                shape box(0.1m, 0.16m, 1.4m, cut: 14mm)
+                material graphite
+                at (side * 0.475m) 0 0
+            }
+            object bar {
+                shape box(1.05m, 0.16m, 0.1m, cut: 14mm)
+                material graphite
+                at 0 0 (side * 0.65m)
+            }
+            object hood {
+                shape box(30mm, 0.3m, 1.4m)
+                material black
+                at (side * 0.51m) 0.22m 0
+            }
+            object cap {
+                shape box(1.05m, 0.3m, 30mm)
+                material black
+                at 0 0.22m (side * 0.685m)
+            }
+        }
+        light sky {
+            shape box(1.05m, 20mm, 1.4m)
+            material dusk_light
+            group rim
+            at 0 0.36m 0
+        }
+        tower first {
+            width 0.3m
+            tall 0.28m
+            at -0.45m 0.28m -0.68m
+        }
+        tower second {
+            width 0.2m
+            tall 0.62m
+            at -0.18m 0.23m -0.68m
+        }
+        tower third {
+            width 0.16m
+            tall 0.42m
+            at 90mm 0.28m -0.68m
+        }
+        tower fourth {
+            width 0.34m
+            tall 0.74m
+            at 0.396m 0.23m -0.68m
+        }
+    }
+
+    place plate {
+        at 1.02m 0.12m 0
+
+        repeat side over [-1, 1] {
+            object long {
+                shape box(0.62m, 80mm, 0.6m, cut: 10mm)
+                material honed_basalt
+                at 0 (side * 0.27m) 0.42m
+            }
+            object short {
+                shape box(80mm, 0.46m, 0.6m, cut: 10mm)
+                material honed_basalt
+                at (side * 0.27m) 0 0.42m
+            }
+        }
+        object water {
+            shape box(0.47m, 0.47m, 60mm)
+            material water
+            at 0 0 0.6m
+        }
+        chime large {
+            radius 0.23m
+            tilt 15deg
+            drop 0.45m
+            at 30mm 0.1m 1.06m
+        }
+        chime small {
+            radius 0.16m
+            tilt 9deg
+            drop 0.26m
+            at -90mm -0.18m 0.87m
+        }
+    }
+
+    place dial {
+        at 1.79m 0.46m 1.42m
+
+        object foot {
+            shape box(0.56m, 0.46m, 0.82m, cut: 20mm)
+            material honed_basalt
+            at 0 0 -0.9m
+        }
+        object housing {
+            shape box(0.8m, 0.3m, 0.84m, cut: 50mm)
+            material graphite
+        }
+        object face {
+            shape lathed([
+                365mm 0, 365mm 50mm, 352mm 63mm, 300mm 63mm, 294mm 36mm, 236mm 36mm, 230mm 68mm,
+                152mm 84mm, 146mm 58mm, 74mm 58mm, 68mm 110mm, 58mm 120mm, 0.5mm 120mm
+            ], image: 0.5m, turns: 2)
+            material machined_alloy
+            at 0 -0.15m 0
+            turn 90deg 0 0
+        }
+        repeat i from 0 to 71 {
+            let angle = i * 5deg
+            let long = if i % 6 == 0 then 28mm else 14mm
+            let out = 0.334m - 0.5 * long
+            object tick {
+                shape box(if i % 6 == 0 then 4mm else 2.2mm, 1.2mm, long)
+                material if i % 18 == 0 then vermilion else graphite
+                at (out * sin(angle)) -0.2133m (out * cos(angle))
+                turn 0 angle 0
+            }
+        }
+        object needle {
+            shape box(7mm, 4mm, 0.14m)
+            material vermilion
+            at 97mm -0.235m 97mm
+            turn 0 45deg 0
+        }
+    }
+}
+
+// ---------- streets and courts ----------
+alcove street {
+    angle -18deg
+
+    place screen {
+        at -1.5m 0.2m 0
+
+        object socket {
+            shape box(1.2m, 0.42m, 0.16m, cut: 14mm)
+            material honed_basalt
+            at 0 0 0.19m
+        }
+        object grille {
+            shape box(1m, 26mm, 2m)
+            material court_screen
+            at 0 0 1.265m
+        }
+        // Tiny, or the shadow of the ribs blurs away before it reaches the wall.
+        light lamp {
+            shape box(12mm, 12mm, 12mm)
+            material ember_light
+            group beam
+            at -0.56m -0.9m 0.24m
+        }
+        object kerb {
+            shape box(0.34m, 80mm, 0.19m, cut: 10mm)
+            material honed_basalt
+            at -0.52m -1.01m 0.215m
+        }
+    }
+
+    place steps {
+        object low {
+            shape box(1.16m, 0.66m, 0.44m, cut: 14mm)
+            material honed_basalt
+            at -0.2m 0.18m 0.34m
+        }
+        object high {
+            shape box(0.8m, 0.54m, 0.82m, cut: 14mm)
+            material honed_basalt
+            at -0.02m 0.58m 0.53m
+        }
+    }
+
+    place drain {
+        at 1m -40mm 0
+
+        object front {
+            shape box(1.06m, 0.17m, 0.42m, cut: 12mm)
+            material honed_basalt
+            at 0 -0.245m 0.33m
+        }
+        object rear {
+            shape box(1.06m, 0.27m, 0.42m, cut: 12mm)
+            material honed_basalt
+            at 0 0.295m 0.33m
+        }
+        repeat side over [-1, 1] {
+            object end {
+                shape box(68mm, 0.318m, 0.42m, cut: 4mm)
+                material honed_basalt
+                at (side * 0.496m) 0 0.33m
+            }
+        }
+        object water {
+            shape box(0.93m, 0.32m, 40mm)
+            material water
+            at 0 0 0.3m
+        }
+        object grate {
+            shape box(0.92m, 22mm, 0.307m)
+            material threshold_drain
+            at 0 0 0.525m
+            turn -90deg 0 0
+        }
+        light lamp {
+            shape box(0.84m, 16mm, 16mm)
+            material warm_light
+            group beam
+            power 0.8
+            at 0 0.14m 0.38m
+        }
+    }
+
+    object bollard {
+        shape mooring_post
+        material salt_crust
+        at 1.88m 0.2m 0.12m
+    }
+}
+
+// ---------- wilderness ----------
+part spring(radius, height, seed) {
+    object basin {
+        shape basin(radius, height, seed: seed)
+        material spring_terrace
+    }
+    object pool {
+        shape pool(radius, seed: seed)
+        material spring_water
+        at 0 0 (0.9 * height)
+    }
+}
+
+alcove wild {
+    angle -54deg
+
+    object outcrop {
+        shape outcrop
+        material natural_basalt
+        at -1.46m 0.32m 0.1m
+    }
+    place springs {
+        spring first {
+            radius 0.56m
+            height 0.2m
+            seed 2
+            at -0.14m 20mm 0.1m
+        }
+        spring second {
+            radius 0.43m
+            height 0.19m
+            seed 3
+            at -0.2m 0.16m 0.27m
+        }
+        spring third {
+            radius 0.3m
+            height 0.18m
+            seed 4
+            at -0.11m 0.3m 0.43m
+        }
+        spring fourth {
+            radius 0.17m
+            height 0.16m
+            seed 5
+            at -0.16m 0.41m 0.58m
+        }
+    }
+    place plain {
+        object plinth {
+            shape box(0.6m, 0.5m, 0.36m, cut: 14mm)
+            material honed_basalt
+            at 0.96m 0.3m 0.28m
+        }
+        object ground {
+            shape cracked_ground
+            material dry_basin
+            at 0.96m 0.24m 0.6m
+            turn 13deg 0 0
+        }
+        object disc {
+            shape great_disc
+            material graphite
+            at 1.1m 0.36m 0.78m
+            turn 24deg
+        }
+    }
+    place ice {
+        object large {
+            shape ice(0.86m, 0.8m, 1.74m, seed: 5)
+            material ash_ice
+            at 1.88m 0.42m 0.82m
+            turn 0 7deg -38deg
+        }
+        object left {
+            shape ice(0.44m, 0.4m, 0.62m, seed: 9)
+            material ash_ice
+            at 1.6m -0.18m 0.33m
+            turn 0 -14deg 40deg
+        }
+        object right {
+            shape ice(0.34m, 0.36m, 0.44m, seed: 2)
+            material ash_ice
+            at 2.1m -0.3m 0.24m
+            turn 0 10deg 75deg
+        }
+    }
+}

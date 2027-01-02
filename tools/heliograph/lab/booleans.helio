@@ -1,0 +1,112 @@
+// The openings and the round windows share the same spacing.
+let bay = 3.6m
+let opening = 2.45m
+let rise = 3.35m
+let wall = wall(11.6m, 0.76m, 5.4m)
+let arcade = difference(wall,
+    arch(opening, rise, offset: -bay),
+    arch(opening, rise),
+    arch(opening, rise, offset: bay))
+let bore = rotate(cylinder(0.48m, 1.4m), 90deg, 0, 0)
+let windows = repeat(translate(bore, -bay, 0, 1.67m), 3, bay, 0, 0)
+
+material limestone {
+    color 0.67 0.51 0.32
+    roughness 0.79
+}
+material slate {
+    color 0.075 0.12 0.15
+    roughness 0.44
+}
+material bronze {
+    color 0.69 0.32 0.095
+    metal 0.83
+    roughness 0.29
+}
+
+object screen {
+    shape arcade - windows
+    material limestone
+    at 0 0 2.7m
+}
+object coping {
+    shape box(11.9m, 1.04m, 0.23m, cut: 25mm)
+    material slate
+    at 0 0 5.515m
+}
+object terrace {
+    shape box(13m, 10m, 0.84m)
+    material slate
+    at 0 1.5m -0.42m
+}
+object steps {
+    shape stairs(10.4m, 1.92m, 0.84m, steps: 6)
+    material limestone
+    at 0 -4.46m -0.42m
+}
+object paving {
+    shape box(90m, 90m, 0.2m)
+    material slate
+    at 0 0 -0.94m
+}
+
+let foot = translate(cylinder(0.62m, 0.22m), 0, 0, 0.11m)
+let stem = translate(cylinder(0.29m, 1.12m), 0, 0, 0.68m)
+let cap = translate(cylinder(0.52m, 0.15m), 0, 0, 1.275m)
+let stand = smooth_union(smooth_union(foot, stem, 0.21m), cap, 0.13m)
+
+// Keep a clear space around the light inside each lattice.
+let k = 7.5
+let lattice = field(2m, 2m, 2m,
+    abs(sin(k*x)*cos(k*y) + sin(k*y)*cos(k*z) + sin(k*z)*cos(k*x)) - 0.36)
+let globe = (lattice * ball(0.88m)) - ball(0.32m)
+
+repeat i from -1 to 1 by 2 {
+    object pedestal {
+        shape stand
+        material limestone
+        at (i * bay * 0.5) -1.82m 0
+    }
+    object lantern {
+        shape globe
+        material bronze
+        at (i * bay * 0.5) -1.82m 2.205m
+        turn (i * 22deg)
+    }
+    light core {
+        shape ball(0.21m)
+        material { glow 24 9 2 }
+        group lanterns
+        at (i * bay * 0.5) -1.82m 2.205m
+    }
+}
+
+sky {
+    horizon 0.51 0.66 0.79
+    zenith 0.09 0.17 0.30
+    sun_from -0.68 -0.52 0.48
+    sun_color 1.45 1.1 0.78
+    ambient 0.17 0.21 0.28
+    exposure 1.2
+    occlusion 0.65m
+}
+
+tour main { cameras [gallery, shore, court] }
+camera gallery {
+    title "The arcade"
+    at 3.4m -15.8m 2.85m
+    look 0 -0.65m 2.32m
+    lens 39mm
+}
+camera shore {
+    title "Bronze lattice"
+    at -3.1m -4.4m 2.52m
+    look -1.8m -1.82m 2.06m
+    lens 28mm
+}
+camera court {
+    title "Through the openings"
+    at -4.6m 6.3m 1.58m
+    look 0 0 2.2m
+    lens 23mm
+}

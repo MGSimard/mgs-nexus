@@ -1,0 +1,28 @@
+// The test scene: a gallery with a bench for each thing light can do, a coast and a courtyard.
+//
+// Stone takes its pattern from the object's name, so a renamed stone shows another patch of it.
+
+use "textures.helio"
+use "materials.helio"
+use "gallery.helio"
+use "coast.helio"
+use "courtyard.helio"
+use "cameras.helio"
+
+// The panel has a switch for clouds, fog, mist, the panorama and occlusion. The ones with "off" start off.
+sky {
+    horizon 0.52 0.56 0.62
+    zenith 0.19 0.22 0.28
+    sun_from -0.38 0.36 0.8
+    sun_color 0.63 0.66 0.72
+    ambient 0.12 0.13 0.15
+    exposure 1.4
+    clouds 1.35
+    fog 0.018
+    fog_height 9m
+    occlusion 0.48m
+    mist 0.16 off
+    mist_at -2m 10m 0.44m
+    mist_size 9m 7m 1.8m
+    panorama studio off
+}

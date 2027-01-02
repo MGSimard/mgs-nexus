@@ -50,6 +50,7 @@ struct Screen {
     still_mode: u32 = 0
     edition: u32 = 0
     look: u32 = 0
+    flight: u32 = 0
 }
 
 extern service Native {
@@ -68,13 +69,14 @@ extern service Native {
 const DRAFT: u32 = 0
 const FULL: u32 = 1
 const STILL: u32 = 2
+const FLIGHT: u32 = 3
 // The same numbers as the modes in win/native.h. The two before these are drawn as triangles, in one go.
 const FULLBRIGHT: u32 = 2
 const CLASSIC: u32 = 4
 const CINEMATIC: u32 = 5
 /// Passes of the denoiser over one picture.
 const PASSES: u32 = 7
-/// Samples that smooth the edges of Fullbright and Textured, and that the small picture gets before the full one starts.
+/// Samples that smooth the edges of Fullbright and Textured.
 const SMOOTH: u32 = 8
 
 fn Camera.step(mut c: Camera, m: Motion) -> View {
@@ -144,7 +146,7 @@ fn Picture.due(p: Picture) -> bool {
     let n = p.samples
     if n == p.goal { return true }
     if p.target == STILL { return false }
-    if n <= 16 { return n & (n - 1) == 0 }
+    if n < 16 { return n == 1 || n == 4 }
     if n <= 64 { n % 16 == 0 } else { n % 32 == 0 }
 }
 
@@ -244,7 +246,7 @@ fn run() -> u8 needs { Native } {
     let edition: u32 = 0
     let look: u32 = 0
     let stale = false
-    let draft = Picture { target: DRAFT, goal: SMOOTH }
+    let draft = Picture { target: DRAFT, goal: 1 }
     let full = Picture { target: FULL, goal: 256 }
     let still = Picture { target: STILL, goal: 48 }
     let busy: u32 = 0
@@ -274,7 +276,11 @@ fn run() -> u8 needs { Native } {
             if strip.broken { return 1 }
             if strip.fresh { stale = false }
         }
-        if screen.full != 0 && !full.done() {
+        if moved && screen.flight != 0 && screen.full != 0 {
+            if Native.begin(view) == 0 { return 1 }
+            Native.show(FLIGHT, 1)
+            if Native.submit() < 0.0 { return 1 }
+        } else if screen.full != 0 && !full.done() {
             if !draw(mut draft, mut full, screen, view) { return 1 }
         }
         busy = if full.done() && !stale { 0 } else { 1 }
@@ -300,36 +306,41 @@ fn run() -> u8 needs { Native } {
 
 /// What the command line and the state of the scene file ask for.
 extern service Start {
-    fn begin(mut plan: Plan) -> i32 = "hg_start"
+    fn begin(mut view: View) -> i32 = "hg_start"
     fn fail(what: [u8]) = "hg_start_fail"
 }
 const BUILD: i32 = 1
 const REFINE: i32 = 2
+const RELOAD: i32 = 3
+const SERVED: i32 = 4
+const SCENE: str = "lab/lab.helio"
 
-/// Builds the scene file, and says what was in the way if it can't.
-fn build() -> bool needs { Start, Codec, File, std.tasks.Tasks } {
-    let done = try { pack_lab()? } catch {
-        Unreadable { name } => {
-            Start.fail("textures/$name")
+/// Reads the scene, and builds its file or carves its stone for one camera. Says what was in the way if it can't.
+fn prepare(job: i32, view: View) -> bool needs { Start, Shapes, Texts, Codec, File, Packed, std.tasks.Tasks } {
+    let script = Script {}
+    let done = try {
+        script.load(SCENE, Mark {})?
+        let stage = stage_of(script)?
+        if job == REFINE { refine(view, stage) } else { pack_scene(script, stage)? }
+    } catch {
+        Broken { mark, why } => {
+            Start.fail("${script.line(mark)}: $why")
             return false
         }
     }
-    if !done { Start.fail("target/lab.bin") }
+    if !done { Start.fail("target/lab.bin can't be written.") }
     done
 }
 
 pub fn main() -> u8 {
-    provide { Native, Start, Codec, File, Packed } {
-        let plan = Plan {}
-        let job = Start.begin(mut plan)
+    provide { Native, Start, Shapes, Texts, Codec, File, Packed } {
+        let view = View {}
+        let job = Start.begin(mut view)
+        if job == SERVED { return 0 }
         if job < 0 { return 1 }
-        if job == REFINE {
-            let done = provide { std.tasks.PoolTasks } { refine(plan) }
-            return if done { 0 } else { 1 }
-        }
-        if job == BUILD {
-            let done = provide { std.tasks.PoolTasks } { build() }
-            if !done { return 1 }
+        if job == BUILD || job == REFINE || job == RELOAD {
+            let done = provide { std.tasks.PoolTasks } { prepare(job, view) }
+            if !done || job != BUILD { return if done { 0 } else { 1 } }
         }
         run()
     }

@@ -4,9 +4,9 @@
 
 // Shots wait here to be traced, then again to be written. Both happen in the order they were asked for.
 static Shot shots[STILL_COUNT];
+static char names[STILL_COUNT][48];
 static UINT asked, traced;
 static bool carving, prepared;
-static const Scene *scene;
 static wchar_t home[MAX_PATH];
 static volatile LONG active, result;
 static HANDLE ready, stop, writer;
@@ -43,8 +43,7 @@ static unsigned __stdcall write_stills(void *context) {
     return 0;
 }
 
-HRESULT stills_open(const Scene *lab, const wchar_t *folder, bool writes) {
-    scene = lab;
+HRESULT stills_open(const wchar_t *folder, bool writes) {
     wcscpy_s(home, ARRAYSIZE(home), folder);
     if (!writes) return S_OK;
     if (_snwprintf_s(directory, ARRAYSIZE(directory), _TRUNCATE, L"%ls\\renders", folder) < 0)
@@ -77,6 +76,9 @@ bool stills_room(void) {
 void stills_queue(const Shot *shot) {
     Shot *s = &shots[asked % STILL_COUNT];
     *s = *shot;
+    world_keep(s->version);
+    s->name = names[asked % STILL_COUNT];
+    strcpy_s(names[asked % STILL_COUNT], sizeof(names[0]), shot->name);
     s->number = ++asked;
     InterlockedIncrement(&active);
 }
@@ -90,18 +92,14 @@ HRESULT stills_prepare(void) {
     const Shot *shot = &shots[stills_slot()];
     wchar_t path[MAX_PATH];
     HRESULT finer = E_NOTIMPL;
-    if (!carving && shot->settings.mode == MODE_CINEMATIC) carving = SUCCEEDED(refine_start(scene, shot, home));
+    if (!carving && shot->settings.mode == MODE_CINEMATIC) carving = SUCCEEDED(refine_start(shot, home));
     if (carving) {
         finer = refine_poll(path);
         if (finer == S_FALSE) return S_OK;
         carving = false;
     }
-    TRY(world_show(WORLD_STILL, shot->settings.switches, shot->settings.study));
-    if (finer == S_OK) {
-        // The usual stone is a fine stand-in when the finer one doesn't fit.
-        if (FAILED(world_refine(path))) TRY(world_show(WORLD_STILL, shot->settings.switches, shot->settings.study));
-        DeleteFileW(path);
-    }
+    TRY(world_still(shot->version, finer == S_OK ? path : NULL));
+    if (finer == S_OK) DeleteFileW(path);
     gpu_plan(shot);
     prepared = true;
     return S_OK;
@@ -115,6 +113,7 @@ const Shot *stills_next(void) {
 
 /** Hands the finished picture to the writer. Without one, the caller saves it. */
 HRESULT stills_traced(void) {
+    world_drop(shots[stills_slot()].version);
     ++traced;
     prepared = false;
     return !ready || ReleaseSemaphore(ready, 1, NULL) ? S_OK : HRESULT_FROM_WIN32(GetLastError());
@@ -122,6 +121,7 @@ HRESULT stills_traced(void) {
 
 void stills_close(void) {
     refine_stop();
+    while (traced != asked) world_drop(shots[traced++ % STILL_COUNT].version);
     if (writer) {
         SetEvent(stop);
         WaitForSingleObject(writer, INFINITE);

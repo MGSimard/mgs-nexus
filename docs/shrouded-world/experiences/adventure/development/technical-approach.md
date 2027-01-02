@@ -16,15 +16,7 @@ The objective is to maintain consistent architecture, composition, lighting and 
 
 Heliograph combines painted material maps with procedural finishes.
 
-**Working direction.** Keep flying while a material, shape or shader changes. Keep the camera and the last good picture if an edit fails. An agent should be able to render a named view through MCP without opening a window or moving the editor's camera. The editor and headless renderer should use the same scene, cameras and shaders.
-
-**Proposal.** A Helio project (`.helio`) describes the geometry, materials, lights, cameras, interactions and sound of a chapter. Play through it in the editor before spending time on the final pictures. A build follows the links between views and renders only the pictures affected by an edit. Changing a puzzle condition without changing the scene should leave the pictures alone. Changing a lamp group's mix can reuse the saved light.
-
-**Benchmark.** Once there is a representative level, record a timed camera route through it. Replay the same path at the same resolution, quality settings and scene state, independent of frame rate. Compare frame times during flight separately from time to finish a still. Revisit Vulkan only if we want to compare it with Direct3D 12 on that route.
-
-**Open.** How much of the project belongs in a language of its own? Which rendered images and interaction maps should the website import, and how should it load them?
-
-The [renderer research](heliograph-research.md) covers live edits, larger pictures and what to measure. The [Helio research](helio-research.md) compares ways to write a chapter and counts the pictures it needs.
+The [plan](../../../../../tools/heliograph/PLAN.md) says what's decided and what we build next. Two studies go deeper: the [renderer](heliograph-research.md), and [puzzles, pictures and saves](helio-research.md).
 
 ### Image-Based Environments
 

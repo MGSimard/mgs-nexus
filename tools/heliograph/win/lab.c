@@ -1,15 +1,9 @@
 #include "native.h"
 
 // src/pack.blood writes these records. A file with a number that leads outside itself is refused here, so nothing later has to check.
-_Static_assert(sizeof(LabHeader) == 208 && sizeof(LabCamera) == 160 && sizeof(LabStudy) == 24 && sizeof(LabSlot) == 52 &&
-               sizeof(LabLink) == 12 && sizeof(MeshRange) == 16 && sizeof(Thing) == 144, "Lab layout");
+_Static_assert(sizeof(LabHeader) == 208 && sizeof(LabCamera) == 160 && sizeof(LabName) == 104 && sizeof(LabPaint) == 96 && sizeof(LabLink) == 12 &&
+               sizeof(LabFile) == 64 && sizeof(MeshRange) == 16 && sizeof(Thing) == 144, "Lab layout");
 _Static_assert(SWITCH_COUNT < 32 && SW_AO - SW_CLOUDS == SKY_BITS - 1, "Lab switches");
-
-static UINT ways(const LabSlot *slot) {
-    UINT count = 1;
-    for (UINT mask = slot->mask; mask; mask &= mask - 1) count *= 2;
-    return count;
-}
 
 static bool sound(const Scene *scene) {
     const LabHeader *h = scene->header;
@@ -20,17 +14,17 @@ static bool sound(const Scene *scene) {
         if (c->name[47] || c->title[39] || c->chapter[31] || !(c->pose.lens > 0) ||
             c->left >= h->cameras || c->right >= h->cameras || c->back >= h->cameras) return false;
     }
-    for (UINT i = 0; i < h->studies; ++i) if (scene->studies[i].name[23]) return false;
-    for (UINT i = 0; i < h->slots; ++i) {
-        const LabSlot *s = &scene->slots[i];
-        if (s->name[39] || s->mask >> SWITCH_COUNT ||
-            s->first + (UINT64)ways(s) * (s->studied ? h->studies : 1) > h->choices) return false;
-    }
-    for (UINT i = 0; i < h->choices; ++i)
-        if (scene->choices[i] >= h->objects && scene->choices[i] != NO_OBJECT) return false;
+    for (UINT i = 0; i < h->objects; ++i) if (scene->names[i].text[63]) return false;
+    for (UINT i = 0; i < h->paints; ++i) if (scene->paints[i].text[63]) return false;
     for (UINT i = 0; i < h->links; ++i) {
         const LabLink *l = &scene->links[i];
-        if (l->camera >= h->cameras || l->slot >= h->slots || l->to >= h->cameras) return false;
+        if (l->camera >= h->cameras || l->object >= h->objects || l->to >= h->cameras) return false;
+    }
+    UINT64 text = (UINT64)h->files * sizeof(LabFile);
+    if (text > h->text) return false;
+    for (UINT i = 0; i < h->files; ++i) {
+        text += scene->files[i].size;
+        if (scene->files[i].name[55] || text > h->text) return false;
     }
     UINT corners = h->bytes[CORNERS] / 16, indices = h->bytes[INDICES] / 4;
     const Thing *things = (const Thing *)(scene->data + scene->offsets[THINGS]);
@@ -47,8 +41,8 @@ static bool sound(const Scene *scene) {
 
 static HRESULT bind_scene(Scene *scene, UINT64 size) {
     const LabHeader *h = scene->header;
-    if (size < sizeof(*h) || h->magic != 0x424c4748 || h->version != 3 || !h->objects || !h->slots || !h->cameras ||
-        !h->studies || !h->image_width || !h->layers || h->layers > LAYER_MAX) return E_INVALIDARG;
+    if (size < sizeof(*h) || h->magic != 0x424c4748 || h->version != 8 || !h->objects || !h->cameras || !h->image_width ||
+        h->text % 16 || !h->layers || h->layers > LAYER_MAX) return E_INVALIDARG;
     UINT64 at = sizeof(*h);
     const BYTE *file = (const BYTE *)h;
     // The sizes come first, because a count that's too high would put the next pointer outside the file.
@@ -59,12 +53,14 @@ static HRESULT bind_scene(Scene *scene, UINT64 size) {
     } while (0)
     SECTION(sky, SKY_COUNT);
     SECTION(cameras, h->cameras);
-    SECTION(studies, h->studies);
-    SECTION(slots, h->slots);
-    SECTION(choices, h->choices);
+    SECTION(names, h->objects);
+    SECTION(paints, h->paints);
     SECTION(links, h->links);
     SECTION(ranges, h->objects);
+    SECTION(files, h->text / sizeof(LabFile));
 #undef SECTION
+    at += h->text % sizeof(LabFile);
+    if (at > size) return E_INVALIDARG;
     if (size - at > UINT_MAX) return E_INVALIDARG;
     scene->data = file + at;
     scene->size = (UINT)(size - at);
@@ -108,14 +104,6 @@ HRESULT lab_open(Scene *scene, const wchar_t *path) {
 
 void lab_close(Scene *scene) {
     if (scene->header) UnmapViewOfFile(scene->header);
-}
-
-UINT lab_object(const Scene *scene, UINT slot, UINT switches, UINT study) {
-    const LabSlot *s = &scene->slots[slot];
-    UINT at = 0, bit = 1;
-    for (UINT mask = s->mask; mask; mask &= mask - 1, bit <<= 1) if (switches & mask & (0 - mask)) at |= bit;
-    // `bit` ends at 1 << the number of switches in the mask, which is how far apart the studies are.
-    return scene->choices[s->first + at + (s->studied ? study * bit : 0)];
 }
 
 const float *lab_sky(const Scene *scene, UINT switches) {

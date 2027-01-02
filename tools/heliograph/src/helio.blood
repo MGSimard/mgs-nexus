@@ -1,0 +1,642 @@
+namespace heliograph
+
+// Helio, the language scenes are written in. This file turns text into statements and works out values.
+// stage.blood makes the scene from them.
+
+/// A line in one of the files.
+@derive(Copy)
+struct Mark { file: u32 = 0, line: u32 = 1 }
+/// Why the text doesn't make a scene.
+struct Broken { mark: Mark, why: str }
+
+// ---------- words ----------
+@derive(Copy, Eq)
+enum Kind { Word, Number, Text, Sign, Break, End }
+/// A bare 0 goes with any unit.
+@derive(Copy, Eq)
+enum Unit { Plain, Length, Angle, Any }
+struct Token {
+    kind: Kind
+    text: str = ""
+    value: f64 = 0.0
+    unit: Unit = .Plain
+    line: u32
+    /// There's space before it. That's what tells `a - b`, which is one value, from `a -b`, which is two.
+    gap: bool = false
+}
+
+fn is_letter(b: u8) -> bool { b >= 97 && b <= 122 || b >= 65 && b <= 90 || b == 95 }
+fn is_digit(b: u8) -> bool { b >= 48 && b <= 57 }
+
+fn words_of(text: str, file: u32) -> Vec<Token> fails { Broken } {
+    let bytes: [u8] = text
+    let count = bytes.len()
+    let out: Vec<Token> = []
+    // The line of every ( and [ that's still open. Lines don't end a statement inside them.
+    let open: Vec<u32> = []
+    let line = 1u32
+    let gap = false
+    let i = 0u64
+    while i < count {
+        let b = bytes[i]
+        let after = if i + 1 < count { bytes[i + 1] } else { 0u8 }
+        let from = i
+        if b == 10 {
+            if open.len() == 0 { out.push(Token { kind: .Break, line }) }
+            line += 1
+            i += 1
+            gap = true
+            continue
+        }
+        if b == 32 || b == 9 || b == 13 {
+            i += 1
+            gap = true
+            continue
+        }
+        if b == 47 && after == 47 {
+            while i < count && bytes[i] != 10 { i += 1 }
+            continue
+        }
+        if is_letter(b) {
+            while i < count && (is_letter(bytes[i]) || is_digit(bytes[i]) || bytes[i] == 46 && i + 1 < count && (is_letter(bytes[i + 1]) || is_digit(bytes[i + 1]))) { i += 1 }
+            out.push(Token { kind: .Word, text: text[from..i].clone(), line, gap })
+        } else if is_digit(b) {
+            while i < count && is_digit(bytes[i]) { i += 1 }
+            if i + 1 < count && bytes[i] == 46 && is_digit(bytes[i + 1]) {
+                i += 1
+                while i < count && is_digit(bytes[i]) { i += 1 }
+            }
+            let value = std.num.parse_f64(text[from..i]) ?? 0.0
+            let end = i
+            while i < count && (is_letter(bytes[i]) || is_digit(bytes[i])) { i += 1 }
+            let name = text[end..i].clone()
+            let unit = if name == "" { if value == 0.0 { Unit.Any } else { Unit.Plain } } else if name == "deg" { Unit.Angle } else { Unit.Length }
+            if name == "mm" { value /= 1000.0 } else if name == "cm" { value /= 100.0 } else if name != "" && name != "m" && name != "deg" {
+                fail Broken { mark: Mark { file, line }, why: "\"$name\" isn't a unit. Use m, cm, mm or deg." }
+            }
+            out.push(Token { kind: .Number, text: text[from..i].clone(), value, unit, line, gap })
+        } else if b == 34 {
+            i += 1
+            while i < count && bytes[i] != 34 && bytes[i] != 10 { i += 1 }
+            if i == count || bytes[i] == 10 { fail Broken { mark: Mark { file, line }, why: "This text has no closing quote." } }
+            out.push(Token { kind: .Text, text: text[from + 1..i].clone(), line, gap })
+            i += 1
+        } else {
+            let double = after == 61 && (b == 61 || b == 33 || b == 60 || b == 62)
+            let known = double || b == 40 || b == 41 || b == 91 || b == 93 || b == 123 || b == 125 || b == 44 || b == 59 || b == 58 ||
+                b == 61 || b == 60 || b == 62 || b == 43 || b == 45 || b == 42 || b == 47 || b == 37
+            if !known { fail Broken { mark: Mark { file, line }, why: "There's a character here that Helio doesn't use." } }
+            i += if double { 2 } else { 1 }
+            let sign = text[from..i].clone()
+            if b == 40 || b == 91 { open.push(line) }
+            if b == 41 || b == 93 {
+                if open.len() == 0 { fail Broken { mark: Mark { file, line }, why: "There's a \"$sign\" too many." } }
+                open.truncate(open.len() - 1)
+            }
+            if (b == 123 || b == 125) && open.len() > 0 { break }
+            out.push(Token { kind: if b == 59 { .Break } else { .Sign }, text: move sign, line, gap })
+        }
+        gap = false
+    }
+    if open.len() > 0 { fail Broken { mark: Mark { file, line: open[open.len() - 1] }, why: "A bracket on this line is never closed." } }
+    out.push(Token { kind: .Break, line })
+    out.push(Token { kind: .End, line })
+    out
+}
+
+// ---------- statements ----------
+@derive(Copy, Eq)
+enum Op { Or, And, Equal, Unequal, Below, Above, AtMost, AtLeast, Add, Take, Times, Over, Rest }
+
+struct Expr { mark: Mark, node: Node }
+/// Values next to each other, such as the three numbers of a place.
+struct Row { mark: Mark, items: Vec<Expr> }
+struct Given { name: str, row: Row }
+enum Node {
+    Number { value: f64, unit: Unit }
+    Text { text: str }
+    Word { name: str }
+    List { rows: Vec<Row> }
+    Call { name: str, args: Vec<Given> }
+    Item { of: Box<Expr>, at: Box<Expr> }
+    Minus { of: Box<Expr> }
+    Not { of: Box<Expr> }
+    Pair { op: Op, a: Box<Expr>, b: Box<Expr> }
+    Choice { when: Box<Expr>, then: Box<Expr>, otherwise: Box<Expr> }
+}
+
+struct Statement { mark: Mark, act: Act }
+enum Act {
+    Use { file: str }
+    Let { name: str, row: Row }
+    Repeat { name: str, from: Expr, to: Expr, by: Option<Expr>, body: Vec<Statement> }
+    Each { name: str, list: Expr, body: Vec<Statement> }
+    If { when: Expr, body: Vec<Statement>, otherwise: Vec<Statement> }
+    /// A group that can be used many times. Each use gives its settings.
+    Part { name: str, settings: Vec<Wanted>, body: Vec<Statement> }
+    /// Such as `object bollard { … }`.
+    Block { kind: str, name: str, like: str, body: Vec<Statement> }
+    /// Such as `roughness 0.78`.
+    Set { name: str, row: Row }
+}
+struct Wanted { name: str, usual: Option<Row> }
+
+struct Reader { words: Vec<Token>, at: u64 = 0, file: u32 }
+
+fn Reader.mark(r: Reader) -> Mark { Mark { file: r.file, line: r.words[r.at].line } }
+fn Reader.kind(r: Reader) -> Kind { r.words[r.at].kind }
+fn Reader.sign(r: Reader, text: str) -> bool { r.kind() == .Sign && r.words[r.at].text == text }
+fn Reader.word(r: Reader, text: str) -> bool { r.kind() == .Word && r.words[r.at].text == text }
+/// What's here, for an error.
+fn Reader.here(r: Reader) -> str {
+    match r.kind() {
+        .Break | .End => "the end of the line"
+        _ => "\"${r.words[r.at].text}\""
+    }
+}
+fn Reader.wanted(r: Reader, what: str) -> Broken { Broken { mark: r.mark(), why: "$what should come here instead of ${r.here()}." } }
+fn Reader.expect(mut r: Reader, sign: str) fails { Broken } {
+    if !r.sign(sign) { fail r.wanted("\"$sign\"") }
+    r.at += 1
+}
+fn Reader.expect_word(mut r: Reader, word: str) fails { Broken } {
+    if !r.word(word) { fail r.wanted("\"$word\"") }
+    r.at += 1
+}
+
+fn is_reserved(word: str) -> bool {
+    for w in ["let", "repeat", "from", "to", "by", "over", "if", "then", "else", "part", "use", "like", "and", "or", "not", "yes", "no"] { if w == word { return true } }
+    false
+}
+fn Reader.name(mut r: Reader) -> str fails { Broken } {
+    if r.kind() != .Word { fail r.wanted("A name") }
+    let name = r.words[r.at].text.clone()
+    if name.contains(".") { fail Broken { mark: r.mark(), why: "\"$name\" can't be a name, because it has a dot in it." } }
+    if is_reserved(name) { fail Broken { mark: r.mark(), why: "\"$name\" can't be a name, because it's a word of the language." } }
+    r.at += 1
+    name
+}
+
+/// Whether another value can start here.
+fn Reader.starts(r: Reader) -> bool {
+    match r.kind() {
+        .Number | .Text => true
+        .Word => !is_reserved(r.words[r.at].text) || (r.word("repeat") && r.words[r.at + 1].text == "(") || r.word("if") || r.word("not") || r.word("yes") || r.word("no")
+        .Sign => r.sign("(") || r.sign("[") || r.sign("-")
+        .Break | .End => false
+    }
+}
+fn Reader.row(mut r: Reader) -> Row fails { Broken } {
+    let mark = r.mark()
+    let items: Vec<Expr> = [r.value()?]
+    while r.starts() { items.push(r.value()?) }
+    Row { mark, items }
+}
+fn Reader.value(mut r: Reader) -> Expr fails { Broken } {
+    let mark = r.mark()
+    if !r.word("if") { return r.pair(1)? }
+    r.at += 1
+    let when = r.pair(1)?
+    r.expect_word("then")?
+    let then = r.value()?
+    r.expect_word("else")?
+    let otherwise = r.value()?
+    Expr { mark, node: .Choice { when: Box.new(move when), then: Box.new(move then), otherwise: Box.new(move otherwise) } }
+}
+/// The operator here, if it's one of this level. The higher ones bind tighter.
+fn Reader.op(r: Reader, level: u32) -> Option<Op> {
+    if level == 1 { return if r.word("or") { .Some(.Or) } else { .None } }
+    if level == 2 { return if r.word("and") { .Some(.And) } else { .None } }
+    if r.kind() != .Sign { return .None }
+    let sign = r.words[r.at].text
+    if level == 3 {
+        return if sign == "==" { .Some(.Equal) } else if sign == "!=" { .Some(.Unequal) } else if sign == "<" { .Some(.Below) } else if sign == ">" { .Some(.Above) } else if sign == "<=" { .Some(.AtMost) } else if sign == ">=" { .Some(.AtLeast) } else { .None }
+    }
+    if level == 4 {
+        if sign == "+" { return .Some(.Add) }
+        return if sign == "-" && !(r.words[r.at].gap && !r.words[r.at + 1].gap) { .Some(.Take) } else { .None }
+    }
+    if sign == "*" { .Some(.Times) } else if sign == "/" { .Some(.Over) } else if sign == "%" { .Some(.Rest) } else { .None }
+}
+fn Reader.pair(mut r: Reader, level: u32) -> Expr fails { Broken } {
+    if level == 6 { return r.single()? }
+    let start = r.mark()
+    if level == 3 && r.word("not") {
+        r.at += 1
+        let of = r.pair(3)?
+        return Expr { mark: start, node: .Not(Box.new(move of)) }
+    }
+    let a = r.pair(level + 1)?
+    while r.op(level) is .Some(op) {
+        let mark = r.mark()
+        r.at += 1
+        let b = r.pair(level + 1)?
+        a = Expr { mark, node: .Pair { op, a: Box.new(move a), b: Box.new(move b) } }
+    }
+    a
+}
+fn Reader.single(mut r: Reader) -> Expr fails { Broken } {
+    let mark = r.mark()
+    if r.sign("-") {
+        r.at += 1
+        let of = r.single()?
+        return Expr { mark, node: .Minus(Box.new(move of)) }
+    }
+    let it = r.atom()?
+    while r.sign("[") && !r.words[r.at].gap {
+        r.at += 1
+        let at = r.value()?
+        r.expect("]")?
+        it = Expr { mark, node: .Item { of: Box.new(move it), at: Box.new(move at) } }
+    }
+    it
+}
+fn Reader.atom(mut r: Reader) -> Expr fails { Broken } {
+    let mark = r.mark()
+    if !r.starts() || r.word("if") || r.word("not") { fail r.wanted("A value") }
+    let text = r.words[r.at].text.clone()
+    let value = r.words[r.at].value
+    let unit = r.words[r.at].unit
+    let kind = r.kind()
+    r.at += 1
+    if kind == .Number { return Expr { mark, node: .Number { value, unit } } }
+    if kind == .Text { return Expr { mark, node: .Text(move text) } }
+    if kind == .Word {
+        if !r.sign("(") || r.words[r.at].gap { return Expr { mark, node: .Word(move text) } }
+        r.at += 1
+        let args: Vec<Given> = []
+        while !r.sign(")") {
+            let name = ""
+            if r.kind() == .Word && r.words[r.at + 1].kind == .Sign && r.words[r.at + 1].text == ":" {
+                name = r.name()?
+                r.at += 1
+            }
+            args.push(Given { name: move name, row: r.row()? })
+            if !r.sign(")") { r.expect(",")? }
+        }
+        r.at += 1
+        return Expr { mark, node: .Call { name: move text, args } }
+    }
+    if text == "(" {
+        let inside = r.value()?
+        r.expect(")")?
+        return inside
+    }
+    let rows: Vec<Row> = []
+    while !r.sign("]") {
+        rows.push(r.row()?)
+        if !r.sign("]") { r.expect(",")? }
+    }
+    r.at += 1
+    Expr { mark, node: .List(move rows) }
+}
+
+fn Reader.block(mut r: Reader) -> Vec<Statement> fails { Broken } {
+    let open = r.mark()
+    r.expect("{")?
+    let body = r.statements()?
+    if !r.sign("}") { fail Broken { mark: open, why: "The { on this line is never closed." } }
+    r.at += 1
+    body
+}
+/// Everything up to a } or the end of the file.
+fn Reader.statements(mut r: Reader) -> Vec<Statement> fails { Broken } {
+    let out: Vec<Statement> = []
+    while true {
+        while r.kind() == .Break { r.at += 1 }
+        if r.kind() == .End || r.sign("}") { break }
+        out.push(r.statement()?)
+        if r.kind() != .Break && !r.sign("}") { fail r.wanted("The end of the line") }
+    }
+    out
+}
+fn Reader.statement(mut r: Reader) -> Statement fails { Broken } {
+    let mark = r.mark()
+    if r.kind() != .Word { fail r.wanted("A word") }
+    if r.word("use") {
+        r.at += 1
+        if r.kind() != .Text { fail r.wanted("The name of a file in quotes") }
+        let file = r.words[r.at].text.clone()
+        r.at += 1
+        return Statement { mark, act: .Use(move file) }
+    }
+    if r.word("let") {
+        r.at += 1
+        let name = r.name()?
+        r.expect("=")?
+        let row = r.row()?
+        return Statement { mark, act: .Let { name, row } }
+    }
+    if r.word("repeat") {
+        r.at += 1
+        let name = r.name()?
+        if r.word("over") {
+            r.at += 1
+            let list = r.value()?
+            let body = r.block()?
+            return Statement { mark, act: .Each { name, list, body } }
+        }
+        r.expect_word("from")?
+        let from = r.value()?
+        r.expect_word("to")?
+        let to = r.value()?
+        let by: Option<Expr> = .None
+        if r.word("by") {
+            r.at += 1
+            by = .Some(r.value()?)
+        }
+        let body = r.block()?
+        return Statement { mark, act: .Repeat { name, from, to, by, body } }
+    }
+    if r.word("if") {
+        r.at += 1
+        let when = r.pair(1)?
+        let body = r.block()?
+        let otherwise: Vec<Statement> = []
+        let next = r.at
+        while r.words[next].kind == .Break { next += 1 }
+        if r.words[next].kind == .Word && r.words[next].text == "else" {
+            r.at = next + 1
+            if r.word("if") { otherwise.push(r.statement()?) } else { otherwise = r.block()? }
+        }
+        return Statement { mark, act: .If { when, body, otherwise } }
+    }
+    if r.word("part") {
+        r.at += 1
+        let name = r.name()?
+        let settings: Vec<Wanted> = []
+        if r.sign("(") {
+            r.at += 1
+            while !r.sign(")") {
+                let wanted = r.name()?
+                let usual: Option<Row> = .None
+                if r.sign("=") {
+                    r.at += 1
+                    usual = .Some(r.row()?)
+                }
+                settings.push(Wanted { name: move wanted, usual })
+                if !r.sign(")") { r.expect(",")? }
+            }
+            r.at += 1
+        }
+        let body = r.block()?
+        return Statement { mark, act: .Part { name, settings, body } }
+    }
+
+    // A block has its { on the same line. Anything else is a setting and its values.
+    let kind = r.name()?
+    let called = r.kind() == .Word && !is_reserved(r.words[r.at].text)
+    let next = if called { r.at + 1 } else { r.at }
+    let derived = r.words[next].kind == .Word && r.words[next].text == "like"
+    if derived || r.words[next].kind == .Sign && r.words[next].text == "{" {
+        let name = if called { r.name()? } else { "" }
+        let like = ""
+        if derived {
+            r.at += 1
+            like = r.name()?
+        }
+        let body = r.block()?
+        return Statement { mark, act: .Block { kind, name, like, body } }
+    }
+    let row = if r.starts() { r.row()? } else { Row { mark, items: [] } }
+    Statement { mark, act: .Set { name: kind, row } }
+}
+
+// ---------- values ----------
+enum Value {
+    Field { model: Box<Model> }
+    Number { value: f64, unit: Unit }
+    Truth { on: bool }
+    /// A name that isn't a value of its own, such as a material's.
+    Word { name: str }
+    Text { text: str }
+    List { items: Vec<Value> }
+    Row { items: Vec<Value> }
+    /// Such as `box(1m, 1m, 2m)`.
+    Call { name: str, args: Vec<Arg> }
+}
+struct Arg { name: str, value: Value }
+@derive(Copy)
+struct Number { value: f64, unit: Unit }
+
+fn Value.number(v: Value, mark: Mark) -> Number fails { Broken } {
+    match v {
+        .Number { value, unit } => Number { value, unit }
+        .Word { name } => { fail Broken { mark, why: "There's nothing called \"$name\" here." } }
+        .Call { name, .. } => { fail Broken { mark, why: "There's no function called \"$name\"." } }
+        _ => { fail Broken { mark, why: "This has to be a number." } }
+    }
+}
+fn Value.truth(v: Value, mark: Mark) -> bool fails { Broken } {
+    match v {
+        .Truth { on } => on
+        .Word { name } => { fail Broken { mark, why: "There's nothing called \"$name\" here." } }
+        _ => { fail Broken { mark, why: "This has to be yes, no or a comparison." } }
+    }
+}
+/// The unit two numbers share, so a length is never added to an angle.
+fn shared_unit(a: Number, b: Number, mark: Mark) -> Unit fails { Broken } {
+    if a.unit == .Any { return b.unit }
+    if b.unit != .Any && a.unit != b.unit { fail Broken { mark, why: "These numbers have different units." } }
+    a.unit
+}
+
+/// The names that have a value where a statement stands, the newest last.
+struct Scope { names: Vec<str> = [], values: Vec<Value> = [] }
+fn Scope.add(mut s: Scope, name: str, move v: Value) {
+    s.names.push(name.clone())
+    s.values.push(v)
+}
+fn Scope.leave(mut s: Scope, count: u64) {
+    s.names.truncate(count)
+    s.values.truncate(count)
+}
+fn Scope.find(s: Scope, name: str) -> Option<u64> {
+    let i = s.names.len()
+    while i > 0 {
+        i -= 1
+        if s.names[i] == name { return .Some(i) }
+    }
+    .None
+}
+
+fn Scope.number(s: Scope, e: Expr) -> Number fails { Broken } {
+    let v = s.value(e)?
+    v.number(e.mark)?
+}
+fn Scope.truth(s: Scope, e: Expr) -> bool fails { Broken } {
+    let v = s.value(e)?
+    v.truth(e.mark)?
+}
+/// One value as it is, and several as a row.
+fn Scope.row(s: Scope, r: Row) -> Value fails { Broken } {
+    let items = s.values(r)?
+    if items.len() == 1 { items.pop() ?? Value.Truth(false) } else { .Row(move items) }
+}
+fn Scope.values(s: Scope, r: Row) -> Vec<Value> fails { Broken } {
+    let out: Vec<Value> = []
+    for e in r.items {
+        match s.value(e)? {
+            .Row { items } => { for v in move items { out.push(move v) } }
+            one => { out.push(move one) }
+        }
+    }
+    out
+}
+fn Scope.value(s: Scope, e: Expr) -> Value fails { Broken } {
+    let mark = e.mark
+    match e.node {
+        .Number { value, unit } => .Number { value, unit }
+        .Text { text } => .Text(text.clone())
+        .Word { name } => {
+            if s.find(name) is .Some(i) { return s.values[i].clone() }
+            if name == "yes" { return .Truth(true) }
+            if name == "no" { return .Truth(false) }
+            .Word(name.clone())
+        }
+        .List { rows } => {
+            let items: Vec<Value> = []
+            for r in rows { items.push(s.row(r)?) }
+            .List(move items)
+        }
+        .Call { name, args } => {
+            if name == "field" { return s.field(args, mark)? }
+            let given: Vec<Arg> = []
+            for a in args { given.push(Arg { name: a.name.clone(), value: s.row(a.row)? }) }
+            if call(name, given, mark)? is .Some(n) { return .Number { value: n.value, unit: n.unit } }
+            .Call { name: name.clone(), args: given }
+        }
+        .Item { of, at } => {
+            let list = s.value(of.view())?
+            let n = s.number(at.view())?
+            let .List { items } = list else { fail Broken { mark, why: "Only a list has items." } }
+            if n.value < 0.0 || n.value >= items.len().to_f64() || n.value != floor(n.value) {
+                fail Broken { mark, why: "This list has ${items.len()} items, and the first one is number 0." }
+            }
+            items[n.value.to_u64()].clone()
+        }
+        .Minus { of } => {
+            let n = s.number(of.view())?
+            .Number { value: -n.value, unit: n.unit }
+        }
+        .Not { of } => .Truth(!s.truth(of.view())?)
+        .Choice { when, then, otherwise } => { if s.truth(when.view())? { s.value(then.view())? } else { s.value(otherwise.view())? } }
+        .Pair { op, a, b } => s.pair(op, a.view(), b.view(), mark)?
+    }
+}
+fn Scope.pair(s: Scope, op: Op, left: Expr, right: Expr, mark: Mark) -> Value fails { Broken } {
+    if op == .Or { return .Truth(s.truth(left)? || s.truth(right)?) }
+    if op == .And { return .Truth(s.truth(left)? && s.truth(right)?) }
+    let lhs = s.value(left)?
+    if (op == .Take || op == .Add || op == .Times) && (lhs is .Call { .. } || lhs is .Field { .. }) {
+        let rhs = s.value(right)?
+        let name = if op == .Take { "difference" } else if op == .Add { "union" } else { "intersection" }
+        return .Call { name, args: [Arg { name: "", value: move lhs }, Arg { name: "", value: move rhs }] }
+    }
+    let a = lhs.number(left.mark)?
+    let b = s.number(right)?
+    if op == .Times {
+        if a.unit != .Plain && b.unit != .Plain { fail Broken { mark, why: "Only one of these numbers can have a unit." } }
+        return .Number { value: a.value * b.value, unit: if a.unit == .Plain { b.unit } else { a.unit } }
+    }
+    if op == .Over {
+        if b.value == 0.0 { fail Broken { mark, why: "This divides by 0." } }
+        if b.unit == .Plain { return .Number { value: a.value / b.value, unit: a.unit } }
+        let _ = shared_unit(a, b, mark)?
+        return .Number { value: a.value / b.value, unit: .Plain }
+    }
+    let unit = shared_unit(a, b, mark)?
+    match op {
+        .Add => .Number { value: a.value + b.value, unit }
+        .Take => .Number { value: a.value - b.value, unit }
+        .Rest => {
+            if b.value == 0.0 { fail Broken { mark, why: "This divides by 0." } }
+            .Number { value: a.value - b.value * floor(a.value / b.value), unit }
+        }
+        .Equal => .Truth(a.value == b.value)
+        .Unequal => .Truth(a.value != b.value)
+        .Below => .Truth(a.value < b.value)
+        .Above => .Truth(a.value > b.value)
+        .AtMost => .Truth(a.value <= b.value)
+        _ => .Truth(a.value >= b.value)
+    }
+}
+
+/// The functions that give a number. None when it isn't one of these, which leaves the name of a shape.
+fn call(name: str, args: Vec<Arg>, mark: Mark) -> Option<Number> fails { Broken } {
+    let most = match name {
+        "sin" | "cos" | "sqrt" | "abs" | "floor" => 1u64
+        "min" | "max" | "length" => 2u64
+        "random" => 3u64
+        _ => 0u64
+    }
+    if most == 0 { return .None }
+    if args.len() > most || args.len() < (if most == 3 { 1 } else { most }) {
+        fail Broken { mark, why: if most == 1 { "\"$name\" takes one number." } else { "\"$name\" takes $most numbers." } }
+    }
+    let n = [Number { value: 0.0, unit: .Any }; 3]
+    for i in 0..args.len() { n[i] = args[i].value.number(mark)? }
+    let a = n[0]
+    let b = n[1]
+    if name == "sin" || name == "cos" {
+        if a.unit == .Plain || a.unit == .Length { fail Broken { mark, why: "\"$name\" takes an angle, such as 90deg." } }
+        return .Some(Number { value: if name == "sin" { sin(radians(a.value)) } else { cos(radians(a.value)) }, unit: .Plain })
+    }
+    if name == "random" { return .Some(Number { value: hash(a.value.to_i32(), b.value.to_i32(), n[2].value.to_i32()), unit: .Plain }) }
+    if name == "sqrt" && a.unit != .Plain && a.unit != .Any { fail Broken { mark, why: "\"sqrt\" takes a number without a unit." } }
+    let unit = if most == 2 { shared_unit(a, b, mark)? } else { a.unit }
+    let value = match name {
+        "sqrt" => sqrt(a.value)
+        "abs" => abs(a.value)
+        "floor" => floor(a.value)
+        "min" => min(a.value, b.value)
+        "max" => max(a.value, b.value)
+        _ => length2(a.value, b.value)
+    }
+    .Some(Number { value, unit })
+}
+
+// ---------- files ----------
+extern service Texts {
+    /// How long a file is in bytes, or -1 when it isn't there.
+    fn size(name: [u8]) -> i64 = "hg_text_size"
+    fn read(name: [u8], mut to: [u8]) -> i32 = "hg_text_read"
+}
+struct Source { name: str, text: str }
+/// Every file of a scene, and what they say from top to bottom.
+struct Script { files: Vec<Source> = [], top: Vec<Statement> = [] }
+
+fn Script.line(s: Script, m: Mark) -> str { "${s.files[m.file.to_u64()].name}:${m.line}" }
+
+/// Adds a file, with the ones it uses in the place of each `use`.
+fn Script.load(mut s: Script, name: str, asked: Mark) needs { Texts } fails { Broken } {
+    for f in s.files { if f.name == name { return } }
+    let size = Texts.size(name)
+    let bytes = Vec.zeroed_u8(if size > 0 { size.to_u64() } else { 0 })
+    let missing = size < 0 || size > 0 && Texts.read(name, mut bytes) == 0
+    let file = s.files.len().to_u32()
+    // The first file has nothing that asks for it, so its own name has to be there for the error.
+    if missing && file == 0 { s.files.push(Source { name: name.clone(), text: "" }) }
+    if missing { fail Broken { mark: asked, why: "There's no file called $name." } }
+    let text = std.text.from_utf8(bytes) catch { _ => { fail Broken { mark: asked, why: "$name isn't saved as UTF-8." } } }
+    let words = words_of(text, file) catch {
+        e => {
+            s.files.push(Source { name: name.clone(), text: "" })
+            fail move e
+        }
+    }
+    s.files.push(Source { name: name.clone(), text: move text })
+    let reader = Reader { words, file }
+    let statements = reader.statements()?
+    if reader.kind() != .End { fail Broken { mark: reader.mark(), why: "There's a } too many." } }
+    let cut = name.len()
+    while cut > 0 && name.byte(cut - 1) != 47 { cut -= 1 }
+    let folder = name[0..cut].clone()
+    for statement in move statements {
+        if statement.act is .Use { file } {
+            s.load("$folder$file", statement.mark)?
+            continue
+        }
+        s.top.push(move statement)
+    }
+}

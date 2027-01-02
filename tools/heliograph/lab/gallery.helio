@@ -1,0 +1,362 @@
+// The hall and its six benches.
+
+place hall {
+    object foundation {
+        shape box(14.8m, 14m, 0.64m)
+        material graphite
+        at 0 -4m -0.44m
+    }
+    repeat i from 0 to 6 {
+        repeat j from 0 to 6 {
+            object tile {
+                shape box(2.09m, 1.99m, 0.12m, cut: 8mm)
+                material if j >= 5 then wet_paving else paving
+                at ((i - 3) * 2.1m) (2m * j - 10m) -0.06m
+            }
+        }
+    }
+    object rear {
+        shape box(14.8m, 0.38m, 4.6m)
+        material graphite
+        at 0 -10.8m 2.3m
+    }
+    repeat side over [-1, 1] {
+        object wall {
+            shape box(0.32m, 14m, 4.6m)
+            material graphite
+            at (side * 7.24m) -4m 2.3m
+        }
+        object pier {
+            shape box(1.15m, 0.64m, 4.4m, cut: 70mm)
+            material cleft_stone
+            at (side * 5.49m) 2.7m 2.19m
+            turn 0 (side * -12deg) 0
+        }
+        object inset {
+            shape box(34mm, 9.94m, 12mm)
+            material alloy
+            at (side * 1.05m) -2m -3mm
+        }
+        object soffit {
+            shape box(5.5m, 14m, 0.2m)
+            material graphite
+            at (side * 4.64m) -4m 4.5m
+        }
+    }
+    repeat i from 0 to 5 {
+        object beam {
+            shape box(14.2m, 0.44m, 0.42m, cut: 24mm)
+            material steel
+            at 0 (2.72m - i * 2.66m) 4.19m
+        }
+    }
+}
+
+part bench {
+    object base {
+        shape box(4.56m, 1.68m, 0.58m, cut: 45mm)
+        material graphite
+        at 0 0 0.29m
+    }
+    object table {
+        shape box(4.62m, 1.74m, 80mm, cut: 12mm)
+        material grey
+        at 0 0 0.62m
+    }
+    object back {
+        shape box(4.66m, 0.15m, 2.9m, cut: 24mm)
+        material graphite
+        at 0 0.89m 1.99m
+    }
+    repeat side over [-1, 1] {
+        object rib {
+            shape box(0.1m, 1.1m, 2.84m, cut: 15mm)
+            material steel
+            at (side * 2.28m) 0.29m 2.06m
+        }
+    }
+}
+
+// ---------- roughness, on metal and on paint ----------
+bench finish {
+    at -6.08m -5.36m 0
+    turn 90deg
+
+    object shelf {
+        shape box(4.43m, 1.16m, 70mm, cut: 8mm)
+        material grey
+        at 0 0.14m 1.6m
+    }
+    let finishes = [0.06, 0.18, 0.32, 0.52, 0.82]
+    repeat i from 0 to 4 {
+        object metal {
+            shape ball(0.35m)
+            material bare_metal {
+                roughness finishes[i]
+            }
+            at ((i - 2) * 0.84m) 0 1.01m
+        }
+        object painted {
+            shape ball(0.35m)
+            material coat {
+                roughness finishes[i]
+            }
+            at ((i - 2) * 0.84m) 0 1.985m
+        }
+    }
+    light softbox {
+        shape box(3.75m, 0.62m, 60mm)
+        material white_light
+        group key
+        power 1.6
+        at 0 -1.52m 3.42m
+    }
+}
+
+// ---------- stone: sawn, cut, then worn and wet ----------
+bench stone {
+    at -6.08m -0.22m 0
+    turn 90deg
+
+    object control {
+        shape box(1.12m, 0.72m, 1.5m)
+        material cleft_stone
+        at -1.42m 0 1.41m
+    }
+    object cut {
+        shape masonry
+        material cleft_stone
+        at 0 0 1.41m
+    }
+    object exposed {
+        shape masonry(worn: yes)
+        material wet_cleft_stone
+        at 1.42m 0 1.41m
+    }
+    object sill {
+        shape box(1.2m, 0.44m, 80mm, cut: 9mm)
+        material wet_paving
+        at 1.42m -0.6m 0.7m
+    }
+    light strip {
+        shape box(70mm, 0.14m, 1.94m)
+        material warm_light
+        group rake
+        power 2
+        at -2.14m -0.98m 1.73m
+    }
+}
+
+// ---------- edges: sharp, 4 mm and 24 mm ----------
+bench machine {
+    at 6.08m -5.36m 0
+    turn -90deg
+
+    let cuts = [0, 4mm, 24mm]
+    repeat i from 0 to 2 {
+        let x = (i - 1) * 1.32m
+        object panel {
+            shape box(1.3m, 0.38m, 1.7m, cut: cuts[i])
+            material panel_steel
+            at x 0 1.51m
+        }
+        object foot {
+            shape box(1.3m, 0.16m, 0.28m, cut: cuts[i])
+            material alloy
+            at x -0.27m 0.8m
+        }
+        object collar {
+            shape turned([0.4m -10mm, 0.4m 55mm, 0.37m 80mm], sides: 64)
+            material graphite
+            at x -0.19m 1.61m
+            turn 90deg 0 0
+        }
+        object dial {
+            shape turned([0.317m 0, 0.317m 45mm, 0.306m 55mm], sides: 64)
+            material alloy
+            at x -0.27m 1.61m
+            turn 90deg 0 0
+        }
+        repeat j from -6 to 6 {
+            let angle = j * 13deg
+            object tick {
+                shape box(12mm, 2mm, if j % 3 == 0 then 85mm else 35mm)
+                material if j == 0 then vermilion else enamel
+                at (x + 0.456m * sin(angle)) -0.191m (1.61m + 0.456m * cos(angle))
+                turn 0 angle 0
+            }
+        }
+        object index {
+            shape box(24mm, 2mm, 0.21m)
+            material vermilion
+            at x -0.326m 1.79m
+        }
+    }
+    light bar {
+        shape box(4.1m, 0.12m, 80mm)
+        material white_light
+        group rake
+        power 1.3
+        at 0 -0.68m 3.13m
+    }
+}
+
+// ---------- light that bounces between coloured walls, and small gaps ----------
+bench bounce {
+    at 6.08m -0.22m 0
+    turn -90deg
+
+    object lining {
+        shape box(3.92m, 0.12m, 2.12m)
+        material chalk
+        at 0 0.745m 1.72m
+    }
+    object floor {
+        shape box(3.92m, 1.52m, 40mm)
+        material chalk
+        at 0 -0.08m 0.68m
+    }
+    object wall_left {
+        shape box(0.12m, 1.53m, 2.12m)
+        material vermilion
+        at -1.96m -0.08m 1.72m
+    }
+    object wall_right {
+        shape box(0.12m, 1.53m, 2.12m)
+        material teal
+        at 1.96m -0.08m 1.72m
+    }
+    object hood {
+        shape box(4.04m, 1.54m, 0.11m)
+        material graphite
+        at 0 -0.08m 2.82m
+    }
+    light ceiling {
+        shape box(1.3m, 0.67m, 60mm)
+        material white_light
+        group box
+        power 0.8
+        at 0 -0.15m 2.725m
+    }
+    object block {
+        shape box(0.87m, 0.82m, 1.14m, cut: 12mm)
+        material chalk
+        at -1.16m -0.02m 1.27m
+        turn -19deg
+    }
+    let gaps = [0, 25mm, 120mm]
+    repeat i from 0 to 2 {
+        object gap {
+            shape ball(0.3m)
+            material chalk
+            at (-0.28m + i * 0.8m) -0.2m (1m + gaps[i])
+        }
+    }
+}
+
+// ---------- points of light from dim to blinding, and seven greys ----------
+bench film {
+    at -2.62m -9.64m 0
+    turn 180deg
+
+    object mask {
+        shape box(4.4m, 90mm, 2.22m)
+        material black
+        at 0 0.16m 1.77m
+    }
+    // Each point is four times brighter than the one to its left.
+    let powers = [0.0625, 0.25, 1, 4, 16]
+    repeat i from 0 to 4 {
+        let x = (i - 2) * 0.78m
+        light white {
+            shape box(76mm, 50mm, 76mm)
+            material white_light
+            group points
+            power powers[i]
+            at x 84mm 2.37m
+        }
+        light red {
+            shape box(76mm, 50mm, 76mm)
+            material red_light
+            group points
+            power powers[i]
+            at x 84mm 1.95m
+        }
+        object divider {
+            shape box(0.43m, 0.17m, 22mm)
+            material black
+            at x 30mm 2.16m
+        }
+    }
+    // How much light each grey card gives back.
+    let greys = [0.015, 0.04, 0.09, 0.18, 0.36, 0.6, 0.88]
+    repeat i from 0 to 6 {
+        object card {
+            shape box(0.52m, 75mm, 0.53m)
+            material grey {
+                color greys[i] greys[i] greys[i]
+            }
+            at ((i - 3) * 0.55m) -0.12m 1.17m
+        }
+    }
+    light wash {
+        shape box(3.85m, 0.28m, 40mm)
+        material white_light
+        group key
+        power 0.44
+        at 0 -1.42m 2.93m
+    }
+}
+
+// ---------- light from behind, through slats, stone and glass ----------
+bench rim {
+    at 2.62m -9.64m 0
+    turn 180deg
+
+    light window {
+        shape box(3.94m, 60mm, 1.95m)
+        material white_light
+        group rim
+        power 0.54
+        at 0 0.66m 1.75m
+    }
+    repeat i from -9 to 9 {
+        object slat {
+            shape box(78mm, 0.19m, 2.08m)
+            material black
+            at (i * 0.206m) 0.46m 1.75m
+        }
+    }
+    let depths = [20mm, 80mm, 240mm]
+    repeat i from 0 to 2 {
+        object wedge {
+            shape box(0.35m, depths[i], 1.44m, cut: 5mm)
+            material jade
+            at (-1.46m + i * 0.53m) -0.13m 1.38m
+        }
+    }
+    object receiver {
+        shape box(1.22m, 1.34m, 30mm, cut: 6mm)
+        material chalk
+        at 0.5m -0.14m 0.675m
+    }
+    object lens {
+        shape ball(0.31m)
+        material glass
+        at 0.55m -0.05m 1.34m
+    }
+    light projector {
+        shape box(0.32m, 0.32m, 45mm)
+        material white_light
+        group beam
+        power 4
+        at 0.82m 0.09m 3.25m
+    }
+    object mirror {
+        shape ball(0.37m)
+        material bare_metal {
+            roughness 0.06
+        }
+        at 1.51m -0.31m 1.03m
+    }
+}

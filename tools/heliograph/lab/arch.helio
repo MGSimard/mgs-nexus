@@ -1,0 +1,63 @@
+let opening = 3m
+let wall = wall(9m, 0.8m, 6.5m)
+
+object gateway {
+    shape wall - arch(opening, 5m)
+    material { color 0.62 0.46 0.31; roughness 0.78 }
+    at 0 0 3.25m
+}
+
+object approach {
+    shape stairs(4.4m, 2.8m, 1.2m, steps: 8)
+    material { color 0.28 0.33 0.36; roughness 0.64 }
+    at 0 -1.8m -0.6m
+}
+
+object landing {
+    shape box(9m, 7m, 1.2m)
+    material { color 0.25 0.29 0.33; roughness 0.68 }
+    at 0 3.1m -0.6m
+}
+
+object ground {
+    shape box(60m, 60m, 0.2m)
+    material { color 0.11 0.14 0.15; roughness 0.85 }
+    at 0 0 -1.3m
+}
+
+light wash {
+    shape box(3m, 0.2m, 1.5m)
+    material { glow 9 6 3 }
+    group key
+    at -3m 3m 3m
+}
+
+sky {
+    horizon 0.58 0.66 0.74
+    zenith 0.16 0.26 0.42
+    sun_from -0.55 -0.5 0.7
+    sun_color 0.96 0.85 0.68
+    ambient 0.16 0.2 0.26
+    exposure 1.2
+    occlusion 0.6m
+}
+
+tour main { cameras [gallery, shore, court] }
+camera gallery {
+    title "Approach"
+    at 3.6m -13m 2.4m
+    look 0 0 2.55m
+    lens 27mm
+}
+camera shore {
+    title "Threshold"
+    at -1m -4m 0.55m
+    look 0 0 2.8m
+    lens 16mm
+}
+camera court {
+    title "Landing"
+    at -3m 10m 3m
+    look 0 0 3m
+    lens 25mm
+}

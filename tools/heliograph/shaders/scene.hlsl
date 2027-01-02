@@ -9,7 +9,7 @@ struct Frame {
     float2 shown; uint fine, aces;
     uint mode, top, tall, chosen;                        // top: the band's first row in the picture. tall: rows in the whole picture. chosen: 1 + the object that was clicked
     float bloom, glare; uint old, greys;
-    float split; uint pitch; uint2 spare;                // split: how much of the picture the pinned one covers. pitch: bytes in one of its rows
+    float split; uint pitch, layers, overlay_only;                // split: how much of the picture the pinned one covers. pitch: bytes in one of its rows
 };
 struct Pass { uint row, n, stride; };
 struct Corner { float3 p; uint n; };                     // n: which way it faces in 22 bits, then the shade of its stone, how hollow its spot is, and how exposed
@@ -34,7 +34,8 @@ StructuredBuffer<Corner> corners : register(t0);
 StructuredBuffer<Thing> things : register(t1);
 StructuredBuffer<Material> materials : register(t2);
 StructuredBuffer<Lamp> lamps : register(t3);
-ByteAddressBuffer images : register(t4);
+Texture2D<float4> images : register(t4);
+SamplerState filtered : register(s0);
 ByteAddressBuffer tris : register(t5);
 StructuredBuffer<Emitter> emitters : register(t6);
 RaytracingAccelerationStructure world : register(t7);
@@ -42,7 +43,7 @@ ByteAddressBuffer pinned : register(t8);
 StructuredBuffer<float4> palette : register(t9);
 // One picture per layer: layer 0 is the sky, and each group of lamps has its own. The fourth number adds up brightness squared, which tells the denoiser how noisy a spot is.
 // After every pixel's layers come two guides for each: the surface's colour and how brightly it glows, then its direction and distance.
-// A pixel's layers sit side by side, because the denoiser always wants all of them at once.
+// Neighbouring pixels share cache lines during each pass over a light group.
 RWStructuredBuffer<float4> light : register(u0);
 // The denoiser's two copies hold half floats: the light, and how far off it probably is. Full floats pushed a still out of the card's memory, and cleaning it then took seconds.
 RWStructuredBuffer<uint2> from : register(u1);
@@ -112,10 +113,16 @@ float reach(float3 o, float3 d, float q, float end) {
 float4 texel(float3 tile, int2 xy, bool2 wrap) {
     int2 size = int2(tile.xy), q = select(wrap, ((xy % size) + size) % size, clamp(xy, int2(0,0), size - 1));
     uint corner = uint(tile.z); uint2 at = uint2(q) + uint2((corner >> 14)*64, corner & 16383);
-    uint2 v = images.Load2((at.y*F.atlas + at.x)*8);
-    return f16tof32(uint4(v.x & 65535, v.x >> 16, v.y & 65535, v.y >> 16));
+    return images.Load(int3(at, 0));
 }
 float4 sampleMap(float3 tile, float2 uv, bool2 wrap) {
+    if (!any(wrap)) {
+        uint w, h;
+        images.GetDimensions(w, h);
+        uint corner = uint(tile.z);
+        float2 origin = float2((corner >> 14)*64, corner & 16383);
+        return images.SampleLevel(filtered, (origin + clamp(uv*tile.xy, .5, tile.xy - .5))/float2(w, h), 0.);
+    }
     float2 p = uv*tile.xy - .5, f = frac(p); int2 q = int2(floor(p));
     return lerp(lerp(texel(tile, q, wrap), texel(tile, q + int2(1,0), wrap), f.x), lerp(texel(tile, q + int2(0,1), wrap), texel(tile, q + int2(1,1), wrap), f.x), f.y);
 }
@@ -340,14 +347,34 @@ float3 ray(uint2 px, float2 j) { float2 s = (float2(px) + j)/float2(F.size.x, F.
 /** Takes the light and its variance. A half float can't hold a variance this small, so it keeps the square root. */
 uint2 pack(float3 c, float variance) { uint4 h = f32tof16(min(float4(c, sqrt(variance)), 65000.)); return h.xz | (h.yw << 16); }
 float4 unpack(uint2 v) { float4 c = f16tof32(uint4(v.x & 65535, v.x >> 16, v.y & 65535, v.y >> 16)); c.w *= c.w; return c; }
-uint layerAt(uint pixel, uint g) { return pixel*LAYERS + g; }
-uint guideAt(uint pixel, uint g) { return F.size.x*F.size.y*LAYERS + pixel*2 + g; }
+uint layerAt(uint pixel, uint g) { return g*F.size.x*F.size.y + pixel; }
+uint guideAt(uint pixel, uint g) { return F.size.x*F.size.y*F.layers + pixel*2 + g; }
 void store(uint i, float4 v) { light[i] = P.n == 0 ? v : light[i] + v; }
 static float3 sum[8];
-void add(uint layer, float3 c) { sum[layer] += c; }
+void add(uint layer, float3 c) {
+    if (F.fine > 1) sum[0] += c*F.gain[layer].rgb;
+    else sum[layer] += c;
+}
 void keep(uint at) {
-    [unroll] for (uint g = 0; g < LAYERS; g++) {
+    [unroll] for (uint g = 0; g < LAYERS; g++) if (g < F.layers) {
         float3 c = sum[g]; if (any(isnan(c)) || top3(c) > 1e9) c = 0.;
         float b = bright(c); store(layerAt(at, g), float4(c, b*b));
     }
+}
+
+float3 encode(float3 c) { return select(c < .0031308, c*12.92, 1.055*pow(max(c, 1e-8), 1./2.4) - .055); }
+/**
+ * Bends any brightness into what a screen can show. The curve works on the strongest of the three colours and carries the
+ * other two along, so a red lamp stays red however bright it is. A curve on each colour alone turns every bright lamp white.
+ */
+float3 film(float3 c) {
+    if (F.aces) {
+        // Fitted ACES RRT and sRGB display transform. The display transfer function follows downsampling.
+        float3 v = mul(c, float3x3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777));
+        float3 fit = (v*(v + .0245786) - .000090537)/(v*(.983729*v + .432951) + .238081);
+        return saturate(mul(fit, float3x3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602)));
+    }
+    float m = top3(c); if (m <= 1e-7) return 0.; float k = pow(m, 1.32), y = k/(k + .58);
+    // Very bright light still loses some colour, as it does to the eye: up to two fifths of it, over six stops.
+    return y*pow(max(c/m, 1e-4), 1. - .4*smoothstep(0., 6., log2(m)));
 }

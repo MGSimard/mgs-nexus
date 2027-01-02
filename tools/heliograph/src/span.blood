@@ -1,0 +1,193 @@
+namespace heliograph
+
+/// The least and most a distance can be inside a cube. When both are on the same side of 0, no surface passes through.
+@derive(Copy)
+struct Span { lo: f64, hi: f64 }
+fn Span.crosses(s: Span) -> bool { s.lo <= 0.0 && s.hi >= 0.0 }
+fn Span.most(s: Span) -> f64 { max(abs(s.lo), abs(s.hi)) }
+
+/// What a field's step can come to inside a cube: its value in the middle, its range, and how fast it changes along
+/// each axis at most.
+@derive(Copy)
+struct Reach { v: f64 = 0.0, lo: f64 = 0.0, hi: f64 = 0.0, by: V3 = V3 {} }
+
+/// The range of a cosine.
+fn wave(s: Span) -> Span {
+    if !(s.hi - s.lo < TURN) { return Span { lo: -1.0, hi: 1.0 } }
+    let a = cos(s.lo)
+    let b = cos(s.hi)
+    Span {
+        lo: if floor(s.lo / TURN + 0.5) != floor(s.hi / TURN + 0.5) { -1.0 } else { min(a, b) }
+        hi: if floor(s.lo / TURN) != floor(s.hi / TURN) { 1.0 } else { max(a, b) }
+    }
+}
+
+// One slope for a whole field keeps far more cubes than the surface needs, because its steepest spot decides for all of
+// it. Here each cube works out its own.
+fn Formula.span(f: Formula, at: V3, half: V3) -> Span {
+    let r = [Reach {}; 64]
+    for i in 0..f.code.len() {
+        let step = f.code[i]
+        let a = r[step.a]
+        let b = r[step.b]
+        let p = Span { lo: a.lo, hi: a.hi }
+        let q = Span { lo: b.lo, hi: b.hi }
+        let out: Reach = match step.op {
+            .X => axis(at.x, half.x, f.half.x, v3(1.0, 0.0, 0.0))
+            .Y => axis(at.y, half.y, f.half.y, v3(0.0, 1.0, 0.0))
+            .Z => axis(at.z, half.z, f.half.z, v3(0.0, 0.0, 1.0))
+            .Constant => Reach { v: step.value, lo: step.value, hi: step.value }
+            .Add => Reach { v: a.v + b.v, lo: a.lo + b.lo, hi: a.hi + b.hi, by: a.by.add(b.by) }
+            .Subtract => Reach { v: a.v - b.v, lo: a.lo - b.hi, hi: a.hi - b.lo, by: a.by.add(b.by) }
+            .Multiply => {
+                let w = a.lo * b.lo
+                let x = a.lo * b.hi
+                let y = a.hi * b.lo
+                let z = a.hi * b.hi
+                Reach { v: a.v * b.v, lo: min(min(w, x), min(y, z)), hi: max(max(w, x), max(y, z)), by: a.by.scale(q.most()).add(b.by.scale(p.most())) }
+            }
+            .Minimum => Reach {
+                v: min(a.v, b.v), lo: min(a.lo, b.lo), hi: min(a.hi, b.hi)
+                by: if a.hi < b.lo { a.by } else if b.hi < a.lo { b.by } else { upper(a.by, b.by) }
+            }
+            .Maximum => Reach {
+                v: max(a.v, b.v), lo: max(a.lo, b.lo), hi: max(a.hi, b.hi)
+                by: if a.lo > b.hi { a.by } else if b.lo > a.hi { b.by } else { upper(a.by, b.by) }
+            }
+            .Length => Reach {
+                v: length2(a.v, b.v), hi: length2(p.most(), q.most())
+                by: v3(length2(a.by.x, b.by.x), length2(a.by.y, b.by.y), length2(a.by.z, b.by.z))
+            }
+            .Absolute => Reach { v: abs(a.v), lo: max(0.0, max(a.lo, -a.hi)), hi: p.most(), by: a.by }
+            .Sin | .Cos => {
+                let turned = Span { lo: a.lo - PI / 2.0, hi: a.hi - PI / 2.0 }
+                let s = wave(turned)
+                let c = wave(p)
+                if step.op is .Sin { Reach { v: sin(a.v), lo: s.lo, hi: s.hi, by: a.by.scale(c.most()) } }
+                else { Reach { v: cos(a.v), lo: c.lo, hi: c.hi, by: a.by.scale(s.most()) } }
+            }
+            .Noise => Reach { v: noise(a.v, b.v, r[step.c].v), hi: 1.0, by: a.by.add(b.by).add(r[step.c].by).scale(1.5) }
+        }
+        let far = out.by.dot(half)
+        out.lo = max(out.lo, out.v - far)
+        out.hi = min(out.hi, out.v + far)
+        r[i] = out
+    }
+    let last = r[f.code.len() - 1]
+    let wall = walls(at, half, f.half)
+    Span { lo: max(wall.lo, last.lo / f.slope), hi: max(wall.hi, last.hi / f.slope) }
+}
+fn axis(at: f64, half: f64, end: f64, by: V3) -> Reach {
+    Reach { v: max(-end, min(at, end)), lo: max(-end, min(at - half, end)), hi: max(-end, min(at + half, end)), by }
+}
+/// How far the cube is outside a box around 0.
+fn walls(at: V3, half: V3, size: V3) -> Span {
+    let p = v3(abs(at.x) - size.x, abs(at.y) - size.y, abs(at.z) - size.z)
+    Span { lo: p.sub(half).most(), hi: p.add(half).most() }
+}
+
+/// A cube in the space of something that was moved and scaled.
+fn Place.cube(p: Place, scale: V3, at: V3, half: V3) -> (V3, V3) {
+    let q = p.back(at.sub(p.at))
+    let h = v3(
+        abs(p.x.x) * half.x + abs(p.x.y) * half.y + abs(p.x.z) * half.z,
+        abs(p.y.x) * half.x + abs(p.y.y) * half.y + abs(p.y.z) * half.z,
+        abs(p.z.x) * half.x + abs(p.z.y) * half.y + abs(p.z.z) * half.z)
+    (v3(q.x / scale.x, q.y / scale.y, q.z / scale.z), v3(h.x / scale.x, h.y / scale.y, h.z / scale.z))
+}
+
+fn Solid.span(s: Solid, at: V3, half: V3, mut c: Chisel) -> Span {
+    match s {
+        .Formula { program } => program.view().span(at, half)
+        .Boolean { op, a, b, blend } => {
+            let l = a.view().span(at, half, mut c)
+            let r = b.view().span(at, half, mut c)
+            match op {
+                .Union => Span { lo: smooth_min(l.lo, r.lo, blend), hi: smooth_min(l.hi, r.hi, blend) }
+                .Difference => Span { lo: -smooth_min(-l.lo, r.hi, blend), hi: -smooth_min(-l.hi, r.lo, blend) }
+                .Intersection => Span { lo: -smooth_min(-l.lo, -r.lo, blend), hi: -smooth_min(-l.hi, -r.hi, blend) }
+            }
+        }
+        .Moved { child, pose, scale } => {
+            let cube = pose.cube(scale, at, half)
+            let d = child.view().span(cube.0, cube.1, mut c)
+            Span { lo: d.lo * scale.least(), hi: d.hi * scale.least() }
+        }
+        .Copies { child, count, step } => {
+            let out = Span { lo: std.f64.INFINITY, hi: std.f64.INFINITY }
+            for i in 0..count {
+                let d = child.view().span(at.sub(step.scale(i.to_f64())), half, mut c)
+                out = Span { lo: min(out.lo, d.lo), hi: min(out.hi, d.hi) }
+            }
+            out
+        }
+        .Skin { child, amount, hollow } => {
+            let d = child.view().span(at, half, mut c)
+            if hollow { Span { lo: max(d.lo, -d.hi - amount), hi: max(d.hi, -d.lo - amount) } }
+            else { Span { lo: d.lo - amount, hi: d.hi - amount } }
+        }
+        _ => {
+            // These change by at most 1 m per metre.
+            let d = s.at(at.x, at.y, at.z, 0.0, mut c)
+            let far = half.length()
+            Span { lo: d - far, hi: d + far }
+        }
+    }
+}
+
+/// The way a surface faces near a spot.
+fn Solid.facing(s: Solid, at: V3, half: V3, mut c: Chisel) -> V3 {
+    let e = half.least() * 0.02
+    let w = s.at(at.x + e, at.y - e, at.z - e, 0.0, mut c)
+    let x = s.at(at.x - e, at.y - e, at.z + e, 0.0, mut c)
+    let y = s.at(at.x - e, at.y + e, at.z - e, 0.0, mut c)
+    let z = s.at(at.x + e, at.y + e, at.z + e, 0.0, mut c)
+    v3(w - x - y + z, y + z - w - x, x + z - w - y).unit()
+}
+/// How thin the edge is where two surfaces meet: the tangent of the angle between them. Wider ones level off at 2, and
+/// from 110 degrees it's infinity.
+fn wedge(a: V3, b: V3) -> f64 {
+    let k = -a.dot(b)
+    if k < -0.342 { std.f64.INFINITY } else if k < 0.4472 { 2.0 } else { sqrt(max(0.0, 1.0 - k * k)) / k }
+}
+// A cube only notices a surface between its corners. Near a thin edge the solid is narrower than a cube, so the edge
+// was cut off in steps.
+/// The thinnest edge that may pass through a cube.
+fn Solid.thinnest(s: Solid, at: V3, half: V3, mut c: Chisel) -> f64 {
+    match s {
+        .Moved { child, pose, scale } => {
+            let cube = pose.cube(scale, at, half)
+            child.view().thinnest(cube.0, cube.1, mut c)
+        }
+        .Skin { child, hollow, .. } => if hollow { child.view().thinnest(at, half, mut c) } else { std.f64.INFINITY }
+        .Copies { child, count, step } => {
+            let out = std.f64.INFINITY
+            let found: Vec<V3> = []
+            for i in 0..count {
+                let p = at.sub(step.scale(i.to_f64()))
+                if !child.view().span(p, half, mut c).crosses() { continue }
+                out = min(out, child.view().thinnest(p, half, mut c))
+                let way = child.view().facing(p, half, mut c)
+                for other in found { out = min(out, wedge(way, other)) }
+                found.push(way)
+            }
+            out
+        }
+        .Boolean { op, a, b, blend } => {
+            let l = a.view().span(at, half, mut c)
+            let r = b.view().span(at, half, mut c)
+            let out = std.f64.INFINITY
+            // Edges that the other solid hides or removes don't count.
+            let left = if op == .Intersection { r.lo <= 0.0 } else { r.hi >= 0.0 }
+            let right = if op == .Union { l.hi >= 0.0 } else { l.lo <= 0.0 }
+            if left && l.crosses() { out = a.view().thinnest(at, half, mut c) }
+            if right && r.crosses() { out = min(out, b.view().thinnest(at, half, mut c)) }
+            if blend == 0.0 && l.crosses() && r.crosses() {
+                let way = b.view().facing(at, half, mut c)
+                out = min(out, wedge(a.view().facing(at, half, mut c), if op == .Difference { way.scale(-1.0) } else { way }))
+            }
+            out
+        }
+        _ => std.f64.INFINITY
+    }
+}

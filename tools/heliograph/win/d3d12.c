@@ -14,7 +14,7 @@ typedef struct {
     float bloom, glare;
     UINT old, greys;
     float split;
-    UINT pitch, spare[2];
+    UINT pitch, layers, overlay_only;
 } Frame;
 _Static_assert(sizeof(Frame) == 416, "Frame layout");
 
@@ -24,16 +24,12 @@ _Static_assert(sizeof(Frame) == 416, "Frame layout");
  */
 typedef struct {
     UINT width, height;
-    UINT top, rows, tall;   // the part of the whole picture that light and work hold right now
+    UINT top, rows, tall, layers;
     bool cleans;
     ID3D12Resource *light, *work[2], *mixed, *halo[2];
 } Picture;
 
-// A still in Cinematic is traced and cleaned in bands, so it fits beside the window and whatever else uses the card. Each band
-// overlaps its neighbours by more than the denoiser can reach, which is 69 rows, so no seam shows.
-enum { MARGIN = 72 };
-static struct { UINT width, tall, bands, fine; bool cleans; } plan = {STILL_WIDTH, STILL_HEIGHT, 1, 1, false};
-static UINT band;
+static struct { UINT width, tall, fine; bool cleans; } plan = {STILL_WIDTH, STILL_HEIGHT, 1, false};
 
 static Picture pictures[TARGET_COUNT];
 static IDXGISwapChain3 *swap;
@@ -42,12 +38,13 @@ static HANDLE done;
 static UINT64 serial;
 static ID3D12DescriptorHeap *rtvs, *dsvs;
 static ID3D12Resource *back[BACK_COUNT], *still, *readback[STILL_COUNT], *constants, *smooth, *distances;
-static ID3D12Resource *pinned, *palette, *swatches, *found, *answer;
-static D3D12_CPU_DESCRIPTOR_HANDLE back_view[BACK_COUNT], still_view, smooth_view, depth_view;
+static ID3D12Resource *flight_depth, *pinned, *palette, *swatches, *found, *answer;
+static D3D12_CPU_DESCRIPTOR_HANDLE flight_view, back_view[BACK_COUNT], still_view, smooth_view, depth_view;
 static D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint, pin_print;
 static BYTE *constant_bytes;
 static float (*colours)[4];
-static UINT constant_used, width, height, chosen = NO_OBJECT, swatch_count;
+static UINT picture_layers, constant_used, width, height, chosen = NO_OBJECT, swatch_count;
+static HRESULT draw_error;
 static bool recording, presenting, narrow, pinning, counting, coloured;
 static float split;
 
@@ -130,7 +127,14 @@ static HRESULT root_signature(void) {
         params[ROOT_LIGHT + i].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
         params[ROOT_LIGHT + i].Descriptor.ShaderRegister = i;
     }
-    D3D12_ROOT_SIGNATURE_DESC desc = {.NumParameters = ROOT_COUNT, .pParameters = params};
+    D3D12_DESCRIPTOR_RANGE range = {.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV, .NumDescriptors = 1, .BaseShaderRegister = IMAGES};
+    params[ROOT_BLOCKS + IMAGES] = (D3D12_ROOT_PARAMETER){.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE,
+        .DescriptorTable = {1, &range}};
+    D3D12_STATIC_SAMPLER_DESC sampler = {.Filter = D3D12_FILTER_MIN_MAG_LINEAR_MIP_POINT,
+        .AddressU = D3D12_TEXTURE_ADDRESS_MODE_CLAMP, .AddressV = D3D12_TEXTURE_ADDRESS_MODE_CLAMP,
+        .AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP, .ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER, .MaxLOD = D3D12_FLOAT32_MAX};
+    D3D12_ROOT_SIGNATURE_DESC desc = {.NumParameters = ROOT_COUNT, .pParameters = params,
+        .NumStaticSamplers = 1, .pStaticSamplers = &sampler};
     ID3DBlob *blob = NULL;
     TRY(D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, NULL));
     HRESULT hr = ID3D12Device5_CreateRootSignature(gpu.device, 0, ID3D10Blob_GetBufferPointer(blob),
@@ -153,11 +157,12 @@ static void free_picture(Picture *p) {
     *p = (Picture){0};
 }
 
-static HRESULT make_picture(UINT target, UINT w, UINT h, UINT tall, bool cleans) {
+static HRESULT make_picture(UINT target, UINT w, UINT h, UINT tall, bool cleans, UINT layers) {
     Picture *p = &pictures[target];
-    if (p->width == w && p->height == h && p->tall == tall && p->cleans == cleans) return S_OK;
+    if (p->light && p->width == w && p->height == h && p->tall == tall && p->cleans == cleans && p->layers == layers) return S_OK;
     free_picture(p);
-    UINT64 pixels = (UINT64)w * h, layers = gpu.scene->header->layers;
+    UINT64 pixels = (UINT64)w * h;
+    p->layers = layers;
     // Two more layers hold what the camera sees first, which guides the denoiser.
     HRESULT hr = make_buffer(pixels * (layers + 2) * 16, &p->light);
     if (SUCCEEDED(hr)) hr = make_buffer((UINT64)w * tall * 8, &p->mixed);
@@ -207,9 +212,10 @@ HRESULT gpu_open(HWND window, const Scene *scene, const wchar_t *shaders) {
 
     D3D12_DESCRIPTOR_HEAP_DESC heap = {.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV, .NumDescriptors = BACK_COUNT + 2};
     TRY(ID3D12Device5_CreateDescriptorHeap(gpu.device, &heap, &IID_ID3D12DescriptorHeap, (void **)&rtvs));
-    D3D12_DESCRIPTOR_HEAP_DESC one = {.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV, .NumDescriptors = 1};
+    D3D12_DESCRIPTOR_HEAP_DESC one = {.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV, .NumDescriptors = 2};
     TRY(ID3D12Device5_CreateDescriptorHeap(gpu.device, &one, &IID_ID3D12DescriptorHeap, (void **)&dsvs));
     ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(dsvs, &depth_view);
+    flight_view.ptr = depth_view.ptr + ID3D12Device5_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
     ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(rtvs, &still_view);
     UINT stride = ID3D12Device5_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
     for (UINT i = 0; i < BACK_COUNT; ++i) back_view[i].ptr = still_view.ptr + (i + 1) * stride;
@@ -230,21 +236,34 @@ HRESULT gpu_open(HWND window, const Scene *scene, const wchar_t *shaders) {
     TRY(make_still(window ? STILL_COUNT : 1));
     // A card that has never run Heliograph takes seconds over both of these, so they overlap.
     TRY(shaders_start(shaders));
-    return world_open(scene);
+    return S_OK;
 }
 
 HRESULT gpu_resize(UINT w, UINT h, bool old) {
     bool same = width == w && height == h;
-    if (same && narrow == old) return S_FALSE;
+    UINT layers = gpu.scene->header->layers;
+    if (same && narrow == old && picture_layers == layers) return S_FALSE;
     if (!same) {
         for (UINT i = 0; i < BACK_COUNT; ++i) RELEASE(back[i]);
-        TRY(IDXGISwapChain3_ResizeBuffers(swap, BACK_COUNT, w, h, color, 0));
-        for (UINT i = 0; i < BACK_COUNT; ++i) {
-            TRY(IDXGISwapChain3_GetBuffer(swap, i, &IID_ID3D12Resource, (void **)&back[i]));
-            ID3D12Device5_CreateRenderTargetView(gpu.device, back[i], NULL, back_view[i]);
+        if (!swap) {
+            D3D12_HEAP_PROPERTIES heap = {.Type = D3D12_HEAP_TYPE_DEFAULT};
+            D3D12_RESOURCE_DESC desc = {
+                .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = w, .Height = h, .DepthOrArraySize = 1,
+                .MipLevels = 1, .SampleDesc.Count = 1, .Format = color, .Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+            };
+            TRY(ID3D12Device5_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &desc,
+                D3D12_RESOURCE_STATE_COMMON, NULL, &IID_ID3D12Resource, (void **)&back[0]));
+            ID3D12Device5_CreateRenderTargetView(gpu.device, back[0], NULL, back_view[0]);
+        } else {
+            TRY(IDXGISwapChain3_ResizeBuffers(swap, BACK_COUNT, w, h, color, 0));
+            for (UINT i = 0; i < BACK_COUNT; ++i) {
+                TRY(IDXGISwapChain3_GetBuffer(swap, i, &IID_ID3D12Resource, (void **)&back[i]));
+                ID3D12Device5_CreateRenderTargetView(gpu.device, back[i], NULL, back_view[i]);
+            }
         }
         RELEASE(smooth);
         RELEASE(distances);
+        RELEASE(flight_depth);
         gpu_pin(false);
     }
     // Free the old pictures first. Two sets at once can outgrow the card.
@@ -257,10 +276,12 @@ HRESULT gpu_resize(UINT w, UINT h, bool old) {
     }
     if (!fh) fh = 1;
     if (!fw) fw = 1;
-    TRY(make_picture(FULL, fw, fh, fh, true));
-    TRY(make_picture(DRAFT, (fw + 1) / 2, (fh + 1) / 2, (fh + 1) / 2, true));
+    pictures[FULL] = (Picture){.width = fw, .height = fh, .rows = fh, .tall = fh, .layers = layers};
+    pictures[DRAFT] = (Picture){.width = (fw + 1) / 2, .height = (fh + 1) / 2, .rows = (fh + 1) / 2,
+        .tall = (fh + 1) / 2, .layers = layers};
     width = w;
     height = h;
+    picture_layers = layers;
     narrow = old;
     return S_OK;
 }
@@ -268,16 +289,13 @@ HRESULT gpu_resize(UINT w, UINT h, bool old) {
 void gpu_plan(const Shot *shot) {
     bool fine = shot->settings.mode == MODE_CINEMATIC, old = !fine && shot->settings.old;
     plan.fine = fine ? 2 : 1;
-    plan.bands = fine ? 3 : 1;
     plan.cleans = fine;
     plan.tall = old ? OLD_LINES : STILL_HEIGHT * plan.fine;
     plan.width = old ? OLD_LINES * STILL_WIDTH / STILL_HEIGHT : STILL_WIDTH * plan.fine;
-    band = 0;
 }
 
 UINT gpu_rows(UINT target) {
-    if (target != STILL) return pictures[target].height;
-    return plan.tall / plan.bands + (band > 0 ? MARGIN : 0) + (band + 1 < plan.bands ? MARGIN : 0);
+    return target == STILL ? plan.tall : pictures[target].height;
 }
 
 void gpu_split(float at) { split = at; }
@@ -294,6 +312,7 @@ HRESULT gpu_begin(void) {
     TRY(ID3D12GraphicsCommandList4_Reset(gpu.list, gpu.allocator, NULL));
     constant_used = 0;
     recording = true;
+    if (benchmarking) bench_begin();
     return S_OK;
 }
 
@@ -302,7 +321,8 @@ static D3D12_GPU_VIRTUAL_ADDRESS address(ID3D12Resource *resource) {
 }
 
 static void frame_for(UINT target, const Shot *shot, Frame *f) {
-    const LabHeader *h = gpu.scene->header;
+    const Scene *scene = world_scene(shot->version);
+    const LabHeader *h = scene->header;
     const Picture *p = &pictures[target];
     const Settings *s = &shot->settings;
     const View *v = &shot->view;
@@ -312,13 +332,13 @@ static void frame_for(UINT target, const Shot *shot, Frame *f) {
         .up = {v->right_y * v->forward_z, -v->right_x * v->forward_z, v->right_x * v->forward_y - v->right_y * v->forward_x,
                half * (target == STILL ? (float)STILL_HEIGHT / STILL_WIDTH : (float)height / width)},
         .forward = {v->forward_x, v->forward_y, v->forward_z},
-        .width = p->width, .height = p->rows, .top = p->top, .tall = p->tall, .lamps = h->lights, .image_width = h->image_width,
+        .layers = p->layers, .width = p->width, .height = p->rows, .top = p->top, .tall = p->tall, .lamps = h->lights, .image_width = h->image_width,
         .shown = {target == STILL ? STILL_WIDTH : (float)width, target == STILL ? STILL_HEIGHT : (float)height},
         .fine = target == STILL ? plan.fine : 1, .mode = s->mode, .aces = s->switches >> SW_ACES & 1, .greys = s->greys,
         .bloom = s->switches >> SW_BLOOM & 1 ? s->halo : 0, .glare = s->switches >> SW_GLARE & 1 ? s->rays : 0,
         .chosen = target == STILL ? 0 : chosen + 1, .old = coloured && s->old && s->mode == MODE_CLASSIC
     };
-    memcpy(f->sky, lab_sky(gpu.scene, s->switches), sizeof(f->sky));
+    memcpy(f->sky, lab_sky(scene, s->switches), sizeof(f->sky));
     f->sky[23] += s->rotation / 360;
     if (s->mode == MODE_FULLBRIGHT) f->sky[15] = 1;   // the exposure
     memcpy(f->gain, shot->gain, sizeof(f->gain));
@@ -355,10 +375,23 @@ static HRESULT start(UINT pass, const Frame *f) {
     return put_frame(f, false);
 }
 
+static void bind_blocks(const World *w, bool graphics) {
+    ID3D12DescriptorHeap *heap = w->images;
+    ID3D12GraphicsCommandList4_SetDescriptorHeaps(gpu.list, 1, &heap);
+    D3D12_GPU_DESCRIPTOR_HANDLE images;
+    ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(heap, &images);
+    if (graphics) ID3D12GraphicsCommandList4_SetGraphicsRootDescriptorTable(gpu.list, ROOT_BLOCKS + IMAGES, images);
+    else ID3D12GraphicsCommandList4_SetComputeRootDescriptorTable(gpu.list, ROOT_BLOCKS + IMAGES, images);
+    for (UINT i = 0; i < BLOCK_COUNT; ++i) {
+        if (i == IMAGES) continue;
+        if (graphics) ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_BLOCKS + i, w->blocks[i]);
+        else ID3D12GraphicsCommandList4_SetComputeRootShaderResourceView(gpu.list, ROOT_BLOCKS + i, w->blocks[i]);
+    }
+}
+
 static void show_world(UINT target) {
     const World *w = &gpu.worlds[target == STILL ? WORLD_STILL : WORLD_VIEW];
-    for (UINT i = 0; i < BLOCK_COUNT; ++i)
-        ID3D12GraphicsCommandList4_SetComputeRootShaderResourceView(gpu.list, ROOT_BLOCKS + i, w->blocks[i]);
+    bind_blocks(w, false);
     ID3D12GraphicsCommandList4_SetComputeRootShaderResourceView(gpu.list, ROOT_WORLD, w->tree);
 }
 
@@ -369,11 +402,16 @@ static void between(ID3D12Resource *from, ID3D12Resource *into) {
 
 HRESULT gpu_trace(UINT target, const Shot *shot, UINT sample, UINT row, UINT rows) {
     Picture *p = &pictures[target];
+    if (target != STILL) {
+        UINT mode = shot->settings.mode;
+        UINT layers = mode < MODE_CLASSIC ? 1 : gpu.scene->header->layers;
+        TRY(make_picture(target, p->width, p->height, p->tall, mode == MODE_CINEMATIC, layers));
+    }
     if (target == STILL) {
-        UINT core = plan.tall / plan.bands;
-        TRY(make_picture(STILL, plan.width, core + (plan.bands > 1 ? 2 * MARGIN : 0), plan.tall, plan.cleans));
-        p->top = band ? band * core - MARGIN : 0;
-        p->rows = gpu_rows(STILL);
+        // F5 freezes the desk. Mixing each sample before cleaning lets all
+        // 2560 x 1440 pixels fit at once, without tracing overlapping bands.
+        TRY(make_picture(STILL, plan.width, plan.tall, plan.tall, plan.cleans,
+            plan.cleans ? 1 : world_scene(shot->version)->header->layers));
     }
     Frame f;
     frame_for(target, shot, &f);
@@ -383,13 +421,14 @@ HRESULT gpu_trace(UINT target, const Shot *shot, UINT sample, UINT row, UINT row
     show_world(target);
     ID3D12GraphicsCommandList4_SetComputeRootUnorderedAccessView(gpu.list, ROOT_LIGHT, address(p->light));
     dispatch(p->width, rows);
+    if (benchmarking && target == STILL) bench_samples(p->width, rows);
     return S_OK;
 }
 
 // Pass 0 averages, 1 to 5 sweep wider each time, and 6 gives detail back. They take turns writing to the two buffers.
 void gpu_clean(UINT target, UINT samples, UINT pass, UINT row, UINT rows) {
     const Picture *p = &pictures[target];
-    Frame f = {.width = p->width, .height = p->rows, .tall = p->tall};
+    Frame f = {.layers = p->layers, .width = p->width, .height = p->rows, .tall = p->tall};
     start(pass == 0 ? BEGIN : pass == 6 ? RESTORE : SWEEP, &f);
     constant(row, samples, pass ? 1u << (pass - 1) : 0);
     ID3D12GraphicsCommandList4_SetComputeRootUnorderedAccessView(gpu.list, ROOT_LIGHT, address(p->light));
@@ -397,15 +436,13 @@ void gpu_clean(UINT target, UINT samples, UINT pass, UINT row, UINT rows) {
     dispatch(p->width, rows);
 }
 
-/** Runs the light desk over the rows this band is for. The rows it shares with its neighbours are rougher, so they stay out. */
 static void mix(UINT target, const Frame *f, UINT samples) {
     const Picture *p = &pictures[target];
-    UINT core = target == STILL ? plan.tall / plan.bands : p->rows;
     start(MIX, f);
-    constant(target == STILL && band ? MARGIN : 0, samples, 0);
+    constant(0, samples, 0);
     ID3D12GraphicsCommandList4_SetComputeRootUnorderedAccessView(gpu.list, ROOT_LIGHT, address(p->light));
     between(p->work[0] ? p->work[0] : p->light, p->mixed);
-    dispatch(p->width, core);
+    dispatch(p->width, p->rows);
 }
 
 static void spread(UINT target, const Frame *f) {
@@ -422,11 +459,11 @@ static void spread(UINT target, const Frame *f) {
     }
 }
 
-static HRESULT make_texture(DXGI_FORMAT format, D3D12_RESOURCE_FLAGS flags, D3D12_RESOURCE_STATES state, const D3D12_CLEAR_VALUE *clear, ID3D12Resource **out) {
+static HRESULT make_texture(UINT samples, DXGI_FORMAT format, D3D12_RESOURCE_FLAGS flags, D3D12_RESOURCE_STATES state, const D3D12_CLEAR_VALUE *clear, ID3D12Resource **out) {
     D3D12_HEAP_PROPERTIES heap = {.Type = D3D12_HEAP_TYPE_DEFAULT};
     D3D12_RESOURCE_DESC desc = {
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = width, .Height = height, .DepthOrArraySize = 1,
-        .MipLevels = 1, .SampleDesc.Count = SMOOTH, .Format = format, .Flags = flags
+        .MipLevels = 1, .SampleDesc.Count = samples, .Format = format, .Flags = flags
     };
     return ID3D12Device5_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &desc, state, clear,
         &IID_ID3D12Resource, (void **)out);
@@ -442,12 +479,53 @@ static void drawing(ID3D12PipelineState *pipeline, const Frame *f, const D3D12_R
     ID3D12GraphicsCommandList4_IASetPrimitiveTopology(gpu.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
 
+static bool in_view(const LabName *box, const Frame *f) {
+    for (UINT plane = 0; plane < 4; ++plane) {
+        const float *axis = plane < 2 ? f->right : f->up;
+        float side = 0;
+        for (UINT j = 0; j < 3; ++j) {
+            float n = axis[3] * f->forward[j] + (plane & 1 ? axis[j] : -axis[j]);
+            side += n * ((n > 0 ? box->high[j] : box->low[j]) - f->eye[j]);
+        }
+        if (side < -.001f) return false;
+    }
+    return true;
+}
+
+static HRESULT fly(const Frame *f, UINT index) {
+    if (!flight_depth) {
+        D3D12_CLEAR_VALUE far_away = {.Format = depth};
+        TRY(make_texture(1, depth, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE, &far_away, &flight_depth));
+        ID3D12Device5_CreateDepthStencilView(gpu.device, flight_depth, NULL, flight_view);
+    }
+    D3D12_RECT all = {0, 0, (LONG)width, (LONG)height};
+    ID3D12GraphicsCommandList4_OMSetRenderTargets(gpu.list, 1, &back_view[index], FALSE, &flight_view);
+    ID3D12GraphicsCommandList4_ClearDepthStencilView(gpu.list, flight_view, D3D12_CLEAR_FLAG_DEPTH, 0, 0, 0, NULL);
+    drawing(gpu.pipelines.sky, f, &all);
+    const World *w = &gpu.worlds[WORLD_VIEW];
+    World preview = *w;
+    preview.images = w->preview;
+    bind_blocks(&preview, true);
+    ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
+    ID3D12GraphicsCommandList4_SetPipelineState(gpu.list, gpu.pipelines.flight);
+    const Thing *things = (const Thing *)(gpu.scene->data + gpu.scene->offsets[THINGS]);
+    for (UINT i = 0; i < gpu.scene->header->objects; ++i) {
+        if (!in_view(&gpu.scene->names[i], f)) continue;
+        const MeshRange *r = &gpu.scene->ranges[i];
+        bool full = things[i].paper != 0;
+        UINT args[] = {full ? r->first : r->block, i, gpu.nearby[i]};
+        ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 3, args, 0);
+        ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, full ? r->count : r->block_count, 1, 0, 0);
+    }
+    return S_OK;
+}
+
 /** Wireframe and Grey box. They come out of the card's ordinary triangle hardware, smoothed, straight into the window. */
 static HRESULT draw_things(const Frame *f, const Shot *shot, ID3D12Resource *into) {
     if (!smooth) {
         D3D12_CLEAR_VALUE far_away = {.Format = depth};
-        TRY(make_texture(color, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET, D3D12_RESOURCE_STATE_RENDER_TARGET, NULL, &smooth));
-        TRY(make_texture(depth, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE, &far_away, &distances));
+        TRY(make_texture(SMOOTH, color, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET, D3D12_RESOURCE_STATE_RENDER_TARGET, NULL, &smooth));
+        TRY(make_texture(SMOOTH, depth, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE, &far_away, &distances));
         ID3D12Device5_CreateRenderTargetView(gpu.device, smooth, NULL, smooth_view);
         ID3D12Device5_CreateDepthStencilView(gpu.device, distances, NULL, depth_view);
     }
@@ -458,12 +536,12 @@ static HRESULT draw_things(const Frame *f, const Shot *shot, ID3D12Resource *int
     ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
     drawing(gpu.pipelines.things, f, &all);
     const World *w = &gpu.worlds[WORLD_VIEW];
-    for (UINT i = 0; i < BLOCK_COUNT; ++i)
-        ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_BLOCKS + i, w->blocks[i]);
-    for (UINT i = 0; i < w->count; ++i) {
-        const MeshRange *r = &gpu.scene->ranges[w->objects[i]];
+    bind_blocks(w, true);
+    for (UINT i = 0; i < gpu.scene->header->objects; ++i) {
+        if (!in_view(&gpu.scene->names[i], f)) continue;
+        const MeshRange *r = &gpu.scene->ranges[i];
         UINT first = shot->settings.whole ? r->first : r->block, count = shot->settings.whole ? r->count : r->block_count;
-        ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 2, ((UINT[2]){first, w->objects[i]}), 0);
+        ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 2, ((UINT[2]){first, i}), 0);
         ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, count, 1, 0, 0);
     }
     gpu_transition(smooth, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE);
@@ -494,19 +572,18 @@ static HRESULT keep_picture(ID3D12Resource *from) {
 }
 
 bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
+    bool flight = target == FLIGHT;
+    if (flight) target = FULL;
     const Picture *p = &pictures[target];
     UINT mode = shot->settings.mode;
-    bool file = target == STILL, flat = mode <= MODE_GREY;
+    bool file = target == STILL, flat = flight || mode <= MODE_GREY;
     Frame f;
     frame_for(target, shot, &f);
+    f.overlay_only = flat;
     if (!flat) mix(target, &f, samples);
-    if (file) {
-        if (++band < plan.bands) return false;
-        band = 0;
-    }
     if (!flat && (f.bloom > 0 || f.glare > 0)) spread(target, &f);
 
-    UINT index = file ? 0 : IDXGISwapChain3_GetCurrentBackBufferIndex(swap);
+    UINT index = file || !swap ? 0 : IDXGISwapChain3_GetCurrentBackBufferIndex(swap);
     ID3D12Resource *into = file ? still : back[index];
     bool over = !file && pinned && !pinning && split > 0;
     if (over) {
@@ -515,14 +592,17 @@ bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
     }
     if (!file) gpu_transition(into, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
     // Triangles have no light to develop, so the film only adds the pinned picture and its divider.
-    if (flat) draw_things(&f, shot, into);
+    if (flat) {
+        HRESULT hr = flight ? fly(&f, index) : draw_things(&f, shot, into);
+        if (FAILED(hr)) draw_error = hr;
+    }
     if (!flat || over) {
         D3D12_RECT area = {0, 0, flat ? min((LONG)width, (LONG)(split * width) + 2) : (LONG)f.shown[0], (LONG)f.shown[1]};
         ID3D12GraphicsCommandList4_OMSetRenderTargets(gpu.list, 1, file ? &still_view : &back_view[index], FALSE, NULL);
         drawing(gpu.pipelines.film, &f, &area);
         ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 3, ((UINT[3]){0, samples}), 0);
-        ID3D12GraphicsCommandList4_SetGraphicsRootUnorderedAccessView(gpu.list, ROOT_FROM, address(p->mixed));
-        ID3D12GraphicsCommandList4_SetGraphicsRootUnorderedAccessView(gpu.list, ROOT_INTO, address(p->halo[0]));
+        ID3D12GraphicsCommandList4_SetGraphicsRootUnorderedAccessView(gpu.list, ROOT_FROM, address(flat ? found : p->mixed));
+        ID3D12GraphicsCommandList4_SetGraphicsRootUnorderedAccessView(gpu.list, ROOT_INTO, address(flat ? found : p->halo[0]));
         ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_PALETTE, address(palette));
         ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_PINNED, address(over ? pinned : palette));
         ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
@@ -531,9 +611,10 @@ bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
         copy_out(still, readback[slot], footprint);
         return true;
     }
+    if (!swap && !benchmarking && mode < MODE_CLASSIC) copy_out(into, readback[0], footprint);
     if (pinning) pinning = FAILED(keep_picture(into));
     gpu_transition(into, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
-    if (mode == MODE_CLASSIC && shot->settings.old) {
+    if (!flight && mode == MODE_CLASSIC && shot->settings.old) {
         // The colours have to be picked on the processor, so they're those of the sample before.
         UINT count = p->width * p->tall;
         if (swatch_count != count) {
@@ -547,7 +628,7 @@ bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
             counting = true;
         }
     }
-    presenting = true;
+    presenting = swap != NULL;
     return false;
 }
 
@@ -586,7 +667,9 @@ HRESULT gpu_pick(const Shot *shot, float x, float y, UINT *object) {
 HRESULT gpu_submit(float *milliseconds) {
     LARGE_INTEGER frequency, start, end;
     if (!recording) return E_UNEXPECTED;
+    if (FAILED(draw_error)) return draw_error;
     recording = false;
+    if (benchmarking) bench_end();
     TRY(ID3D12GraphicsCommandList4_Close(gpu.list));
     ID3D12CommandList *lists[] = {(ID3D12CommandList *)gpu.list};
     QueryPerformanceFrequency(&frequency);
@@ -598,7 +681,7 @@ HRESULT gpu_submit(float *milliseconds) {
     if (counting) count_colours();
     if (!presenting) return S_OK;
     presenting = false;
-    return IDXGISwapChain3_Present(swap, 1, 0);
+    return IDXGISwapChain3_Present(swap, benchmarking ? 0 : 1, 0);
 }
 
 // The writer thread calls this after the picture's submission finished, so there's nothing left to wait for.
@@ -625,12 +708,13 @@ void gpu_close(void) {
     RELEASE(constants);
     RELEASE(smooth);
     RELEASE(distances);
+    RELEASE(flight_depth);
     RELEASE(pinned);
     RELEASE(palette);
     RELEASE(swatches);
     RELEASE(found);
     RELEASE(answer);
-    world_close();
+    world_drop(gpu.live);
     RELEASE(gpu.list);
     RELEASE(gpu.allocator);
     RELEASE(swap);

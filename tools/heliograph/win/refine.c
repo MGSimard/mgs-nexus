@@ -1,4 +1,4 @@
-#include "native.h"
+#include "gpu.h"
 #include <stdio.h>
 
 // Starts Heliograph a second time to carve stone for one picture, so flight stays smooth and a picture that's called off
@@ -7,26 +7,25 @@ static HANDLE job, process;
 static HRESULT outcome = E_UNEXPECTED;
 static wchar_t refined[MAX_PATH];
 
-static HRESULT run(wchar_t *command, const wchar_t *folder) {
+HRESULT worker_start(HANDLE *group, HANDLE *child, wchar_t *command, const wchar_t *folder) {
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE};
     STARTUPINFOW startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION started;
-    job = CreateJobObjectW(NULL, NULL);
-    if (!job || !SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits)))
+    *group = CreateJobObjectW(NULL, NULL);
+    if (!*group || !SetInformationJobObject(*group, JobObjectExtendedLimitInformation, &limits, sizeof(limits)))
         return HRESULT_FROM_WIN32(GetLastError());
     // It starts suspended, so it can't start anything of its own before it's in the job. The low priority keeps flight smooth.
     if (!CreateProcessW(NULL, command, NULL, NULL, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED | BELOW_NORMAL_PRIORITY_CLASS,
                         NULL, folder, &startup, &started)) return HRESULT_FROM_WIN32(GetLastError());
-    process = started.hProcess;
-    HRESULT hr = AssignProcessToJobObject(job, process) && ResumeThread(started.hThread) != (DWORD)-1 ? S_OK : HRESULT_FROM_WIN32(GetLastError());
-    if (FAILED(hr)) TerminateProcess(process, 1);
+    *child = started.hProcess;
+    HRESULT hr = AssignProcessToJobObject(*group, *child) && ResumeThread(started.hThread) != (DWORD)-1 ? S_OK : HRESULT_FROM_WIN32(GetLastError());
+    if (FAILED(hr)) TerminateProcess(*child, 1);
     CloseHandle(started.hThread);
     return hr;
 }
 
 /** `folder` is the one Heliograph.exe is in. */
-HRESULT refine_start(const Scene *scene, const Shot *shot, const wchar_t *folder) {
-    (void)scene;
+HRESULT refine_start(const Shot *shot, const wchar_t *folder) {
     const View *v = &shot->view;
     wchar_t command[2048], program[MAX_PATH];
     refine_stop();
@@ -34,13 +33,13 @@ HRESULT refine_start(const Scene *scene, const Shot *shot, const wchar_t *folder
     if (!length || length == ARRAYSIZE(program)) return HRESULT_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
     if (_snwprintf_s(refined, ARRAYSIZE(refined), _TRUNCATE, L"%ls\\target\\refined-%lu.bin", folder, GetCurrentProcessId()) < 0 ||
         _snwprintf_s(command, ARRAYSIZE(command), _TRUNCATE,
-            L"\"%ls\" --refine \"%ls\" %u %u %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g",
-            program, refined, shot->settings.switches, shot->settings.study, v->x, v->y, v->z, v->focal,
+            L"\"%ls\" --refine \"%ls\" \"%ls\" %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g %.9g",
+            program, refined, world_path(shot->version), v->x, v->y, v->z, v->focal,
             v->right_x, v->right_y, v->forward_x, v->forward_y, v->forward_z) < 0) {
         *refined = 0;
         return HRESULT_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
     }
-    HRESULT hr = run(command, folder);
+    HRESULT hr = worker_start(&job, &process, command, folder);
     if (FAILED(hr)) refine_stop();
     return hr;
 }

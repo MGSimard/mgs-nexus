@@ -4,6 +4,16 @@ namespace heliograph
 /// and `carve` turns one into triangles. Real stone breaks along planes, so everything here cuts with planes and only
 /// the last few millimetres are noise.
 enum Solid {
+    Formula { program: Box<Formula> }
+    Sphere { r: f64 }
+    Cylinder { radius: f64, half: f64 }
+    Chamfer { half: V3, width: f64 }
+    Opening { centre: V3, radius: f64, depth: f64, sill: f64 }
+    Stair { half: V3, count: f64 }
+    Boolean { op: BooleanOp, a: Box<Solid>, b: Box<Solid>, blend: f64 }
+    Moved { child: Box<Solid>, pose: Place, scale: V3 }
+    Copies { child: Box<Solid>, count: u64, step: V3 }
+    Skin { child: Box<Solid>, amount: f64, hollow: bool }
     Block { half: V3, at: V3 }
     /// A round post from one point along a direction.
     Post { from: V3, along: V3, length: f64, r: f64 }
@@ -201,6 +211,57 @@ fn Masonry.at(m: Masonry, d: f64, x: f64, y: f64, z: f64, cell: f64, mut c: Chis
 /// The distance at a spot. `cell` is the smallest detail worth making there, so a shape can leave out what wouldn't show.
 fn Solid.at(s: Solid, x: f64, y: f64, z: f64, cell: f64, mut c: Chisel) -> f64 {
     match s {
+        .Formula { program } => program.view().sample(x, y, z)
+        .Sphere { r } => length3(x, y, z) - r
+        .Cylinder { radius, half } => extrude(length2(x, y) - radius, abs(z) - half)
+        .Chamfer { half, width } => {
+            let u = abs(x) - half.x
+            let v = abs(y) - half.y
+            let w = abs(z) - half.z
+            max(bevel(u, v, width), max(bevel(v, w, width), bevel(w, u, width)))
+        }
+        .Opening { centre, radius, depth, sill } => {
+            let arch = length2(x - centre.x, max(0.0, z - centre.z)) - radius
+            extrude(max(arch, sill - z), abs(y - centre.y) - depth)
+        }
+        .Stair { half, count } => {
+            let tread = half.y * 2.0 / count
+            let rise = half.z * 2.0 / count
+            let u = y + half.y
+            let v = z + half.z
+            // Each step contributes max(i*tread-u, v-(i+1)*rise). The two
+            // nearest integers to the crossing of those lines give the minimum.
+            let i = max(0.0, min(count - 1.0, floor((u + v - rise) / (tread + rise))))
+            let j = min(i + 1.0, count - 1.0)
+            let d = min(max(i * tread - u, v - (i + 1.0) * rise), max(j * tread - u, v - (j + 1.0) * rise))
+            max(d, max(abs(x) - half.x, max(y - half.y, -v)))
+        }
+        .Boolean { op, a, b, blend } => {
+            let l = a.view().at(x, y, z, cell, mut c)
+            let r = b.view().at(x, y, z, cell, mut c)
+            match op {
+                .Union => smooth_min(l, r, blend)
+                .Difference => -smooth_min(-l, r, blend)
+                .Intersection => -smooth_min(-l, -r, blend)
+            }
+        }
+        .Moved { child, pose, scale } => {
+            let q = pose.back(v3(x, y, z).sub(pose.at))
+            let k = scale.least()
+            k * child.view().at(q.x / scale.x, q.y / scale.y, q.z / scale.z, cell / k, mut c)
+        }
+        .Copies { child, count, step } => {
+            let d = std.f64.INFINITY
+            for i in 0..count {
+                let q = v3(x, y, z).sub(step.scale(i.to_f64()))
+                d = min(d, child.view().at(q.x, q.y, q.z, cell, mut c))
+            }
+            d
+        }
+        .Skin { child, amount, hollow } => {
+            let d = child.view().at(x, y, z, cell, mut c)
+            if hollow { max(d, -d - amount) } else { d - amount }
+        }
         .Block { half, at } => {
             let u = abs(x - at.x) - half.x
             let v = abs(y - at.y) - half.y

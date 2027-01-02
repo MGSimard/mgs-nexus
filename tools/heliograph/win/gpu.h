@@ -13,13 +13,13 @@ enum { ROOT_PASS, ROOT_FRAME, ROOT_BLOCKS, ROOT_WORLD = ROOT_BLOCKS + BLOCK_COUN
 static const DXGI_FORMAT color = DXGI_FORMAT_B8G8R8A8_UNORM, depth = DXGI_FORMAT_D32_FLOAT;
 enum { SMOOTH = 4 };   // samples a pixel in Wireframe and Grey box
 
-typedef struct { ID3D12PipelineState *compute[COMPUTE_COUNT], *film, *backdrop, *things; } Pipelines;
+typedef struct { ID3D12PipelineState *compute[COMPUTE_COUNT], *film, *backdrop, *things, *sky, *flight; } Pipelines;
 
-// The window and a finished picture can show different switches at the same time, so each has its own objects.
+// A finished picture can have finer stone than the window, so each has its own tree.
 enum { WORLD_VIEW, WORLD_STILL, WORLD_COUNT };
 typedef struct {
+    ID3D12DescriptorHeap *images, *preview;
     D3D12_GPU_VIRTUAL_ADDRESS blocks[BLOCK_COUNT], tree;
-    UINT *objects, count;       // what the switches show, as places in the file's list of objects
 } World;
 
 typedef struct {
@@ -31,17 +31,40 @@ typedef struct {
     Pipelines pipelines;
     const Scene *scene;
     World worlds[WORLD_COUNT];
+    const UINT *nearby;
+    struct Version *live;
 } Gpu;
 extern Gpu gpu;
 
 HRESULT gpu_buffer(UINT64 bytes, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state, D3D12_RESOURCE_FLAGS flags, ID3D12Resource **out);
 void gpu_transition(ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 void gpu_settle(void);
-// world.c. Each of these submits its own work, so call them between frames.
-HRESULT world_open(const Scene *scene);
-/** Shows what these switches ask for, with the usual stone. */
-HRESULT world_show(UINT world, UINT switches, UINT study);
-/** Swaps the stone in WORLD_STILL for the shapes in this file, until the next world_show for it. */
-HRESULT world_refine(const wchar_t *path);
-void world_close(void);
+typedef struct Version Version;
+HRESULT world_build(Version **out, Scene scene, const wchar_t *path);
+const Scene *world_scene(const Version *v);
+const wchar_t *world_path(const Version *v);
+void world_use(Version *v);
+void world_keep(Version *v);
+void world_drop(Version *v);
+HRESULT world_still(Version *v, const wchar_t *path);
+
+void reload_open(const wchar_t *folder);
+Version *reload_poll(wchar_t error[1024], bool *keep_pose);
+void reload_close(void);
 void shaders_close(void);
+
+enum { FLIGHT = TARGET_COUNT };
+extern bool benchmarking, baseline;
+extern UINT bench_mode;
+HRESULT bench_start(const wchar_t *folder, bool displayed);
+bool bench_pose(Camera *camera);
+void bench_begin(void);
+void bench_end(void);
+void bench_frame(void);
+void bench_samples(UINT width, UINT rows);
+void bench_rest(void);
+void bench_progress(UINT target, UINT samples_done);
+void bench_picture(void);
+HRESULT bench_finish(bool picture);
+void bench_close(void);
+extern wchar_t bench_png[MAX_PATH], bench_status[128];

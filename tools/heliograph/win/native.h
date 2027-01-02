@@ -20,7 +20,7 @@ typedef struct {
 
 typedef struct { float x, y, z, yaw, pitch, lens; } Camera;
 
-typedef struct { uint32_t draft, full, still, mode, still_mode, edition, look; } Screen;
+typedef struct { uint32_t draft, full, still, mode, still_mode, edition, look, flight; } Screen;
 
 // DRAFT is the small picture shown in flight, FULL has the window's size and STILL goes to a file.
 enum { DRAFT, FULL, STILL, TARGET_COUNT };
@@ -31,31 +31,24 @@ enum { LAYER_MAX = 8, FULL_WIDTH_MAX = 1920 };
 // The same numbers as the modes in src/main.blood and shaders/scene.hlsl. Keys 1 to 6 pick them in this order.
 enum { MODE_WIREFRAME, MODE_GREY, MODE_FULLBRIGHT, MODE_TEXTURED, MODE_CLASSIC, MODE_CINEMATIC, MODE_COUNT };
 
-// Bits in Settings.switches, in the order of the switches in src/scene.blood.
-enum {
-    SW_TEXTURES, SW_WET, SW_WEAR, SW_SALT, SW_RELIEF, SW_FLUTES, SW_NORMALS, SW_BRUSHED, SW_BEVELS, SW_INLAYS, SW_DECALS, SW_DEBRIS,
-    SW_COLOUR, SW_SLATS, SW_CLOUDS, SW_FOG, SW_MIST, SW_HDRI, SW_AO,
-    SW_GLASS, SW_SCATTER, SW_ACES, SW_BLOOM, SW_GLARE, SW_FOCUS, SW_FAR, SWITCH_COUNT
-};
-enum { SKY_BITS = 5, SKY_COUNT = 1 << SKY_BITS };   // clouds, fog, mist, hdri and ao, from the lowest bit up
+// Bits in Settings.switches. src/scene.blood has the first five too.
+enum { SW_CLOUDS, SW_FOG, SW_MIST, SW_HDRI, SW_AO, SW_ACES, SW_BLOOM, SW_GLARE, SW_FOCUS, SW_FAR, SWITCH_COUNT };
+enum { SKY_BITS = 5, SKY_COUNT = 1 << SKY_BITS };
 #define NO_OBJECT 0xffffffffu
 
 /** Everything the panel can change apart from the light desk. */
 typedef struct {
     UINT mode, switches;
-    UINT study;             // the material on the stand, 0 for the original stone
     float metres;           // focus distance, or 0 for the camera's own
     float stop, halo, rays; // f-stop, and how strong bloom and glare are
     float rotation;         // the panorama's, in degrees
     UINT old, greys, whole; // 1997 at 392 lines and 256 colours, five greys, and full detail in Wireframe and Grey box
 } Settings;
 
-// target/lab.bin, in this order: header, sky, cameras, studies, slots, choices, links, ranges, then the blocks for the card.
-// An object in the file is one look of something in the scene. A slot is the thing itself, and the switches decide which
-// of its objects it shows.
+// target/lab.bin, in this order: header, skies, cameras, names, paints, links, ranges, files and their text, then the blocks for the card.
 typedef struct {
-    UINT magic, version, objects, slots, cameras, lights, image_width, layers;
-    UINT switches, studies, choices, links;     // `switches` are the ones that start on
+    UINT magic, version, objects, cameras, lights, image_width, layers, switches;   // `switches` are the ones that start on
+    UINT links, files, text, paints;            // `text` is the size of the files and their text, in bytes
     UINT bytes[BLOCK_COUNT], spare;
     char layer[LAYER_MAX][16];
 } LabHeader;
@@ -67,16 +60,14 @@ typedef struct {
     float focus;                                // metres to what it looks at
 } LabCamera;
 
-typedef struct { char name[24]; } LabStudy;
+typedef struct { char text[64]; float size[3]; UINT material; float low[3], high[3]; } LabName;
+typedef struct { char text[64]; UINT material, glows; float values[5], spare; } LabPaint;
 
-/** Entry `first + study*(1 << bits in mask) + the switches in mask, packed together` of the choices is the object to show. */
-typedef struct {
-    char name[40];
-    UINT mask, studied, first;                  // `studied` is 0 when the study changes nothing, and it leaves that term out
-} LabSlot;
+/** Clicking `object` from `camera` leads to another camera. */
+typedef struct { UINT camera, object, to; } LabLink;
 
-/** Clicking `slot` from `camera` leads to another camera. */
-typedef struct { UINT camera, slot, to; } LabLink;
+/** A Helio file the scene was made from. Their text follows in the same order. */
+typedef struct { char name[56]; UINT size, unused; } LabFile;
 
 // In corners, as Direct3D counts them. `block` is the plain version for Wireframe and Grey box.
 typedef struct { UINT first, count, block, block_count; } MeshRange;
@@ -87,18 +78,19 @@ typedef struct {
     UINT root, material, first, hidden;
     float power;
     UINT lamp, seed, cutout, paper;
-    UINT carved, spare[2];      // `carved` is 1 for stone that can be carved again with more detail
+    UINT carved;                // 1 for stone that can be carved again with more detail
+    float cell, asked;          // the smallest detail in metres and the one that was wanted, or 0 for exact triangles
 } Thing;
 
 typedef struct {
     const LabHeader *header;
     const float (*sky)[32];
     const LabCamera *cameras;
-    const LabStudy *studies;
-    const LabSlot *slots;
-    const UINT *choices;
+    const LabName *names;       // of each object
+    const LabPaint *paints;
     const LabLink *links;
     const MeshRange *ranges;
+    const LabFile *files;
     const BYTE *data;
     UINT offsets[BLOCK_COUNT], size;
 } Scene;
@@ -107,12 +99,12 @@ typedef struct {
 HRESULT map_file(const wchar_t *path, const void **bytes, UINT64 *size);
 HRESULT lab_open(Scene *scene, const wchar_t *path);
 void lab_close(Scene *scene);
-/** The object a slot shows, or NO_OBJECT. */
-UINT lab_object(const Scene *scene, UINT slot, UINT switches, UINT study);
 const float *lab_sky(const Scene *scene, UINT switches);
 
 // The light desk. What it saves goes in lights.txt.
 typedef struct { float power, tint[3]; } Level;
+bool desk_reserve(UINT cameras);
+bool panel_reserve(UINT cameras);
 HRESULT desk_open(const Scene *scene, const wchar_t *path);
 /** A camera of UINT_MAX stands for free flight, which has no levels of its own. */
 Level desk_level(UINT camera, UINT layer);
@@ -128,13 +120,18 @@ void desk_close(void);
 
 // The side panel. It changes Settings and the desk itself, then posts WM_PANEL to its parent so the picture follows.
 #define WM_PANEL (WM_APP + 1)
-enum { PANEL_CHANGED, PANEL_CAMERA, PANEL_RENDER, PANEL_PIN, PANEL_LEAVE, PANEL_PLAY };     // wParam. lParam is the camera for PANEL_CAMERA
+enum { PANEL_CHANGED, PANEL_CAMERA, PANEL_RENDER, PANEL_PIN, PANEL_LEAVE, PANEL_PLAY, PANEL_EDIT, PANEL_BENCH };     // wParam. lParam is the camera for PANEL_CAMERA
 typedef struct {
     UINT camera;            // the last one visited
-    bool flying, pinned, playing;
+    bool flying, pinned, playing, undo;
     const wchar_t *status;  // one line, such as "Cinematic, 64 samples"
-    const char *chosen;     // the slot last clicked, or NULL
+    const char *chosen;     // the object last clicked, or NULL
 } PanelState;
+enum { EDIT_OBJECT, ADD_BOX, ADD_LIGHT, COPY_OBJECT, DELETE_OBJECT, UNDO_EDIT };
+bool editor_save(HWND owner, const char *expected, size_t length, const char *text, size_t bytes);
+bool editor_undoable(void);
+bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int action, char select[64]);
+void editor_close(void);
 HWND panel_open(HWND parent, const Scene *scene, Settings *settings);
 /** Its width in pixels at this scale. */
 int panel_width(UINT dpi);
@@ -143,6 +140,7 @@ void panel_sync(const PanelState *state);
 
 /** Everything that decides what a picture shows. A finished one keeps its own, so later changes in the window don't reach it. */
 typedef struct {
+    struct Version *version;
     View view;
     Settings settings;
     float gain[LAYER_MAX][4];
@@ -152,7 +150,8 @@ typedef struct {
 } Shot;
 
 // Carves the stone again for one finished picture, with detail where its camera can see it. A second Heliograph does it in the background.
-HRESULT refine_start(const Scene *scene, const Shot *shot, const wchar_t *folder);
+HRESULT worker_start(HANDLE *job, HANDLE *process, wchar_t *command, const wchar_t *folder);
+HRESULT refine_start(const Shot *shot, const wchar_t *folder);
 /** S_FALSE while it works. S_OK when `path` holds the new shapes. Anything else means the usual stone has to do. */
 HRESULT refine_poll(wchar_t path[MAX_PATH]);
 HANDLE refine_handle(void);
@@ -166,7 +165,7 @@ HRESULT gpu_begin(void);
 void gpu_plan(const Shot *shot);
 HRESULT gpu_trace(UINT target, const Shot *shot, UINT sample, UINT row, UINT rows);
 void gpu_clean(UINT target, UINT samples, UINT pass, UINT row, UINT rows);
-// Returns true when a still is complete, which takes one call for each band.
+// Returns true when a still is ready to save.
 bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot);
 HRESULT gpu_submit(float *milliseconds);
 HRESULT gpu_save(UINT slot, const wchar_t *output);
@@ -191,7 +190,7 @@ HANDLE shaders_thread(void);
 bool shaders_ready(void);
 
 /** `writes` is false without a window, where the caller saves the picture itself. */
-HRESULT stills_open(const Scene *scene, const wchar_t *folder, bool writes);
+HRESULT stills_open(const wchar_t *folder, bool writes);
 bool stills_room(void);
 UINT stills_active(void);
 HRESULT stills_result(void);
@@ -206,3 +205,7 @@ HRESULT stills_traced(void);
 void stills_close(void);
 
 HRESULT save_png(const wchar_t *path, UINT width, UINT height, UINT pitch, BYTE *pixels);
+
+extern wchar_t project[MAX_PATH], scene_path[MAX_PATH], project_event[80];
+bool project_open(const wchar_t *file);
+int mcp_serve(const wchar_t *folder);

@@ -18,3 +18,87 @@ float4 draw(Vertex v) : SV_Target {
 }
 float4 corner(uint i : SV_VertexID) : SV_Position { return float4(float(i & 1)*4. - 1., float(i >> 1)*4. - 1., 0., 1.); }
 float4 backdrop() : SV_Target { return F.mode == WIREFRAME ? float4(.035, .042, .05, 1.) : float4(.20, .22, .25, 1.); }
+
+struct Preview { float4 pos : SV_Position; float3 world : WORLD; float3 normal : NORMAL; float2 uv : TEXCOORD; };
+
+Preview project(uint i : SV_VertexID) {
+    uint index = tris.Load((P.row + i)*4);
+    Corner v = corners[index];
+    Preview o;
+    o.world = toWorld(P.n, v.p);
+    float3 e = o.world - F.eye.xyz;
+    o.pos = float4(dot(e, F.right.xyz)/F.right.w, dot(e, F.up.xyz)/F.up.w, .05, dot(e, F.fwd.xyz));
+    o.normal = turnOut(P.n, unpackNormal(v.n));
+    uint paper = things[P.n].paper;
+    o.uv = paper ? corners[index + paper].p.xy : v.p.xz;
+    return o;
+}
+
+float4 displayLight(float3 lightValue) {
+    float3 c = max(lightValue*F.keyColor.w, 0.);
+    c = F.mode == CINEMATIC ? encode(film(c)) : pow(c/max(1., top3(c)), 1./2.2);
+    if (F.greys) c = ((floor(clamp(bright(c), 0., .999)*5.) + .5)/5.).xxx;
+    return float4(c, 1.);
+}
+
+float4 previewMap(float3 tile, float2 uv) {
+    uint w, h;
+    images.GetDimensions(w, h);
+    uint corner = uint(tile.z);
+    float2 origin = float2((corner >> 14)*64, corner & 16383);
+    return images.SampleLevel(filtered, (origin + clamp(uv*tile.xy, 2., tile.xy - 2.))/(4.*float2(w, h)), 0.);
+}
+
+float4 horizon(float4 pos : SV_Position) : SV_Target {
+    float2 uv = pos.xy/F.shown*2. - 1.;
+    float3 d = normalize(F.fwd.xyz + F.right.xyz*uv.x*F.right.w - F.up.xyz*uv.y*F.up.w);
+    float3 c = lerp(F.horizon.rgb, F.zenith.rgb, sqrt(saturate(d.z)));
+    if (F.panorama.x > 0.) {
+        float2 at = float2(frac(.5 + atan2(d.x, d.y + 1e-9)/(2.*PI) - F.panorama.w), acos(clamp(d.z, -1., 1.))/PI);
+        c = previewMap(F.panorama.xyz, at).rgb;
+    }
+    return displayLight(c*F.gain[0].rgb);
+}
+
+float4 shade(Preview v) : SV_Target {
+    Thing t = things[P.n];
+    Material m = materials[t.material];
+    float3 delta = F.eye.xyz - v.world, eye = normalize(delta), n = normalize(v.normal);
+    if (dot(n, eye) < 0.) n = -n;
+    float3 base = m.a.rgb;
+    if (m.paint.x > 0.) {
+        float3 axis = abs(turnIn(P.n, n));
+        float2 uv = v.uv;
+        if (!t.paper && m.mapping.z > 0.) {
+            float3 p = toLocal(P.n, v.world);
+            uint seed = scramble(t.seed);
+            float3 roll = float3(uint3(seed, seed >> 10, seed >> 20) & 1023)/256.;
+            p += (floor(roll) + frac(roll)*.5 - .25)*m.paint.w;
+            uv = axis.z > max(axis.x, axis.y) ? p.xy : axis.x > axis.y ? p.yz : p.xz;
+        }
+        if (t.paper || m.mapping.z > 0. || axis.y > .85 || t.cutout) {
+            float4 paint = previewMap(m.paint.xyz, fold(m, uv).xy);
+            if (t.cutout && paint.a < .5) discard;
+            base = paint.rgb;
+        }
+    }
+    float3 c = base*2.6;
+    if (F.mode != FULLBRIGHT) {
+        float3 ambient = lerp(F.horizon.rgb*.35, F.zenith.rgb, n.z*.5 + .5)*.55 + F.ambient.rgb;
+        float3 day = F.gain[0].rgb;
+        c = base*day*(ambient + F.keyColor.rgb*saturate(dot(n, F.keyFrom.xyz)));
+        float shine = max(m.c.x, m.c.w*.5);
+        if (uint(m.a.w) == WATER || m.glow.w > 1.) shine = .8;
+        c += day*shine*lerp(F.horizon.rgb, F.zenith.rgb, saturate(reflect(-eye, n).z))*(.08 + .55*pow(1. - saturate(dot(n, eye)), 4.));
+        [unroll] for (uint k = 0; k < 3; ++k) {
+            uint j = (P.stride >> (k*10)) & 1023;
+            if (j == 0) break;
+            Lamp l = lamps[j - 1]; float3 d = l.at - v.world;
+            c += F.gain[l.flags >> 1].rgb*l.color*base*(saturate(dot(n, normalize(d)))/max(.02, dot(d, d))/PI);
+        }
+        c = lerp(day*F.horizon.rgb*.9, c, exp(-thick(F.eye.xyz, -eye, length(delta))));
+    }
+    if (t.lamp) c += spread(P.n, n)*F.gain[layerOf(t.lamp - 1)].rgb;
+    if (P.n + 1 == F.chosen) c += float3(.24, .10, .015);
+    return displayLight(c);
+}

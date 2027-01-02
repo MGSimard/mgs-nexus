@@ -16,30 +16,21 @@ enum { BODY, HEAD, TITLE, ICON, FONT_COUNT };
 // Sizes are at 96 DPI. ROOM is the most a name in front of a slider gets, and VALUE is where the percentages of the desk end.
 enum { WIDE = 264, PAD = 14, ROW = 24, ROOM = 76, VALUE = 226 };
 
-enum { SAYS, RULE, WELL, CELL, BUTTON, LINK, FOLD, SWITCH, SLIDER, SOLO, SWATCH, MENU, PLACE, KIND_COUNT };
+enum { SAYS, RULE, WELL, CELL, BUTTON, LINK, FOLD, SWITCH, SLIDER, SOLO, SWATCH, PLACE, KIND_COUNT };
 // What an item does. The low byte counts within a group, and cameras have the rest to themselves.
 enum {
     MODE_ID = 0x100, SWITCH_ID = 0x200, CHECK_ID = 0x300, SOLO_ID = 0x400, LEVEL_ID = 0x500, TINT_ID = 0x600,
-    FOLD_ID = 0x700, RESET_ID = 0x800, LENS_ID = 0x900, CAMERA_ID = 0x10000,
-    RENDER_ID = 0xa00, PIN_ID, PLAY_ID, STUDY_ID, ALL_ID, ALONE_ID, KEEP_ID, UNDO_ID, FOCUS_ID
+    FOLD_ID = 0x700, RESET_ID = 0x800, LENS_ID = 0x900, EDIT_ID = 0xb00, CAMERA_ID = 0x10000,
+    RENDER_ID = 0xa00, PIN_ID, PLAY_ID, ALL_ID, ALONE_ID, KEEP_ID, UNDO_ID, FOCUS_ID, BENCH_ID
 };
 enum { APERTURE, DISTANCE, BLOOM, GLARE, TURN };
-enum { SURFACES, AIR, CAMERAS, CLOSE, CHECKS, FOLD_COUNT };
-enum {
-    AIR_BITS = 1 << SW_COLOUR | 1 << SW_SLATS | 1 << SW_CLOUDS | 1 << SW_FOG | 1 << SW_MIST | 1 << SW_HDRI | 1 << SW_AO,
-    SURFACE_BITS = ((1 << SW_COLOUR) - 1) | 1 << SW_GLASS | 1 << SW_SCATTER
-};
+enum { AIR, CAMERAS, CLOSE, CHECKS, FOLD_COUNT };
+enum { AIR_BITS = SKY_COUNT - 1 };
 
 static const wchar_t *const modes[MODE_COUNT] = {L"Wireframe", L"Grey box", L"Fullbright", L"Textured", L"1997", L"Cinematic"};
 static const wchar_t *const switches[SWITCH_COUNT] = {
-    [SW_TEXTURES] = L"Textures", [SW_WET] = L"Wet stone", [SW_WEAR] = L"Worn edges", [SW_SALT] = L"Salt crust",
-    [SW_RELIEF] = L"Surface relief", [SW_FLUTES] = L"Carved flutes", [SW_NORMALS] = L"Milled grooves",
-    [SW_BRUSHED] = L"Brushed metal", [SW_BEVELS] = L"Bevelled edges", [SW_INLAYS] = L"Raised markings",
-    [SW_DECALS] = L"Printed markings", [SW_DEBRIS] = L"Debris", [SW_COLOUR] = L"Coloured walls", [SW_SLATS] = L"Slats",
-    [SW_CLOUDS] = L"Clouds", [SW_FOG] = L"Sea fog", [SW_MIST] = L"Mist bank", [SW_HDRI] = L"HDRI sky",
-    [SW_AO] = L"Ambient occlusion", [SW_GLASS] = L"Clear glass", [SW_SCATTER] = L"Translucent fins",
-    [SW_ACES] = L"ACES film", [SW_BLOOM] = L"Bloom", [SW_GLARE] = L"Glare", [SW_FOCUS] = L"Depth of field",
-    [SW_FAR] = L"Far focus"
+    [SW_CLOUDS] = L"Clouds", [SW_FOG] = L"Sea fog", [SW_MIST] = L"Mist bank", [SW_HDRI] = L"HDRI sky", [SW_AO] = L"Ambient occlusion",
+    [SW_ACES] = L"ACES film", [SW_BLOOM] = L"Bloom", [SW_GLARE] = L"Glare", [SW_FOCUS] = L"Depth of field", [SW_FAR] = L"Far focus"
 };
 static const float stops[] = {
     0.7f, 0.8f, 0.9f, 1, 1.1f, 1.2f, 1.4f, 1.6f, 1.8f, 2, 2.2f, 2.5f, 2.8f, 3.2f, 3.5f, 4, 4.5f, 5, 5.6f, 6.3f, 7.1f, 8, 9,
@@ -63,7 +54,7 @@ static const Scene *scene;
 static Settings *settings;
 static PanelState state;
 static wchar_t status[96];
-static char chosen[40];
+static char chosen[64];
 static Item *items, *spare;
 static int count, limit, tall, scroll, y, room;
 static UINT dpi = 96;
@@ -321,11 +312,23 @@ static void lay_out(void) {
     y += 22;
     say(BODY, SOFT, PAD, 19, status);
     y += 19;
-    if (*chosen) {
+    if (!state.playing) {
+        y += 6;
+        put(BUTTON, EDIT_ID + ADD_BOX, PAD, 115, 26, L"Add box");
+        put(BUTTON, EDIT_ID + ADD_LIGHT, PAD + 121, 115, 26, L"Add light");
+        y += 30;
+    }
+    if (!state.playing && *chosen) {
         swprintf_s(text, ARRAYSIZE(text), L"Selected %ls", wide(chosen));
         say(BODY, SOFT, PAD, 19, text);
         y += 19;
+        put(BUTTON, EDIT_ID + EDIT_OBJECT, PAD, 115, 26, L"Edit object");
+        put(BUTTON, EDIT_ID + COPY_OBJECT, PAD + 121, 115, 26, L"Copy");
+        y += 31;
+        put(LINK, EDIT_ID + DELETE_OBJECT, PAD + 152, 84, ROW, L"Delete");
     }
+    if (!state.playing && state.undo) put(LINK, EDIT_ID + UNDO_EDIT, PAD, 116, ROW, L"Undo edit");
+    if (!state.playing && (state.undo || *chosen)) y += ROW;
 
     y += 9;
     put(WELL, 0, PAD, WIDE - 2 * PAD, 56, L"View");
@@ -339,7 +342,8 @@ static void lay_out(void) {
     put(BUTTON, RENDER_ID, PAD, 115, 28, L"Render picture");
     put(BUTTON, PIN_ID, PAD + 121, 115, 28, state.pinned ? L"Clear reference" : L"Pin reference");
     y += 34;
-    put(BUTTON, PLAY_ID, PAD, WIDE - 2 * PAD, 28, state.playing ? L"Stop playing" : L"Play")->on = state.playing;
+    put(BUTTON, PLAY_ID, PAD, 115, 28, state.playing ? L"Stop playing" : L"Play")->on = state.playing;
+    put(BUTTON, BENCH_ID, PAD + 121, 115, 28, L"Benchmark");
     y += 38;
 
     light_desk();
@@ -366,17 +370,8 @@ static void lay_out(void) {
     flick(SW_ACES);
     y += 10;
 
-    if (fold(SURFACES, L"Surfaces", SURFACE_BITS)) {
-        say(BODY, INK, PAD, 28, L"Study");
-        put(MENU, STUDY_ID, PAD + room + 8, WIDE - 2 * PAD - room - 8, 28, L"Study");
-        const LabStudy *study = &scene->studies[settings->study < scene->header->studies ? settings->study : 0];
-        wcsncpy_s(items[count - 1].value, ARRAYSIZE(items->value), wide(study->name), _TRUNCATE);
-        y += 32;
-        for (int i = 0; i < SWITCH_COUNT; ++i) if (SURFACE_BITS >> i & 1) flick(i);
-        y += 10;
-    }
-    if (fold(AIR, L"Light & air", AIR_BITS)) {
-        for (int i = SW_COLOUR; i <= SW_AO; ++i) {
+    if (fold(AIR, L"Sky & air", AIR_BITS)) {
+        for (int i = SW_CLOUDS; i <= SW_AO; ++i) {
             flick(i);
             if (i == SW_HDRI && lit(i)) lens(TURN, L"Rotation");
         }
@@ -642,14 +637,6 @@ static void draw(const Item *it) {
         box(r, 4, 0, ink == 0xffffff ? mix(PANEL, INK, 0.3f) : ink);
         if (over) box(r, 4, 1, INK);
         break;
-    case MENU:
-        box(r, 6, 0, over ? back : BACK);
-        box(r, 6, 1, LINE);
-        inner.left += u(3);
-        chevron(inner, true, SOFT);
-        inner.right -= u(20);
-        write_text(memory, BODY, ink, inner, it->value, DT_LEFT);
-        break;
     case PLACE:
         if (it->on || over) box(r, 4, 0, it->on ? ON : back);
         write_text(memory, BODY, ink, inner, it->label, DT_LEFT);
@@ -697,49 +684,6 @@ static void paint(HDC dc, RECT area) {
 }
 
 // ---------- acting ----------
-// The list of studies is drawn here too, because Windows only has light menus. `says` has to come first: a screen reader
-// looks for the text of a drawn menu there.
-typedef struct { MSAAMENUINFO says; wchar_t text[24]; } Choice;
-
-static void choose_study(void) {
-    UINT total = scene->header->studies;
-    Choice *choices = calloc(total, sizeof(*choices));
-    HMENU menu = CreatePopupMenu();
-    HBRUSH brush = CreateSolidBrush(gdi(PANEL));
-    for (UINT i = 0; choices && i < total; ++i) {
-        wcsncpy_s(choices[i].text, ARRAYSIZE(choices[i].text), wide(scene->studies[i].name), _TRUNCATE);
-        choices[i].says = (MSAAMENUINFO){MSAA_MENU_SIG, (DWORD)wcslen(choices[i].text), choices[i].text};
-        AppendMenuW(menu, MF_OWNERDRAW | (i == settings->study ? MF_CHECKED : 0), i + 1, (const wchar_t *)&choices[i]);
-    }
-    SetMenuInfo(menu, &(MENUINFO){.cbSize = sizeof(MENUINFO), .fMask = MIM_BACKGROUND, .hbrBack = brush});
-    TPMPARAMS around = {.cbSize = sizeof(around), .rcExclude = shown(&items[locate(STUDY_ID)])};
-    MapWindowPoints(panel, NULL, (POINT *)&around.rcExclude, 2);
-    UINT picked = TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_VERTICAL, around.rcExclude.right,
-                                   around.rcExclude.bottom + u(2), panel, &around);
-    DestroyMenu(menu);
-    DeleteObject(brush);
-    free(choices);
-    if (!picked) return;
-    settings->study = picked - 1;
-    changed();
-    for (UINT i = 0; i < scene->header->cameras; ++i)
-        if (!strcmp(scene->cameras[i].name, "study")) tell(PANEL_CAMERA, i);
-}
-
-static void draw_choice(const DRAWITEMSTRUCT *d) {
-    const Choice *choice = (const Choice *)d->itemData;
-    RECT r = d->rcItem;
-    HBRUSH brush = CreateSolidBrush(gdi(d->itemState & ODS_SELECTED ? ON : PANEL));
-    FillRect(d->hDC, &r, brush);
-    DeleteObject(brush);
-    SetBkMode(d->hDC, TRANSPARENT);
-    HGDIOBJ font = GetCurrentObject(d->hDC, OBJ_FONT);
-    if (d->itemState & ODS_CHECKED) write_text(d->hDC, ICON, INK, (RECT){r.left, r.top, r.left + u(28), r.bottom}, L"\xe73e", DT_CENTER);
-    r.left += u(28);
-    write_text(d->hDC, BODY, INK, r, choice->text, DT_LEFT);
-    SelectObject(d->hDC, font);
-}
-
 static void choose_tint(int layer) {
     static COLORREF saved[16];
     Level level = desk_level(scope(), layer);
@@ -778,6 +722,7 @@ static void act(int id) {
     int n = id & 255;
     switch (id >= CAMERA_ID ? CAMERA_ID : id & ~255) {
     case CAMERA_ID: tell(PANEL_CAMERA, id - CAMERA_ID); return;
+    case EDIT_ID: tell(PANEL_EDIT, n); return;
     case MODE_ID: settings->mode = n; break;
     case SWITCH_ID: settings->switches ^= 1u << n; break;
     case CHECK_ID: {
@@ -793,16 +738,15 @@ static void act(int id) {
         if (folds[n]) reveal(n);
         return;
     case RESET_ID: {
-        UINT bits = n == SURFACES ? SURFACE_BITS : AIR_BITS;
-        settings->switches = (settings->switches & ~bits) | (scene->header->switches & bits);
+        settings->switches = (settings->switches & ~AIR_BITS) | (scene->header->switches & AIR_BITS);
         break;
     }
     case RENDER_ID:
         switch (id) {
         case RENDER_ID: tell(PANEL_RENDER, 0); return;
         case PIN_ID: tell(PANEL_PIN, 0); return;
+        case BENCH_ID: tell(PANEL_BENCH, 0); return;
         case PLAY_ID: tell(PANEL_PLAY, 0); return;
-        case STUDY_ID: choose_study(); return;
         case ALONE_ID: alone = !alone; refresh(); return;
         case KEEP_ID: refused = desk_save(); refresh(); return;
         case ALL_ID: desk_alone(-1); break;
@@ -909,7 +853,7 @@ static const BYTE roles[KIND_COUNT] = {
     [SAYS] = ROLE_SYSTEM_STATICTEXT, [RULE] = ROLE_SYSTEM_SEPARATOR, [WELL] = ROLE_SYSTEM_GROUPING,
     [CELL] = ROLE_SYSTEM_RADIOBUTTON, [BUTTON] = ROLE_SYSTEM_PUSHBUTTON, [LINK] = ROLE_SYSTEM_PUSHBUTTON,
     [FOLD] = ROLE_SYSTEM_PUSHBUTTON, [SWITCH] = ROLE_SYSTEM_CHECKBUTTON, [SLIDER] = ROLE_SYSTEM_SLIDER,
-    [SOLO] = ROLE_SYSTEM_PUSHBUTTON, [SWATCH] = ROLE_SYSTEM_PUSHBUTTON, [MENU] = ROLE_SYSTEM_BUTTONMENU,
+    [SOLO] = ROLE_SYSTEM_PUSHBUTTON, [SWATCH] = ROLE_SYSTEM_PUSHBUTTON,
     [PLACE] = ROLE_SYSTEM_RADIOBUTTON
 };
 
@@ -970,8 +914,8 @@ static HRESULT STDMETHODCALLTYPE acc_name(IAccessible *self, VARIANT v, BSTR *ou
     if (FAILED(child(v, &it))) return E_INVALIDARG;
     const wchar_t *after = !it ? L"" : it->kind == SOLO ? L" only" : it->kind == SWATCH ? L" tint"
         : it->kind == SLIDER && it->id < LENS_ID ? L" level" : it->id == LENS_ID + BLOOM ? L" of bloom"
-        : it->id == LENS_ID + GLARE ? L" of glare" : it->id == RESET_ID + SURFACES ? L" surfaces"
-        : it->id == RESET_ID + AIR ? L" light & air" : it->id == ALL_ID ? L" lights" : L"";
+        : it->id == LENS_ID + GLARE ? L" of glare"
+        : it->id == RESET_ID + AIR ? L" sky & air" : it->id == ALL_ID ? L" lights" : L"";
     swprintf_s(text, ARRAYSIZE(text), L"%ls%ls", it ? it->label : L"Heliograph controls", after);
     *out = *text ? SysAllocString(text) : NULL;
     return *out ? S_OK : S_FALSE;
@@ -1018,7 +962,6 @@ static HRESULT STDMETHODCALLTYPE acc_state(IAccessible *self, VARIANT v, VARIANT
         else is |= STATE_SYSTEM_FOCUSABLE | (it->id == focus && GetFocus() == panel ? STATE_SYSTEM_FOCUSED : 0);
         if (it->kind == FOLD) is |= it->on ? STATE_SYSTEM_EXPANDED : STATE_SYSTEM_COLLAPSED;
         else if (it->on) is |= it->kind == SOLO || it->kind == BUTTON ? STATE_SYSTEM_PRESSED : STATE_SYSTEM_CHECKED;
-        if (it->kind == MENU) is |= STATE_SYSTEM_HASPOPUP;
     }
     *out = (VARIANT){.vt = VT_I4, .lVal = is};
     return S_OK;
@@ -1238,15 +1181,6 @@ static LRESULT CALLBACK events(HWND hwnd, UINT message, WPARAM key, LPARAM data)
         scroll_to(scroll - by);
         return 0;
     }
-    case WM_MEASUREITEM: {
-        MEASUREITEMSTRUCT *m = (MEASUREITEMSTRUCT *)data;
-        m->itemWidth = u(text_width(BODY, ((const Choice *)m->itemData)->text) + 32);
-        m->itemHeight = u(ROW);
-        return TRUE;
-    }
-    case WM_DRAWITEM:
-        draw_choice((const DRAWITEMSTRUCT *)data);
-        return TRUE;
     case WM_GETOBJECT:
         if ((DWORD)data == (DWORD)OBJID_CLIENT) return LresultFromObject(&ids[0], key, (IUnknown *)&reader);
         break;
@@ -1281,6 +1215,19 @@ HWND panel_open(HWND parent, const Scene *world, Settings *changes) {
                             panel_width(GetDpiForWindow(parent)), 0, parent, NULL, wc.hInstance, NULL);
     if (panel) rescale();
     return panel;
+}
+
+bool panel_reserve(UINT cameras) {
+    int need = 128 + 2 * cameras;
+    if (need <= limit) return true;
+    Item *a = realloc(items, need * sizeof(*a));
+    if (!a) return false;
+    items = a;
+    Item *b = realloc(spare, need * sizeof(*b));
+    if (!b) return false;
+    spare = b;
+    limit = need;
+    return true;
 }
 
 void panel_sync(const PanelState *next) {

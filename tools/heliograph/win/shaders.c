@@ -31,7 +31,7 @@ enum { SCENE_FILE, LIGHT_FILE, CLASSIC_FILE, LIVE_FILE, NEGATIVE_FILE, FILM_FILE
 static const wchar_t *const names[FILE_COUNT] = {L"scene", L"light", L"classic", L"live", L"negative", L"film", L"raster"};
 
 static wchar_t folder[MAX_PATH];
-enum { FILM = COMPUTE_COUNT, BACKDROP, OBJECTS, JOB_COUNT };
+enum { FILM = COMPUTE_COUNT, BACKDROP, OBJECTS, SKY, FLIGHT_DRAW, JOB_COUNT };
 static HANDLE worker;
 static HRESULT outcome, results[JOB_COUNT];
 static ID3DBlob *files[FILE_COUNT];
@@ -43,6 +43,8 @@ static void release(Pipelines *p) {
     RELEASE(p->film);
     RELEASE(p->backdrop);
     RELEASE(p->things);
+    RELEASE(p->sky);
+    RELEASE(p->flight);
 }
 
 static HRESULT path_of(wchar_t *path, const wchar_t *base, const wchar_t *name) {
@@ -76,7 +78,7 @@ static HRESULT compile(DxcCompiler *dxc, UINT file, const wchar_t *entry, const 
         at += ID3D10Blob_GetBufferSize(f);
     }
     wchar_t layers[32];
-    swprintf_s(layers, ARRAYSIZE(layers), L"LAYERS=%u", gpu.scene->header->layers);
+    swprintf_s(layers, ARRAYSIZE(layers), L"LAYERS=%u", (UINT)LAYER_MAX);
     const wchar_t *args[] = {L"-E", entry, L"-T", profile, L"-HV", L"2021", L"-O3", L"-D", layers};
     DxcText source = {text, at, CP_UTF8};
     DxcResult *result = NULL;
@@ -115,15 +117,16 @@ static HRESULT make_pass(UINT pass, DxcCompiler *dxc) {
 
 static HRESULT make_drawing(UINT job, DxcCompiler *dxc) {
     static const struct { UINT file; const wchar_t *vertex, *pixel; } parts[] = {
-        {FILM_FILE, L"corner", L"develop"}, {RASTER_FILE, L"corner", L"backdrop"}, {RASTER_FILE, L"place", L"draw"}
+        {FILM_FILE, L"corner", L"develop"}, {RASTER_FILE, L"corner", L"backdrop"}, {RASTER_FILE, L"place", L"draw"},
+        {RASTER_FILE, L"corner", L"horizon"}, {RASTER_FILE, L"project", L"shade"}
     };
-    ID3D12PipelineState **out[] = {&next.film, &next.backdrop, &next.things};
+    ID3D12PipelineState **out[] = {&next.film, &next.backdrop, &next.things, &next.sky, &next.flight};
     UINT i = job - FILM;
     ID3DBlob *vertex = NULL, *pixel = NULL;
     HRESULT hr = compile(dxc, parts[i].file, parts[i].vertex, L"vs_6_5", &vertex);
     if (SUCCEEDED(hr)) hr = compile(dxc, parts[i].file, parts[i].pixel, L"ps_6_5", &pixel);
     if (SUCCEEDED(hr)) {
-        bool film = job == FILM, solid = job == OBJECTS;
+        bool film = job == FILM, solid = job == OBJECTS || job == FLIGHT_DRAW;
         D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = {
             .pRootSignature = gpu.root, .VS = bytes(vertex), .PS = bytes(pixel),
             .BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL,
@@ -133,7 +136,7 @@ static HRESULT make_drawing(UINT job, DxcCompiler *dxc) {
             .DepthStencilState = {.DepthEnable = solid, .DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL, .DepthFunc = D3D12_COMPARISON_FUNC_GREATER},
             .PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
             .NumRenderTargets = 1, .RTVFormats[0] = color, .DSVFormat = film ? DXGI_FORMAT_UNKNOWN : depth,
-            .SampleDesc.Count = film ? 1 : SMOOTH
+            .SampleDesc.Count = film || job == SKY || job == FLIGHT_DRAW ? 1 : SMOOTH
         };
         hr = ID3D12Device5_CreateGraphicsPipelineState(gpu.device, &desc, &IID_ID3D12PipelineState, (void **)out[i]);
     }
