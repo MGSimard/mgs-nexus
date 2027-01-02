@@ -4,6 +4,20 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-01
 
+### Pinned native Heliograph to Blood 0.0.30
+
+The [native package](../../../../tools/heliograph/native/package.blood) now pins Blood 0.0.30 so builds use the same compiler as we explore the engine and Helio language.
+
+### Built the native Heliograph preview
+
+The Windows release built with Blood 0.0.28. The pixel shader compiler warned that the softbox reflection could be uninitialized. The [shader](../../../../tools/heliograph/native/preview.hlsl) now starts that contribution at zero and calculates it only when the ray can reach the light. Both shader stages compiled without warnings.
+
+### Started the native Windows version of Heliograph
+
+Chose Direct3D 12 for the first native renderer so the editor can drive the Radeon RX 6600 XT directly. A timed flight through a representative level would give us a way to compare Vulkan later if we want it. This leaves the choice of how Nexus plays the exported game open.
+
+The [native preview](../../../../tools/heliograph/native/README.md) starts with Roughness & metal. Its ten samples, shelf and camera give us a familiar subject for both free flight and a headless render. The full Render Lab stays available for the other studies.
+
 ### Compared material finishes on the objects that use them
 
 The Render Lab now pairs procedural alternatives with a source study. The review command photographs each pair with relief off and on, under a stronger side light, at an angle and on the same courtyard object. A survey captures the full courtyard collection one object at a time.

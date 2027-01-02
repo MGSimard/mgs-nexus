@@ -1,0 +1,94 @@
+namespace heliograph
+
+@repr(C)
+struct Motion {
+    seconds: f32 = 0.0
+    forward: f32 = 0.0
+    right: f32 = 0.0
+    climb: f32 = 0.0
+    drag_x: f32 = 0.0
+    drag_y: f32 = 0.0
+    wheel: f32 = 0.0
+    fast: u32 = 0
+    reset: u32 = 0
+}
+
+@repr(C)
+struct View {
+    x: f32
+    y: f32
+    z: f32
+    focal: f32
+    right_x: f32
+    right_y: f32
+    forward_x: f32
+    forward_y: f32
+    forward_z: f32
+}
+
+extern service Native {
+    fn open(mesh: [Vertex], sphere_vertices: u32, objects: [Instance], spheres: u32) -> i32 = "hg_open"
+    fn poll(mut motion: Motion) -> i32 = "hg_poll"
+    fn draw(camera: View) -> i32 = "hg_draw"
+    fn close() = "hg_close"
+}
+
+struct Camera {
+    x: f32 = 0.0
+    y: f32 = -5.5
+    z: f32 = 1.86
+    yaw: f32 = 0.0
+    pitch: f32 = -0.05235988
+    lens: f32 = 41.0
+}
+
+fn Camera.step(mut c: Camera, m: Motion) -> View {
+    if m.reset != 0 {
+        c = Camera {}
+    } else {
+        c.lens = std.f32.max(12.0, std.f32.min(160.0, c.lens + m.wheel * 3.0))
+        let scale = 36.0 / c.lens
+        c.yaw -= m.drag_x * scale
+        c.pitch = std.f32.max(-1.56, std.f32.min(1.56, c.pitch - m.drag_y * scale))
+    }
+
+    let rx = std.f32.cos(c.yaw)
+    let ry = std.f32.sin(c.yaw)
+    let horizontal = std.f32.cos(c.pitch)
+    let fx = -ry * horizontal
+    let fy = rx * horizontal
+    let fz = std.f32.sin(c.pitch)
+    if m.reset == 0 {
+        let speed: f32 = if m.fast != 0 { 8.0 } else { 1.6 }
+        let distance = speed * std.f32.min(m.seconds, 0.1)
+        c.x += (m.forward * fx + m.right * rx) * distance
+        c.y += (m.forward * fy + m.right * ry) * distance
+        c.z += (m.forward * fz + m.climb) * distance
+    }
+    View {
+        x: c.x, y: c.y, z: c.z, focal: c.lens / 18.0
+        right_x: rx, right_y: ry, forward_x: fx, forward_y: fy, forward_z: fz
+    }
+}
+
+fn run() -> u8 needs { Native } {
+    let mesh = sphere()
+    let sphere_vertices = mesh.len().to_u32()
+    cube(mut mesh)
+    let objects = samples()
+    let spheres = objects.len().to_u32()
+    bench(mut objects)
+
+    defer Native.close()
+    if Native.open(mesh, sphere_vertices, objects, spheres) == 0 { return 1 }
+    let camera = Camera {}
+    let motion = Motion {}
+    while Native.poll(mut motion) != 0 {
+        if Native.draw(camera.step(motion)) == 0 { return 1 }
+    }
+    0
+}
+
+pub fn main() -> u8 {
+    provide { Native } { run() }
+}

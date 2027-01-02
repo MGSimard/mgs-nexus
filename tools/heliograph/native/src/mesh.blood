@@ -1,0 +1,55 @@
+namespace heliograph
+
+@repr(C)
+@derive(Copy)
+struct Vertex { x: f32, y: f32, z: f32, nx: f32, ny: f32, nz: f32 }
+
+fn quad(mut mesh: Vec<Vertex>, a: Vertex, b: Vertex, c: Vertex, d: Vertex) {
+    mesh.push(a)
+    mesh.push(b)
+    mesh.push(c)
+    mesh.push(a)
+    mesh.push(c)
+    mesh.push(d)
+}
+
+fn latitude(i: u64, j: u64) -> Vertex {
+    let step: f32 = 0.09817477
+    let longitude = (i % 64).to_f32() * step
+    let angle = (j.to_f32() - 16.0) * step
+    let radius = std.f32.cos(angle)
+    let nx = radius * std.f32.cos(longitude)
+    let ny = radius * std.f32.sin(longitude)
+    let nz = std.f32.sin(angle)
+    Vertex { x: nx * 0.5, y: ny * 0.5, z: nz * 0.5, nx, ny, nz }
+}
+
+fn sphere() -> Vec<Vertex> {
+    let mesh: Vec<Vertex> = Vec.with_capacity(64 * 32 * 6 + 36)
+    for j in 0..32 {
+        for i in 0..64 {
+            quad(mut mesh, latitude(i, j), latitude(i + 1, j), latitude(i + 1, j + 1), latitude(i, j + 1))
+        }
+    }
+    mesh
+}
+
+fn cube(mut mesh: Vec<Vertex>) {
+    for side in 0..2 {
+        let n: f32 = if side == 0 { -1.0 } else { 1.0 }
+        for axis in 0..3 {
+            for k in [0u64, 1, 3, 0, 3, 2] {
+                let u = (k % 2).to_f32() - 0.5
+                let v = ((k / 2).to_f32() - 0.5) * n
+                let p = n * 0.5
+                if axis == 0 {
+                    mesh.push(Vertex { x: p, y: u, z: v, nx: n, ny: 0.0, nz: 0.0 })
+                } else if axis == 1 {
+                    mesh.push(Vertex { x: v, y: p, z: u, nx: 0.0, ny: n, nz: 0.0 })
+                } else {
+                    mesh.push(Vertex { x: u, y: v, z: p, nx: 0.0, ny: 0.0, nz: n })
+                }
+            }
+        }
+    }
+}

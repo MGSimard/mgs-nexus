@@ -1,6 +1,9 @@
 # Heliograph
 
-The scene editor and renderer for Adventure. Run it from the MGS Nexus root with `pnpm heliograph`. Open [the Render Lab](http://localhost:5180/) in Chrome or Edge with WebGPU.
+The scene editor and renderer for [Adventure](../../docs/shrouded-world/experiences/adventure/development/technical-approach.md#heliograph).
+
+- **[Native Windows preview](native/README.md).** Fly around Roughness & metal in Direct3D 12 or render the bench to a PNG without a window.
+- **Full Render Lab.** Run `pnpm heliograph` from the MGS Nexus root. Open [the Render Lab](http://localhost:5180/) in Chrome or Edge with WebGPU. The rest of this guide covers that version.
 
 The regular Nexus `pnpm install` supplies the dependencies. Use `pnpm heliograph:materials` to regenerate the maps from their source artwork. The editor and its server run locally. Renders and shots stay in this folder.
 
