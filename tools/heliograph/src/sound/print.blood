@@ -1,0 +1,71 @@
+namespace heliograph.sound
+
+/// One weight list for each of the `up` places a new sample can fall between two old ones.
+fn kernels(up: u64, radius: u64, cutoff: f64) -> Vec<Vec<f64>> {
+    let table: Vec<Vec<f64>> = []
+    for phase in 0..up {
+        let tap: Vec<f64> = []
+        let sum = 0.0
+        for j in 0..(radius * 2 + 1) {
+            let x = j.to_f64() - radius.to_f64() - phase.to_f64() / up.to_f64()
+            let w = PI * x / radius.to_f64()
+            let window = 0.42 + 0.5 * cos(w) + 0.08 * cos(2.0 * w)
+            let v = window * (if x == 0.0 { cutoff } else { sin(PI * cutoff * x) / (PI * x) })
+            tap.push(v)
+            sum += v
+        }
+        scale(mut tap, 1.0 / sum)
+        table.push(move tap)
+    }
+    table
+}
+
+/// Makes `up` new samples for every `down` old ones. The weights sit around the middle of each old sample, so even a very
+/// short knock stays where it was.
+fn resample(from: [f64], up: u64, down: u64, radius: u64, cutoff: f64, repeats: bool) -> Vec<f64> {
+    let table = kernels(up, radius, cutoff)
+    let n = from.len()
+    let frames = (n * up + down / 2) / down
+    let out = Vec.with_capacity<f64>(frames)
+    for i in 0..frames {
+        let center = i * down / up
+        let phase = i * down % up
+        let sum = 0.0
+        for j in 0..(2 * radius + 1) {
+            let p = center + j + n - radius
+            if !repeats && (p < n || p >= n * 2) { continue }
+            sum += table[phase][j] * from[if p < n { p } else if p < n * 2 { p - n } else { p - n * 2 }]
+        }
+        out.push(sum)
+    }
+    out
+}
+
+/// The 1993 version: one channel, 11,025 samples a second and 8 bits.
+fn aged(source: Take, repeats: bool) -> Vec<f64> {
+    let both: Vec<f64> = []
+    for i in 0..source.l.len() { both.push((source.l[i] + source.r[i]) * 0.5) }
+    let small = resample(both, 147, 640, 48, 0.81 * 147.0 / 640.0, repeats)
+    let t = Take { l: small.clone(), r: move small }
+    t.average_at_rms(source.rms())
+    let d = dice(81)
+    for i in 0..t.l.len() {
+        // Let quiet tails fall into silence instead of filling every gap with eight-bit hiss.
+        let x = t.l[i] * 127.0
+        let noise = (d.unit() - d.unit()) * min(1.0, abs(x))
+        t.l[i] = (floor(max(0.0, min(255.0, x + 128.5 + noise))) - 128.0) / 128.0
+    }
+    t.l
+}
+
+/// Three channels at 48 kHz: the clean left and right, then 1993. Side by side, both versions are always at the same moment.
+fn printed(clean: Take, repeats: bool) -> Vec<f32> {
+    let old = resample(aged(clean, repeats), 640, 147, 16, 0.9, repeats)
+    let out = Vec.with_capacity<f32>(clean.l.len() * 3)
+    for i in 0..clean.l.len() {
+        out.push(clean.l[i].to_f32())
+        out.push(clean.r[i].to_f32())
+        out.push(old[i].to_f32())
+    }
+    out
+}

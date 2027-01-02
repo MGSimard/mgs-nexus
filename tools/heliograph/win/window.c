@@ -23,6 +23,8 @@ static bool pinned, pin_new, sliding, clicked, hovering, locked;
 static View pinned_view;
 static float pace, split = 0.5f;
 static POINT cursor, pressed, grabbed, held;
+static Pick hit = {.object = NO_OBJECT};
+static bool moving_mark, drop_mark, select_under;
 static int hover = -1;
 static Motion pending;
 static LARGE_INTEGER frequency, previous;
@@ -68,12 +70,13 @@ static void update_title(void) {
     }
     if (panel) panel_sync(&(PanelState){
         .camera = current, .undo = editor_undoable(), .flying = flying, .pinned = pinned, .playing = playing, .status = status,
-        .chosen = chosen == NO_OBJECT ? NULL : scene.names[chosen].text
+        .chosen = selection_name(&scene, chosen), .mark = is_mark(chosen)
     });
 }
 
 static void visit(UINT camera) {
     current = camera;
+    hit.object = NO_OBJECT;
     pending.reset = 1;
     hover = -1;
     hovering = true;
@@ -96,7 +99,10 @@ static void pin(void) {
 
 static void play(bool on) {
     playing = on;
-    if (on) visit(current);
+    if (on) {
+        chosen = NO_OBJECT;
+        visit(current);
+    }
     hover = -1;
     // The mouse is only followed in Play, so its last known spot can be anywhere.
     GetCursorPos(&cursor);
@@ -121,7 +127,16 @@ static void show_panel(bool on) {
 
 static void edit(int action) {
     if (playing || !samples) return;
-    if (editor_apply(window, &scene, chosen, now.view, action, select_after)) {
+    if (action == NEXT_MARK || action == PREVIOUS_MARK) {
+        UINT count = scene.header->marks;
+        if (!count) return;
+        UINT i = is_mark(chosen) ? chosen & ~MARK_BIT : action == NEXT_MARK ? count - 1 : 0;
+        chosen = MARK_BIT | ((i + (action == NEXT_MARK ? 1 : count - 1)) % count);
+        dirty = true;
+        return;
+    }
+    if (action == ADD_MARK && hit.object == NO_OBJECT && FAILED(gpu_pick(&now, .5f, .5f, &hit))) return;
+    if (editor_apply(window, &scene, chosen, now.view, action, &hit, select_after)) {
         wcscpy_s(scene_error, ARRAYSIZE(scene_error), L"Updating scene");
         update_title();
     }
@@ -267,23 +282,29 @@ static LRESULT CALLBACK canvas_events(HWND hwnd, UINT message, WPARAM key, LPARA
         SetCapture(hwnd);
         captured = true;
         sliding = !playing && comparing() && labs(at.x - (LONG)(split * canvas_width())) < 7;
+        moving_mark = !playing && !sliding && is_mark(chosen) && (key & MK_SHIFT);
+        select_under = (key & MK_CONTROL) != 0;
         return 0;
     case WM_KILLFOCUS:
         pending = (Motion){.save = pending.save, .reset = pending.reset};
         if (captured) ReleaseCapture();
         return 0;
     case WM_CAPTURECHANGED:
-        captured = sliding = false;
+        captured = sliding = moving_mark = false;
         unlock_mouse();
         return 0;
     case WM_LBUTTONUP:
-        if (captured && !sliding && labs(at.x - pressed.x) + labs(at.y - pressed.y) < 4) clicked = true;
+        if (captured && !sliding) {
+            if (labs(at.x - pressed.x) + labs(at.y - pressed.y) < 4) clicked = true;
+            else if (moving_mark) drop_mark = true;
+        }
         if (captured) ReleaseCapture();
         cursor = at;
         return 0;
     case WM_MOUSEMOVE:
         hovering = playing;
         if (sliding) slide((float)at.x / canvas_width());
+        else if (moving_mark) SetCursor(LoadCursorW(NULL, IDC_SIZEALL));
         else if (locked && !playing) {
             // A queued message can hold a spot from before the mouse was put back, so ask for the real one.
             GetCursorPos(&at);
@@ -506,13 +527,20 @@ static void watch_scene(Camera *camera) {
     UINT view = 0, selection = NO_OBJECT;
     for (; view < cameras; ++view)
         if (!strcmp(fresh->cameras[view].name, scene.cameras[current].name)) break;
-    const char *wanted = *select_after ? select_after : chosen != NO_OBJECT ? scene.names[chosen].text : NULL;
+    const char *wanted = *select_after ? select_after : selection_name(&scene, chosen);
     if (wanted)
         for (UINT i = 0; i < fresh->header->objects; ++i)
             if (!strcmp(fresh->names[i].text, wanted)) {
                 selection = i;
                 break;
             }
+    if (wanted && selection == NO_OBJECT)
+        for (UINT i = 0; i < fresh->header->marks; ++i)
+            if (!strcmp(fresh->marks[i].text, wanted)) {
+                selection = MARK_BIT | i;
+                break;
+            }
+    hit.object = NO_OBJECT;
     int solo = desk_solo();
     if (solo >= 0) {
         desk_alone(-1);
@@ -559,7 +587,7 @@ static HRESULT settle(void) {
     if (light || changed || highlighted != chosen) dirty = true;
     begun = true;
     highlighted = chosen;
-    gpu_choose(chosen);
+    gpu_choose(playing ? NO_OBJECT : chosen);
     now.settings = settings;
     now.focus = scene.cameras[current].focus;
     now.name = flying ? "flight" : scene.cameras[current].name;
@@ -568,36 +596,52 @@ static HRESULT settle(void) {
 }
 
 /** Where a click at this spot leads in Play, or -1. Otherwise only what it hits. */
-static int link_at(POINT at, UINT *object) {
+static int link_at(POINT at, Pick *picked) {
     RECT r;
     GetClientRect(canvas, &r);
     float x = (float)at.x / max(1, r.right), y = (float)at.y / max(1, r.bottom);
-    *object = NO_OBJECT;
+    picked->object = NO_OBJECT;
     if (x < 0 || y < 0 || x >= 1 || y >= 1) return -1;
     if (playing) {
         const LabCamera *c = &scene.cameras[current];
         UINT to = y > 0.9f ? c->back : x < 0.07f ? c->left : x > 0.93f ? c->right : current;
         if (to != current) return (int)to;
     }
-    if (FAILED(gpu_pick(&now, x, y, object)) || *object == NO_OBJECT) return -1;
+    if (FAILED(gpu_pick(&now, x, y, picked)) || picked->object == NO_OBJECT) return -1;
     for (UINT i = 0; playing && i < scene.header->links; ++i)
-        if (scene.links[i].camera == current && scene.links[i].object == *object) return (int)scene.links[i].to;
+        if (scene.links[i].camera == current && scene.links[i].object == picked->object) return (int)scene.links[i].to;
     return -1;
 }
 
 static void point(void) {
-    UINT object;
-    if (clicked) {
-        int to = link_at(cursor, &object);
+    if (drop_mark && !playing && is_mark(chosen)) {
+        Pick start, end;
+        link_at(pressed, &start);
+        link_at(cursor, &end);
+        if (start.object != NO_OBJECT && end.object != NO_OBJECT) {
+            const LabMark *m = &scene.marks[chosen & ~MARK_BIT];
+            for (int k = 0; k < 3; ++k) hit.at[k] = m->at[k] + end.at[k] - start.at[k];
+            edit(MOVE_MARK);
+            hit = end;
+        }
+    } else if (clicked) {
+        int to = link_at(cursor, &hit);
         if (playing && to >= 0) visit((UINT)to);
-        if (!playing) chosen = object == chosen ? NO_OBJECT : object;
+        if (playing) hit.object = NO_OBJECT;
+        if (!playing) {
+            UINT id = hit.object;
+            if (!select_under && id != NO_OBJECT && hit.mark && hit.mark <= scene.header->marks)
+                id = MARK_BIT | (hit.mark - 1);
+            chosen = id == chosen ? NO_OBJECT : id;
+        }
         dirty = true;
     } else if (hovering && playing) {
-        int to = link_at(cursor, &object);
+        Pick over;
+        int to = link_at(cursor, &over);
         if (to != hover) PostMessageW(canvas, WM_SETCURSOR, (WPARAM)canvas, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
         hover = to;
     }
-    clicked = hovering = false;
+    clicked = hovering = drop_mark = false;
 }
 
 static void describe(Screen *screen, bool visible) {

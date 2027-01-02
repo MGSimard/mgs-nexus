@@ -6,7 +6,7 @@ Package {
     ffi: .Some { value: Ffi {
         symbols: ["hg_*"]
         windows: Link {
-            c_sources: ["win/window.c", "win/mcp.c", "win/benchmark.c", "win/editor.c", "win/reload.c", "win/pack.c", "win/shapes.c", "win/lab.c", "win/d3d12.c", "win/world.c", "win/shaders.c", "win/stills.c", "win/refine.c", "win/palette.c", "win/desk.c", "win/panel.c", "win/png.c"]
+            c_sources: ["win/window.c", "win/mcp.c", "win/benchmark.c", "win/editor.c", "win/reload.c", "win/pack.c", "win/shapes.c", "win/lab.c", "win/d3d12.c", "win/world.c", "win/shaders.c", "win/stills.c", "win/refine.c", "win/palette.c", "win/desk.c", "win/panel.c", "win/png.c", "win/sound.c"]
             c_flags: ["-std=c17", "-DWIN32_LEAN_AND_MEAN", "-DNOMINMAX", "-DCOBJMACROS", "-DUNICODE", "-D_UNICODE"]
             libs: ["crypt32", "psapi", "user32", "gdi32", "comdlg32", "shell32", "d3d12", "dxgi", "dxguid", "d3dcompiler", "ole32", "oleaut32", "oleacc", "windowscodecs"]
             ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"]

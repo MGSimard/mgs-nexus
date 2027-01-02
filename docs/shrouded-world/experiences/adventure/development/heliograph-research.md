@@ -10,7 +10,7 @@ Measure file notification, packing, upload and the wait for the first visible fr
 
 ## Larger finished pictures
 
-F5 traces a 1280 ? 720 picture at 2560 ? 1440 in one piece. The light settings are fixed at capture, so the tracer combines the groups as it goes. Only the live Cinematic view needs separate groups for relighting.
+F5 traces a 1280 × 720 picture at 2560 × 1440 in one piece. The light settings are fixed at capture, so the tracer combines the groups as it goes. Only the live Cinematic view needs separate groups for relighting.
 
 For larger pictures, measure memory before splitting the picture again. Overlapping bands used to add 20% more pixels to trace. Compare that cost with sharing the rows the denoiser needs across band boundaries.
 

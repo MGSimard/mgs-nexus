@@ -4,6 +4,36 @@ What changed in [the game](README.md) and why, newest first. Keep earlier entrie
 
 ## 2027-01-02
 
+### Play the sounds inside Heliograph
+
+MGSimard didn't want a separate program for sound. The twelve sounds now live in [Heliograph](../../../../tools/heliograph/README.md#sounds), in a **Sounds** section of its panel with **Clean**, **1993**, **Stop** and a loop switch. Both versions sound the same as in the offline player, which is gone.
+
+Blood makes them when the section first opens, so there are no audio files. Giving sounds to objects and places comes later.
+
+### Put marks in the main Heliograph scene
+
+MGSimard approved marks and asked for them in the engine itself, so the separate example scene is gone. The spill now runs over the stone steps in the [courtyard](../../../../tools/heliograph/lab/courtyard.helio). Its outline and ink are in the shared scene files, so **Add mark** offers the splash anywhere in that scene.
+
+### Keep Clean and 1993
+
+MGSimard chose **1993** for its distinct sound and kept **Clean** as the master. The 1997 treatment sounded too close to Clean to earn a separate version, so it was removed from the [sound library](../../../../tools/heliograph/README.md#sounds) and its offline player.
+
+### Take the hiss out of moving stone
+
+The clean stone lever had a rush of noise through the pull. The [sound generator](../../../../tools/heliograph/src/sound/actions.blood) gave the grit its own volume and played it over the stone it was already making vibrate. The lever and sliding slab now use the grains to drive that vibration, with more grains as the stone moves faster. The pivot on stone also lost its extra layer of hiss.
+
+### Project one mark across several surfaces
+
+Heliograph's [marks](../../../../tools/heliograph/README.md#marks) let a single spill reach the desk, chair and floor in the example scene. Depth controls how far it reaches. Furniture shelters the floor unless you turn on **Through**. Move the chair in the editor and its part of the stain goes with it.
+
+The same tool places pictures and inscriptions, wraps a band around a column and follows a curved face. The register card uses real holes. Changing `arrived` in the scene adds or removes the last punch.
+
+### Compare three versions of Adventure's sounds
+
+The [sound library](../../../../tools/heliograph/README.md#sounds) makes twelve sounds in Blood, including a metal lever, a sliding slab, steps on two surfaces, cave drips and an original piece of music. MGSimard wants all audio made from scratch, so even the rooms' echoes are calculated.
+
+An offline player switches between the clean take and two proposals for a 1990s sound without restarting playback. This lets us hear how much detail each treatment keeps in a short impact, a long echo or a continuous background.
+
 ### Cut openings exactly in Heliograph
 
 A wall with arches and round windows used to be sampled on a grid like any other Boolean. [Cuts that go straight through](../../../../tools/heliograph/README.md#exact-and-sampled-shapes) are now solved on the flat outline, which also replaces the separate builder for a single arch. The wall of the [arcade](../../../../tools/heliograph/lab/booleans.helio) went from 158,060 triangles to 2,196.

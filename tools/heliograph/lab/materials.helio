@@ -116,6 +116,12 @@ material spring_water like water {
     color 0.05 0.085 0.09
 }
 
+material ink {
+    color 0.24 0.012 0.005
+    roughness 0.23
+    wetness 0.92
+}
+
 // ---------- light ----------
 material white_light {
     glow 8 8 8

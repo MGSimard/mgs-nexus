@@ -1,0 +1,156 @@
+namespace heliograph
+
+// How much of a mark shows at each spot, such as `amount 0.3 + 0.7 * hollow`. It's compiled once, and scene.hlsl runs it
+// for every pixel, because it depends on the surface the mark lands on.
+
+/// The same numbers as the steps in `amountAt` in shaders/scene.hlsl.
+const CONSTANT: u32 = 0
+const FACING: u32 = 1
+const HEIGHT_OVER: u32 = 2
+const RIGHTWARD: u32 = 3
+const UPWARD: u32 = 4
+const INWARD: u32 = 5
+const FROM_EDGE: u32 = 6
+const HOLLOW: u32 = 7
+const EXPOSED: u32 = 8
+const SPECKLE: u32 = 9
+const ADD: u32 = 10
+const TAKE: u32 = 11
+const TIMES: u32 = 12
+const OVER: u32 = 13
+const LOWER: u32 = 14
+const HIGHER: u32 = 15
+const POSITIVE: u32 = 16
+const SINE: u32 = 17
+const COSINE: u32 = 18
+const ROOT: u32 = 19
+const SMOOTH_BETWEEN: u32 = 20
+const BELOW: u32 = 21
+const CHOOSE: u32 = 22
+const AT_MOST: u32 = 23
+const SAME: u32 = 24
+const DIFFERENT: u32 = 25
+/// The most steps one rule has room for, which is also how many numbers the shader keeps.
+const STEPS: u64 = 32
+
+/// Two numbers a step: what it does with which earlier results, then a number of its own.
+struct Rule { code: Vec<u32> = [] }
+
+fn Rule.uses(r: Rule, op: u32) -> bool {
+    for i in 0..r.code.len() / 2 { if (r.code[i * 2] & 255) == op { return true } }
+    false
+}
+fn Rule.step(mut r: Rule, op: u32, a: u32, b: u32, c: u32, value: f64, mark: Mark) -> u32 fails { Broken } {
+    let at = r.code.len() / 2
+    if at == STEPS { fail Broken { mark, why: "\"amount\" has room for $STEPS steps." } }
+    r.code.push(op | a << 8 | b << 16 | c << 24)
+    r.code.push(value.to_f32().to_bits())
+    at.to_u32()
+}
+fn input_of(name: str) -> u32 {
+    match name {
+        "facing" => FACING
+        "height" => HEIGHT_OVER
+        "x" => RIGHTWARD
+        "y" => UPWARD
+        "depth" => INWARD
+        "edge" => FROM_EDGE
+        "hollow" => HOLLOW
+        "exposed" => EXPOSED
+        _ => CONSTANT
+    }
+}
+fn Rule.number(mut r: Rule, scope: Scope, e: Expr) -> u32 fails { Broken } {
+    let n = scope.number(e)?
+    r.step(CONSTANT, 0, 0, 0, if n.unit == .Angle { radians(n.value) } else { n.value }, e.mark)?
+}
+fn Rule.compile(mut r: Rule, scope: Scope, e: Expr) -> u32 fails { Broken } {
+    let mark = e.mark
+    match e.node {
+        .Word { name } => {
+            let input = input_of(name)
+            if input == CONSTANT { r.number(scope, e)? } else { r.step(input, 0, 0, 0, 0.0, mark)? }
+        }
+        .Minus { of } => {
+            let zero = r.step(CONSTANT, 0, 0, 0, 0.0, mark)?
+            let a = r.compile(scope, of.view())?
+            r.step(TAKE, zero, a, 0, 0.0, mark)?
+        }
+        .Pair { op, a, b } => {
+            if op == .Rest { fail Broken { mark, why: "\"amount\" doesn't take a remainder." } }
+            if op == .Equal || op == .Unequal || op == .And || op == .Or { return r.condition(scope, e)? }
+            if op == .Below || op == .Above || op == .AtMost || op == .AtLeast { return r.condition(scope, e)? }
+            let left = r.compile(scope, a.view())?
+            let right = r.compile(scope, b.view())?
+            r.step(match op {
+                .Add => ADD
+                .Take => TAKE
+                .Times => TIMES
+                _ => OVER
+            }, left, right, 0, 0.0, mark)?
+        }
+        .Choice { when, then, otherwise } => {
+            let c = r.condition(scope, when.view())?
+            let a = r.compile(scope, then.view())?
+            let b = r.compile(scope, otherwise.view())?
+            r.step(CHOOSE, c, a, b, 0.0, mark)?
+        }
+        .Call { name, args } => {
+            let (op, count) = match name {
+                "min" => (LOWER, 2u64)
+                "max" => (HIGHER, 2u64)
+                "abs" => (POSITIVE, 1u64)
+                "sin" => (SINE, 1u64)
+                "cos" => (COSINE, 1u64)
+                "sqrt" => (ROOT, 1u64)
+                "smooth" => (SMOOTH_BETWEEN, 3u64)
+                "noise" => (SPECKLE, 1u64)
+                _ => (CONSTANT, 0u64)
+            }
+            if op == CONSTANT { return r.number(scope, e)? }
+            if args.len() != count { fail Broken { mark, why: if count == 1 { "\"$name\" takes one value here." } else { "\"$name\" takes $count values here." } } }
+            let at = [0u32; 3]
+            for i in 0..count {
+                if args[i].name != "" || args[i].row.items.len() != 1 { fail Broken { mark, why: "\"$name\" takes one value between its commas." } }
+                at[i] = r.compile(scope, args[i].row.items[0])?
+            }
+            r.step(op, at[0], at[1], at[2], 0.0, mark)?
+        }
+        .Not { .. } => r.condition(scope, e)?
+        _ => r.number(scope, e)?
+    }
+}
+/// 1 where it holds and 0 where it doesn't.
+fn Rule.condition(mut r: Rule, scope: Scope, e: Expr) -> u32 fails { Broken } {
+    let mark = e.mark
+    match e.node {
+        .Not { of } => {
+            let one = r.step(CONSTANT, 0, 0, 0, 1.0, mark)?
+            let a = r.condition(scope, of.view())?
+            r.step(TAKE, one, a, 0, 0.0, mark)?
+        }
+        .Pair { op, a, b } => {
+            if op == .And || op == .Or {
+                let left = r.condition(scope, a.view())?
+                let right = r.condition(scope, b.view())?
+                return r.step(if op == .And { LOWER } else { HIGHER }, left, right, 0, 0.0, mark)?
+            }
+            if op != .Equal && op != .Unequal && op != .Below && op != .AtMost && op != .Above && op != .AtLeast { fail Broken { mark, why: "Use a comparison for a condition in \"amount\"." } }
+            let left = r.compile(scope, a.view())?
+            let right = r.compile(scope, b.view())?
+            if op == .Equal || op == .Unequal { return r.step(if op == .Equal { SAME } else { DIFFERENT }, left, right, 0, 0.0, mark)? }
+            let compare = if op == .AtMost || op == .AtLeast { AT_MOST } else { BELOW }
+            if op == .Below || op == .AtMost { r.step(compare, left, right, 0, 0.0, mark)? } else { r.step(compare, right, left, 0, 0.0, mark)? }
+        }
+        _ => {
+            let on = scope.truth(e)?
+            r.step(CONSTANT, 0, 0, 0, if on { 1.0 } else { 0.0 }, mark)?
+        }
+    }
+}
+fn rule_of(scope: Scope, row: Row) -> Rule fails { Broken } {
+    if row.items.len() != 1 { fail Broken { mark: row.mark, why: "\"amount\" takes one value, such as 0.3 + 0.7 * hollow." } }
+    let r = Rule {}
+    let _ = r.compile(scope, row.items[0])?
+    r
+}

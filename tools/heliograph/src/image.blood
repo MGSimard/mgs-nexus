@@ -11,7 +11,7 @@ struct Image {
 /// much water covers it. `response` holds two slopes, roughness and metal.
 struct Surface { base: Image, response: Image }
 
-/// Reads pictures from the textures folder. Every thread may use it.
+/// Reads pictures from the textures folder, or from the scene's own when the name starts with `lab/`. Every thread may use it.
 shareable extern service Codec {
     /// Its width and height in pixels.
     fn size(name: [u8], mut to: [u32]) -> i32 = "hg_image_size"
@@ -61,7 +61,7 @@ fn milling() -> Image {
         [0.5 + x * k, 0.5 + z * k, 0.5 + k, 1.0]
     }
 }
-/// A dial's scale as ink.
+/// A dial's scale as ink, to put on with a mark.
 fn scale_marks() -> Image {
     image_of(512, 512) { u, v =>
         let x = (u - 0.5) * 1.04
@@ -73,7 +73,7 @@ fn scale_marks() -> Image {
         let along = abs(x * sin(a) + z * cos(a) - 0.456)
         let d = max(across - 0.006, along - (if i.to_i64() % 3 != 0 { 0.0175 } else { 0.0425 }))
         let alpha = if abs(i) > 6.0 { 0.0 } else { clamp01(0.5 - d * 490.0) }
-        if i == 0.0 { [0.63, 0.055, 0.021, alpha] } else { [0.78, 0.76, 0.69, alpha] }
+        if i == 0.0 { [0.63 * alpha, 0.055 * alpha, 0.021 * alpha, alpha] } else { [0.78 * alpha, 0.76 * alpha, 0.69 * alpha, alpha] }
     }
 }
 
@@ -122,6 +122,29 @@ fn load_scan(color: str, maps: str, layer: Layer) -> Surface needs { Codec } fai
         response.push(half(orm[i + 2].to_f64() / 255.0))
     }
     Surface { base: Image { width, height, pixels: base }, response: Image { width, height, pixels: response } }
+}
+
+/// One picture with its own edges. Its colours are multiplied by how much of them covers, so see-through pixels can't
+/// bleed into the rest. It can lie beside the scene or in the textures folder.
+fn load_picture(near: str, name: str) -> Image needs { Codec } fails { Unreadable } {
+    let size = [0u32; 2]
+    let found = near.clone()
+    if Codec.size(near, mut size) == 0 {
+        found = name.clone()
+        if Codec.size(name, mut size) == 0 { fail Unreadable { name: name.clone() } }
+    }
+    let scale = min(1.0, 1024.0 / std.num.max(size[0], size[1]).to_f64())
+    let width = std.num.max(1, floor(size[0].to_f64() * scale + 0.5).to_u64())
+    let height = std.num.max(1, floor(size[1].to_f64() * scale + 0.5).to_u64())
+    let from = read_image(found, width, height)?
+    let linear = srgb()
+    let pixels: Vec<f16> = Vec.with_capacity(from.len())
+    for p in 0..width * height {
+        let cover = from[p * 4 + 3].to_f64() / 255.0
+        for k in 0u64..3 { pixels.push(half(linear[from[p * 4 + k].to_u64()] * cover)) }
+        pixels.push(half(cover))
+    }
+    Image { width, height, pixels }
 }
 
 /// A scan that repeats without a seam, with its brightness turned into relief.
@@ -328,6 +351,8 @@ enum Order {
     Milling
     Marks
     Studio
+    /// `near` is the same picture beside the scene.
+    Picture { near: str, name: str }
 }
 fn Order.layer(o: Order) -> Layer {
     match o {
@@ -353,5 +378,6 @@ fn Order.fill(o: Order) -> Vec<Image> needs { Codec } fails { Unreadable } {
         .Milling => [milling()]
         .Marks => [scale_marks()]
         .Studio => [studio_sky()]
+        .Picture { near, name } => [load_picture(near, name)?]
     }
 }

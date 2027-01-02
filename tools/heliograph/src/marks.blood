@@ -1,0 +1,428 @@
+namespace heliograph
+
+// Makes outlines and marks from Helio's blocks. src/stamp.blood works out what each mark lands on.
+
+// ---------- outlines ----------
+fn Builder.trace_outlines(mut b: Builder, script: Script) fails { Broken } {
+    for statement in script.top {
+        let .Block { kind, name, like, body } = statement.act else { continue }
+        if kind != "outline" { continue }
+        let mark = statement.mark
+        if like != "" { fail Broken { mark, why: "Only a material can be like another one." } }
+        let s = b.settings("An outline", "", body, mark)?
+        let file = s.text("file")?
+        let trace = Trace {}
+        if file != "" {
+            let parts: Vec<str> = []
+            if s.take("part") is .Some(i) {
+                for v in s.list[i].values {
+                    let .Text { text } = v else { fail Broken { mark: s.list[i].mark, why: "\"part\" takes ids from the file in quotes, such as \"leaf\"." } }
+                    parts.push(text.clone())
+                }
+            }
+            let at = "${script.folder(mark)}$file"
+            for f in script.files {
+                if f.name != at { continue }
+                trace = trace_svg(f.text, parts) catch { Unclear { why } => { fail Broken { mark, why: "$file $why." } } }
+            }
+            if trace.inks.len() == 0 { fail Broken { mark, why: "\"file\" takes the name of an SVG file in quotes." } }
+        } else {
+            trace.inks.push(Ink { paths: [s.points("points")?] })
+            trace.hug()
+        }
+        if s.take("frame") is .Some(i) {
+            let one = s.list[i]
+            if one.values.len() != 4 { fail Broken { mark: one.mark, why: "\"frame\" takes the left, top, width and height in the file's own units." } }
+            let n = [0.0f64; 4]
+            for k in 0u64..4 { n[k] = one.values[k].number(one.mark)?.value }
+            if n[2] <= 0.0 || n[3] <= 0.0 { fail Broken { mark: one.mark, why: "The frame's width and height have to be more than 0." } }
+            trace.from = if file != "" { p2(n[0], -n[1] - n[3]) } else { p2(n[0], n[1] - n[3]) }
+            trace.to = if file != "" { p2(n[0] + n[2], -n[1]) } else { p2(n[0] + n[2], n[1]) }
+        }
+        s.end()?
+        if !(trace.width() > 0.0 && trace.height() > 0.0) { fail Broken { mark, why: "This outline has no area." } }
+        b.outlines.insert(name.clone(), move trace)
+    }
+}
+fn Builder.outline(b: Builder, name: str, mark: Mark) -> Trace fails { Broken } {
+    if b.outlines.get_cloned_str(name) is .Some(found) { return found }
+    fail Broken { mark, why: "There's no outline or texture called \"$name\"." }
+}
+
+// ---------- marks ----------
+/// Everything a name stands for: one object, or all of a place. The place the mark is in goes first.
+fn Builder.named(b: Builder, path: str, name: str, mark: Mark) -> (Vec<u32>, str) fails { Broken } {
+    for inner in [true, false] {
+        let id = if inner && path != "" { "$path.$name" } else { name.clone() }
+        let found: Vec<u32> = []
+        let inside = "$id."
+        for i in 0..b.stage.things.len() {
+            if b.stage.things[i].id == id || b.stage.things[i].id.starts_with(inside) { found.push(i.to_u32()) }
+        }
+        if found.len() > 0 { return (found, id) }
+    }
+    fail Broken { mark, why: "There's no object or place called \"$name\"." }
+}
+fn Builder.all_named(b: Builder, mut s: Settings, path: str, name: str) -> Vec<u32> fails { Broken } {
+    let out: Vec<u32> = []
+    if s.take(name) is .Some(i) {
+        let one = s.list[i]
+        if one.values.len() == 0 { fail Broken { mark: one.mark, why: "\"$name\" takes the name of an object or a place." } }
+        for v in one.values {
+            let (found, _) = b.named(path, word_in(v, name, one.mark)?, one.mark)?
+            out.append_copy(found)
+        }
+    }
+    out
+}
+
+/// A frame that faces a direction, with up as close to the world's as it gets.
+fn facing(out: V3) -> Place {
+    let z = out.unit()
+    let up = if abs(z.z) > 0.999 { v3(0.0, if z.z > 0.0 { 1.0 } else { -1.0 }, 0.0) } else { v3(0.0, 0.0, 1.0) }
+    let x = up.cross(z).unit()
+    Place { x, y: z.cross(x), z }
+}
+fn Place.spun(p: Place, degrees: f64) -> Place {
+    let c = cos(radians(degrees))
+    let s = sin(radians(degrees))
+    Place { x: p.x.scale(c).add(p.y.scale(s)), y: p.y.scale(c).sub(p.x.scale(s)), z: p.z, at: p.at }
+}
+
+fn Settings.direction(mut s: Settings) -> Option<V3> fails { Broken } {
+    let .Some(i) = s.take("from") else { return .None }
+    let mark = s.list[i].mark
+    if s.list[i].values.len() == 1 {
+        let side = word_in(s.list[i].values[0], "from", mark)?
+        return .Some(match side {
+            "front" => v3(0.0, -1.0, 0.0)
+            "back" => v3(0.0, 1.0, 0.0)
+            "right" => v3(1.0, 0.0, 0.0)
+            "left" => v3(-1.0, 0.0, 0.0)
+            "top" => v3(0.0, 0.0, 1.0)
+            "bottom" => v3(0.0, 0.0, -1.0)
+            _ => { fail Broken { mark, why: "\"from\" takes front, back, left, right, top, bottom or three numbers." } }
+        })
+    }
+    let n = s.point("from", .Plain, V3 {})?
+    if n.length() == 0.0 { fail Broken { mark, why: "These three numbers don't point anywhere." } }
+    .Some(n)
+}
+
+/// One length or two. The second is 0 when its shape decides.
+fn Settings.extent(mut s: Settings) -> Option<P2> fails { Broken } {
+    let .Some(i) = s.take("size") else { return .None }
+    let count = s.list[i].values.len()
+    let n = s.numbers("size", if count == 1 { 1 } else { 2 }, .Length)? ?? [0.0; 3]
+    if n[0] <= 0.0 || count != 1 && n[1] <= 0.0 { fail Broken { mark: s.list[i].mark, why: "\"size\" has to be more than 0." } }
+    .Some(p2(n[0], n[1]))
+}
+
+/// What the mark changes, from its material.
+fn Builder.coat(mut b: Builder, script: Script, mut own: Settings, mut to: Stamp) fails { Broken } {
+    for one in own.list {
+        to.sets = to.sets | match one.name {
+            "color" => SETS_COLOR
+            "roughness" => SETS_ROUGH
+            "metal" => SETS_METAL
+            "wetness" => SETS_WET
+            "glow" => SETS_GLOW
+            "image" => SETS_IMAGE
+            "image_relief" | "group" => 0
+            _ => { fail Broken { mark: one.mark, why: "A mark can change color, roughness, metal, wetness, glow and image, but not \"${one.name}\"." } }
+        }
+    }
+    let group = own.word("group")?
+    if group != "" { to.light = move group }
+    let named = own.like != ""
+    to.paint = b.paint(script, mut own, 0)?
+    if named {
+        to.sets = to.sets | SETS_COLOR | SETS_ROUGH | SETS_METAL
+        if to.paint.wet > 0.0 { to.sets = to.sets | SETS_WET }
+        if to.paint.glows() { to.sets = to.sets | SETS_GLOW }
+        if to.paint.image != NONE { to.sets = to.sets | SETS_IMAGE }
+    }
+}
+
+/// What a mark looks like from where it comes from, and how big that is when it says so itself. A line also says where
+/// its middle is.
+fn Builder.stencil(mut b: Builder, script: Script, mut s: Settings) -> (Stencil, P2, P2) fails { Broken } {
+    let none = P2 {}
+    let .Some(i) = s.take("shape") else { return (.Whole, none, none) }
+    let mark = s.list[i].mark
+    let gap = s.number("spacing", .Plain, 0.2)?
+    if s.list[i].values.len() == 1 {
+        match s.list[i].values[0] {
+            .Word { name } => {
+                if name == "rectangle" { return (.Whole, none, none) }
+                if name == "round" { return (.Round, none, none) }
+                if !b.outlines.contains_str(name) && script.find("texture", name).is_some() {
+                    return (.Pictured(b.texture_for(script, mut s, "shape", 0, NONE)?), none, none)
+                }
+            }
+            .Call { name, args } => {
+                if name != "line" { fail Broken { mark, why: "A mark's shape is an outline, a picture, round, rectangle or line([0 0, 1m 0], 5cm). \"$name\" isn't one of these." } }
+                let line = given_settings("line", args, ["points", "width"], mark)?
+                let path = line.points("points")?
+                let wide = line.size("width")?
+                line.end()?
+                let t = Trace { inks: [Ink { paths: [path], wide }] }
+                t.hug()
+                let size = p2(t.width(), t.height())
+                let middle = t.from.add(t.to).scale(0.5)
+                return (.Drawn(Box.new(move t)), size, middle)
+            }
+            _ => {}
+        }
+    }
+    let all: Vec<Trace> = []
+    for v in s.list[i].values {
+        match v {
+            .List { items } => { for one in items { all.push(b.outline(word_in(one, "shape", mark)?, mark)?) } }
+            one => { all.push(b.outline(word_in(one, "shape", mark)?, mark)?) }
+        }
+    }
+    if all.len() == 0 { fail Broken { mark, why: "\"shape\" takes an outline, a list of them, or a picture." } }
+    let t = if all.len() == 1 { all[0].clone() } else { in_row(all, gap) }
+    (.Drawn(Box.new(move t)), none, none)
+}
+
+fn Builder.marks(mut b: Builder, script: Script, mut groups: Vec<str>) fails { Broken } {
+    for note in move std.mem.take(mut b.notes) {
+        let s = move note.settings
+        let mark = s.mark
+        let to = Stamp {
+            id: note.id.clone(), mark, projected: note.projected, on: [], picky: false, except: b.all_named(mut s, note.path, "except")?
+            base: NONE, outer: note.place, own: Place {}, width: 0.0, height: 0.0, depth: 0.0, stencil: .Whole
+        }
+        if s.take("on") is .Some(i) {
+            to.picky = true
+            to.on = b.all_named(mut s, note.path, "on")?
+            let one = s.list[i]
+            if one.values.len() == 1 {
+                let (found, id) = b.named(note.path, word_in(one.values[0], "on", one.mark)?, one.mark)?
+                if found.len() == 1 && b.stage.things[found[0].to_u64()].id == id { to.base = found[0] } else if b.places.get_cloned_str(id) is .Some(p) { to.outer = p }
+            }
+        }
+        to.around = s.take("around").is_some()
+        to.follow = s.flag("follow", false)?
+        if to.follow { to.angle = 180.0 }
+        to.through = s.flag("through", false)?
+        to.fresh = s.flag("fresh", false)?
+        if (to.around || to.follow) && !to.picky { fail Broken { mark, why: "This mark needs \"on\" with the object it goes around." } }
+        if to.around && to.follow { fail Broken { mark, why: "A mark goes around something or follows it, but not both." } }
+        if to.follow && (to.base == NONE || to.except.contains(to.base)) { fail Broken { mark, why: "A mark follows one object. Name it with \"on\"." } }
+
+        // ---------- where ----------
+        let from = s.direction()?
+        let spot = s.take("at")
+        let short = false
+        if spot is .Some(i) { short = s.list[i].values.len() == 2 }
+        if to.around {
+            let up = v3(0.0, 0.0, 1.0)
+            if s.take("around") is .Some(i) {
+                let one = s.list[i]
+                if one.values.len() > 1 { fail Broken { mark: one.mark, why: "\"around\" takes a single axis." } }
+                if one.values.len() > 0 {
+                    let axis = word_in(one.values[0], "around", one.mark)?
+                    up = match axis {
+                        "x" => v3(1.0, 0.0, 0.0)
+                        "y" => v3(0.0, 1.0, 0.0)
+                        "z" => v3(0.0, 0.0, 1.0)
+                        _ => { fail Broken { mark: one.mark, why: "\"around\" takes x, y or z, and goes around z without one." } }
+                    }
+                }
+            }
+            let out = from ?? (if up.y != 0.0 { v3(0.0, 0.0, 1.0) } else { v3(0.0, -1.0, 0.0) })
+            out = out.sub(up.scale(out.dot(up)))
+            if out.length() < 1e-6 { fail Broken { mark: s.at("from"), why: "This points along the axis the mark goes around." } }
+            let z = out.unit()
+            to.own = Place { x: up.cross(z), y: up, z }
+            to.radius = s.number("radius", .Length, 0.0)?
+            if to.radius < 0.0 { fail Broken { mark: s.at("radius"), why: "A radius can't be negative." } }
+            if short {
+                let n = s.numbers("at", 2, .Length)? ?? [0.0; 3]
+                to.slide = n[0]
+                to.own.at = up.scale(n[1])
+            } else { to.own.at = s.point("at", .Length, V3 {})? }
+        } else {
+            let turns = if s.take("turn") is .Some(i) { s.list[i].values.len() } else { 0u64 }
+            if turns == 3 {
+                // Like an object's, from a mark that lies on the floor and faces up.
+                if from.is_some() { fail Broken { mark: s.at("turn"), why: "Three angles already say where this mark comes from, so leave out \"from\" or give one angle." } }
+                to.own = place(V3 {}, s.turn(V3 {})?)
+            } else { to.own = facing(from ?? v3(0.0, -1.0, 0.0)).spun(s.number("turn", .Angle, 0.0)?) }
+            if short || to.picky && spot.is_none() {
+                if !to.picky { fail Broken { mark: s.at("at"), why: "Two lengths count from the middle of an object's side, so this needs \"on\" too. Without it, \"at\" takes 3 lengths." } }
+                let n = s.numbers("at", 2, .Length)? ?? [0.0; 3]
+                to.side = true
+                to.own.at = v3(n[0], n[1], 0.0)
+            } else { to.own.at = s.point("at", .Length, V3 {})? }
+        }
+
+        // ---------- what ----------
+        let (stencil, size, middle) = b.stencil(script, mut s)?
+        to.stencil = move stencil
+        let asked = s.extent()?
+        if asked is .Some(n) {
+            to.width = n.x
+            to.height = n.y
+        } else if size.x > 0.0 {
+            to.width = size.x
+            to.height = size.y
+            if to.side { to.own.at = to.own.at.add(v3(middle.x, middle.y, 0.0)) } else if to.around {
+                to.slide += middle.x
+                to.own.at = to.own.at.add(to.own.y.scale(middle.y))
+            } else { to.own.at = to.own.at.add(to.own.x.scale(middle.x)).add(to.own.y.scale(middle.y)) }
+        } else { fail Broken { mark, why: "A mark needs a \"size\", such as 1.4m." } }
+        to.depth = s.number("depth", .Length, if to.follow { to.width } else { 0.15 })?
+        if to.depth <= 0.0 { fail Broken { mark: s.at("depth"), why: "\"depth\" has to be more than 0." } }
+        to.effects(mut s)?
+
+        let plain = s.word("material")?
+        if s.inside.len() > 1 || s.inside.len() == 1 && plain != "" { fail Broken { mark, why: "A mark has one material." } }
+        if s.inside.len() == 1 { b.coat(script, mut s.inside[0], mut to)? } else if plain != "" {
+            b.coat(script, mut Settings { what: "A material", mark: s.at("material"), like: plain }, mut to)?
+        }
+        let group = s.word("group")?
+        if group != "" { to.light = move group }
+        if (to.sets & SETS_GLOW) != 0 {
+            if to.light == "" || to.light.len() > 15 { fail Broken { mark, why: "A mark that glows needs a \"group\" with a name of up to 15 letters. It's its slider on the light desk." } }
+            if !groups.contains(to.light) {
+                if groups.len() == GROUPS { fail Broken { mark, why: "There's room for $GROUPS groups of lights, and \"${to.light}\" is one more." } }
+                groups.push(to.light.clone())
+            }
+        } else if to.light != "" { fail Broken { mark, why: "Only a mark that glows has a \"group\"." } }
+        s.end()?
+        b.stage.stamps.push(move to)
+    }
+}
+
+fn Stamp.effects(mut m: Stamp, mut s: Settings) fails { Broken } {
+    m.angle = s.number("angle", .Angle, m.angle)?
+    if m.angle <= 0.0 || m.angle > 180.0 { fail Broken { mark: s.at("angle"), why: "\"angle\" must be above 0 and at most 180deg." } }
+    m.soft = s.number("soft", .Length, m.soft)?
+    if m.soft < 0.0 { fail Broken { mark: s.at("soft"), why: "\"soft\" can't be negative." } }
+    m.carve = s.number("carve", .Length, m.carve)?
+    if s.take("cut").is_some() { m.cut = s.size("cut")? }
+    m.punch = s.flag("punch", m.punch)?
+    m.shown = s.flag("shown", m.shown)?
+    if s.take("amount") is .Some(i) { if s.list[i].values[0] is .Rule { rule } { m.amount = .Some(rule.view().to_owned()) } }
+}
+
+fn Stamp.physical(m: Stamp) -> bool { m.punch || m.cut > 0.0 }
+fn Stamp.check_mark(m: Stamp) fails { Broken } {
+    let mark = m.mark
+    let pictured = m.stencil is .Pictured { .. }
+    if m.sets == 0 && m.carve == 0.0 && !pictured && !m.physical() { fail Broken { mark, why: "A mark needs a material, a picture, a carving or a punch." } }
+    if pictured && (m.carve != 0.0 || m.physical()) { fail Broken { mark, why: "Use an outline, round or rectangle to carve or punch." } }
+    if pictured { if m.amount is .Some(rule) { if rule.uses(FROM_EDGE) { fail Broken { mark, why: "A picture has no exact edge for \"amount\"." } } } }
+    if m.physical() {
+        if m.base == NONE || m.around || m.follow || m.except.len() > 0 { fail Broken { mark, why: "A cut or punch needs \"on\" with one flat box, wall or plate." } }
+        if m.carve != 0.0 || m.punch && m.cut > 0.0 { fail Broken { mark, why: "Choose one of cut, punch or carve." } }
+        if m.punch && m.sets != 0 { fail Broken { mark, why: "A punch leaves a hole with no surface to paint." } }
+    }
+}
+
+/// The place a mark is measured from, as the world sees it.
+fn Stage.under(s: Stage, m: Stamp) -> Place { if m.base == NONE { m.outer } else { s.things[m.base.to_u64()].place } }
+
+/// Takes a deleted object out of every mark. One that was only on that object goes along with it.
+fn Builder.forget(mut b: Builder, gone: u32) {
+    let old = std.mem.take(mut b.stage.stamps)
+    for m in move old {
+        let had = m.on.len()
+        m.on = [if i > gone { i - 1 } else { i } for i in m.on if i != gone]
+        m.except = [if i > gone { i - 1 } else { i } for i in m.except if i != gone]
+        if m.base == gone || had > 0 && m.on.len() == 0 { continue }
+        if m.base != NONE && m.base > gone { m.base -= 1 }
+        b.stage.stamps.push(move m)
+    }
+}
+
+/// Spots and turns are the world's here, like an object's.
+fn Builder.edit_mark(mut b: Builder, script: Script, mut s: Settings, i: u64) fails { Broken } {
+    let mark = s.mark
+    let gone = s.flag("delete", false)?
+    let above = s.flag("above", false)?
+    let below = s.flag("below", false)?
+    if above && below { fail Broken { mark, why: "Choose either above or below for this mark." } }
+    let m = b.stage.stamps[i].clone()
+    if !gone {
+        let copy = s.word("copy")?
+        if copy != "" {
+            b.claim(script, copy, mark)?
+            m.id = copy.clone()
+            m.mark = mark
+        }
+        let base = b.stage.under(m)
+        if copy != "" || s.take("at").is_some() || s.take("turn").is_some() || s.take("size").is_some() || s.take("depth").is_some() || s.take("through").is_some() {
+            m.projected = b.sequence
+        }
+        if s.numbers("at", 3, .Length)? is .Some(n) {
+            m.own.at = base.back(v3(n[0], n[1], n[2]).sub(base.at))
+            m.side = false
+            m.slide = 0.0
+        }
+        if s.numbers("turn", 3, .Angle)? is .Some(n) {
+            let way = base.within(place(V3 {}, v3(n[0], n[1], n[2])))
+            m.own = Place { at: m.own.at, ..way }
+        }
+        if s.extent()? is .Some(n) {
+            m.width = n.x
+            m.height = n.y
+        }
+        m.depth = s.number("depth", .Length, m.depth)?
+        if m.depth <= 0.0 { fail Broken { mark, why: "\"depth\" has to be more than 0." } }
+        if s.take("shape").is_some() {
+            let (stencil, _, _) = b.stencil(script, mut s)?
+            m.stencil = move stencil
+        }
+        m.effects(mut s)?
+        m.through = s.flag("through", m.through)?
+        m.fresh = s.flag("fresh", m.fresh)?
+        let plain = s.text("material")?
+        if plain != "" {
+            let light = m.light.clone()
+            m.sets = 0
+            b.coat(script, mut Settings { what: "A material", mark, like: plain }, mut m)?
+            if m.paint.glows() && light == "" { fail Broken { mark, why: "A glowing material needs a mark with a light group." } }
+            m.light = if m.paint.glows() { move light } else { "" }
+        }
+        if s.numbers("color", 3, .Plain)? is .Some(n) {
+            m.paint.color = v3(n[0], n[1], n[2])
+            m.sets = m.sets | SETS_COLOR
+        }
+        if s.numbers("roughness", 1, .Plain)? is .Some(n) {
+            m.paint.rough = n[0]
+            m.sets = m.sets | SETS_ROUGH
+        }
+        if s.numbers("metal", 1, .Plain)? is .Some(n) {
+            m.paint.metal = n[0]
+            m.sets = m.sets | SETS_METAL
+        }
+        if s.numbers("wetness", 1, .Plain)? is .Some(n) {
+            m.paint.wet = n[0]
+            m.sets = m.sets | SETS_WET
+        }
+        if s.numbers("glow", 3, .Plain)? is .Some(n) {
+            if m.light == "" { fail Broken { mark, why: "Only a mark that already glows can have another \"glow\"." } }
+            m.paint.glow = v3(n[0], n[1], n[2])
+        }
+        if copy != "" {
+            s.end()?
+            b.stage.stamps.push(move m)
+            return
+        }
+    }
+    s.end()?
+    // Later marks lie over earlier ones, so its place in the list is its place in the pile.
+    let old = std.mem.take(mut b.stage.stamps)
+    if below && !gone { b.stage.stamps.push(m.clone()) }
+    let n = 0u64
+    for one in move old {
+        if n != i { b.stage.stamps.push(move one) } else if !gone && !above && !below { b.stage.stamps.push(m.clone()) }
+        n += 1
+    }
+    if above && !gone { b.stage.stamps.push(move m) }
+}

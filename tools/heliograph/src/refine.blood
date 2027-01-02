@@ -14,10 +14,10 @@ const CORNERS: u32 = 0
 const THINGS: u32 = 1
 const MATERIALS: u32 = 2
 const INDICES: u32 = 5
-const RANGES: u32 = 7
+const RANGES: u32 = 8
 /// Numbers in the record of one thing and of one material.
 const THING: u64 = 36
-const MATERIAL: u64 = 60
+const MATERIAL: u64 = 56
 
 /// The width of a finished picture. Twice as many take about three times as long and three times the memory.
 const PIXELS: f64 = 1280.0

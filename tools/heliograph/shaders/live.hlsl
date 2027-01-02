@@ -7,9 +7,9 @@ float ambientVisibility(float3 p, float3 n) {
     return .22 + .78*smoothstep(0., F.ambient.w, h.t);
 }
 float3 lit(uint t, float3 p, Surface s, float3 view, float dist) {
-    Material m = materials[things[t].material]; uint lamp = things[t].lamp; bool mapped = m.paint.x > 0.;
-    float3 glow = s.glow*(lamp > 0 ? F.gain[layerOf(lamp - 1)].rgb : 1.), day = F.gain[0].rgb; bool chosen = t + 1 == F.chosen;
-    if (F.mode == FULLBRIGHT) return s.color*2.6 + glow + (chosen ? float3(.25, .12, 0.) : 0.);
+    Material m = materials[things[t].material]; uint lamp = things[t].lamp; bool mapped = m.paint.x > 0. || s.top > 0;
+    float3 glow = s.glow*(1. - s.cover)*(lamp > 0 ? F.gain[layerOf(lamp - 1)].rgb : 1.) + s.ember*F.gain[s.layer].rgb, day = F.gain[0].rgb; bool chosen = t + 1 == F.chosen;
+    if (F.mode == FULLBRIGHT) return s.color*2.6 + glow + (chosen ? float3(.25, .12, 0.) : 0.) + s.picked*float3(.5, .24, 0.);
     float3 ambient = F.panorama.x > 0. ? sky(s.n)*.55 : lerp(F.horizon.rgb*.35, F.zenith.rgb, s.n.z*.5 + .5)*.55 + F.ambient.rgb;
     float metal = mapped ? s.metal : 0., cavity = F.ambient.w > 0. ? s.cavity : 1.;
     float3 diffuse = s.color*(1. - metal), spec = lerp(.04, s.color, metal), n = mapped ? normalize(lerp(s.n, s.film, s.coat)) : s.n;
@@ -22,9 +22,9 @@ float3 lit(uint t, float3 p, Surface s, float3 view, float dist) {
         Lamp l = lamps[i]; float3 to = l.at - p; float d2 = dot(to, to); float3 k = to/sqrt(d2);
         c += F.gain[l.flags >> 1].rgb*l.color/max(d2, .02)*(diffuse/PI*max(dot(s.n, k), 0.) + spec*pow(max(dot(n, normalize(k + view)), 0.), 2./pow(max(s.rough, .1), 2.)));
     }
-    float shine = uint(m.a.w) == WATER ? 1. : s.coat*.5;
+    float shine = uint(m.a.w) == WATER ? 1. - s.cover : s.coat*.5;
     if (shine > 0.) { float f = .02 + .98*pow(1. - max(dot(s.n, view), 0.), 5.); float3 r = reflect(-view, s.n); c = lerp(c, day*sky(float3(r.xy, abs(r.z))), f*shine); }
-    return lerp(c, day*F.horizon.rgb*.9, 1. - exp(-thick(F.eye.xyz, -view, dist))) + (chosen ? float3(.10, .05, 0.) : 0.);
+    return lerp(c, day*F.horizon.rgb*.9, 1. - exp(-thick(F.eye.xyz, -view, dist))) + (chosen ? float3(.10, .05, 0.) : 0.) + s.picked*float3(.30, .15, 0.);
 }
 float3 behind(float3 d) {
     float3 c = sky(d)*F.gain[0].rgb; return F.mode == FULLBRIGHT ? c : lerp(F.gain[0].rgb*F.horizon.rgb*.9, c, exp(-thick(F.eye.xyz, d, 6000.)));
@@ -38,5 +38,11 @@ float3 behind(float3 d) {
     // Smoothed one picture at a time, so an edge beside a lamp comes out even.
     store(layerAt(at, 0), float4(min(c, 1.2/F.keyColor.w), 1.));
 }
-/** What one pixel shows, and how far away it is. P.row and P.n are its column and row. */
-[numthreads(1, 1, 1)] void seen() { Hit h = shoot(F.eye.xyz, ray(uint2(P.row, P.n), .5), 6000.); into[0] = uint2(h.thing, asuint(h.t)); }
+/** Pick in win/native.h. P.row and P.n are the column and row. */
+[numthreads(1, 1, 1)] void seen() {
+    float3 rd = ray(uint2(P.row, P.n), .5); Hit h = shoot(F.eye.xyz, rd, 6000.);
+    into[0] = uint2(h.thing, 0); if (h.thing == NONE) return;
+    Point q = look(F.eye.xyz, rd, h, h.t);
+    into[0] = uint2(h.thing, q.s.top); into[1] = asuint(q.p.xy);
+    into[2] = asuint(float2(q.p.z, q.face.x)); into[3] = asuint(q.face.yz);
+}

@@ -1,0 +1,151 @@
+namespace heliograph
+
+// A panel is sliced at the bottom of each cut. Each slice contributes its walls and only the part of its
+// front face that the slice above it leaves open. The outline solver also removes overlaps between letters.
+
+struct Recess { flat: Flat, depth: f64 }
+
+fn combined(op: BooleanOp, a: Flat, b: Flat) -> Flat {
+    .Both { op, a: Box.new(a.clone()), b: Box.new(b.clone()) }
+}
+
+fn Drawing.stencil(mut d: Drawing, m: Stamp, size: P2, centre: V3) -> Flat fails { Broken } {
+    let mark = m.mark
+    let p = m.own
+    let at = if m.side { centre.add(p.x.scale(p.at.x)).add(p.y.scale(p.at.y)) } else { p.at }
+    let lo = std.f64.NEG_INFINITY
+    let hi = std.f64.INFINITY
+    let n = d.plane.n
+    if p.z.dot(n) < 0.99999999 { fail Broken { mark, why: "All cuts on this box need to come from the same side." } }
+    let x = p.x.sub(n.scale(p.x.dot(n))).unit()
+    let y = n.cross(x)
+    let half = size.scale(0.5)
+    match m.stencil {
+        .Whole => {
+            if d.ring(at, x, y, n, 1.0, oblong(half.x, half.y), lo, hi) is .Some(r) { return move r.flat }
+        }
+        .Round => {
+            let circle = arc(P2 {}, 1.0, 0.0, TURN, segments(max(half.x, half.y)))
+            if d.ring(at, x.scale(half.x), y.scale(half.y), n, 1.0, circle, lo, hi) is .Some(r) { return move r.flat }
+        }
+        .Drawn { trace } => {
+            let t = trace.view()
+            let sx = size.x / t.width()
+            let sy = size.y / t.height()
+            let mid = t.from.add(t.to).scale(0.5)
+            let result: Option<Flat> = .None
+            for ink in t.inks {
+                let first = d.rings.len()
+                for path in ink.paths {
+                    let points = [p2((q.x - mid.x) * sx, (q.y - mid.y) * sy) for q in path]
+                    if ink.wide == 0.0 {
+                        if points.len() < 3 { continue }
+                        let _ = d.ring(at, x, y, n, 1.0, straight(points), lo, hi)
+                    } else {
+                        let radius = ink.wide * 0.5 * sqrt(sx * sy)
+                        for k in 1..points.len() {
+                            let a = points[k - 1]
+                            let b = points[k]
+                            if a.x == b.x && a.y == b.y { continue }
+                            let angle = std.f64.atan2(b.y - a.y, b.x - a.x)
+                            let start = angle - PI * 0.5
+                            let outline: Vec<P2> = []
+                            for i in 0u64..=16 {
+                                let h = start + PI * i.to_f64() / 16.0
+                                outline.push(b.add(p2(cos(h), sin(h)).scale(radius)))
+                            }
+                            for i in 0u64..=16 {
+                                let h = start + PI * i.to_f64() / 16.0
+                                outline.push(a.sub(p2(cos(h), sin(h)).scale(radius)))
+                            }
+                            let _ = d.ring(at, x, y, n, 1.0, straight(outline), lo, hi)
+                        }
+                    }
+                }
+                if d.rings.len() == first { continue }
+                let piece = Flat.Inked { first, end: d.rings.len(), even: ink.even && ink.wide == 0.0 }
+                if result is .Some(old) { result = .Some(combined(.Union, old, piece)) } else { result = .Some(move piece) }
+            }
+            if move result is .Some(flat) { return move flat }
+        }
+        _ => {}
+    }
+    fail Broken { mark, why: "This shape has no outline to cut." }
+}
+
+fn Drawing.layer(d: Drawing, flat: Flat, lo: f64, hi: f64, front: bool, back: bool, sides: bool, tol: f64, mut mesh: Mesh, mark: Mark) fails { Broken } {
+    let spots = Spots { cells: Table.new(4096), tol }
+    let .Some(links) = d.solve(flat, mut spots) else { fail Broken { mark, why: "The edges of these cuts meet too closely. Move them apart." } }
+    if links.len() == 0 { return }
+    let prism = Prism { flat: flat.clone(), from: lo, to: hi }
+    let .Some(part) = d.skin(prism, links, spots, front, back, sides) else { fail Broken { mark, why: "This panel has an open or crossing outline." } }
+    let base = mesh.corners().to_u32()
+    for i in part.idx { mesh.idx.push(base + i) }
+    mesh.pos.append_move(move part.pos)
+    mesh.nor.append_move(move part.nor)
+}
+
+fn Stage.cut_panels(s: Stage, sizes: Vec<P2>, mut made: Vec<Made>, mut shape: Vec<u64>) fails { Broken } {
+    let cuts: Vec<Vec<u64>> = [[] for _ in 0..s.things.len()]
+    for i in 0..s.stamps.len() {
+        let m = s.stamps[i]
+        if m.shown && m.physical() { cuts[m.base.to_u64()].push(i) }
+    }
+    for who in 0..cuts.len() {
+        if cuts[who].len() == 0 { continue }
+        let first = s.stamps[cuts[who][0]]
+        let mark = first.mark
+        let way = first.own.z
+        let n = if abs(way.x) > 0.99999999 { v3(way.x, 0.0, 0.0).unit() } else if abs(way.y) > 0.99999999 { v3(0.0, way.y, 0.0).unit() } else { v3(0.0, 0.0, way.z).unit() }
+        let p = facing(n)
+        let d = Drawing { plane: Plane { n, u: p.x, v: p.y } }
+        let lo = std.f64.NEG_INFINITY
+        let hi = std.f64.INFINITY
+        let base: Option<Prism> = match s.things[who].form {
+            .Slab { size, cut } => {
+                if cut != 0.0 { fail Broken { mark, why: "A physical cut needs a box or wall without bevels." } }
+                d.prism(Solid.Block { half: size.scale(0.5), at: V3 {} }, Frame {}, lo, hi)
+            }
+            .Plate { points, thick } => {
+                let f = Place {}
+                d.ring(V3 {}, f.y, f.z, f.x, thick / 2.0, straight(points), lo, hi)
+            }
+            _ => .None
+        }
+        let .Some(panel) = base else { fail Broken { mark, why: "Choose a box or wall face, or the left or right side of a plate." } }
+        let thickness = panel.to - panel.from
+        let bounds = bounds_of(made[shape[who]].mesh, Place {})
+        let tol = bounds.to.sub(bounds.from).length() * 1e-7
+        let levels: Vec<f64> = [0.0, thickness]
+        let holes: Vec<Recess> = []
+        for i in cuts[who] {
+            let m = s.stamps[i]
+            let depth = if m.punch { thickness } else { m.cut }
+            if !m.punch && depth >= thickness { fail Broken { mark: m.mark, why: "The cut goes through the box. Use punch instead." } }
+            let offset = m.own.at.dot(n) - panel.to
+            if !m.side && (offset > m.depth || offset < -max(0.002, min(0.1, m.depth * 0.1))) {
+                fail Broken { mark: m.mark, why: "The mark is too far from the face to cut it." }
+            }
+            let box = bounds_of(made[shape[who]].mesh, m.own.within(Place {}))
+            let centre = m.own.out(box.from.add(box.to).scale(0.5))
+            holes.push(Recess { flat: d.stencil(m, sizes[i], centre)?, depth })
+            if !levels.contains(depth) { levels.push(depth) }
+        }
+        levels.sort_by { a, b => a.cmp(b) }
+        let mesh = Mesh {}
+        let before = panel.flat.clone()
+        for k in 1..levels.len() {
+            let flat = panel.flat.clone()
+            for hole in holes {
+                if hole.depth >= levels[k] { flat = combined(.Difference, flat, hole.flat) }
+            }
+            let hi = panel.to - levels[k - 1]
+            let lo = panel.to - levels[k]
+            d.layer(flat, lo, hi, k == 1, k + 1 == levels.len(), true, tol, mut mesh, mark)?
+            if k > 1 { d.layer(combined(.Difference, flat, before), lo, hi, true, false, false, tol, mut mesh, mark)? }
+            before = move flat
+        }
+        shape[who] = made.len()
+        made.push(Made { mesh })
+    }
+}

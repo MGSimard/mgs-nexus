@@ -456,6 +456,18 @@ alcove street {
             material honed_basalt
             at -0.02m 0.58m 0.53m
         }
+        // One spill over both steps. It starts above the higher one, or the edges nearest its source would stay clean.
+        mark spill {
+            shape splash
+            at -0.16m 50mm 0.74m
+            from 0 -0.6 1
+            size 1.2m 0.9m
+            depth 1.3m
+            angle 83deg
+            soft 6mm
+            amount 0.72 + noise(34mm) * 0.25 + hollow * 0.2
+            material ink
+        }
     }
 
     place drain {

@@ -1,0 +1,42 @@
+namespace heliograph.sound
+
+fn pipe(key: f64, length: f64, seed: u64) -> Vec<f64> {
+    let sound = silence(length)
+    let hz = pitch(key)
+    let breath = drift(2.4, length, seed)
+    let d = dice(seed)
+    let pipe_air = filter(5.0 * hz, 3.7)
+    let phase = 0.0
+    for i in 0..sound.len() {
+        let t = i.to_f64() / SR
+        let swell = min(1.0, t / 1.6) * min(1.0, (length - t) / 2.4)
+        let pressure = breath.now(t) - 0.5
+        phase += TURN * hz / SR * (1.0 + 0.004 * pressure - 0.013 * exp(-3.0 * t))
+        let (_, air, _) = pipe_air.run(d.noise())
+        let voice = sin(phase) + 0.33 * sin(phase * 2.004) + (0.16 + 0.12 * pressure) * sin(phase * 3.0)
+        sound[i] = swell * swell * (voice * (0.82 + 0.21 * pressure) + 0.48 * air)
+    }
+    sound
+}
+
+fn tide_chamber() -> Take {
+    let hall = Room { wide: 16.0, deep: 26.0, tall: 11.0, low: 5.9, mid: 4.6, high: 2.6, early: 0.68, late: 0.29, seed: 425 }
+    let s = stage(hall, 24.0)
+    let pipes: [(f64, f64, f64, f64, f64); 7] = [(0.0, 38.0, 10.4, -1.6, -4.0), (1.9, 45.0, 8.1, 2.6, -7.0),
+        (5.4, 53.0, 6.1, -0.7, -10.0), (8.0, 34.0, 7.7, 1.4, -3.0), (9.4, 48.0, 5.4, -3.1, -9.0),
+        (12.6, 43.0, 6.4, 2.9, -8.0), (13.8, 38.0, 6.4, -1.1, -5.0)]
+    for (at, key, length, side, db) in pipes {
+        s.layer(pipe(key, length, samples(at)), at, db, side, 3.4)
+    }
+    let bells: [(f64, f64, f64, f64); 9] = [(1.18, 69.0, -1.0, -4.0), (2.56, 64.0, 0.4, -6.0), (4.82, 65.0, 1.07, -8.0),
+        (7.63, 60.0, -0.7, -6.0), (8.16, 74.0, 0.8, -9.0), (11.38, 62.0, 0.5, -3.5),
+        (13.29, 57.0, -1.2, -5.0), (15.74, 64.0, 0.4, -7.0), (16.79, 69.0, -1.0, -10.0)]
+    for (at, key, side, db) in bells {
+        let chime = bar(pitch(key), 7, 4.4, key.to_u64())
+        s.layer(knock(chime, 0.83, 4.0), at, db, side, 2.35)
+    }
+    let out = s.finish()
+    out.fade_out(2.4)
+    out.average_at(-21.0)
+    out
+}

@@ -1,7 +1,7 @@
 #include "native.h"
 
 // src/pack.blood writes these records. A file with a number that leads outside itself is refused here, so nothing later has to check.
-_Static_assert(sizeof(LabHeader) == 208 && sizeof(LabCamera) == 160 && sizeof(LabName) == 104 && sizeof(LabPaint) == 96 && sizeof(LabLink) == 12 &&
+_Static_assert(sizeof(LabHeader) == 224 && sizeof(LabCamera) == 160 && sizeof(LabName) == 104 && sizeof(LabPaint) == 96 && sizeof(LabMark) == 192 && sizeof(LabLink) == 12 &&
                sizeof(LabFile) == 64 && sizeof(MeshRange) == 16 && sizeof(Thing) == 144, "Lab layout");
 _Static_assert(SWITCH_COUNT < 32 && SW_AO - SW_CLOUDS == SKY_BITS - 1, "Lab switches");
 
@@ -16,6 +16,29 @@ static bool sound(const Scene *scene) {
     }
     for (UINT i = 0; i < h->objects; ++i) if (scene->names[i].text[63]) return false;
     for (UINT i = 0; i < h->paints; ++i) if (scene->paints[i].text[63]) return false;
+    for (UINT i = 0; i < h->marks; ++i) if (scene->marks[i].text[63] || scene->marks[i].file >= h->files) return false;
+    // Every object starts with where its marks are, and each of those with where the mark itself is.
+    const BYTE *marks = scene->data + scene->offsets[MARKS];
+    const UINT *list = (const UINT *)marks;
+    UINT room = h->bytes[MARKS];
+    for (UINT i = 0; i < h->objects; ++i) {
+        UINT64 first = list[i * 2], count = list[i * 2 + 1];
+        if (first % 4 || first + count * 64 > room || count > h->marks) return false;
+        for (UINT k = 0; k < count; ++k) {
+            const UINT *pair = (const UINT *)(marks + first + k * 64);
+            if (pair[12] % 4 || (UINT64)pair[12] + 160 > room || !pair[14] || pair[14] > h->marks) return false;
+            const UINT *m = (const UINT *)(marks + pair[12]);
+            if (m[19] >= h->layers || m[33] > 32 || m[32] % 4 || (UINT64)m[32] + m[33]*8 > room) return false;
+            if (m[4] & (64 | 128)) {
+                UINT64 width = m[35] & 65535, height = m[35] >> 16;
+                if (!width || !height || m[34] % 4 || m[34] + width*height*8 > room) return false;
+            }
+            if (m[4] & 16) {
+                UINT64 x = m[37] & 1023, y = (m[37] >> 10) & 1023, z = m[37] >> 20;
+                if (x < 2 || y < 2 || z < 2 || m[36] % 4 || m[36] + x*y*z*4 > room) return false;
+            }
+        }
+    }
     for (UINT i = 0; i < h->links; ++i) {
         const LabLink *l = &scene->links[i];
         if (l->camera >= h->cameras || l->object >= h->objects || l->to >= h->cameras) return false;
@@ -32,7 +55,7 @@ static bool sound(const Scene *scene) {
         const MeshRange *r = &scene->ranges[i];
         if (!r->count || r->first % 3 || r->count % 3 || r->block % 3 || r->block_count % 3 ||
             (UINT64)r->first + r->count > indices || (UINT64)r->block + r->block_count > indices) return false;
-        if (things[i].first != r->first / 3 || things[i].material >= h->bytes[MATERIALS] / 240 || things[i].lamp > h->lights) return false;
+        if (things[i].first != r->first / 3 || things[i].material >= h->bytes[MATERIALS] / (4 * MATERIAL_FLOATS) || things[i].lamp > h->lights) return false;
     }
     const UINT *index = (const UINT *)(scene->data + scene->offsets[INDICES]);
     for (UINT i = 0; i < indices; ++i) if (index[i] >= corners) return false;
@@ -41,7 +64,7 @@ static bool sound(const Scene *scene) {
 
 static HRESULT bind_scene(Scene *scene, UINT64 size) {
     const LabHeader *h = scene->header;
-    if (size < sizeof(*h) || h->magic != 0x424c4748 || h->version != 8 || !h->objects || !h->cameras || !h->image_width ||
+    if (size < sizeof(*h) || h->magic != 0x424c4748 || h->version != 9 || !h->objects || !h->cameras || !h->image_width ||
         h->text % 16 || !h->layers || h->layers > LAYER_MAX) return E_INVALIDARG;
     UINT64 at = sizeof(*h);
     const BYTE *file = (const BYTE *)h;
@@ -55,6 +78,7 @@ static HRESULT bind_scene(Scene *scene, UINT64 size) {
     SECTION(cameras, h->cameras);
     SECTION(names, h->objects);
     SECTION(paints, h->paints);
+    SECTION(marks, h->marks);
     SECTION(links, h->links);
     SECTION(ranges, h->objects);
     SECTION(files, h->text / sizeof(LabFile));
@@ -71,8 +95,8 @@ static HRESULT bind_scene(Scene *scene, UINT64 size) {
         if (offset > scene->size) return E_INVALIDARG;
     }
     if (offset != scene->size || h->bytes[THINGS] != (UINT64)h->objects * sizeof(Thing) ||
-        h->bytes[LAMPS] < (UINT64)h->lights * 48 || h->bytes[CORNERS] % 16 || h->bytes[MATERIALS] % 240 ||
-        h->bytes[INDICES] % 12 || h->bytes[EMITTERS] % 8) return E_INVALIDARG;
+        h->bytes[LAMPS] < (UINT64)h->lights * 48 || h->bytes[CORNERS] % 16 || h->bytes[MATERIALS] % (4 * MATERIAL_FLOATS) ||
+        h->bytes[INDICES] % 12 || h->bytes[MARKS] < (UINT64)h->objects * 8 || h->bytes[EMITTERS] % 8) return E_INVALIDARG;
     return sound(scene) ? S_OK : E_INVALIDARG;
 }
 

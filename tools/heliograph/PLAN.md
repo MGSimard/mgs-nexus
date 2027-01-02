@@ -35,6 +35,8 @@ Follow [Next, in this order](#next-in-this-order). When a step is finished, move
 - [Shape formulas](README.md#shape-formulas) for walls, arched openings and stairs. Widening the [arch](lab/arch.helio) from 3 m to 4 m during Textured flight rebuilt only the wall mesh. Blood still repacks the scene.
 - [Boolean modelling](README.md#boolean-modelling) combines solids and bounded fields, with transforms, repetition, blending, shells and offsets. The [arcade](lab/booleans.helio) uses repeated cutters and a bronze lattice.
 - [Exact straight-through cuts](README.md#exact-and-sampled-shapes) and finer sampling along thin edges. Agents hear about shapes that came out coarser than asked. Textured flight through the arcade averaged 1.36 ms a frame offscreen, 2.14 ms at worst.
+- [Marks](README.md#marks) project across objects, wrap around columns and follow curved surfaces. In the [test scene](lab/courtyard.helio), one spill runs over both stone steps.
+- [Sounds](README.md#sounds) made in Blood and played in the editor, each as a clean and a 1993 version.
 
 ## Next, in this order
 
@@ -54,7 +56,7 @@ Add interactions, puzzles and what leads where. Play a chapter in the window bef
 
 ### 8. Add sound
 
-Use [Blood Sound](https://github.com/anomalyco/blood-sound) for effects, ambience and music, all written in Helio. Blood Sound can't play through Windows yet, so we write that part. After the [spatial audio research](#research-before-implementation), place sounds in the world and hear them while flying.
+Write effects, ambience and music in Helio, on top of the [sounds Blood already makes](README.md#sounds). After the [spatial audio research](#research-before-implementation), place sounds in the world and hear them while flying.
 
 **Done when** you can fly from one place to another and hear the sound change.
 
@@ -74,12 +76,11 @@ Each proposal below requires its own research before we build it. Only MGSimard 
 
 | Proposal                                  | Required research                                                                                                                                                                                                |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decals and inscriptions                   | How can Helio place and layer markings on any surface, show them during flight and change them with the puzzle? Use the bay signs and the register's arrival punch in the unfinished crossing.                   |
 | Material blending and weathering          | How can height, slope and exposure guide where salt collects, water pools and edges wear? How can the pattern cross joints between objects without visibly repeating?                                            |
 | Light portals and adaptive sampling       | In a chamber lit through a narrow opening, how much sooner can each technique produce a clean Cinematic picture? Compare them separately and together, keeping fine inscriptions legible.                        |
 | Water, shorelines and atmosphere          | How can waves expose a seam at the waterline while foam, wet stone, reflections and mist stay consistent across fixed cameras? Which parts need to move during play?                                             |
 | Procedural architecture and splines       | How should Helio describe a curving passage, a channel or a row of arches so that changing the path preserves spacing, joins and individual edits?                                                               |
-| Spatial audio                             | How should Blood Sound handle direction, distance, obstruction and reverb as the listener moves from an enclosed station onto the crossing? What should the website play when the camera changes?                |
+| Spatial audio                             | How should Heliograph handle direction, distance, obstruction and reverb as the listener moves from an enclosed station onto the crossing? What should the website play when the camera changes?                 |
 | Independent render layers and compositing | Which lights, moving parts and weather effects can we render separately and recombine without losing shadows, reflections or bounced light? Compare the observatory's most different settings with full renders. |
 | Geometry and lighting at larger scales    | As a scene grows to a district, where do flight and Cinematic spend time and memory on the RX 6600 XT? When would instancing, culling, levels of detail or better sampling of many lights help most?             |
 

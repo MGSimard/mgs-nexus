@@ -1,0 +1,625 @@
+namespace heliograph
+
+// Drawings that marks and cuts take their shape from: artwork in an SVG file, or points from Helio. Curves become short
+// straight lines here, and y points up.
+
+/// One filled shape, or a line of some width. `even` is SVG's other way to tell which parts of crossing lines are inside.
+struct Ink { paths: Vec<Vec<P2>>, even: bool = false, wide: f64 = 0.0 }
+/// A drawing and the frame around it, in units of its own.
+struct Trace { inks: Vec<Ink> = [], from: P2 = P2 {}, to: P2 = P2 {} }
+
+fn Trace.width(t: Trace) -> f64 { t.to.x - t.from.x }
+fn Trace.height(t: Trace) -> f64 { t.to.y - t.from.y }
+
+/// Puts the frame right around the ink.
+fn Trace.hug(mut t: Trace) {
+    let from = p2(1e30, 1e30)
+    let to = p2(-1e30, -1e30)
+    for ink in t.inks {
+        let edge = ink.wide * 0.5
+        for path in ink.paths {
+            for p in path {
+                from = p2(min(from.x, p.x - edge), min(from.y, p.y - edge))
+                to = p2(max(to.x, p.x + edge), max(to.y, p.y + edge))
+            }
+        }
+    }
+    t.from = from
+    t.to = to
+}
+
+/// Drawings in a row, such as a line of writing. `gap` is the space between them, as a part of the row's height.
+fn in_row(all: Vec<Trace>, gap: f64) -> Trace {
+    let low = 1e30
+    let high = -1e30
+    for t in all {
+        low = min(low, t.from.y)
+        high = max(high, t.to.y)
+    }
+    let out = Trace {}
+    let pen = 0.0
+    for t in all {
+        let move_by = pen - t.from.x
+        for ink in t.inks {
+            out.inks.push(Ink { paths: [[p2(p.x + move_by, p.y) for p in path] for path in ink.paths], even: ink.even, wide: ink.wide })
+        }
+        pen += t.width() + gap * (high - low)
+    }
+    out.from = p2(0.0, low)
+    out.to = p2(pen - gap * (high - low), high)
+    out
+}
+
+fn Trace.print(t: Trace, mut p: Print) {
+    p.flat(t.from)
+    p.flat(t.to)
+    for ink in t.inks {
+        p.number(ink.wide)
+        p.word(if ink.even { 1 } else { 0 })
+        for path in ink.paths {
+            p.word(path.len())
+            for at in path { p.flat(at) }
+        }
+    }
+}
+
+// ---------- distances ----------
+@derive(Copy)
+struct Edge { a: P2, b: P2 }
+
+/// How often lines go around a spot, and in which direction.
+fn winding(edges: Vec<Edge>, x: f64, y: f64) -> i32 {
+    let turns = 0i32
+    for e in edges {
+        if (e.a.y <= y) == (e.b.y <= y) { continue }
+        if e.a.x + (y - e.a.y) / (e.b.y - e.a.y) * (e.b.x - e.a.x) > x { turns += if e.b.y > e.a.y { 1 } else { -1 } }
+    }
+    turns
+}
+fn is_inside(turns: i32, even: bool) -> bool { if even { turns % 2 != 0 } else { turns != 0 } }
+
+/// The ink's lines. A filled shape loses the ones that lie inside it, where two of its parts overlap.
+fn Ink.edges(ink: Ink, step: f64) -> Vec<Edge> {
+    let all: Vec<Edge> = []
+    for path in ink.paths {
+        let count = path.len()
+        for i in 0..count {
+            if i + 1 == count && ink.wide > 0.0 { break }
+            let a = path[i]
+            let b = path[(i + 1) % count]
+            if a.x != b.x || a.y != b.y { all.push(Edge { a, b }) }
+        }
+    }
+    if ink.wide > 0.0 || all.len() > 6000 { return all }
+    let kept: Vec<Edge> = []
+    let dropped = false
+    for e in all {
+        let long = length2(e.b.x - e.a.x, e.b.y - e.a.y)
+        let parts = std.f64.ceil(long / step)
+        let side = p2((e.a.y - e.b.y) / long * step * 0.02, (e.b.x - e.a.x) / long * step * 0.02)
+        for k in 0..parts.to_u64() {
+            let s = k.to_f64() / parts
+            let t = (k.to_f64() + 1.0) / parts
+            let x = e.a.x + (e.b.x - e.a.x) * (s + t) * 0.5
+            let y = e.a.y + (e.b.y - e.a.y) * (s + t) * 0.5
+            if is_inside(winding(all, x + side.x, y + side.y), ink.even) == is_inside(winding(all, x - side.x, y - side.y), ink.even) {
+                dropped = true
+                continue
+            }
+            kept.push(Edge { a: p2(e.a.x + (e.b.x - e.a.x) * s, e.a.y + (e.b.y - e.a.y) * s), b: p2(e.a.x + (e.b.x - e.a.x) * t, e.a.y + (e.b.y - e.a.y) * t) })
+        }
+    }
+    if dropped { kept } else { all }
+}
+
+/// Pixels around the frame, so the edge of a drawing that touches its frame is still an edge. scene.hlsl has the same number.
+const RIM: u64 = 4
+
+/// The drawing as an image of distances to its edge, below 0 inside, as parts of its width. Red and green hold the way
+/// out. `tall` is its height as a part of its width.
+fn Trace.distances(t: Trace, width: u64, height: u64, tall: f64) -> Image {
+    let scale = p2(1.0 / t.width(), tall / t.height())
+    let texel = p2(1.0 / (width - 2 * RIM).to_f64(), tall / (height - 2 * RIM).to_f64())
+    let total = Vec.filled(width * height, 1e9f64)
+    let rim = RIM.to_f64()
+    for ink in t.inks {
+        let moved = Ink { paths: [[p2((p.x - t.from.x) * scale.x, (p.y - t.from.y) * scale.y) for p in path] for path in ink.paths], even: ink.even, wide: ink.wide * sqrt(scale.x * scale.y) }
+        let edges = moved.edges(max(1.0, tall) / 128.0)
+        // A detailed drawing only measures near its edges, which is all that anything reads.
+        let band = if edges.len() < 300 { 4.0 } else { max(1.0, tall) / 4.0 }
+        let far = Vec.filled(width * height, band * band)
+        for e in edges {
+            let way = p2(e.b.x - e.a.x, e.b.y - e.a.y)
+            let long = way.x * way.x + way.y * way.y
+            let left = max(0.0, floor((min(e.a.x, e.b.x) - band) / texel.x + rim)).to_u64()
+            let right = max(0.0, min(width.to_f64() - 1.0, floor((max(e.a.x, e.b.x) + band) / texel.x + rim))).to_u64()
+            let top = max(0.0, floor((tall - max(e.a.y, e.b.y) - band) / texel.y + rim)).to_u64()
+            let bottom = max(0.0, min(height.to_f64() - 1.0, floor((tall - min(e.a.y, e.b.y) + band) / texel.y + rim))).to_u64()
+            for j in top..=bottom {
+                let y = tall - (j.to_f64() + 0.5 - rim) * texel.y - e.a.y
+                for i in left..=right {
+                    let x = (i.to_f64() + 0.5 - rim) * texel.x - e.a.x
+                    let k = clamp01((x * way.x + y * way.y) / long)
+                    let dx = x - k * way.x
+                    let dy = y - k * way.y
+                    let d = dx * dx + dy * dy
+                    if d < far[j * width + i] { far[j * width + i] = d }
+                }
+            }
+        }
+        for j in 0..height {
+            let y = tall - (j.to_f64() + 0.5 - rim) * texel.y
+            let crossings: Vec<P2> = []
+            if moved.wide == 0.0 {
+                for path in moved.paths {
+                    for i in 0..path.len() {
+                        let a = path[i]
+                        let b = path[(i + 1) % path.len()]
+                        if (a.y <= y) != (b.y <= y) { crossings.push(p2(a.x + (y - a.y) / (b.y - a.y) * (b.x - a.x), if b.y > a.y { 1.0 } else { -1.0 })) }
+                    }
+                }
+                crossings.sort_by { a, b => a.x.cmp(b.x) }
+            }
+            let turns = 0i32
+            let next = 0u64
+            for i in 0..width {
+                let x = (i.to_f64() + 0.5 - rim) * texel.x
+                while next < crossings.len() && crossings[next].x <= x {
+                    turns += if crossings[next].y > 0.0 { 1 } else { -1 }
+                    next += 1
+                }
+                let o = j * width + i
+                let d = sqrt(far[o])
+                let signed = if moved.wide > 0.0 { d - moved.wide * 0.5 } else if is_inside(turns, moved.even) { -d } else { d }
+                total[o] = min(total[o], signed)
+            }
+        }
+    }
+    let pixels: Vec<f16> = Vec.with_capacity(width * height * 4)
+    for j in 0..height {
+        for i in 0..width {
+            let o = j * width + i
+            let left = if i > 0 { o - 1 } else { o }
+            let right = if i + 1 < width { o + 1 } else { o }
+            let above = if j > 0 { o - width } else { o }
+            let below = if j + 1 < height { o + width } else { o }
+            let x = (total[right] - total[left]) / texel.x
+            let y = (total[above] - total[below]) / texel.y
+            let long = max(1e-9, length2(x, y))
+            pixels.push(half(x / long))
+            pixels.push(half(y / long))
+            pixels.push(0.0)
+            pixels.push(half(total[o]))
+        }
+    }
+    Image { width, height, pixels }
+}
+
+// ---------- SVG ----------
+struct Tag { name: str, names: Vec<str> = [], values: Vec<str> = [], inside: Vec<Tag> = [] }
+struct Unclear { why: str }
+
+fn Tag.get(t: Tag, name: str) -> str {
+    let i = t.names.len()
+    while i > 0 {
+        i -= 1
+        if t.names[i] == name { return t.values[i].clone() }
+    }
+    ""
+}
+fn Tag.number(t: Tag, name: str) -> f64 { first_number(t.get(name), 0.0) }
+
+fn is_space(b: u8) -> bool { b == 32 || b == 9 || b == 10 || b == 13 }
+/// Everything up to the tag that closes this level.
+fn read_tags(text: str, mut at: u64, depth: u32) -> Vec<Tag> fails { Unclear } {
+    if depth > 60 { fail Unclear { why: "has too many groups inside each other" } }
+    let b: [u8] = text
+    let count = b.len()
+    let out: Vec<Tag> = []
+    while at < count {
+        if b[at] != 60 || at + 3 >= count {
+            at += 1
+            continue
+        }
+        let comment = b[at + 1] == 33 && b[at + 2] == 45 && b[at + 3] == 45
+        if comment || b[at + 1] == 33 || b[at + 1] == 63 || b[at + 1] == 47 {
+            let closes = b[at + 1] == 47
+            while at < count && !(b[at] == 62 && (!comment || b[at - 1] == 45 && b[at - 2] == 45)) { at += 1 }
+            at += 1
+            if closes { return out }
+            continue
+        }
+        at += 1
+        let from = at
+        while at < count && !is_space(b[at]) && b[at] != 62 && b[at] != 47 { at += 1 }
+        let tag = Tag { name: text[from..at].clone() }
+        let empty = false
+        while at < count && b[at] != 62 {
+            if is_space(b[at]) || b[at] == 47 {
+                empty = b[at] == 47
+                at += 1
+                continue
+            }
+            let start = at
+            while at < count && b[at] != 61 && b[at] != 62 && !is_space(b[at]) { at += 1 }
+            let name = text[start..at].clone()
+            while at < count && (is_space(b[at]) || b[at] == 61) { at += 1 }
+            if at == count || b[at] != 34 && b[at] != 39 { fail Unclear { why: "isn't an SVG file that can be read" } }
+            let quote = b[at]
+            at += 1
+            let first = at
+            while at < count && b[at] != quote { at += 1 }
+            tag.names.push(if name == "xlink:href" { "href" } else { move name })
+            tag.values.push(text[first..at].clone())
+            at += 1
+            empty = false
+        }
+        at += 1
+        if !empty { tag.inside = read_tags(text, mut at, depth + 1)? }
+        // `style` holds the same settings as the attributes, and counts for more.
+        let style = tag.get("style")
+        if style != "" {
+            let s: [u8] = style
+            let begin = 0u64
+            while begin < s.len() {
+                let end = begin
+                let colon = begin
+                while end < s.len() && s[end] != 59 {
+                    if s[end] == 58 && colon == begin { colon = end }
+                    end += 1
+                }
+                if colon > begin {
+                    let key = trimmed(style, begin, colon)
+                    let value = trimmed(style, colon + 1, end)
+                    tag.names.push(move key)
+                    tag.values.push(move value)
+                }
+                begin = end + 1
+            }
+        }
+        out.push(move tag)
+    }
+    out
+}
+fn trimmed(text: str, from: u64, to: u64) -> str {
+    let a = from
+    let b = to
+    while a < b && is_space(text.byte(a)) { a += 1 }
+    while b > a && is_space(text.byte(b - 1)) { b -= 1 }
+    text[a..b].clone()
+}
+
+/// Reads the numbers of a path one by one. They can touch, as in `1-2` and `0.5.5`.
+struct Figures { text: str, at: u64 = 0 }
+fn Figures.skip(mut f: Figures) {
+    while f.at < f.text.len() && (is_space(f.text.byte(f.at)) || f.text.byte(f.at) == 44) { f.at += 1 }
+}
+fn Figures.more(mut f: Figures) -> bool {
+    f.skip()
+    if f.at >= f.text.len() { return false }
+    let b = f.text.byte(f.at)
+    is_digit(b) || b == 45 || b == 43 || b == 46
+}
+fn Figures.next(mut f: Figures) -> f64 fails { Unclear } {
+    f.skip()
+    let count = f.text.len()
+    let from = f.at
+    let minus = false
+    if f.at < count && (f.text.byte(f.at) == 45 || f.text.byte(f.at) == 43) {
+        minus = f.text.byte(f.at) == 45
+        f.at += 1
+    }
+    let value: f64 = 0.0
+    let digits = 0u64
+    while f.at < count && is_digit(f.text.byte(f.at)) {
+        value = value * 10.0 + (f.text.byte(f.at) - 48).to_f64()
+        f.at += 1
+        digits += 1
+    }
+    if f.at < count && f.text.byte(f.at) == 46 {
+        f.at += 1
+        let unit = 0.1
+        while f.at < count && is_digit(f.text.byte(f.at)) {
+            value += (f.text.byte(f.at) - 48).to_f64() * unit
+            unit *= 0.1
+            f.at += 1
+            digits += 1
+        }
+    }
+    if digits == 0 { fail Unclear { why: "has a number that can't be read after \"${f.text[0..std.num.min(from, 40)]}\"" } }
+    if f.at + 1 < count && (f.text.byte(f.at) == 101 || f.text.byte(f.at) == 69) {
+        let sign = f.text.byte(f.at + 1)
+        if is_digit(sign) || (sign == 45 || sign == 43) && f.at + 2 < count && is_digit(f.text.byte(f.at + 2)) {
+            f.at += if is_digit(sign) { 1 } else { 2 }
+            let power: f64 = 0.0
+            while f.at < count && is_digit(f.text.byte(f.at)) {
+                power = power * 10.0 + (f.text.byte(f.at) - 48).to_f64()
+                f.at += 1
+            }
+            value *= pow(10.0, if sign == 45 { -power } else { power })
+        }
+    }
+    if minus { -value } else { value }
+}
+/// An arc's two flags are one digit each, with nothing needed between them.
+fn Figures.flag(mut f: Figures) -> bool fails { Unclear } {
+    f.skip()
+    if f.at >= f.text.len() { fail Unclear { why: "has an arc that ends early" } }
+    let on = f.text.byte(f.at) == 49
+    f.at += 1
+    on
+}
+fn first_number(text: str, usual: f64) -> f64 {
+    let f = Figures { text: text.clone() }
+    if !f.more() { return usual }
+    f.next() catch { _ => usual }
+}
+
+/// Moves, turns and scales, as SVG writes them: `a c e` over `b d f`.
+@derive(Copy)
+struct Warp { a: f64 = 1.0, b: f64 = 0.0, c: f64 = 0.0, d: f64 = 1.0, e: f64 = 0.0, f: f64 = 0.0 }
+fn Warp.at(w: Warp, p: P2) -> P2 { p2(w.a * p.x + w.c * p.y + w.e, w.b * p.x + w.d * p.y + w.f) }
+fn Warp.then(w: Warp, n: Warp) -> Warp {
+    Warp { a: w.a * n.a + w.c * n.b, b: w.b * n.a + w.d * n.b, c: w.a * n.c + w.c * n.d, d: w.b * n.c + w.d * n.d, e: w.a * n.e + w.c * n.f + w.e, f: w.b * n.e + w.d * n.f + w.f }
+}
+fn Warp.scale(w: Warp) -> f64 { sqrt(abs(w.a * w.d - w.b * w.c)) }
+fn warp_of(text: str, outer: Warp) -> Warp fails { Unclear } {
+    let w = outer
+    let at = 0u64
+    while at < text.len() {
+        if !is_letter(text.byte(at)) {
+            at += 1
+            continue
+        }
+        let from = at
+        while at < text.len() && text.byte(at) != 40 { at += 1 }
+        let name = trimmed(text, from, at)
+        let end = at
+        while end < text.len() && text.byte(end) != 41 { end += 1 }
+        if at >= text.len() { break }
+        let f = Figures { text: text[at + 1..end].clone() }
+        let n = [0.0f64; 6]
+        let count = 0u64
+        while count < 6 && f.more() {
+            n[count] = f.next()?
+            count += 1
+        }
+        let c = cos(radians(n[0]))
+        let s = sin(radians(n[0]))
+        w = match name {
+            "translate" => w.then(Warp { e: n[0], f: n[1] })
+            "scale" => w.then(Warp { a: n[0], d: if count > 1 { n[1] } else { n[0] } })
+            "rotate" => w.then(Warp { e: n[1], f: n[2] }).then(Warp { a: c, b: s, c: -s, d: c }).then(Warp { e: -n[1], f: -n[2] })
+            "matrix" => w.then(Warp { a: n[0], b: n[1], c: n[2], d: n[3], e: n[4], f: n[5] })
+            "skewX" => w.then(Warp { c: s / c })
+            "skewY" => w.then(Warp { b: s / c })
+            _ => { fail Unclear { why: "moves something with \"$name\", which Helio doesn't read" } }
+        }
+        at = end + 1
+    }
+    w
+}
+
+fn P2.add(a: P2, b: P2) -> P2 { p2(a.x + b.x, a.y + b.y) }
+fn P2.scale(a: P2, k: f64) -> P2 { p2(a.x * k, a.y * k) }
+
+/// Part of an ellipse from one point to another, as SVG describes it.
+fn arc_to(mut path: Vec<P2>, from: P2, to: P2, size: P2, lean: f64, large: bool, sweep: bool) {
+    let rx = abs(size.x)
+    let ry = abs(size.y)
+    if rx == 0.0 || ry == 0.0 || from.x == to.x && from.y == to.y {
+        path.push(to)
+        return
+    }
+    let c = cos(radians(lean))
+    let s = sin(radians(lean))
+    let middle = from.sub(to).scale(0.5)
+    let x = c * middle.x + s * middle.y
+    let y = -s * middle.x + c * middle.y
+    let grow = x * x / (rx * rx) + y * y / (ry * ry)
+    if grow > 1.0 {
+        rx *= sqrt(grow)
+        ry *= sqrt(grow)
+    }
+    let under = rx * rx * y * y + ry * ry * x * x
+    let k = sqrt(max(0.0, (rx * rx * ry * ry - under) / under)) * (if large == sweep { -1.0 } else { 1.0 })
+    let cx = k * rx * y / ry
+    let cy = -k * ry * x / rx
+    let mid = from.add(to).scale(0.5)
+    let first = std.f64.atan2((y - cy) / ry, (x - cx) / rx)
+    let span = std.f64.atan2((-y - cy) / ry, (-x - cx) / rx) - first
+    if sweep && span < 0.0 { span += TURN }
+    if !sweep && span > 0.0 { span -= TURN }
+    let steps = std.num.max(2, std.f64.ceil(abs(span) / 0.1).to_u64())
+    for i in 1..=steps {
+        let a = first + span * i.to_f64() / steps.to_f64()
+        let px = rx * cos(a) + cx
+        let py = ry * sin(a) + cy
+        path.push(if i == steps { to } else { p2(c * px - s * py + mid.x, s * px + c * py + mid.y) })
+    }
+}
+fn curve_to(mut path: Vec<P2>, a: P2, b: P2, c: P2, d: P2) {
+    for i in 1u64..=20 {
+        let t = i.to_f64() / 20.0
+        let u = 1.0 - t
+        path.push(a.scale(u * u * u).add(b.scale(3.0 * u * u * t)).add(c.scale(3.0 * u * t * t)).add(d.scale(t * t * t)))
+    }
+}
+
+fn path_of(data: str) -> Vec<Vec<P2>> fails { Unclear } {
+    let f = Figures { text: data.clone() }
+    let out: Vec<Vec<P2>> = []
+    let path: Vec<P2> = []
+    let at = P2 {}
+    let start = P2 {}
+    // The last curve's second handle, which a smooth curve after it mirrors.
+    let handle = P2 {}
+    let before = 0u8
+    let act = 0u8
+    while true {
+        f.skip()
+        if f.at >= data.len() { break }
+        let b = data.byte(f.at)
+        if is_letter(b) {
+            act = b
+            f.at += 1
+        } else if act == 0 || !f.more() { fail Unclear { why: "has a path that can't be read" } }
+        let near = act >= 97
+        let kind = if near { act - 32 } else { act }
+        let base = if near { at } else { P2 {} }
+        match kind {
+            77 => {
+                if path.len() > 1 { out.push(std.mem.take(mut path)) } else { path.clear() }
+                at = base.add(p2(f.next()?, f.next()?))
+                start = at
+                path.push(at)
+                // More points after a move are lines.
+                act = if near { 108 } else { 76 }
+            }
+            76 | 72 | 86 => {
+                at = if kind == 76 { base.add(p2(f.next()?, f.next()?)) } else if kind == 72 { p2(base.x + f.next()?, at.y) } else { p2(at.x, base.y + f.next()?) }
+                path.push(at)
+            }
+            67 | 83 => {
+                let first = if kind == 67 { base.add(p2(f.next()?, f.next()?)) } else if before == 67 || before == 83 { at.scale(2.0).sub(handle) } else { at }
+                handle = base.add(p2(f.next()?, f.next()?))
+                let to = base.add(p2(f.next()?, f.next()?))
+                curve_to(mut path, at, first, handle, to)
+                at = to
+            }
+            81 | 84 => {
+                handle = if kind == 81 { base.add(p2(f.next()?, f.next()?)) } else if before == 81 || before == 84 { at.scale(2.0).sub(handle) } else { at }
+                let to = base.add(p2(f.next()?, f.next()?))
+                curve_to(mut path, at, at.add(handle.sub(at).scale(2.0 / 3.0)), to.add(handle.sub(to).scale(2.0 / 3.0)), to)
+                at = to
+            }
+            65 => {
+                let size = p2(f.next()?, f.next()?)
+                let lean = f.next()?
+                let large = f.flag()?
+                let sweep = f.flag()?
+                let to = base.add(p2(f.next()?, f.next()?))
+                arc_to(mut path, at, to, size, lean, large, sweep)
+                at = to
+            }
+            90 => {
+                path.push(start)
+                at = start
+                out.push(std.mem.take(mut path))
+                path.push(at)
+                act = 0
+            }
+            _ => { fail Unclear { why: "has a path that can't be read" } }
+        }
+        before = kind
+    }
+    if path.len() > 1 { out.push(move path) }
+    out
+}
+
+fn oval(x: f64, y: f64, rx: f64, ry: f64) -> Vec<P2> { [p2(x + rx * cos(i.to_f64() / 72.0 * TURN), y + ry * sin(i.to_f64() / 72.0 * TURN)) for i in 0u64..72] }
+
+fn paths_of(t: Tag) -> Vec<Vec<P2>> fails { Unclear } {
+    match t.name {
+        "path" => path_of(t.get("d"))?
+        "circle" => [oval(t.number("cx"), t.number("cy"), t.number("r"), t.number("r"))]
+        "ellipse" => [oval(t.number("cx"), t.number("cy"), t.number("rx"), t.number("ry"))]
+        "line" => [[p2(t.number("x1"), t.number("y1")), p2(t.number("x2"), t.number("y2"))]]
+        "polygon" | "polyline" => {
+            let f = Figures { text: t.get("points") }
+            let path: Vec<P2> = []
+            while f.more() { path.push(p2(f.next()?, f.next()?)) }
+            [path]
+        }
+        _ => {
+            let x = t.number("x")
+            let y = t.number("y")
+            let w = t.number("width")
+            let h = t.number("height")
+            let rx = min(w * 0.5, first_number(t.get("rx"), t.number("ry")))
+            let ry = min(h * 0.5, first_number(t.get("ry"), rx))
+            if rx <= 0.0 || ry <= 0.0 { return [[p2(x, y), p2(x + w, y), p2(x + w, y + h), p2(x, y + h)]] }
+            let path: Vec<P2> = []
+            for corner in [(x + w - rx, y + ry, -0.25f64), (x + w - rx, y + h - ry, 0.0), (x + rx, y + h - ry, 0.25), (x + rx, y + ry, 0.5)] {
+                for i in 0u64..=12 {
+                    let a = (corner.2 + i.to_f64() / 48.0) * TURN
+                    path.push(p2(corner.0 + rx * cos(a), corner.1 + ry * sin(a)))
+                }
+            }
+            [path]
+        }
+    }
+}
+
+/// What a tag takes from the groups around it.
+struct Pen { warp: Warp = Warp {}, fill: str = "black", stroke: str = "none", wide: str = "1", rule: str = "" }
+
+fn find_tag(tags: Vec<Tag>, id: str) -> Option<Tag> {
+    for t in tags {
+        if t.get("id") == id { return .Some(t.clone()) }
+        if find_tag(t.inside, id) is .Some(found) { return .Some(move found) }
+    }
+    .None
+}
+fn draw_tags(all: Vec<Tag>, tags: Vec<Tag>, outer: Pen, mut out: Trace, depth: u32) fails { Unclear } {
+    if depth > 40 { fail Unclear { why: "uses itself" } }
+    for t in tags {
+        if t.get("display") == "none" || t.get("visibility") == "hidden" { continue }
+        let pen = outer.clone()
+        pen.warp = warp_of(t.get("transform"), outer.warp)?
+        let fill = t.get("fill")
+        let stroke = t.get("stroke")
+        let wide = t.get("stroke-width")
+        let rule = t.get("fill-rule")
+        if fill != "" { pen.fill = move fill }
+        if stroke != "" { pen.stroke = move stroke }
+        if wide != "" { pen.wide = move wide }
+        if rule != "" { pen.rule = move rule }
+        match t.name {
+            "svg" | "g" | "a" | "switch" => { draw_tags(all, t.inside, pen, mut out, depth + 1)? }
+            "use" => {
+                let link = t.get("href")
+                let .Some(found) = find_tag(all, if link.len() > 0 { link[1..link.len()].clone() } else { "" }) else { fail Unclear { why: "uses \"$link\", which isn't in it" } }
+                pen.warp = pen.warp.then(Warp { e: first_number(t.get("x"), 0.0), f: first_number(t.get("y"), 0.0) })
+                draw_tags(all, [named(found)], pen, mut out, depth + 1)?
+            }
+            "text" => { fail Unclear { why: "has text in it. Turn the text into paths in the program you draw with" } }
+            "path" | "rect" | "circle" | "ellipse" | "line" | "polygon" | "polyline" => {
+                // SVG's y points down.
+                let paths = [[flipped(pen.warp.at(p)) for p in path] for path in paths_of(t)?]
+                if paths.len() == 0 { continue }
+                if pen.stroke != "none" && pen.stroke != "transparent" {
+                    let wide = first_number(pen.wide, 1.0) * pen.warp.scale()
+                    let closed: Vec<Vec<P2>> = []
+                    for path in paths {
+                        let line = path.clone()
+                        if t.name != "path" && t.name != "line" && t.name != "polyline" { line.push(path[0]) }
+                        closed.push(move line)
+                    }
+                    if wide > 0.0 { out.inks.push(Ink { paths: closed, wide }) }
+                }
+                if pen.fill != "none" && pen.fill != "transparent" && t.name != "line" { out.inks.push(Ink { paths, even: pen.rule == "evenodd" }) }
+            }
+            _ => {}
+        }
+    }
+}
+/// A symbol only shows where something asks for it, and then it's drawn like any group.
+fn named(t: Tag) -> Tag { if t.name == "symbol" { Tag { name: "g", ..t.clone() } } else { t.clone() } }
+fn flipped(p: P2) -> P2 { p2(p.x, -p.y) }
+
+/// The drawing in an SVG file, or only the `parts` with these ids, laid over each other.
+fn trace_svg(text: str, parts: Vec<str>) -> Trace fails { Unclear } {
+    let at = 0u64
+    let tags = read_tags(text, mut at, 0)?
+    let out = Trace {}
+    if parts.len() == 0 { draw_tags(tags, tags, Pen {}, mut out, 0)? }
+    for part in parts {
+        let .Some(found) = find_tag(tags, part) else { fail Unclear { why: "has nothing with the id \"$part\"" } }
+        draw_tags(tags, [named(found)], Pen {}, mut out, 0)?
+    }
+    if out.inks.len() == 0 { fail Unclear { why: "has no shapes in it" } }
+    out.hug()
+    if !(out.width() > 0.0 && out.height() > 0.0) { fail Unclear { why: "has no area" } }
+    out
+}

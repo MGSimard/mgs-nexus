@@ -1,0 +1,128 @@
+namespace heliograph.sound
+
+// Cross the extra second into the head. Starting both streams at full level makes an audible swell at the seam.
+fn Take.join_noise(mut t: Take, seconds: f64) {
+    let n = samples(seconds)
+    let overlap = t.l.len() - n
+    for i in 0..overlap {
+        let angle = PI * 0.5 * i.to_f64() / overlap.to_f64()
+        t.l[i] = t.l[i] * sin(angle) + t.l[n + i] * cos(angle)
+        t.r[i] = t.r[i] * sin(angle) + t.r[n + i] * cos(angle)
+    }
+    t.l = t.l.slice(0, n)
+    t.r = t.r.slice(0, n)
+}
+
+fn air(seconds: f64, inside: bool) -> Take {
+    let out = take(seconds + 1.0)
+    let d = dice(128)
+    let gust = drift(0.45, seconds, 34)
+    let gusts = drift(1.8, seconds, 37)
+    let bearing = drift(0.29, seconds, 103)
+    let rumble = filter(117.0, 0.83)
+    let opening = filter(334.0, 13.0)
+    let left = filter(645.0, 0.83)
+    let right = filter(645.0, 0.83)
+    for i in 0..out.l.len() {
+        let t = i.to_f64() / SR
+        let g = 0.78 * gust.now(t) + 0.22 * gusts.now(t)
+        let pan = bearing.now(t) - 0.5
+        if i % 32 == 0 {
+            opening.tune(199.0 + 146.0 * g + 22.0 * pan, if inside { 8.0 } else { 28.0 })
+            left.tune(310.0 + 1050.0 * g, 0.82)
+            right.tune(375.0 + 940.0 * g, 0.86)
+        }
+        let (_, bass, _) = rumble.run(d.noise())
+        let (_, whistle, _) = opening.run(d.noise())
+        let (_, l, _) = left.run(d.noise())
+        let (_, r, _) = right.run(d.noise())
+        let foundation = if inside {
+            0.011 * sin(TURN * 54.0 * t) + 0.007 * sin(TURN * 81.0 * t + 0.84 * g) + 0.003 * sin(TURN * 163.0 * t)
+        } else { 0.0 }
+        let center = foundation + (0.36 + g * g) * (bass + whistle * (0.15 + 2.7 * g * g))
+        let spread = if inside { 0.089 } else { 0.12 + 0.39 * g }
+        out.l[i] = center * (1.0 - pan * 0.4) + spread * l
+        out.r[i] = center * (1.0 + pan * 0.4) + spread * r
+    }
+    keep_high(mut out.l, 35.0)
+    keep_high(mut out.r, 35.0)
+    out.join_noise(seconds)
+    out.average_at(if inside { -27.0 } else { -22.0 })
+    out
+}
+
+fn rain() -> Take {
+    let seconds = 12.0
+    let out = take(seconds + 1.0)
+    let d = dice(892)
+    let shower = drift(0.53, seconds, 937)
+    let spray = filter(3350.0, 0.6)
+    let l = filter(1540.0, 0.52)
+    let r = filter(1540.0, 0.52)
+    for i in 0..out.l.len() {
+        let g = 0.57 + 0.43 * shower.now(i.to_f64() / SR)
+        let (_, mist, _) = spray.run(d.noise())
+        let (_, a, _) = l.run(d.noise())
+        let (_, b, _) = r.run(d.noise())
+        out.l[i] = (0.33 * mist + a) * g
+        out.r[i] = (0.33 * mist + b) * g
+    }
+    // A surface takes many different drops. Reusing its resonances keeps the near pings in the same place.
+    let ledge = slab(621.0, 2.1, 9, 0.067, 0.26, 44)
+    let ping = knock(ledge, 0.24, 0.066)
+    let t = 0.0
+    while t < seconds + 1.0 {
+        let u = d.unit()
+        let level = (0.16 + 1.25 * u * u * u) * (0.56 + shower.now(t))
+        let angle = d.between(0.04, 1.52)
+        let p = puff(630.0, d.between(2300.0, 9600.0), 0.00025, d.between(0.008, 0.049), samples(t))
+        mix(mut out.l, p, t, level * cos(angle))
+        mix(mut out.r, p, t, level * sin(angle))
+        if d.unit() < 0.086 {
+            mix(mut out.l, ping, t, level * 0.18)
+            mix(mut out.r, ping, t, level * 0.38)
+        }
+        t += d.between(0.0008, 0.0094)
+    }
+    keep_low(mut out.l, 12300.0)
+    keep_low(mut out.r, 12300.0)
+    out.join_noise(seconds)
+    out.press(2.0)
+    out.average_at(-22.0)
+    out
+}
+
+fn drop(hz: f64, seed: u64) -> Vec<f64> {
+    let out = silence(0.29)
+    let d = dice(seed)
+    let phase = 0.0
+    for i in 0..out.len() {
+        let t = i.to_f64() / SR
+        phase += TURN * hz * (1.0 + 0.48 * (1.0 - exp(-51.0 * t))) / SR
+        out[i] = (sin(phase) + 0.15 * sin(2.02 * phase)) * min(1.0, 1500.0 * t) * exp(-47.0 * t)
+            + 0.57 * d.noise() * exp(-202.0 * t)
+    }
+    keep_low(mut out, 5700.0)
+    out
+}
+
+fn cave() -> Take {
+    let seconds = 16.0
+    let s = stage(Room { wide: 24.0, deep: 41.0, tall: 17.0, low: 5.6, mid: 4.7, high: 2.1, early: 0.86, late: 0.39, seed: 193 }, seconds + 6.0)
+    let d = dice(517)
+    let drips: [(f64, f64, f64, f64); 6] = [(0.63, 768.0, -1.1, 1.7), (2.92, 1170.0, 3.4, 4.3), (3.13, 1321.0, 3.4, 4.3),
+        (6.71, 609.0, -1.1, 1.7), (10.04, 925.0, 0.2, 7.6), (14.85, 1230.0, 3.4, 4.3)]
+    for (at, hz, side, ahead) in drips {
+        let seed = samples(at)
+        s.layer(drop(hz, seed), at, d.between(-4.0, 0.0), side, ahead)
+        s.layer(drop(1.42 * hz, seed + 1), at + d.between(0.037, 0.093), -14.0, side, ahead)
+        s.layer(puff(130.0, 1300.0, 0.002, 0.24, seed), at, -7.0, side, ahead)
+    }
+    let out = s.finish()
+    out.fold(seconds)
+    out.peak_at(-5.0)
+    let wash = air(seconds, false)
+    mix(mut out.l, wash.l, 0.0, 0.13)
+    mix(mut out.r, wash.r, 0.0, 0.13)
+    out
+}

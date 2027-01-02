@@ -49,7 +49,33 @@ float3 spreadLight(float2 uv) {
 }
 
 // ---------- film ----------
-float4 corner(uint i : SV_VertexID) : SV_Position { return float4(float(i & 1)*4. - 1., float(i >> 1)*4. - 1., 0., 1.); }
+// Four edges along each axis. Only the horizontal edges bend when the mark wraps a column.
+float3 volumePoint(uint edge, uint spans, float end) {
+    float side = (edge & 1u) ? 1. : -1., other = (edge & 2u) ? 1. : -1.;
+    float x = edge < 8 ? side : 2.*(float((edge - 8)/4) + end)/float(spans) - 1.;
+    float y = edge < 4 ? other : edge < 8 ? 2.*end - 1. : side;
+    float d = edge < 4 ? end : .5 + .5*other;
+    float z = lerp(clamp(F.markOut.w*.1, .002, .1), -F.markOut.w, d);
+    x *= F.markRight.w;
+    if (F.markAt.w > 0.) {
+        float a = x/F.markAt.w, r = max(0., F.markAt.w + z);
+        x = r*sin(a); z = r*cos(a);
+    }
+    float3 p = F.markAt.xyz + x*F.markRight.xyz + y*F.markUp.w*F.markUp.xyz + z*F.markOut.xyz - F.eye.xyz;
+    return float3(dot(p, F.right.xyz)/F.right.w, dot(p, F.up.xyz)/F.up.w, dot(p, F.fwd.xyz));
+}
+float4 corner(uint i : SV_VertexID) : SV_Position {
+    if (!P.stride) return float4(float(i & 1)*4. - 1., float(i >> 1)*4. - 1., 0., 1.);
+    float3 a = volumePoint(i/6, P.stride, 0.), b = volumePoint(i/6, P.stride, 1.);
+    if (max(a.z, b.z) < .01) return float4(0., 0., 0., 1.);
+    if (a.z < .01) a = lerp(a, b, (.01 - a.z)/(b.z - a.z));
+    if (b.z < .01) b = lerp(b, a, (.01 - b.z)/(a.z - b.z));
+    float2 start = a.xy/a.z, finish = b.xy/b.z, delta = (finish - start)*F.shown;
+    float2 normal = float2(-delta.y, delta.x)/max(length(delta), 1e-5);
+    uint j = i%6;
+    float2 p = j == 1 || j == 2 || j == 4 ? finish : start;
+    return float4(p + normal*(j == 2 || j >= 4 ? 1.5 : -1.5)/F.shown, 0., 1.);
+}
 float3 mixed(uint2 q) { return unpack(from[q.y*F.size.x + q.x]).rgb; }
 float3 smoothly(float2 uv) {
     float2 all = float2(whole()), g = uv*all - .5, i = floor(g), f = g - i; float3 c = 0.;
@@ -76,6 +102,7 @@ float3 developed(float2 p) {
 float grain(float2 p) { return frac(52.9829189*frac(dot(p, float2(.06711056, .00583715)))); }
 float4 develop(float4 at : SV_Position) : SV_Target {
     float2 p = at.xy; float edge = p.x - F.split*F.shown.x;
+    if (P.stride) { if (edge < 0.) discard; return float4(1., .70, .40, 1.); }
     if (F.split > 0. && abs(edge) < 1.) return 1.;
     if (F.split > 0. && edge < 0.) { uint v = pinned.Load(uint(p.y)*F.pitch + uint(p.x)*4); return float4(float3((v >> 16) & 255, (v >> 8) & 255, v & 255)/255., 1.); }
     if (F.overlay_only) discard;

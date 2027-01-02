@@ -19,6 +19,7 @@ struct Ring { rims: Vec<Rim>, low: P2, high: P2 }
 /// The Boolean over the rings.
 enum Flat {
     Inside { ring: u64 }
+    Inked { first: u64, end: u64, even: bool }
     Both { op: BooleanOp, a: Box<Flat>, b: Box<Flat> }
 }
 /// An outline and where it starts and ends along `n`.
@@ -204,6 +205,19 @@ fn Ring.holds(r: Ring, p: P2) -> bool {
 fn Drawing.holds(d: Drawing, flat: Flat, p: P2) -> bool {
     match flat {
         .Inside { ring } => d.rings[ring].holds(p)
+        .Inked { first, end, even } => {
+            let turns = 0i32
+            for i in first..end {
+                let ring = d.rings[i]
+                if p.x < ring.low.x || p.x > ring.high.x || p.y < ring.low.y || p.y > ring.high.y { continue }
+                for e in ring.rims {
+                    if (e.a.y > p.y) != (e.b.y > p.y) && p.x < e.a.x + (e.b.x - e.a.x) * (p.y - e.a.y) / (e.b.y - e.a.y) {
+                        turns += if e.b.y > e.a.y { 1 } else { -1 }
+                    }
+                }
+            }
+            is_inside(turns, even)
+        }
         .Both { op, a, b } => {
             let l = d.holds(a.view(), p)
             match op {
@@ -607,6 +621,9 @@ fn Solid.extruded(s: Solid, room: Bounds) -> Option<Mesh> {
 }
 
 fn Drawing.fill(d: Drawing, prism: Prism, links: Vec<Seam>, spots: Spots) -> Option<Mesh> {
+    d.skin(prism, links, spots, true, true, true)
+}
+fn Drawing.skin(d: Drawing, prism: Prism, links: Vec<Seam>, spots: Spots, front: bool, back: bool, sides: bool) -> Option<Mesh> {
     let paths = walk(links, spots)
     let areas: Vec<f64> = []
     let whole = 0.0
@@ -679,6 +696,7 @@ fn Drawing.fill(d: Drawing, prism: Prism, links: Vec<Seam>, spots: Spots) -> Opt
 
     let m = Mesh {}
     for top in [true, false] {
+        if top && !front || !top && !back { continue }
         let n = if top { d.plane.n } else { d.plane.n.scale(-1.0) }
         let corner = Vec.filled(spots.at.len(), ALONE)
         for l in links {
@@ -694,6 +712,7 @@ fn Drawing.fill(d: Drawing, prism: Prism, links: Vec<Seam>, spots: Spots) -> Opt
             if top { m.face(a, b, c) } else { m.face(a, c, b) }
         }
     }
+    if !sides { return .Some(m) }
     for l in links {
         let i = m.corners()
         for end in [(l.a, prism.from, l.na), (l.b, prism.from, l.nb), (l.b, prism.to, l.nb), (l.a, prism.to, l.na)] {

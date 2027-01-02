@@ -10,6 +10,7 @@ struct Frame {
     uint mode, top, tall, chosen;                        // top: the band's first row in the picture. tall: rows in the whole picture. chosen: 1 + the object that was clicked
     float bloom, glare; uint old, greys;
     float split; uint pitch, layers, overlay_only;                // split: how much of the picture the pinned one covers. pitch: bytes in one of its rows
+    float4 markRight, markUp, markOut, markAt;             // .w: half width, half height, depth and wrapping radius
 };
 struct Pass { uint row, n, stride; };
 struct Corner { float3 p; uint n; };                     // n: which way it faces in 22 bits, then the shade of its stone, how hollow its spot is, and how exposed
@@ -21,7 +22,7 @@ struct Thing {
 };
 struct Material {
     float4 a, b, c, d, glow;                             // d.w anisotropy, glow.w refractive index
-    float4 normals, decal, rect, weather, medium;
+    float4 normals, groove, weather, medium;             // groove.x: repeat in metres, yzw: the original dial image
     float4 detail, crust;
     float4 paint, response, mapping;
 };
@@ -38,9 +39,10 @@ Texture2D<float4> images : register(t4);
 SamplerState filtered : register(s0);
 ByteAddressBuffer tris : register(t5);
 StructuredBuffer<Emitter> emitters : register(t6);
-RaytracingAccelerationStructure world : register(t7);
-ByteAddressBuffer pinned : register(t8);
-StructuredBuffer<float4> palette : register(t9);
+ByteAddressBuffer stamps : register(t7);                 // where each object's marks are, then the marks. src/stamp.blood writes it
+RaytracingAccelerationStructure world : register(t8);
+ByteAddressBuffer pinned : register(t9);
+StructuredBuffer<float4> palette : register(t10);
 // One picture per layer: layer 0 is the sky, and each group of lamps has its own. The fourth number adds up brightness squared, which tells the denoiser how noisy a spot is.
 // After every pixel's layers come two guides for each: the surface's colour and how brightly it glows, then its direction and distance.
 // Neighbouring pixels share cache lines during each pass over a light group.
@@ -130,10 +132,11 @@ float4 sampleMap(float3 tile, float2 uv, bool2 wrap) {
 struct Chart { float2 at; float3 right, up; };
 Chart chartFrom(float2 at, float3 right, float3 up) { Chart c; c.at = at; c.right = right; c.up = up; return c; }
 /** A place on the image from 0 to 1, and -1 along each axis where it runs backwards. Past its edges it's mirrored, so it meets itself without a seam. */
-float4 fold(Material m, float2 at) {
-    float2 t = frac((float2(at.x, -at.y)/float2(m.paint.w, m.response.w) + .5)*.5)*2.; bool2 back = t > 1.;
+float4 foldBy(float2 size, float2 at) {
+    float2 t = frac((float2(at.x, -at.y)/size + .5)*.5)*2.; bool2 back = t > 1.;
     return float4(select(back, 2. - t, t), select(back, float2(-1,-1), float2(1,1)));
 }
+float4 fold(Material m, float2 at) { return foldBy(float2(m.paint.w, m.response.w), at); }
 uint3 cornersOf(uint tri) { return tris.Load3(tri*12); }
 float2 paperAt(uint3 i, uint paper, float2 b) { return corners[i.x + paper].p.xy*(1. - b.x - b.y) + corners[i.y + paper].p.xy*b.x + corners[i.z + paper].p.xy*b.y; }
 bool openAt(uint t, uint tri, float3 p, float2 b) {
@@ -180,7 +183,12 @@ float3 sky(float3 d) {
 
 // ---------- surfaces ----------
 // A surface is a base under a film of water. `glow` has every lit hole, and `soft` is the same light spread evenly, for rays too blurred to tell.
-struct Surface { float3 color; float rough; float3 n; float metal; float3 film; float filmRough; float3 glow; float coat; float3 soft; float f0; float3 grain; float aniso, cavity; };
+// Marks add the rest: `ember` is light they give off in `layer`, `ink` is the paint that covers `cover` of the spot, `etch` is how rough they make clear glass,
+// `top` is the uppermost one plus 1 and `picked` shows the one that was clicked. `dust` is how much dirt lies over them.
+struct Surface {
+    float3 color; float rough; float3 n; float metal; float3 film; float filmRough; float3 glow; float coat; float3 soft; float f0; float3 grain; float aniso, cavity;
+    float3 ember; uint layer; float3 ink; float cover, etch, picked, dust; uint top;
+};
 static const float COVER = .020831;   // The average of the dots pattern below. src/pack.blood uses the same number. Change them together.
 float3 spread(uint t, float3 n) {
     uint m = things[t].material;
@@ -195,7 +203,7 @@ float swell(float2 p, float t) {
 // `n0` is the smoothed normal and `face` the real one. Light goes by the real one, or a thin plate's dark edge would shine.
 Surface baseSurface(uint t, Material m, float3 p, float3 at, float3 n0, float3 face, float dist, float3 marks) {
     uint kind = uint(m.a.w);
-    Surface s; s.color = m.a.rgb; s.rough = m.b.w; s.n = n0; s.metal = m.c.x; s.film = n0; s.filmRough = .1; s.coat = 0.;
+    Surface s = (Surface)0; s.color = m.a.rgb; s.rough = m.b.w; s.n = n0; s.metal = m.c.x; s.film = n0; s.filmRough = .1; s.coat = 0.;
     s.soft = spread(t, face); s.glow = s.soft; s.f0 = .04; s.grain = 0.; s.aniso = 0.; s.cavity = 1.;
     if (kind == 0 || kind == GLOW) return s;
     if (kind == WATER) {
@@ -251,10 +259,7 @@ void wrapped(inout Swatch s, Material m, float3 p0, float3 n, uint seed) {
     if (k.y > .004) addSwatch(s, m, chartFrom(p.xz, float3(1,0,0), float3(0,0,1)), k.y);
     if (k.z > .004) addSwatch(s, m, chartFrom(p.xy, float3(1,0,0), float3(0,1,0)), k.z);
 }
-Surface surface(uint t, float3 at, float3 n0, float3 face, float dist, float3 marks, Chart chart) {
-    Material m = materials[things[t].material]; float3 p = toLocal(t, at);
-    Surface s = baseSurface(t, m, p, at, n0, face, dist, marks);
-    if (m.paint.x == 0. && m.d.w == 0. && m.normals.x == 0. && m.detail.x == 0. && m.decal.x == 0. && all(m.weather.yzw == 0.)) return s;
+void detailed(inout Surface s, uint t, Material m, float3 p, float3 at, float3 n0, float dist, float3 marks, Chart chart) {
     float3 n = turnIn(t, n0); bool charted = any(chart.right != 0.);
     if (m.paint.x > 0. && (charted || m.mapping.z > 0. || abs(n.y) > .85)) {
         Swatch k = (Swatch)0;
@@ -292,9 +297,9 @@ Surface surface(uint t, float3 at, float3 n0, float3 face, float dist, float3 ma
     if (m.normals.x > 0.) {
         float3 axis = abs(n.x) > .8 ? float3(0,1,0) : float3(1,0,0), u = turnOut(t, axis), tangent = normalize(u - n0*dot(u, n0)), bitangent = cross(n0, tangent);
         float3 plane = abs(n.x) > .8 ? float3(sign(n.x),0,0) : abs(n.y) > abs(n.z) ? float3(0,sign(n.y),0) : float3(0,0,sign(n.z));
-        float2 uv = float2(dot(p, axis), dot(p, cross(plane, axis)))/max(.001, m.decal.w);
+        float2 uv = float2(dot(p, axis), dot(p, cross(plane, axis)))/max(.001, m.groove.x);
         float3 normal = 2.*sampleMap(m.normals.xyz, frac(uv), true).xyz - 1.;
-        float fade = 1. - smoothstep(.3, 1., dist*.001/max(.001, m.decal.w));
+        float fade = 1. - smoothstep(.3, 1., dist*.001/max(.001, m.groove.x));
         float3 change = (normal.x*tangent + normal.y*bitangent)*fade*m.normals.w/max(.1, normal.z);
         s.n = normalize(s.n + change); s.film = normalize(s.film + change*(1. - .85*s.coat));
     }
@@ -311,12 +316,178 @@ Surface surface(uint t, float3 at, float3 n0, float3 face, float dist, float3 ma
         s.rough = clamp(lerp(s.rough, .82, salt) - .28*edge + .36*scratches + .15*pits, .055, 1.);
         s.color = lerp(s.color, float3(.51, .48, .40), salt*.68)*(1. + .32*scratches - .35*pits); s.metal *= 1. - salt;
         s.coat = saturate(s.coat + m.c.w*(1. - smoothstep(-.08, .16, tide))*.55); s.filmRough = clamp(s.filmRough + .12*salt - .055*edge, .035, .6);
-    }
-    if (m.decal.x > 0. && n.y < -.85) {
-        float2 uv = (p.xz - m.rect.xy)*float2(1., -1.)/m.rect.zw + .5;
-        if (all(uv >= 0.) && all(uv <= 1.)) { float4 ink = sampleMap(m.decal.xyz, uv, false); s.color = lerp(s.color, ink.rgb, ink.a); s.rough = lerp(s.rough, .39, ink.a); s.metal *= 1. - ink.a; }
+        s.dust = saturate(salt*.8 + pits*.35);
     }
     s.grain = turnOut(t, charted ? chart.right : float3(1,0,0)); s.aniso = clamp(m.d.w, -.95, .95);
+}
+
+// ---------- marks: paint, dirt, water, light and grooves on whatever lies inside their box ----------
+// The same numbers as in src/stamp.blood and src/scene.blood.
+static const uint AROUND = 8, FOLLOWS = 16, FRESH = 32, BLOCKED = 64, WORN = 128, CUTOUT = 256;
+static const uint SETS_COLOR = 1, SETS_ROUGH = 2, SETS_METAL = 4, SETS_WET = 8, SETS_GLOW = 16, SETS_IMAGE = 32;
+static const float RIM = 4.;
+static bool reduced = false;   // raster.hlsl draws with a sheet a quarter as wide
+float4 previewMap(float3 tile, float2 uv) {
+    uint w, h; images.GetDimensions(w, h); uint corner = uint(tile.z);
+    return images.SampleLevel(filtered, (float2((corner >> 14)*64, corner & 16383) + clamp(uv*tile.xy, 2., tile.xy - 2.))/(4.*float2(w, h)), 0.);
+}
+float4 markMap(float3 tile, float2 uv) { return reduced ? previewMap(tile, uv) : sampleMap(tile, uv, false); }
+
+// Existing materials with 'decal scale_marks' use the dial's original 1.04 m face and 10 cm offset.
+void dialInk(inout Surface s, Material m, float3 p, float3 n) {
+    if (n.y >= -.85) return;
+    float2 uv = (p.xz - float2(0., .1))*float2(1., -1.)/1.04 + .5;
+    if (any(uv < 0.) || any(uv > 1.)) return;
+    float4 ink = markMap(m.groove.yzw, uv);
+    s.color = ink.rgb + (1. - ink.a)*s.color; s.rough = lerp(s.rough, .39, ink.a); s.metal *= 1. - ink.a;
+}
+
+/** Everything a mark's `amount` can ask about one spot. */
+struct Spot { float2 at; float deep, edge, facing, height, hollow, exposed; float3 p; };
+/** Runs the steps that src/rule.blood made of `amount`. */
+float amountAt(uint rule, uint steps, Spot q) {
+    float r[32] = (float[32])0; float v = 1.;
+    [loop] for (uint i = 0; i < min(steps, 32); i++) {
+        uint2 s = stamps.Load2(rule + i*8); float k = asfloat(s.y), a = r[(s.x >> 8) & 31], b = r[(s.x >> 16) & 31], c = r[(s.x >> 24) & 31];
+        switch (s.x & 255) {
+            case 0: v = k; break;
+            case 1: v = q.facing; break;
+            case 2: v = q.height; break;
+            case 3: v = q.at.x; break;
+            case 4: v = q.at.y; break;
+            case 5: v = q.deep; break;
+            case 6: v = -q.edge; break;
+            case 7: v = q.hollow; break;
+            case 8: v = q.exposed; break;
+            case 9: v = noise(q.p/max(a, 1e-4)); break;
+            case 10: v = a + b; break;
+            case 11: v = a - b; break;
+            case 12: v = a*b; break;
+            case 13: v = abs(b) > 1e-9 ? a/b : 0.; break;
+            case 14: v = min(a, b); break;
+            case 15: v = max(a, b); break;
+            case 16: v = abs(a); break;
+            case 17: v = sin(a); break;
+            case 18: v = cos(a); break;
+            case 19: v = sqrt(max(a, 0.)); break;
+            case 20: { float x = saturate((c - a)/(abs(b - a) > 1e-9 ? b - a : 1e-9)); v = x*x*(3. - 2.*x); break; }
+            case 21: v = a < b ? 1. : 0.; break;
+            case 22: v = a > .5 ? b : c; break;
+            case 23: v = a <= b ? 1. : 0.; break;
+            case 24: v = a == b ? 1. : 0.; break;
+            case 25: v = a != b ? 1. : 0.; break;
+        }
+        r[i] = v;
+    }
+    return saturate(v);
+}
+/** Where a mark that follows a curved surface puts this spot. False where it doesn't reach. */
+bool followed(uint grid, uint cells, float reach, float4 box, float3 q, out float2 at) {
+    uint3 n = uint3(cells & 1023, (cells >> 10) & 1023, cells >> 20); float3 f = (q + float3(box.xy, box.z - box.w))/float3(2.*box.xy, box.z)*float3(n - 1);
+    at = 0.; if (any(f < 0.) || any(f > float3(n - 1))) return false;
+    uint3 c = min(uint3(f), n - 2); f -= float3(c); float all = 0.;
+    [loop] for (uint i = 0; i < 8; i++) {
+        uint3 k = c + uint3(i & 1, (i >> 1) & 1, i >> 2); uint v = stamps.Load(grid + ((k.z*n.y + k.y)*n.x + k.x)*4); if (v == 0x80008000u) continue;
+        float3 w3 = lerp(1. - f, f, float3(k - c)); float w = w3.x*w3.y*w3.z; at += w*float2(int2(v << 16, v) >> 16)/32767.; all += w;
+    }
+    if (all < .3) return false;
+    at *= reach/all; return true;
+}
+/** `p` and `n` are the spot and the way the mesh faces there, as the object sees them. `wear` is the shade, hollow and exposure of carved stone. */
+void stamped(inout Surface s, uint t, float3 p, float3 n, float3 wear, float dist) {
+    uint2 list = stamps.Load2(t*8); float pixel = dist*2.*F.right.w/float(F.size.x);
+    [loop] for (uint i = 0; i < list.y; i++) {
+        uint o = list.x + i*64; float4 x = asfloat(stamps.Load4(o)), y = asfloat(stamps.Load4(o + 16)), z = asfloat(stamps.Load4(o + 32)); uint3 to = stamps.Load3(o + 48);
+        float4 box = asfloat(stamps.Load4(to.x)); uint4 g = stamps.Load4(to.x + 16);
+        float3 q = float3(dot(x, float4(p, 1.)), dot(y, float4(p, 1.)), dot(z, float4(p, 1.))), m = float3(dot(x.xyz, n), dot(y.xyz, n), dot(z.xyz, n)), right = x.xyz, up = y.xyz;
+        float2 at = q.xy; float deep = box.w - q.z, facing = m.z;
+        if (g.x & AROUND) {
+            float radius = asfloat(stamps.Load(to.x + 92)), r = length(q.xz); float2 d = q.xz/max(r, 1e-6);
+            at.x = atan2(d.x, d.y)*radius; deep = radius + box.w - r; facing = dot(m.xz, d); right = x.xyz*d.y - z.xyz*d.x;
+        }
+        if (deep < 0. || deep > box.z) continue;
+        if (g.x & FOLLOWS) {
+            uint3 v = stamps.Load3(to.x + 144);
+            if (!followed(v.x, v.y, asfloat(v.z), box, q, at)) continue;
+            right = normalize(right - n*dot(n, right) + 1e-6); up = cross(n, right);
+        }
+        float px = pixel/max(.25, abs(facing)), rest = smoothstep(asfloat(g.z), asfloat(g.w), facing)*saturate((box.z - deep)/(.05*box.z));
+        float2 over = abs(at) - box.xy; float edge = max(over.x, over.y); if (edge > px || rest <= 0.) continue;
+        uint kind = g.x & 7, sets = g.y; float4 c0 = asfloat(stamps.Load4(to.x + 32)), c1 = asfloat(stamps.Load4(to.x + 48)), c2 = asfloat(stamps.Load4(to.x + 64));
+        bool clicked = F.chosen == (0x80000000u | to.z); if (clicked) s.picked = max(s.picked, saturate(1.6 + edge/max(px, 1e-6)));
+
+        // ---------- its shape ----------
+        float2 uv = float2(at.x, -at.y)/(2.*box.xy) + .5, out2 = over.x > over.y ? float2(sign(at.x), 0.) : float2(0., sign(at.y)); float4 plate = 0.;
+        if (kind == 1) { float2 e = at/box.xy, k2 = e/box.xy; float k1 = length(e), l = max(length(k2), 1e-6); edge = k1 > 1e-6 ? k1*(k1 - 1.)/l : -min(box.x, box.y); out2 = k2/l; }
+        else if (kind > 1) {
+            float3 tile = asfloat(stamps.Load3(to.x + 80)); if (kind == 2) uv = (uv*(tile.xy - 2.*RIM) + RIM)/tile.xy;
+            plate = markMap(tile, uv); if (kind == 2) { edge = plate.a*2.*box.x; out2 = plate.xy; }
+        }
+        float k = c2.y > 0. ? smoothstep(0., c2.y, -edge) : saturate(.5 - edge/max(px, 1e-6));
+        if (kind == 3 || (g.x & CUTOUT)) k *= plate.a;
+
+        // ---------- what stands in its way, and how much of it there is ----------
+        Spot spot; spot.at = at; spot.deep = deep - box.w; spot.edge = edge; spot.facing = facing; spot.hollow = wear.y; spot.exposed = wear.z; spot.p = float3(at, 0.); spot.height = 0.;
+        uint4 v = stamps.Load4(to.x + 128);
+        if (g.x & (BLOCKED | WORN)) {
+            uint2 size = uint2(v.w & 65535, v.w >> 16); float2 f = (float2(at.x, -at.y)/(2.*box.xy) + .5)*float2(size) - .5, w = frac(f); int2 c = int2(floor(f));
+            // Between two spots of the plane a slope gets deeper, and that mustn't count as something in the way.
+            float lean = 3.*box.x/float(size.x)*min(4., sqrt(saturate(1. - facing*facing))/max(facing, .1)), open = 0.; float2 worn = 0.;
+            [loop] for (uint j = 0; j < 4; j++) {
+                uint2 e = uint2(j & 1, j >> 1), a = uint2(clamp(c + int2(e), 0, int2(size) - 1)), d = stamps.Load2(v.z + (a.y*size.x + a.x)*8);
+                float share = (e.x ? w.x : 1. - w.x)*(e.y ? w.y : 1. - w.y), slack = lean + ((d.x >> 16) == (t & 65535) ? asfloat(to.y) : .008);
+                if ((d.x & 65535) == 65535 || deep <= float(d.x & 65535)/65534.*box.z + slack) open += share;
+                worn += share*float2(d.y & 255, d.y >> 8)/255.;
+            }
+            if (g.x & BLOCKED) rest *= open;
+            spot.hollow = max(spot.hollow, worn.x); spot.exposed = max(spot.exposed, worn.y);
+        }
+        if (v.y > 0) {
+            float3 sky = turnIn(t, float3(0,0,1)); spot.height = dot(q, float3(dot(x.xyz, sky), dot(y.xyz, sky), dot(z.xyz, sky)));
+            rest *= amountAt(v.x, v.y, spot);
+        }
+        if (!(g.x & FRESH)) rest *= 1. - s.dust;
+        k *= rest;
+
+        // ---------- what it changes ----------
+        if (c2.z != 0. && rest > .002) {
+            // A groove with walls at 45 degrees and a flat bottom, or a ridge like it.
+            float deepest = abs(c2.z), slope = saturate(.5 - edge/max(px, 1e-6))*saturate(.5 + (edge + deepest)/max(px, 1e-6))*saturate(deepest/max(px, 1e-6))*rest;
+            float3 away = turnOut(t, right*out2.x + up*out2.y)*slope*sign(c2.z); s.n = normalize(s.n - away); s.film = normalize(s.film - away);
+            if (c2.z > 0.) { float sunk = saturate(-edge/deepest)*rest; s.cavity *= 1. - .5*sunk; s.color *= 1. - .3*sunk; }
+        }
+        if (k <= .002) continue;
+        float3 color = c0.rgb; float rough = c0.w, metal = c1.w;
+        if (kind == 3) { float3 own = plate.rgb/max(plate.a, 1e-3); color = (sets & SETS_COLOR) ? own*color : own; sets |= SETS_COLOR; }
+        if (kind == 4 || (sets & SETS_IMAGE)) {
+            float4 r = asfloat(stamps.Load4(to.x + 112)), base = asfloat(stamps.Load4(to.x + 96)), f = float4(uv, 1., 1.);
+            if (sets & SETS_IMAGE) { f = foldBy(float2(base.w, r.w), at); plate = markMap(base.xyz, f.xy); }
+            float4 a = markMap(r.xyz, f.xy); color = plate.rgb; rough = clamp(a.z, .035, 1.); metal = a.w; sets |= SETS_COLOR | SETS_ROUGH | SETS_METAL;
+            float3 bump = turnOut(t, a.x*f.z*right + a.y*f.w*up)*asfloat(stamps.Load(to.x + 156))*k*(1. - smoothstep(8., 36., dist/max(.001, sets & SETS_IMAGE ? base.w : 2.*box.x)));
+            s.n = normalize(s.n + bump); s.film = normalize(s.film + bump*(1. - .85*s.coat));
+        }
+        if (sets & SETS_COLOR) { s.color = lerp(s.color, color, k); s.ink = lerp(s.ink, color, k); s.cover = lerp(s.cover, 1., k); s.aniso *= 1. - k; }
+        if (sets & SETS_ROUGH) { s.rough = lerp(s.rough, rough, k); s.etch = lerp(s.etch, rough, k); }
+        if (sets & SETS_METAL) s.metal = lerp(s.metal, metal, k);
+        if (sets & SETS_WET) {
+            float wet = saturate(c2.x); s.coat = lerp(s.coat, wet, k); s.film = normalize(lerp(s.film, turnOut(t, n)*sign(dot(turnOut(t, n), s.film)), .8*wet*k)); s.filmRough = lerp(s.filmRough, lerp(.22, .05, wet), k);
+            s.f0 = lerp(s.f0, lerp(.04, .006, wet), k); s.color *= 1. - .35*wet*k*(1. - s.metal);
+        }
+        if (sets & SETS_GLOW) { s.ember = s.ember*(1. - k) + c1.rgb*k; s.layer = asuint(c2.w); }
+        else if (sets & SETS_COLOR) s.ember *= 1. - k;
+        if (k > .1) s.top = to.z;
+        if (clicked) s.picked = max(s.picked, .45*k);
+    }
+}
+bool isMarked(uint t) { return stamps.Load(t*8 + 4) > 0; }
+
+/** `outward` is the way the mesh faces, whichever side it's seen from. */
+Surface surface(uint t, float3 at, float3 n0, float3 face, float3 outward, float dist, float3 marks, Chart chart) {
+    Material m = materials[things[t].material]; float3 p = toLocal(t, at);
+    Surface s = baseSurface(t, m, p, at, n0, face, dist, marks);
+    if (m.paint.x > 0. || m.d.w != 0. || m.normals.x > 0. || m.detail.x > 0. || any(m.weather.yzw != 0.)) detailed(s, t, m, p, at, n0, dist, marks, chart);
+    if (m.groove.y > 0.) dialInk(s, m, p, turnIn(t, outward));
+    if (isMarked(t)) stamped(s, t, p, turnIn(t, outward), marks, dist);
     return s;
 }
 
@@ -334,11 +505,11 @@ struct Point { float3 p, face; Surface s; uint kind; };
 Point look(float3 ro, float3 rd, Hit h, float dist) {
     uint3 i = cornersOf(h.tri); Corner a = corners[i.x], b = corners[i.y], c = corners[i.z]; float3 k = float3(1. - h.b.x - h.b.y, h.b);
     Point q; q.p = ro + rd*h.t; q.face = normalize(turnOut(h.thing, cross(b.p - a.p, c.p - a.p)));
-    float3 n = normalize(turnOut(h.thing, unpackNormal(a.n)*k.x + unpackNormal(b.n)*k.y + unpackNormal(c.n)*k.z));
+    float3 n = normalize(turnOut(h.thing, unpackNormal(a.n)*k.x + unpackNormal(b.n)*k.y + unpackNormal(c.n)*k.z)), outward = n;
     if (dot(q.face, rd) > 0.) q.face = -q.face;
     if (dot(n, q.face) < 0.) n = -n;
     Chart chart = (Chart)0; uint paper = things[h.thing].paper; if (paper > 0) chart = chartOf(i, paper, h.b);
-    q.s = surface(h.thing, q.p, n, q.face, dist, unpackMarks(a.n)*k.x + unpackMarks(b.n)*k.y + unpackMarks(c.n)*k.z, chart);
+    q.s = surface(h.thing, q.p, n, q.face, outward, dist, unpackMarks(a.n)*k.x + unpackMarks(b.n)*k.y + unpackMarks(c.n)*k.z, chart);
     if (dot(q.s.n, rd) > -.02) q.s.n = normalize(q.s.n - rd*(dot(q.s.n, rd) + .02));
     if (dot(q.s.film, rd) > -.02) q.s.film = normalize(q.s.film - rd*(dot(q.s.film, rd) + .02));
     q.kind = uint(materials[things[h.thing].material].a.w); return q;

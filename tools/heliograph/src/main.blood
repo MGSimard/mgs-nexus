@@ -342,6 +342,15 @@ pub fn main() -> u8 {
             let done = provide { std.tasks.PoolTasks } { prepare(job, view) }
             if !done || job != BUILD { return if done { 0 } else { 1 } }
         }
-        run()
+        provide { std.tasks.PoolTasks, heliograph.sound.Player } {
+            heliograph.sound.list_sounds()
+            scope {
+                let maker = fork { heliograph.sound.make_sounds() }
+                let code = run()
+                heliograph.sound.Player.stop()
+                std.tasks.Task.join_ok(move maker)
+                code
+            }
+        }
     }
 }

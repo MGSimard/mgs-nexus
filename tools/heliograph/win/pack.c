@@ -172,7 +172,8 @@ static bool picture(const uint8_t *name, size_t length, UINT size[2], BYTE *pixe
     wchar_t path[MAX_PATH];
     IWICImagingFactory *factory = NULL;
     IWICBitmapFrameDecode *frame = NULL;
-    if (!path_of(textures, name, length, path)) return false;
+    bool local = length > 4 && !memcmp(name, "lab/", 4);
+    if (local ? !path_of(source_dir, name + 4, length - 4, path) : !path_of(textures, name, length, path)) return false;
     HRESULT init = CoInitializeEx(NULL, COINIT_MULTITHREADED);
     HRESULT hr = open_picture(&factory, path, &frame);
     if (SUCCEEDED(hr)) hr = pixels ? scale_picture(factory, frame, size[0], size[1], (UINT)bytes, pixels)

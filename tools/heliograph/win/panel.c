@@ -16,15 +16,16 @@ enum { BODY, HEAD, TITLE, ICON, FONT_COUNT };
 // Sizes are at 96 DPI. ROOM is the most a name in front of a slider gets, and VALUE is where the percentages of the desk end.
 enum { WIDE = 264, PAD = 14, ROW = 24, ROOM = 76, VALUE = 226 };
 
-enum { SAYS, RULE, WELL, CELL, BUTTON, LINK, FOLD, SWITCH, SLIDER, SOLO, SWATCH, PLACE, KIND_COUNT };
+enum { SAYS, RULE, WELL, CELL, BUTTON, LINK, FOLD, SWITCH, SLIDER, SOLO, SWATCH, PLACE, TUNE, KIND_COUNT };
 // What an item does. The low byte counts within a group, and cameras have the rest to themselves.
 enum {
     MODE_ID = 0x100, SWITCH_ID = 0x200, CHECK_ID = 0x300, SOLO_ID = 0x400, LEVEL_ID = 0x500, TINT_ID = 0x600,
-    FOLD_ID = 0x700, RESET_ID = 0x800, LENS_ID = 0x900, EDIT_ID = 0xb00, CAMERA_ID = 0x10000,
-    RENDER_ID = 0xa00, PIN_ID, PLAY_ID, ALL_ID, ALONE_ID, KEEP_ID, UNDO_ID, FOCUS_ID, BENCH_ID
+    FOLD_ID = 0x700, RESET_ID = 0x800, LENS_ID = 0x900, EDIT_ID = 0xb00, TUNE_ID = 0xc00,
+    VERSION_ID = 0xd00, CAMERA_ID = 0x10000,
+    RENDER_ID = 0xa00, PIN_ID, PLAY_ID, ALL_ID, ALONE_ID, KEEP_ID, UNDO_ID, FOCUS_ID, BENCH_ID, STOP_ID, LOOP_ID
 };
 enum { APERTURE, DISTANCE, BLOOM, GLARE, TURN };
-enum { AIR, CAMERAS, CLOSE, CHECKS, FOLD_COUNT };
+enum { AIR, SOUNDS, CAMERAS, CLOSE, CHECKS, FOLD_COUNT };
 enum { AIR_BITS = SKY_COUNT - 1 };
 
 static const wchar_t *const modes[MODE_COUNT] = {L"Wireframe", L"Grey box", L"Fullbright", L"Textured", L"1997", L"Cinematic"};
@@ -45,7 +46,7 @@ typedef struct {
     int font;
     UINT colour;
     bool on, off;
-    float place;            // how far along its track a slider is, from 0 to 1
+    float place;            // how far along its track a slider is, or a sound that plays, from 0 to 1
     wchar_t label[96], value[24];
 } Item;
 
@@ -64,7 +65,7 @@ static HBITMAP bitmap;
 static UINT32 *pixels;
 static SIZE surface;
 static RECT clip;
-static bool folds[FOLD_COUNT], alone, modal, tracking;
+static bool folds[FOLD_COUNT], alone, modal, tracking, aged, loop;
 static HRESULT refused;     // why the lights weren't saved
 static POINT mouse = {-1, -1};
 static int hover, press, focus, grab, thumb = -1;
@@ -297,6 +298,42 @@ static void camera_list(void) {
     }
 }
 
+static void sound_list(void) {
+    SoundState now = sound_state();
+    put(WELL, 0, PAD, 115, 28, L"Version");
+    y += 2;
+    put(CELL, VERSION_ID, PAD + 2, 55, 24, L"Clean")->on = !aged;
+    put(CELL, VERSION_ID + 1, PAD + 58, 55, 24, L"1993")->on = aged;
+    y -= 2;
+    put(BUTTON, STOP_ID, PAD + 121, 115, 28, L"Stop")->off = !now.playing;
+    y += 32;
+    toggle(LOOP_ID, L"Loop effects and music", loop, false);
+    if (FAILED(now.failure)) {
+        wchar_t text[64] = L"No speakers or headphones found.";
+        if (now.failure != HRESULT_FROM_WIN32(ERROR_NOT_FOUND))
+            swprintf_s(text, ARRAYSIZE(text), L"Can't play sound (0x%08lX).", (unsigned long)now.failure);
+        say(BODY, BAD, PAD, ROW, text);
+        y += ROW;
+    }
+    const char *group = "";
+    for (UINT i = 0; i < sound_count(); ++i) {
+        Sound sound = sound_at(i);
+        if (strcmp(sound.group, group)) {
+            y += 6;
+            say(BODY, SOFT, PAD, ROW, wide(sound.group));
+            y += ROW;
+            group = sound.group;
+        }
+        Item *it = put(TUNE, TUNE_ID + i, PAD - 6, WIDE - 2 * PAD + 12, ROW, wide(sound.title));
+        it->on = sound.playing;
+        it->place = sound.place;
+        if (sound.wanted) wcscpy_s(it->value, ARRAYSIZE(it->value), L"Preparing");
+        else if (sound.seconds > 0) swprintf_s(it->value, ARRAYSIZE(it->value), L"%.1f s", sound.seconds);
+        y += ROW;
+    }
+    y += 10;
+}
+
 static void lay_out(void) {
     const wchar_t *title = wide(scene->cameras[state.camera].title);
     wchar_t text[96];
@@ -317,14 +354,27 @@ static void lay_out(void) {
         put(BUTTON, EDIT_ID + ADD_BOX, PAD, 115, 26, L"Add box");
         put(BUTTON, EDIT_ID + ADD_LIGHT, PAD + 121, 115, 26, L"Add light");
         y += 30;
+        put(BUTTON, EDIT_ID + ADD_MARK, PAD, 115, 26, L"Add mark");
+        if (scene->header->marks) {
+            put(LINK, EDIT_ID + PREVIOUS_MARK, PAD + 121, 55, 26, L"Prev");
+            put(LINK, EDIT_ID + NEXT_MARK, PAD + 181, 55, 26, L"Next");
+        }
+        y += 30;
     }
     if (!state.playing && *chosen) {
         swprintf_s(text, ARRAYSIZE(text), L"Selected %ls", wide(chosen));
         say(BODY, SOFT, PAD, 19, text);
         y += 19;
-        put(BUTTON, EDIT_ID + EDIT_OBJECT, PAD, 115, 26, L"Edit object");
+        put(BUTTON, EDIT_ID + EDIT_OBJECT, PAD, 115, 26, state.mark ? L"Edit mark" : L"Edit object");
         put(BUTTON, EDIT_ID + COPY_OBJECT, PAD + 121, 115, 26, L"Copy");
         y += 31;
+        if (state.mark) {
+            put(LINK, EDIT_ID + RAISE_MARK, PAD, 115, ROW, L"Bring to front");
+            put(LINK, EDIT_ID + LOWER_MARK, PAD + 121, 115, ROW, L"Send to back");
+            y += ROW;
+            say(BODY, SOFT, PAD, 19, L"Shift-drag to move the mark");
+            y += 19;
+        }
         put(LINK, EDIT_ID + DELETE_OBJECT, PAD + 152, 84, ROW, L"Delete");
     }
     if (!state.playing && state.undo) put(LINK, EDIT_ID + UNDO_EDIT, PAD, 116, ROW, L"Undo edit");
@@ -377,6 +427,7 @@ static void lay_out(void) {
         }
         y += 10;
     }
+    if (fold(SOUNDS, L"Sounds", 0)) sound_list();
     if (fold(CAMERAS, L"Cameras", 0)) {
         camera_list();
         y += 4;
@@ -454,7 +505,7 @@ static void scroll_to(int to) {
     InvalidateRect(panel, NULL, FALSE);
 }
 
-/** One Tab stop: a control that works, or the chosen one of the six views. */
+/** One Tab stop: a control that works, or the chosen one of a row of cells. */
 static bool stop(const Item *it) {
     return it->id && !it->off && (it->kind != CELL || it->on);
 }
@@ -641,6 +692,20 @@ static void draw(const Item *it) {
         if (it->on || over) box(r, 4, 0, it->on ? ON : back);
         write_text(memory, BODY, ink, inner, it->label, DT_LEFT);
         break;
+    case TUNE: {
+        RECT icon = {inner.left, r.top, inner.left + u(12), r.bottom};
+        if (it->on || over) box(r, 4, 0, it->on ? ON : back);
+        write_text(memory, ICON, it->on || over ? INK : SOFT, icon, L"\xe768", DT_CENTER);
+        write_text(memory, BODY, SOFT, inner, it->value, DT_RIGHT);
+        inner.left += u(20);
+        if (it->on) {
+            fill((RECT){inner.left, r.bottom - u(3), inner.right, r.bottom - u(2)}, EDGE);
+            fill((RECT){inner.left, r.bottom - u(3), inner.left + (int)(it->place * (inner.right - inner.left)), r.bottom - u(2)}, INK);
+        }
+        inner.right -= u(60);
+        write_text(memory, BODY, ink, inner, it->label, DT_LEFT);
+        break;
+    }
     }
 }
 
@@ -673,7 +738,7 @@ static void paint(HDC dc, RECT area) {
         const Item *it = &items[at];
         RECT r = shown(it);
         if (it->kind == SLIDER) r = (RECT){it->from - u(10), r.top + u(1), it->to + u(10), r.bottom - u(1)};
-        else if (it->kind != SWITCH && it->kind != PLACE && it->kind != FOLD) InflateRect(&r, u(2), u(2));
+        else if (it->kind != SWITCH && it->kind != PLACE && it->kind != TUNE && it->kind != FOLD) InflateRect(&r, u(2), u(2));
         box(r, 6, 2, PICK);
     }
     RECT track = bar();
@@ -718,6 +783,17 @@ static void reveal(int which) {
     if (scroll < need) scroll_to(min(need, items[at].box.top));
 }
 
+static void hear(void) {
+    sound_set(aged, loop);
+    refresh();
+}
+
+/** Keeps the list moving while something plays or is being made. */
+static void follow_sounds(void) {
+    refresh();
+    SetTimer(panel, 1, 33, NULL);
+}
+
 static void act(int id) {
     int n = id & 255;
     switch (id >= CAMERA_ID ? CAMERA_ID : id & ~255) {
@@ -732,9 +808,14 @@ static void act(int id) {
     }
     case SOLO_ID: desk_alone(desk_solo() == n ? -1 : n); break;
     case TINT_ID: choose_tint(n); return;
+    case TUNE_ID: sound_play(n); follow_sounds(); return;
+    case VERSION_ID: aged = n; hear(); return;
     case FOLD_ID:
         folds[n] = !folds[n];
-        refresh();
+        if (n == SOUNDS && folds[n]) {
+            sound_prepare();
+            follow_sounds();
+        } else refresh();
         if (folds[n]) reveal(n);
         return;
     case RESET_ID: {
@@ -749,6 +830,8 @@ static void act(int id) {
         case PLAY_ID: tell(PANEL_PLAY, 0); return;
         case ALONE_ID: alone = !alone; refresh(); return;
         case KEEP_ID: refused = desk_save(); refresh(); return;
+        case STOP_ID: sound_stop(); refresh(); return;
+        case LOOP_ID: loop = !loop; hear(); return;
         case ALL_ID: desk_alone(-1); break;
         case UNDO_ID: desk_undo(); refused = S_OK; break;
         case FOCUS_ID: settings->metres = 0; break;
@@ -772,11 +855,11 @@ static void key_down(WPARAM key, bool again) {
     if ((key == VK_SPACE || key == VK_RETURN) && !again && it->kind != SLIDER) act(focus);
     int step = key == VK_RIGHT || key == VK_UP ? 1 : key == VK_LEFT || key == VK_DOWN ? -1 : 0;
     if (it->kind == CELL && step) {
-        int next = focus - MODE_ID + (key == VK_UP ? -3 : key == VK_DOWN ? 3 : step);
-        if (next < 0 || next >= MODE_COUNT) return;
-        settings->mode = next;
-        changed();
-        focus_on(locate(MODE_ID + next));
+        // The views have two rows of three.
+        int next = focus + (key == VK_UP || key == VK_DOWN ? -step * (focus < SWITCH_ID ? 3 : 1) : step);
+        if (next >> 8 != focus >> 8 || locate(next) < 0) return;
+        act(next);
+        focus_on(locate(next));
     }
     if (it->kind != SLIDER) return;
     if (key == VK_PRIOR) step = 10;
@@ -854,7 +937,7 @@ static const BYTE roles[KIND_COUNT] = {
     [CELL] = ROLE_SYSTEM_RADIOBUTTON, [BUTTON] = ROLE_SYSTEM_PUSHBUTTON, [LINK] = ROLE_SYSTEM_PUSHBUTTON,
     [FOLD] = ROLE_SYSTEM_PUSHBUTTON, [SWITCH] = ROLE_SYSTEM_CHECKBUTTON, [SLIDER] = ROLE_SYSTEM_SLIDER,
     [SOLO] = ROLE_SYSTEM_PUSHBUTTON, [SWATCH] = ROLE_SYSTEM_PUSHBUTTON,
-    [PLACE] = ROLE_SYSTEM_RADIOBUTTON
+    [PLACE] = ROLE_SYSTEM_RADIOBUTTON, [TUNE] = ROLE_SYSTEM_PUSHBUTTON
 };
 
 /** Finds the item a caller means. `it` stays NULL for the panel itself. */
@@ -961,7 +1044,7 @@ static HRESULT STDMETHODCALLTYPE acc_state(IAccessible *self, VARIANT v, VARIANT
         else if (it->off) is |= STATE_SYSTEM_UNAVAILABLE;
         else is |= STATE_SYSTEM_FOCUSABLE | (it->id == focus && GetFocus() == panel ? STATE_SYSTEM_FOCUSED : 0);
         if (it->kind == FOLD) is |= it->on ? STATE_SYSTEM_EXPANDED : STATE_SYSTEM_COLLAPSED;
-        else if (it->on) is |= it->kind == SOLO || it->kind == BUTTON ? STATE_SYSTEM_PRESSED : STATE_SYSTEM_CHECKED;
+        else if (it->on) is |= it->kind == SOLO || it->kind == BUTTON || it->kind == TUNE ? STATE_SYSTEM_PRESSED : STATE_SYSTEM_CHECKED;
     }
     *out = (VARIANT){.vt = VT_I4, .lVal = is};
     return S_OK;
@@ -1146,6 +1229,12 @@ static LRESULT CALLBACK events(HWND hwnd, UINT message, WPARAM key, LPARAM data)
     case WM_KEYDOWN:
         key_down(key, data & (1L << 30));
         return 0;
+    case WM_TIMER: {
+        SoundState now = sound_state();
+        if (!folds[SOUNDS] || (!now.playing && !now.making)) KillTimer(hwnd, 1);
+        refresh();
+        return 0;
+    }
     case WM_COMMAND:
         act((int)key);
         return 0;
@@ -1197,6 +1286,11 @@ static LRESULT CALLBACK events(HWND hwnd, UINT message, WPARAM key, LPARAM data)
     return DefWindowProcW(hwnd, message, key, data);
 }
 
+/** Room for about a hundred controls, then each camera and each sound with its title. */
+static int needed(UINT cameras) {
+    return 136 + 2 * cameras + 2 * sound_count();
+}
+
 HWND panel_open(HWND parent, const Scene *world, Settings *changes) {
     WNDCLASSW wc = {
         .lpfnWndProc = events, .hInstance = GetModuleHandleW(NULL), .hCursor = LoadCursorW(NULL, IDC_ARROW),
@@ -1204,7 +1298,7 @@ HWND panel_open(HWND parent, const Scene *world, Settings *changes) {
     };
     scene = world;
     settings = changes;
-    limit = 128 + 2 * scene->header->cameras;       // about a hundred controls, then each camera and its chapter
+    limit = needed(scene->header->cameras);
     items = calloc(limit, sizeof(*items));
     spare = calloc(limit, sizeof(*spare));
     memory = CreateCompatibleDC(NULL);
@@ -1218,7 +1312,7 @@ HWND panel_open(HWND parent, const Scene *world, Settings *changes) {
 }
 
 bool panel_reserve(UINT cameras) {
-    int need = 128 + 2 * cameras;
+    int need = needed(cameras);
     if (need <= limit) return true;
     Item *a = realloc(items, need * sizeof(*a));
     if (!a) return false;

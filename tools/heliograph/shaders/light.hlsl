@@ -74,8 +74,10 @@ Aim aim(uint i, float3 p, float2 u, float which) {
     if (!l.count || l.total <= 0.) return aimAt(0., 0., 0., 0.);
     uint lo = l.first, hi = l.first + l.count - 1; [loop] while (lo < hi) { uint mid = (lo + hi)/2; if (emitters[mid].edge < which) lo = mid + 1; else hi = mid; }
     uint3 t = cornersOf(emitters[lo].tri); float3 a = toWorld(l.thing, corners[t.x].p), b = toWorld(l.thing, corners[t.y].p), c = toWorld(l.thing, corners[t.z].p);
-    float q = sqrt(u.x); float3 to = a*(1. - q) + b*(q*(1. - u.y)) + c*(q*u.y) - p, n = normalize(cross(b - a, c - a)); float d2 = dot(to, to), d = sqrt(d2); float3 e = spread(l.thing, n);
-    return aimAt(to/d, d, e, top3(e)/l.total*d2/max(abs(dot(n, to/d)), 1e-4));
+    float q = sqrt(u.x); float3 to = a*(1. - q) + b*(q*(1. - u.y)) + c*(q*u.y) - p, n = normalize(cross(b - a, c - a)); float d2 = dot(to, to), d = sqrt(d2); float3 e = spread(l.thing, n), lit = e;
+    // Paint on a lamp keeps its light in.
+    if (isMarked(l.thing)) { Surface s = (Surface)0; stamped(s, l.thing, toLocal(l.thing, p + to), turnIn(l.thing, n), 0., d); lit *= 1. - s.cover; }
+    return aimAt(to/d, d, lit, top3(e)/l.total*d2/max(abs(dot(n, to/d)), 1e-4));
 }
 /** Skips most shadow rays that would hardly show, and counts the rest for more, so the average stays right. */
 float worth(float3 c) { float p = min(1., top3(c)*F.keyColor.w/.003); return dice() < p ? 1./p : 0.; }
@@ -132,7 +134,7 @@ float dielectric(float c, float eta) {
         if (solid) q = look(ro, rd, h, b == 0 ? h.t : max((far + h.t)*(blur > .3 ? 8. : 1.), blur >= .5 ? 500. : 0.));
         // What the camera sees first, whatever the fog does. At the edge of a lamp or the sky these stay 0.
         if (b == 0) {
-            float3 lit = q.s.glow;
+            float3 lit = q.s.glow*(1. - q.s.cover) + q.s.ember;
             store(guideAt(at, 0), float4(q.s.color, bright(lit))); store(guideAt(at, 1), float4(q.s.n, log2(min(end, 6000.) + .1)));
         }
         if (inside != NONE) {
@@ -155,15 +157,24 @@ float dielectric(float c, float eta) {
         }
         if (!solid) { add(0, th*sky(rd)); break; }
         far += h.t; float3 v = -rd; Surface s = q.s;
+        if (top3(s.ember) > 0.) add(s.layer, th*s.ember);
         if (top3(s.soft) > 0.) {
             uint lamp = things[h.thing].lamp; float w = 1.;
             if (chance >= 0. && lamp > 0) { float3 to = q.p - last; float g = pull(lamp - 1, last, lastN)/pulls*top3(s.soft)/lamps[lamp - 1].total*dot(to, to)/max(abs(dot(q.face, rd)), 1e-4); w = chance == 0. ? 0. : chance/(chance + g); }
-            add(lamp > 0 ? layerOf(lamp - 1) : 0, th*w*(cone*h.t > .05 ? s.soft : s.glow));
+            add(lamp > 0 ? layerOf(lamp - 1) : 0, th*w*(1. - s.cover)*(cone*h.t > .05 ? s.soft : s.glow));
         }
-        if (q.kind == GLOW) break;
+        if (q.kind == GLOW) { if (s.cover < .002) break; th *= s.cover; s.color = s.ink/s.cover; }
         float ior = materials[things[h.thing].material].glow.w;
-        if (ior > 1.) {
-            bool exiting = inside == h.thing; float eta = exiting ? ior : 1./ior; float3 normal = s.n, transmitted = refract(rd, normal, eta);
+        // Paint on glass is a surface of its own: light either lands on it or goes through the glass beside it.
+        bool painted = ior > 1. && s.cover > 0.; if (painted) painted = dice() < s.cover;
+        if (painted) s.color = s.ink/s.cover;
+        else if (ior > 1.) {
+            bool exiting = inside == h.thing; float eta = exiting ? ior : 1./ior; float3 normal = s.n;
+            if (s.etch > 0.) {
+                float2 u = dice2(); float a = alpha(s.etch), c = sqrt((1. - u.x)/(1. + (a*a - 1.)*u.x)), r = sqrt(max(0., 1. - c*c));
+                float3 tilted = normalize(mul(float3(r*cos(2.*PI*u.y), r*sin(2.*PI*u.y), c), basis(normal))); if (dot(tilted, v) > 0.) normal = tilted;
+            }
+            float3 transmitted = refract(rd, normal, eta);
             if (dot(reflect(rd, normal), q.face) <= 0. || dot(transmitted, q.face) > 0.) { normal = q.face; transmitted = refract(rd, normal, eta); }
             float f = dielectric(saturate(dot(v, normal)), eta);
             if (dot(transmitted, transmitted) < .5 || dice() < f) { rd = reflect(rd, normal); ro = q.p + .00015*q.face; }

@@ -1,0 +1,135 @@
+namespace heliograph.sound
+
+fn workshop() -> Room {
+    Room { wide: 6.4, deep: 8.7, tall: 4.3, low: 1.45, mid: 0.98, high: 0.44, early: 0.72, late: 0.17, seed: 39 }
+}
+
+fn Stage.layer(mut s: Stage, sound: [f64], at: f64, db: f64, side: f64, ahead: f64) {
+    let peak = 0.0
+    for x in sound { peak = max(peak, abs(x)) }
+    if peak > 0.0 { s.place(sound, at, decibels(db) / peak, side, ahead) }
+}
+
+fn Stage.action(mut s: Stage) -> Take {
+    let out = s.finish()
+    out.press(1.4)
+    out.fade_out(0.12)
+    out.peak_at(-4.0)
+    out
+}
+
+fn button() -> Take {
+    let s = stage(workshop(), 1.2)
+    let pin = bar(967.0, 5, 0.16, 92)
+    let socket = slab(328.0, 1.6, 15, 0.13, 0.27, 3)
+    s.layer(puff(450.0, 4000.0, 0.008, 0.12, 152), 0.01, -16.0, 0.0, 0.55)
+    let clicks: [(f64, f64); 2] = [(0.056, 0.0), (0.227, -4.5)]
+    for (at, level) in clicks {
+        s.layer(knock(pin, 0.14, 0.18), at, level - 3.0, 0.0, 0.54)
+        s.layer(knock(socket, 0.56, 0.19), at + 0.007, level, 0.0, 0.57)
+        s.layer(knock(pin, 0.21, 0.18), at + 0.011, level - 12.0, 0.0, 0.54)
+    }
+    s.action()
+}
+
+// Mix grains into the force that moves the stone. Giving them their own peak
+// level brings the hiss back up even after the grains have been softened.
+fn stone_drag(seconds: f64, speed: [(f64, f64)], force: [(f64, f64)], ms: f64, seed: u64) -> Vec<f64> {
+    let motion = catching(seconds, speed, force, 0.45, ms, seed)
+    let grains: Vec<(f64, f64)> = []
+    for (at, rate) in speed { grains.push((at, rate * 34.0)) }
+    let dust = grit(seconds, grains, force, seed + 1)
+    keep_low(mut dust, 2200.0)
+    mix(mut motion, dust, 0.0, 0.095)
+    motion
+}
+
+fn lever(metal: bool) -> Take {
+    let s = stage(workshop(), 2.4)
+    let handle = if metal { bar(356.0, 9, 0.94, 70) } else { slab(186.0, 1.9, 25, 0.23, 0.39, 64) }
+    let base = slab(94.0, 1.3, 27, 0.36, 0.42, 139)
+    let ms = if metal { 0.18 } else { 0.62 }
+    let travel: f64 = if metal { 0.48 } else { 0.78 }
+    let stop = 0.17 + travel
+    s.layer(knock(handle, ms, 0.75), 0.04, -7.0, -0.19, 0.8)
+    s.layer(knock(base, 1.3, 0.46), 0.076, -6.0, 0.0, 0.88)
+    if metal {
+        let force: [(f64, f64); 5] = [(0.0, 0.0), (0.06, 1.0), (0.38, 0.43), (travel - 0.03, 0.87), (travel, 0.0)]
+        let speed: [(f64, f64); 4] = [(0.0, 28.0), (0.09, 174.0), (travel * 0.72, 260.0), (travel, 55.0)]
+        let drag = catching(travel, speed, force, 0.082, ms, 78)
+        let grit_push = grit(travel, [(0.0, 800.0), (travel * 0.5, 5800.0), (travel, 2300.0)], force, 681)
+        s.layer(ring(drag, handle, 0.37), 0.17, -9.0, 0.0, 0.82)
+        s.layer(ring(grit_push, base, 0.35), 0.17, -21.0, 0.0, 0.9)
+        keep_high(mut grit_push, 850.0)
+        keep_low(mut grit_push, 8300.0)
+        s.layer(grit_push, 0.17, -17.0, 0.09, 0.8)
+        let tooth = bar(1230.0, 4, 0.17, 78)
+        for at in [0.191f64, 0.296, 0.372, 0.437, 0.501, 0.576] {
+            s.layer(knock(tooth, 0.12, 0.22), at, -14.0, -0.03, 0.78)
+        }
+    } else {
+        let force: [(f64, f64); 8] = [(0.0, 0.0), (0.048, 1.0), (0.13, 0.09), (0.24, 0.67),
+            (0.35, 0.22), (0.54, 0.82), (0.68, 0.37), (travel, 0.0)]
+        let speed: [(f64, f64); 5] = [(0.0, 17.0), (0.1, 42.0), (0.22, 18.0), (0.52, 69.0), (travel, 23.0)]
+        let drag = stone_drag(travel, speed, force, 0.92, 78)
+        s.layer(ring(drag, handle, 0.37), 0.17, -10.0, 0.0, 0.82)
+        s.layer(ring(drag, base, 0.35), 0.17, -11.0, 0.0, 0.9)
+    }
+    s.layer(knock(base, 1.1, 0.43), stop, 0.0, 0.0, 0.88)
+    s.layer(knock(handle, ms, 1.14), stop + 0.003, -2.5, 0.22, 0.7)
+    s.layer(knock(handle, ms * 1.4, 0.85), stop + 0.032, -10.0, 0.22, 0.7)
+    s.layer(puff(42.0, 182.0, 0.003, 0.31, 14), stop, -5.0, 0.0, 1.0)
+    s.action()
+}
+
+fn stone_door() -> Take {
+    let s = stage(workshop(), 4.4)
+    let wall = slab(62.0, 1.74, 36, 0.56, 0.42, 693)
+    let edge = slab(334.0, 1.16, 30, 0.12, 0.47, 72)
+    let force: [(f64, f64); 7] = [(0.0, 0.0), (0.13, 1.0), (0.29, 0.24), (0.76, 0.78), (1.57, 0.55), (2.26, 0.92), (2.6, 0.0)]
+    let speed: [(f64, f64); 6] = [(0.0, 4.0), (0.17, 19.0), (0.36, 9.0), (1.1, 49.0), (2.3, 39.0), (2.6, 7.0)]
+    let shudder = stone_drag(2.6, speed, force, 1.5, 736)
+    let rubble = ring(shudder, edge, 0.18)
+    s.layer(knock(wall, 1.25, 0.65), 0.06, -3.0, -0.7, 1.7)
+    s.layer(ring(shudder, wall, 0.54), 0.2, -2.5, 0.0, 1.9)
+    s.layer(rubble, 0.2, -15.0, -0.43, 1.7)
+    s.layer(knock(wall, 1.0, 0.77), 2.79, 0.0, 0.83, 1.9)
+    s.layer(puff(35.0, 105.0, 0.01, 0.53, 2), 2.797, -4.0, 0.75, 1.8)
+    let d = dice(91)
+    for _ in 0..17 {
+        let delay = d.between(0.0, 0.49)
+        s.layer(knock(edge, d.between(0.21, 0.77), 0.17), 2.8 + delay, -14.0 - delay * 28.0, d.between(0.3, 1.0), 2.0)
+    }
+    s.action()
+}
+
+fn steps(metal: bool, pivot: bool) -> Take {
+    let s = stage(workshop(), if pivot { 1.6 } else { 2.8 })
+    let floor_modes = if metal { bar(147.0, 11, 0.91, 451) } else { slab(118.0, 1.32, 25, 0.21, 0.35, 43) }
+    let d = dice(88)
+    let walk: [(f64, f64, f64); 3] = [(0.04, -0.19, -1.0), (0.583, 0.19, 0.0), (1.187, -0.21, -2.0)]
+    for (at, side, level) in walk {
+        let seed = samples(at)
+        let slide = if pivot { 0.39 } else { d.between(0.09, 0.16) }
+        let scrape = grit(slide, [(0.0, 4300.0), (slide, 820.0)], [(0.0, 0.0), (slide * 0.36, 1.0), (slide, 0.0)], seed)
+        keep_low(mut scrape, if pivot { 1800.0 } else if metal { 7200.0 } else { 3900.0 })
+        if !pivot { s.layer(scrape, at, level - 12.0, side, 0.8) }
+        s.layer(ring(scrape, floor_modes, 0.36), at, level - 14.0, side, 0.83)
+        if pivot {
+            s.layer(puff(55.0, 190.0, 0.017, 0.19, 91), 0.36, -11.0, 0.15, 0.8)
+            break
+        }
+        let heel = at + 0.061
+        for (time, gain) in [(heel, level), (heel + d.between(0.087, 0.128), level - 4.2)] {
+            s.layer(puff(43.0, d.between(138.0, 183.0), 0.005, 0.22, seed + samples(time)), time, gain, side, 0.77)
+            s.layer(knock(floor_modes, d.between(1.6, 2.4), 0.88), time, gain - 4.0, side, 0.86)
+            s.layer(puff(490.0, 3820.0, 0.002, 0.136, samples(time)), time, gain - 9.0, side, 0.87)
+            if metal {
+                s.layer(knock(bar(828.0, 6, 0.43, seed), 0.23, 0.51), time + 0.011, gain - 8.5, side, 0.89)
+            }
+        }
+    }
+    let out = s.action()
+    if pivot { out.scale(0.42) }
+    out
+}

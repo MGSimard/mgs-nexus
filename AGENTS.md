@@ -69,9 +69,9 @@ This covers every project in this repo, the Shrouded World and Adventure include
 
 ## Checks are the user's job
 
-Make the edit and hand it back right away. Never run tests, lint, types, format, builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
+Make the edit and hand it back right away. Never run tests, lint, types, format, website builds or break-the-code proofs, and never trigger, watch or wait on CI, unless the user asks for that check in their current message.
 
-**Native Heliograph build exception.** When a change needs recompiling, rebuild [the Windows executable](tools/heliograph/README.md#build-and-open) without waiting for a separate request. Fix compilation errors and rebuild so the user can launch the current version for visual testing. If the build fails, say so before linking to any older executable.
+**Local tools.** Build tools as needed so the user can try the current version. For native Heliograph, rebuild [the Windows executable](tools/heliograph/README.md#build-and-open) whenever a change needs recompiling. Fix compilation errors and rebuild. If the build fails, say so before linking to any older executable.
 
 - Open the site in a browser whenever you need to see a page before you change it. Checking the finished change stays with the user.
 - Run one heavy thing at a time: a build, a test run, a browser or a batch of images. That includes what your subagents run. Several at once have crashed the user's PC.

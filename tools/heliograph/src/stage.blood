@@ -210,6 +210,10 @@ fn shape_settings(v: Value, mark: Mark) -> Settings fails { Broken } {
         _ => { fail Broken { mark, why: "\"shape\" takes a shape, such as box(1m, 1m, 2m)." } }
     }
     let .Some(names) = takes(shape) else { fail Broken { mark, why: "There's no shape called \"$shape\"." } }
+    given_settings(shape, args, names, mark)?
+}
+/// What stands between the brackets, as settings. They can have their names in front or come in the usual order.
+fn given_settings(shape: str, args: Vec<Arg>, names: Vec<str>, mark: Mark) -> Settings fails { Broken } {
     let s = Settings { what: "\"$shape\"", mark }
     for i in 0..args.len() {
         if args[i].name == "" && i >= names.len() { fail Broken { mark, why: "\"$shape\" takes fewer values than this." } }
@@ -246,6 +250,8 @@ struct Where {
 fn Where.name(w: Where, name: str) -> str { if w.path == "" { "$name${w.trail}" } else { "${w.path}.$name${w.trail}" } }
 
 struct Shot { id: str, place: Place, settings: Settings }
+/// A mark as it was written. What it lands on can come after it, so names are looked up once everything is there.
+struct Note { id: str, path: str, place: Place, settings: Settings, projected: u64 }
 /// Which material a thing asked for, with its own changes to it.
 struct Wish { like: str, own: Option<Settings>, mark: Mark }
 
@@ -256,10 +262,13 @@ struct Builder {
     stage: Stage = Stage {}
     wishes: Vec<Wish> = []
     shots: Vec<Shot> = []
+    notes: Vec<Note> = []
+    sequence: u64 = 0
     taken: Map<str, Mark>
     places: Map<str, Place>
     materials: Map<str, u32>
     textures: Map<str, u32>
+    outlines: Map<str, Trace>
 }
 
 fn Script.find(s: Script, kind: str, name: str) -> Option<u64> {
@@ -276,6 +285,7 @@ fn Script.find(s: Script, kind: str, name: str) -> Option<u64> {
 fn title_of(kind: str) -> str {
     match kind {
         "object" => "An object"
+        "outline" => "An outline"
         _ => "A $kind"
     }
 }
@@ -304,7 +314,7 @@ fn Builder.gather(mut b: Builder, body: Vec<Statement>, mut out: Settings) fails
                 for old in out.list {
                     if old.name == name && name != "click" { fail Broken { mark: s.mark, why: "\"$name\" is already set, on line ${old.mark.line}." } }
                 }
-                let values = b.scope.values(row)?
+                let values: Vec<Value> = if name == "amount" && (out.what == "A mark" || out.what == "An edit") { [.Rule(Box.new(rule_of(b.scope, row)?))] } else { b.scope.values(row)? }
                 out.list.push(Setting { name: name.clone(), mark: s.mark, values })
             }
             .Block { kind, name, like, body: inner } => {
@@ -317,7 +327,7 @@ fn Builder.gather(mut b: Builder, body: Vec<Statement>, mut out: Settings) fails
     }
 }
 fn Builder.settings(mut b: Builder, what: str, like: str, body: Vec<Statement>, mark: Mark) -> Settings fails { Broken } {
-    let out = Settings { what: what.clone(), mark, like: like.clone(), wears: what == "An object" || what == "A light" }
+    let out = Settings { what: what.clone(), mark, like: like.clone(), wears: what == "An object" || what == "A light" || what == "A mark" }
     let count = b.scope.names.len()
     b.gather(body, mut out)?
     b.scope.leave(count)
@@ -327,6 +337,7 @@ fn Builder.settings(mut b: Builder, what: str, like: str, body: Vec<Statement>, 
 fn Builder.run(mut b: Builder, script: Script, body: Vec<Statement>, at: Where) fails { Broken } {
     let count = b.scope.names.len()
     for s in body {
+        if at.top { b.sequence += 1 }
         match s.act {
             .Let { name, row } => {
                 let v = b.scope.row(row)?
@@ -372,7 +383,7 @@ fn Builder.whole(b: Builder, e: Expr) -> i64 fails { Broken } {
 }
 
 fn Builder.block(mut b: Builder, script: Script, kind: str, name: str, like: str, body: Vec<Statement>, mark: Mark, at: Where) fails { Broken } {
-    let listed = kind == "material" || kind == "texture" || kind == "sky" || kind == "tour" || kind == "edit"
+    let listed = kind == "material" || kind == "texture" || kind == "sky" || kind == "tour" || kind == "edit" || kind == "outline"
     if listed {
         // These are read once everything else is known.
         if !at.top { fail Broken { mark, why: "A $kind belongs outside every block." } }
@@ -389,6 +400,11 @@ fn Builder.block(mut b: Builder, script: Script, kind: str, name: str, like: str
         return
     }
     b.claim(script, id, mark)?
+    if kind == "mark" {
+        let settings = b.settings("A mark", "", body, mark)?
+        b.notes.push(Note { id: move id, path: at.path.clone(), place: at.place, settings, projected: b.sequence })
+        return
+    }
     if kind == "object" || kind == "light" { b.object(kind, move id, body, mark, at.place)? } else { b.group(script, kind, move id, body, mark, at)? }
 }
 
@@ -543,10 +559,12 @@ fn Builder.texture_for(mut b: Builder, script: Script, mut s: Settings, name: st
     let wanted = word_in(s.list[i].values[0], name, mark)?
     let at = b.texture(script, wanted, mark)?
     let fits = match b.stage.textures[at.to_u64()].order {
-        .Scan { .. } | .Stone { .. } => name == "image"
+        .Scan { .. } => name == "image" || name == "shape"
+        .Stone { .. } => name == "image"
         .Tile { .. } => name == "detail" || name == "crust"
         .Milling => name == "grooves"
-        .Marks => name == "decal"
+        .Marks => name == "shape" || name == "decal"
+        .Picture { .. } => name == "shape"
         .Studio => name == "panorama"
     }
     if !fits { fail Broken { mark, why: "\"$wanted\" is another kind of texture, so it can't be used for \"$name\"." } }
@@ -561,7 +579,10 @@ fn Builder.texture(mut b: Builder, script: Script, name: str, asked: Mark) -> u3
     let maps = s.text("maps")?
     let tile = s.text("tile")?
     let draw = s.word("draw")?
-    let order: Order = if maps != "" {
+    let picture = s.text("picture")?
+    let order: Order = if picture != "" {
+        .Picture { near: "${script.folder(mark)}$picture", name: move picture }
+    } else if maps != "" {
         let cutout = s.flag("cutout", false)?
         let film = s.flag("film", false)?
         if cutout && film || draw != "" && draw != "split_basalt" { fail Broken { mark, why: "This texture asks for two things that don't go together." } }
@@ -580,7 +601,7 @@ fn Builder.texture(mut b: Builder, script: Script, name: str, asked: Mark) -> u3
             "milling" => .Milling
             "scale_marks" => .Marks
             "studio" => .Studio
-            _ => { fail Broken { mark: s.at("draw"), why: "A texture needs \"maps\", \"tile\" or \"draw\" with the name of a drawing." } }
+            _ => { fail Broken { mark: s.at("draw"), why: "A texture needs \"picture\", \"maps\", \"tile\" or \"draw\" with the name of a drawing." } }
         }
     }
     s.end()?
@@ -730,9 +751,10 @@ fn Builder.cameras(mut b: Builder, script: Script) fails { Broken } {
 fn Builder.edit(mut b: Builder, script: Script, body: Vec<Statement>, mark: Mark) fails { Broken } {
     let s = b.settings("An edit", "", body, mark)?
     let target = s.text("target")?
+    for i in 0..b.stage.stamps.len() { if b.stage.stamps[i].id == target { return b.edit_mark(script, mut s, i)? } }
     let i = 0u64
     while i < b.stage.things.len() && b.stage.things[i].id != target { i += 1 }
-    if i == b.stage.things.len() { fail Broken { mark, why: "There's no object called \"$target\"." } }
+    if i == b.stage.things.len() { fail Broken { mark, why: "There's no object or mark called \"$target\"." } }
     if s.flag("delete", false)? {
         s.end()?
         if b.stage.things.len() == 1 { fail Broken { mark, why: "A scene needs at least one object." } }
@@ -748,6 +770,7 @@ fn Builder.edit(mut b: Builder, script: Script, body: Vec<Statement>, mark: Mark
             if link.object > i.to_u32() { link.object -= 1 }
             b.stage.links.push(move link)
         }
+        b.forget(i.to_u32())
         return
     }
     let t = b.stage.things[i].clone()
@@ -756,6 +779,10 @@ fn Builder.edit(mut b: Builder, script: Script, body: Vec<Statement>, mark: Mark
         b.claim(script, copy, mark)?
         t.id = copy.clone()
         t.mark = mark
+        t.moves.clear()
+        t.added = b.sequence
+    } else if s.take("at").is_some() || s.take("turn").is_some() {
+        t.moves.push((b.sequence, t.place))
     }
     t.place.at = s.point("at", .Length, t.place.at)?
     if s.take("turn") is .Some(_) { t.place = place(t.place.at, s.turn(V3 {})?) }
@@ -790,15 +817,16 @@ const GROUPS: u64 = 7
 fn stage_of(script: Script) -> Stage fails { Broken } {
     for i in 0..script.top.len() {
         if script.top[i].act is .Block { kind, name, .. } {
-            if kind != "material" && kind != "texture" && kind != "sky" { continue }
+            if kind != "material" && kind != "texture" && kind != "sky" && kind != "outline" { continue }
             if name == "" && kind != "sky" { fail Broken { mark: script.top[i].mark, why: "This $kind needs a name." } }
             if script.find(kind, name) is .Some(first) {
                 if first != i { fail Broken { mark: script.top[i].mark, why: "There's already a $kind like this, at ${script.line(script.top[first].mark)}." } }
             }
         }
     }
-    let b = Builder { taken: Map.new(), places: Map.new(), materials: Map.new(), textures: Map.new() }
+    let b = Builder { taken: Map.new(), places: Map.new(), materials: Map.new(), textures: Map.new(), outlines: Map.new() }
     b.run(script, script.top, Where { top: true })?
+    b.trace_outlines(script)?
     if b.stage.things.len() == 0 { fail Broken { mark: Mark {}, why: "A scene needs at least one object." } }
 
     // Ones that nothing uses are read too, so a mistake in them shows up now.
@@ -829,11 +857,15 @@ fn stage_of(script: Script) -> Stage fails { Broken } {
             groups.push(t.light.clone())
         }
     }
+    b.marks(script, mut groups)?
     b.cameras(script)?
+    b.sequence = 0
     for statement in script.top {
+        b.sequence += 1
         if statement.act is .Block { kind, body, .. } {
             if kind == "edit" { b.edit(script, body, statement.mark)? }
         }
     }
+    for m in b.stage.stamps { m.check_mark()? }
     move b.stage
 }

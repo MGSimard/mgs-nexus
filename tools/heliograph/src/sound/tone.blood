@@ -1,0 +1,223 @@
+namespace heliograph.sound
+
+const SR: f64 = 48000.0
+const PI: f64 = std.f64.PI
+const TURN: f64 = std.f64.TAU
+
+@inline(always)
+fn min(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+@inline(always)
+fn max(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+@inline(always)
+fn abs(a: f64) -> f64 { std.f64.abs(a) }
+fn sin(a: f64) -> f64 { std.f64.sin(a) }
+fn cos(a: f64) -> f64 { std.f64.cos(a) }
+fn pow(a: f64, b: f64) -> f64 { std.f64.pow(a, b) }
+fn exp(a: f64) -> f64 { std.f64.exp(a) }
+fn sqrt(a: f64) -> f64 { std.f64.sqrt(a) }
+fn floor(a: f64) -> f64 { std.f64.floor(a) }
+fn decibels(db: f64) -> f64 { pow(10.0, db / 20.0) }
+fn pitch(key: f64) -> f64 { 440.0 * pow(2.0, (key - 69.0) / 12.0) }
+fn samples(seconds: f64) -> u64 { if seconds > 0.0 { (seconds * SR + 0.5).to_u64() } else { 0 } }
+fn silence(seconds: f64) -> Vec<f64> { Vec.filled(samples(seconds), 0.0) }
+
+struct Dice { state: u64 }
+fn dice(seed: u64) -> Dice { Dice { state: seed.wrapping_mul(0x9E37_79B9_7F4A_7C15u64) ^ 0x1234_5678_9ABC_DEF1u64 } }
+fn Dice.unit(mut d: Dice) -> f64 {
+    d.state = d.state.wrapping_add(0x9E37_79B9_7F4A_7C15u64)
+    let a = (d.state ^ (d.state >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9u64)
+    let b = (a ^ (a >> 27)).wrapping_mul(0x94D0_49BB_1331_11EBu64)
+    ((b ^ (b >> 31)) >> 11).to_f64() / 9007199254740992.0
+}
+fn Dice.between(mut d: Dice, lo: f64, hi: f64) -> f64 { lo + (hi - lo) * d.unit() }
+fn Dice.noise(mut d: Dice) -> f64 { d.unit() * 2.0 - 1.0 }
+
+fn along(points: [(f64, f64)], t: f64) -> f64 {
+    let (first, start) = points[0]
+    if t <= first { return start }
+    for i in 1..points.len() {
+        let (t1, v1) = points[i]
+        if t < t1 {
+            let (t0, v0) = points[i - 1]
+            let u = (t - t0) / (t1 - t0)
+            return v0 + (v1 - v0) * u * u * (3.0 - 2.0 * u)
+        }
+    }
+    let (_, end) = points[points.len() - 1]
+    end
+}
+
+/// A slow random drift between 0 and 1. It ends where it began, so a sound that follows it can loop.
+struct Drift { at: Vec<f64>, seconds: f64 }
+fn drift(per_second: f64, seconds: f64, seed: u64) -> Drift {
+    let d = dice(seed)
+    let n = max(2.0, floor(per_second * seconds + 0.5)).to_u64()
+    let at: Vec<f64> = []
+    for _ in 0..n { at.push(d.unit()) }
+    Drift { at: move at, seconds }
+}
+fn Drift.now(d: Drift, t: f64) -> f64 {
+    let n = d.at.len()
+    let p = t / d.seconds * n.to_f64()
+    let whole = floor(p)
+    let u = p - whole
+    let i = whole.to_u64() % n
+    let a = d.at[i]
+    a + (d.at[(i + 1) % n] - a) * u * u * (3.0 - 2.0 * u)
+}
+
+@derive(Copy)
+struct Filter { a: f64 = 0.0, b: f64 = 0.0, c: f64 = 0.0, k: f64 = 1.4, x: f64 = 0.0, y: f64 = 0.0 }
+fn filter(hz: f64, q: f64) -> Filter {
+    let f = Filter {}
+    f.tune(hz, q)
+    f
+}
+fn Filter.tune(mut f: Filter, hz: f64, q: f64) {
+    let g = std.f64.tan(PI * min(hz, 0.47 * SR) / SR)
+    f.k = 1.0 / q
+    f.a = 1.0 / (1.0 + g * (g + f.k))
+    f.b = g * f.a
+    f.c = g * f.b
+}
+fn Filter.run(mut f: Filter, v: f64) -> (f64, f64, f64) {
+    let d = v - f.y
+    let band = f.a * f.x + f.b * d
+    let low = f.y + f.b * f.x + f.c * d
+    f.x = 2.0 * band - f.x
+    f.y = 2.0 * low - f.y
+    (low, band * f.k, v - f.k * band - low)
+}
+fn keep_low(mut s: Vec<f64>, hz: f64) {
+    let f = filter(hz, 0.707)
+    for i in 0..s.len() { let (low, _, _) = f.run(s[i]); s[i] = low }
+}
+fn keep_high(mut s: Vec<f64>, hz: f64) {
+    let f = filter(hz, 0.707)
+    for i in 0..s.len() { let (_, _, high) = f.run(s[i]); s[i] = high }
+}
+fn scale(mut s: Vec<f64>, gain: f64) { for i in 0..s.len() { s[i] = s[i] * gain } }
+fn mix(mut into: Vec<f64>, from: [f64], at: f64, gain: f64) {
+    let start = samples(at)
+    for i in 0..from.len() {
+        if start + i >= into.len() { break }
+        into[start + i] = into[start + i] + from[i] * gain
+    }
+}
+
+/// One way an object rings: its pitch, how loudly it takes part, and how long it takes to fade by 60 dB.
+@derive(Copy)
+struct Mode { hz: f64, gain: f64, fade: f64 }
+
+/// A bar that is held at one end or hanging free, like a lever arm or a pipe. Real bars are never perfectly round or even,
+/// so each pitch is a close pair that beats.
+fn bar(hz: f64, count: u64, fade: f64, seed: u64) -> Vec<Mode> {
+    let d = dice(seed)
+    let out: Vec<Mode> = []
+    for n in 0..count {
+        let k = (n.to_f64() + 1.5) / 1.5056
+        let f = hz * k * k * d.between(0.97, 1.03)
+        if f > 15000.0 { break }
+        let time = fade / (1.0 + pow(f / 1400.0, 0.9))
+        let gain = d.between(0.35, 1.0) / (1.0 + 0.10 * n.to_f64())
+        out.push(Mode { hz: f, gain, fade: time })
+        out.push(Mode { hz: f * d.between(1.002, 1.011), gain: gain * d.between(0.3, 0.8), fade: time * d.between(0.6, 1.0) })
+    }
+    out
+}
+
+/// A flat piece such as a stone slab or an iron plate. Its pitches crowd together as they rise, which is why it knocks
+/// instead of ringing a note. `long` is its length over its width, `slope` how much sooner the high pitches die.
+fn slab(hz: f64, long: f64, count: u64, fade: f64, slope: f64, seed: u64) -> Vec<Mode> {
+    let d = dice(seed)
+    let all: Vec<Mode> = []
+    let unit = 1.0 + 1.0 / (long * long)
+    for m in 1..12 {
+        for n in 1..12 {
+            let a = m.to_f64()
+            let b = n.to_f64() / long
+            let f = hz * (a * a + b * b) / unit * d.between(0.96, 1.04)
+            if f > 12000.0 { continue }
+            all.push(Mode { hz: f, gain: d.between(0.25, 1.0), fade: fade * pow(hz / f, slope) })
+        }
+    }
+    all.sort_by { a, b => if a.hz < b.hz { std.Ordering.Less } else if a.hz > b.hz { std.Ordering.Greater } else { std.Ordering.Equal } }
+    let out: Vec<Mode> = []
+    for i in 0..all.len() { if i < count { out.push(all[i]) } }
+    out
+}
+
+fn ring(push: [f64], modes: [Mode], tail: f64) -> Vec<f64> {
+    let n = push.len() + samples(tail)
+    let out: Vec<f64> = Vec.filled(n, 0.0)
+    for m in modes {
+        let r = exp(-6.907755 / (m.fade * SR))
+        let w = TURN * m.hz / SR
+        let c = 2.0 * r * cos(w)
+        let rr = r * r
+        let g = m.gain * sin(w)
+        let a = 0.0
+        let b = 0.0
+        for i in 0..n {
+            let y = (if i < push.len() { push[i] * g } else { 0.0 }) + c * a - rr * b
+            b = a
+            a = y
+            out[i] = out[i] + y
+        }
+    }
+    out
+}
+
+// Longer contact suppresses the high modes. Contact time here is in milliseconds.
+fn touch(ms: f64) -> Vec<f64> {
+    let n = max(1.0, ms * 0.001 * SR).to_u64()
+    let out: Vec<f64> = Vec.filled(n, 0.0)
+    let sum = 0.0
+    for i in 0..n {
+        out[i] = sin(PI * (i.to_f64() + 0.5) / n.to_f64())
+        sum += out[i]
+    }
+    scale(mut out, 1.0 / sum)
+    out
+}
+fn knock(modes: [Mode], ms: f64, tail: f64) -> Vec<f64> { ring(touch(ms), modes, tail) }
+
+/// A puff of noise between two pitches that fades by 60 dB in `fade` seconds.
+fn puff(low: f64, high: f64, rise: f64, fade: f64, seed: u64) -> Vec<f64> {
+    let d = dice(seed)
+    let out = silence(rise + fade)
+    for i in 0..out.len() {
+        let t = i.to_f64() / SR
+        out[i] = d.noise() * (if t < rise { t / rise } else { exp(-6.907755 * (t - rise) / fade) })
+    }
+    keep_high(mut out, low)
+    keep_low(mut out, high)
+    out
+}
+
+/// Two surfaces that catch and let go over and over, which is what makes a hinge groan and a slab judder.
+fn catching(seconds: f64, per_second: [(f64, f64)], loud: [(f64, f64)], uneven: f64, ms: f64, seed: u64) -> Vec<f64> {
+    let d = dice(seed)
+    let out = silence(seconds)
+    let hit = touch(ms)
+    let t = 0.0
+    while t < seconds {
+        mix(mut out, hit, t, along(loud, t) * d.between(1.0 - uneven, 1.0))
+        t += (1.0 + uneven * d.noise()) / max(1.0, along(per_second, t))
+    }
+    out
+}
+
+/// Grains crushed between two surfaces: thousands of tiny hits, a few of them much louder than the rest.
+fn grit(seconds: f64, per_second: [(f64, f64)], loud: [(f64, f64)], seed: u64) -> Vec<f64> {
+    let d = dice(seed)
+    let out = silence(seconds)
+    for i in 0..out.len() {
+        let t = i.to_f64() / SR
+        if d.unit() < along(per_second, t) / SR {
+            let u = d.unit()
+            out[i] = along(loud, t) * (0.08 + u * u * u * u) * (if d.unit() < 0.5 { -1.0 } else { 1.0 })
+        }
+    }
+    out
+}

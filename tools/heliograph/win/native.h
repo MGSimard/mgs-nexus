@@ -25,7 +25,7 @@ typedef struct { uint32_t draft, full, still, mode, still_mode, edition, look, f
 // DRAFT is the small picture shown in flight, FULL has the window's size and STILL goes to a file.
 enum { DRAFT, FULL, STILL, TARGET_COUNT };
 enum { STILL_COUNT = 3, STILL_WIDTH = 1280, STILL_HEIGHT = 720, OLD_LINES = 392 };
-enum { CORNERS, THINGS, MATERIALS, LAMPS, IMAGES, INDICES, EMITTERS, BLOCK_COUNT };
+enum { CORNERS, THINGS, MATERIALS, LAMPS, IMAGES, INDICES, EMITTERS, MARKS, BLOCK_COUNT };
 enum { LAYER_MAX = 8, FULL_WIDTH_MAX = 1920 };
 
 // The same numbers as the modes in src/main.blood and shaders/scene.hlsl. Keys 1 to 6 pick them in this order.
@@ -35,6 +35,7 @@ enum { MODE_WIREFRAME, MODE_GREY, MODE_FULLBRIGHT, MODE_TEXTURED, MODE_CLASSIC, 
 enum { SW_CLOUDS, SW_FOG, SW_MIST, SW_HDRI, SW_AO, SW_ACES, SW_BLOOM, SW_GLARE, SW_FOCUS, SW_FAR, SWITCH_COUNT };
 enum { SKY_BITS = 5, SKY_COUNT = 1 << SKY_BITS };
 #define NO_OBJECT 0xffffffffu
+enum { MATERIAL_FLOATS = 56 };      // numbers in one material. src/refine.blood has the same
 
 /** Everything the panel can change apart from the light desk. */
 typedef struct {
@@ -45,11 +46,12 @@ typedef struct {
     UINT old, greys, whole; // 1997 at 392 lines and 256 colours, five greys, and full detail in Wireframe and Grey box
 } Settings;
 
-// target/lab.bin, in this order: header, skies, cameras, names, paints, links, ranges, files and their text, then the blocks for the card.
+// target/lab.bin, in this order: header, skies, cameras, names, paints, marks, links, ranges, files and their text, then the blocks for the card.
 typedef struct {
     UINT magic, version, objects, cameras, lights, image_width, layers, switches;   // `switches` are the ones that start on
     UINT links, files, text, paints;            // `text` is the size of the files and their text, in bytes
-    UINT bytes[BLOCK_COUNT], spare;
+    UINT bytes[BLOCK_COUNT];
+    UINT marks, spare[3];
     char layer[LAYER_MAX][16];
 } LabHeader;
 
@@ -61,7 +63,20 @@ typedef struct {
 } LabCamera;
 
 typedef struct { char text[64]; float size[3]; UINT material; float low[3], high[3]; } LabName;
-typedef struct { char text[64]; UINT material, glows; float values[5], spare; } LabPaint;
+// `glows` is 1 for a light's material and 2 for an outline or picture that a mark can take its shape from.
+typedef struct { char text[64]; UINT material, glows; float values[5]; UINT picture; } LabPaint;
+
+/** A mark's box in the world. `at` is its middle, or on the axis when it goes around something. */
+typedef struct {
+    char text[64];
+    float right[3], up[3], out[3], at[3];
+    float size[2], depth, carve, color[3], rough, metal, glow[3], radius;
+    UINT sets, touched, file, line;
+    float angle;
+    UINT through, flags;
+} LabMark;
+enum { SETS_COLOR = 1, SETS_ROUGH = 2, SETS_METAL = 4, SETS_WET = 8, SETS_GLOW = 16, SETS_IMAGE = 32 };
+enum { MARK_PICTURE = 1, MARK_PHYSICAL = 2, MARK_SHOWN = 4 };
 
 /** Clicking `object` from `camera` leads to another camera. */
 typedef struct { UINT camera, object, to; } LabLink;
@@ -88,12 +103,20 @@ typedef struct {
     const LabCamera *cameras;
     const LabName *names;       // of each object
     const LabPaint *paints;
+    const LabMark *marks;
     const LabLink *links;
     const MeshRange *ranges;
     const LabFile *files;
     const BYTE *data;
     UINT offsets[BLOCK_COUNT], size;
 } Scene;
+
+#define MARK_BIT 0x80000000u
+static inline bool is_mark(UINT id) { return id != NO_OBJECT && (id & MARK_BIT); }
+static inline const char *selection_name(const Scene *scene, UINT id) {
+    if (id == NO_OBJECT) return NULL;
+    return is_mark(id) ? scene->marks[id & ~MARK_BIT].text : scene->names[id].text;
+}
 
 /** A whole file to read from. UnmapViewOfFile lets it go. */
 HRESULT map_file(const wchar_t *path, const void **bytes, UINT64 *size);
@@ -123,20 +146,38 @@ void desk_close(void);
 enum { PANEL_CHANGED, PANEL_CAMERA, PANEL_RENDER, PANEL_PIN, PANEL_LEAVE, PANEL_PLAY, PANEL_EDIT, PANEL_BENCH };     // wParam. lParam is the camera for PANEL_CAMERA
 typedef struct {
     UINT camera;            // the last one visited
-    bool flying, pinned, playing, undo;
+    bool flying, pinned, playing, undo, mark;
     const wchar_t *status;  // one line, such as "Cinematic, 64 samples"
     const char *chosen;     // the object last clicked, or NULL
 } PanelState;
-enum { EDIT_OBJECT, ADD_BOX, ADD_LIGHT, COPY_OBJECT, DELETE_OBJECT, UNDO_EDIT };
+enum { EDIT_OBJECT, ADD_BOX, ADD_LIGHT, COPY_OBJECT, DELETE_OBJECT, UNDO_EDIT, ADD_MARK, NEXT_MARK, PREVIOUS_MARK, RAISE_MARK, LOWER_MARK, MOVE_MARK };
+typedef struct { UINT object, mark; float at[3], normal[3]; } Pick;
 bool editor_save(HWND owner, const char *expected, size_t length, const char *text, size_t bytes);
 bool editor_undoable(void);
-bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int action, char select[64]);
+bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int action, const Pick *hit, char select[64]);
 void editor_close(void);
 HWND panel_open(HWND parent, const Scene *scene, Settings *settings);
 /** Its width in pixels at this scale. */
 int panel_width(UINT dpi);
 /** Call it whenever the state or Settings changed elsewhere. It only redraws what differs. */
 void panel_sync(const PanelState *state);
+
+// The sound library. Blood makes each sound the first time it's needed.
+typedef struct {
+    const char *title, *group;
+    float seconds, place;       // its length, or 0 until it's made, and how far along it is from 0 to 1
+    bool playing, wanted;       // `wanted` while a click waits for it to be made
+} Sound;
+typedef struct { bool playing, making; HRESULT failure; } SoundState;
+UINT sound_count(void);
+Sound sound_at(UINT index);
+SoundState sound_state(void);
+/** Makes every sound in the background. */
+void sound_prepare(void);
+void sound_play(UINT index);
+void sound_stop(void);
+/** Hears the 1993 version instead of the clean one, and repeats sounds that would end. */
+void sound_set(bool aged, bool again);
 
 /** Everything that decides what a picture shows. A finished one keeps its own, so later changes in the window don't reach it. */
 typedef struct {
@@ -172,7 +213,7 @@ HRESULT gpu_save(UINT slot, const wchar_t *output);
 void gpu_free_still(void);
 UINT gpu_rows(UINT target);
 /** What the window shows at this spot, from 0 to 1 across and down. NO_OBJECT for the sky. Call it between frames. */
-HRESULT gpu_pick(const Shot *shot, float x, float y, UINT *object);
+HRESULT gpu_pick(const Shot *shot, float x, float y, Pick *hit);
 /** Keeps the next picture the window shows, to lay over later ones up to `gpu_split`. */
 void gpu_pin(bool on);
 void gpu_split(float split);

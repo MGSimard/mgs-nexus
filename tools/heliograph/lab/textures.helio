@@ -111,6 +111,11 @@ texture salt_tile {
     roughness 0.65
 }
 
+// An outline that marks can take their shape from.
+outline splash {
+    file "spill.svg"
+}
+
 texture milling {
     draw milling
 }

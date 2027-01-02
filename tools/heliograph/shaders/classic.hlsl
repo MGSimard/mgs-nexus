@@ -4,7 +4,8 @@ float3 fogColor() { return F.horizon.rgb*.9; }
 bool unblocked(float3 o, float3 d, float end) { return end <= 1e-5 || cast<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH>(o, d, end, 1).thing == NONE; }
 void classicSurface(Point q, float3 v, float3 th, uint thing) {
     Surface s = q.s; float3 c = s.color*F.ambient.rgb*(.75 + .25*s.n.z), start = q.p + q.face*.004;
-    if (things[thing].lamp > 0) add(layerOf(things[thing].lamp - 1), th*s.glow); else c += s.glow;
+    if (things[thing].lamp > 0) add(layerOf(things[thing].lamp - 1), th*s.glow*(1. - s.cover)); else c += s.glow;
+    if (top3(s.ember) > 0.) add(s.layer, th*s.ember);
     float key = dot(s.n, F.keyFrom.xyz);
     if (key > 0.) { if (unblocked(start, F.keyFrom.xyz, 2000.)) c += F.keyColor.rgb*(s.color*key + .25*(1. - s.rough)*pow(max(dot(reflect(-v, s.n), F.keyFrom.xyz), 0.), 24.)); }
     [loop] for (uint i = 0; i < F.lamps; i++) {
@@ -24,7 +25,12 @@ void classicSurface(Point q, float3 v, float3 th, uint thing) {
         if (h.thing == NONE) { add(0, th*lerp(fogColor(), sky(rd), exp(-thick(ro, rd, 6000.)))); break; }
         far += h.t; Point q = look(ro, rd, h, far); add(0, th*fogColor()*(1. - fog)); th *= fog;
         float f = .03 + .97*pow(1. - max(dot(q.s.n, -rd), 0.), 5.), mirror = q.kind == WATER ? f : q.s.coat > .25 ? f*.85 : 0.;
-        if (q.kind != WATER) classicSurface(q, -rd, th*(1. - mirror), h.thing); else add(0, th*(1. - mirror)*q.s.color);
+        if (q.kind != WATER) classicSurface(q, -rd, th*(1. - mirror), h.thing);
+        else {
+            mirror *= 1. - q.s.cover;
+            add(0, th*(1. - mirror)*q.s.color);
+            if (top3(q.s.ember) > 0.) add(q.s.layer, th*q.s.ember);
+        }
         if (mirror < .015) break;
         th *= mirror; rd = reflect(rd, q.s.n); if (q.kind == WATER) rd = normalize(float3(rd.xy, abs(rd.z) + .0005)); ro = q.p + q.face*.004;
     }

@@ -27,7 +27,9 @@ struct Pictures { images: Vec<Image>, first: Vec<u32> }
 /// The size of a texture's image, and its corner as one number that texel() in scene.hlsl takes apart.
 fn Atlas.place(mut a: Atlas, p: Pictures, texture: u32, image: u64) -> [f64; 3] {
     if texture == NONE { return [0.0, 0.0, 0.0] }
-    let n = p.first[texture.to_u64()].to_u64() + image
+    a.put(p, p.first[texture.to_u64()].to_u64() + image)
+}
+fn Atlas.put(mut a: Atlas, p: Pictures, n: u64) -> [f64; 3] {
     let width = p.images[n].width
     let height = p.images[n].height
     if a.spots[n].is_none() {
@@ -261,6 +263,10 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
         let m = stage.materials[t.material.to_u64()]
         for texture in [m.image, m.detail, m.crust, m.normals, m.decal] { if texture != NONE { used[texture.to_u64()] = true } }
     }
+    for m in stage.stamps {
+        if m.stencil is .Pictured { texture } { used[texture.to_u64()] = true }
+        if (m.sets & SETS_IMAGE) != 0 { used[m.paint.image.to_u64()] = true }
+    }
     if stage.sky.panorama != NONE { used[stage.sky.panorama.to_u64()] = true }
     let wanted = [i for i in 0..used.len() if used[i]]
     let orders: Vec<Order> = [stage.textures[i].order.clone() for i in wanted]
@@ -273,10 +279,15 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
         image_of[wanted[n]] = images.len().to_u32()
         match move f {
             .Ok(made) => images.append_move(move made)
-            .Err(e) => { fail Broken { mark: stage.textures[wanted[n]].mark, why: "textures/${e.name} can't be read." } }
+            .Err(e) => {
+                let beside = stage.textures[wanted[n]].order is .Picture { .. }
+                fail Broken { mark: stage.textures[wanted[n]].mark, why: if beside { "${e.name} can't be read. It should be beside the scene or in the textures folder." } else { "textures/${e.name} can't be read." } }
+            }
         }
         n += 1
     }
+    let sizes = [mark_size(m, images, image_of) for m in stage.stamps]
+    let drawn = draw_outlines(stage.stamps, sizes, mut images)
     let pictures = Pictures { images, first: image_of }
 
     // Images go on the sheet in the order of their height. With the tall ones together it has fewer gaps.
@@ -306,6 +317,7 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
         shape.push(n)
     }
     let made = std.tasks.par_map_dynamic(forms, 1) { f => f.cached() }
+    stage.cut_panels(sizes, mut made, mut shape)?
     for i in 0..things.len() {
         if made[shape[i]].mesh.idx.len() == 0 {
             let id = things[i].id
@@ -347,6 +359,8 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
         push_material(mut materials, stage.materials[id], mut atlas, pictures)
     }
     let panorama = atlas.place(pictures, stage.sky.panorama, 0)
+    let plates: Vec<Plates> = []
+    for i in 0..stage.stamps.len() { plates.push(plates_of(stage.stamps[i], drawn[i], stage.textures, mut atlas, pictures)) }
     atlas.width = (atlas.width + 31) / 32 * 32
 
     // ---------- lamps ----------
@@ -382,6 +396,24 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
             push_float(mut emitters, l.edges[i])
         }
     }
+
+    // ---------- marks ----------
+    for i in 0..stage.stamps.len() {
+        let light = stage.stamps[i].light
+        if light == "" { continue }
+        let layer = layers.index_of(light) ?? layers.len()
+        if layer == layers.len() { layers.push(light.clone()) }
+        plates[i].layer = layer.to_u32()
+    }
+    // Water takes no paint, unless a mark asks for it by name.
+    let solid = [stage.materials[t.material.to_u64()].kind != WATER for t in world.things]
+    let each = [i for i in 0..stage.stamps.len()]
+    let landed = std.tasks.par_map_dynamic(each, 1) { i =>
+        let m = stage.stamps[i]
+        let worn = if m.amount is .Some(rule) { rule.uses(HOLLOW) || rule.uses(EXPOSED) } else { false }
+        world.land(m, world.beam(m, sizes[i]), solid, worn)
+    }
+    let marks = world.marks(stage.stamps, landed, plates)
 
     // ---------- objects ----------
     let records: Vec<u32> = []
@@ -439,6 +471,33 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
         for v in [c.x, c.y, c.z, m.rough, m.metal, 0.0] { names.push_u32_le(v.to_f32().to_bits()) }
         paints += 1
     }
+    for statement in script.top {
+        // The outlines and pictures a mark can take its shape from, for the lists in the window and for agents.
+        if statement.act is .Block { kind, name, .. } {
+            let fits = kind == "outline" || kind == "texture" && stage.shapes_marks(name)
+            if !fits || name.len() > 63 { continue }
+            push_text(mut names, name, 64)
+            for v in [NONE, 2, 0, 0, 0, 0, 0, if kind == "texture" { 1 } else { 0 }] { names.push_u32_le(v) }
+            paints += 1
+        }
+    }
+    for i in 0..stage.stamps.len() {
+        let m = stage.stamps[i]
+        let b = landed[i].beam
+        push_text(mut names, m.id, 64)
+        let pose = b.place
+        if m.base != NONE {
+            let t = world.things[m.base.to_u64()]
+            pose = t.place.holds(t.when_marked(m).within(pose))
+        }
+        for v in [pose.x, pose.y, pose.z, pose.at] { for n in [v.x, v.y, v.z] { names.push_u32_le(n.to_f32().to_bits()) } }
+        let c = m.paint.color
+        let g = m.paint.glow
+        for v in [b.half.x * 2.0, b.half.y * 2.0, m.depth, if m.physical() { m.cut } else { m.carve }, c.x, c.y, c.z, m.paint.rough, m.paint.metal, g.x, g.y, g.z, b.radius] { names.push_u32_le(v.to_f32().to_bits()) }
+        let flags = (if m.stencil is .Pictured { .. } { 1u32 } else { 0 }) | (if m.physical() { 2 } else { 0 }) | (if m.shown { 4 } else { 0 })
+        let touched = if m.physical() && m.shown { 1u32 } else { landed[i].on.len().to_u32() }
+        for v in [m.sets, touched, m.mark.file, m.mark.line, m.angle.to_f32().to_bits(), if m.through { 1 } else { 0 }, flags] { names.push_u32_le(v) }
+    }
     let links: Vec<u32> = []
     for l in stage.links { for v in [l.camera, l.object, l.to] { links.push(v) } }
     let sky: Vec<u32> = []
@@ -462,10 +521,11 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
 
     // ---------- the file ----------
     let header: Vec<u8> = []
-    for v in [0x424c4748u32, 8, world.things.len().to_u32(), stage.spots.len().to_u32(), glowing.len().to_u32(), atlas.width.to_u32(), layers.len().to_u32(), stage.sky.start] { header.push_u32_le(v) }
+    for v in [0x424c4748u32, 9, world.things.len().to_u32(), stage.spots.len().to_u32(), glowing.len().to_u32(), atlas.width.to_u32(), layers.len().to_u32(), stage.sky.start] { header.push_u32_le(v) }
     for v in [stage.links.len().to_u32(), script.files.len().to_u32(), texts.len().to_u32(), paints] { header.push_u32_le(v) }
     let pixels = atlas.width * atlas.height() * 2
-    for size in [corners.len(), records.len(), materials.len(), lights.len(), pixels, indices.len(), emitters.len(), 0] { header.push_u32_le((size * 4).to_u32()) }
+    for size in [corners.len(), records.len(), materials.len(), lights.len(), pixels, indices.len(), emitters.len(), marks.len()] { header.push_u32_le((size * 4).to_u32()) }
+    for v in [stage.stamps.len().to_u32(), 0, 0, 0] { header.push_u32_le(v) }
     for i in 0u64..8 { push_text(mut header, if i < layers.len() { layers[i].clone() } else { "" }, 16) }
     if File.open() == 0 { return false }
     File.bytes(header)
@@ -483,6 +543,7 @@ fn pack_scene(script: Script, stage: Stage) -> bool needs { Shapes, Codec, File,
     if pixels % 4 != 0 { File.words(Vec.filled(4 - pixels % 4, 0u32)) }
     write_words(indices)
     write_words(emitters)
+    write_words(marks)
     File.close() != 0
 }
 
@@ -498,9 +559,8 @@ fn push_material(mut to: Vec<u32>, m: Material, mut atlas: Atlas, p: Pictures) {
     push_float(mut to, m.ior)
     push_all(mut to, atlas.place(p, m.normals, 0))
     push_float(mut to, if m.normals == NONE { 0.0 } else { 0.54 })
-    push_all(mut to, atlas.place(p, m.decal, 0))
     push_float(mut to, if m.normals == NONE { 1.0 } else { 0.33 })
-    push_all(mut to, if m.decal == NONE { [0.0, 0.0, 1.0, 1.0] } else { [0.0, 0.1, 1.04, 1.04] })
+    push_all(mut to, atlas.place(p, m.decal, 0))
     push_all(mut to, [m.tide, m.salt, m.polish, m.scratches])
     push_point(mut to, m.absorption)
     push_float(mut to, m.scattering)
@@ -513,4 +573,84 @@ fn push_material(mut to: Vec<u32>, m: Material, mut atlas: Atlas, p: Pictures) {
     push_all(mut to, atlas.place(p, m.image, 1))
     push_float(mut to, m.size.y)
     push_all(mut to, [m.strength, if m.layer == .Film { 1.0 } else { 0.0 }, if m.wrap { 1.0 } else { 0.0 }, 0.0])
+}
+
+// ---------- what marks look like ----------
+/// How wide and tall a mark is. One that only gave its width keeps its shape's proportions.
+fn mark_size(m: Stamp, images: Vec<Image>, first: Vec<u32>) -> P2 {
+    if m.height > 0.0 { return p2(m.width, m.height) }
+    let tall = match m.stencil {
+        .Drawn { trace } => trace.view().height() / trace.view().width()
+        .Pictured { texture } => {
+            let image = images[first[texture.to_u64()].to_u64()]
+            image.height.to_f64() / image.width.to_f64()
+        }
+        _ => 1.0
+    }
+    p2(m.width, m.width * tall)
+}
+
+/// One image of distances for every drawing at the size it's used in. About three texels a millimetre would be wasted
+/// on a big one, because a distance stays sharp between its texels.
+struct Sheet { trace: Trace, width: u64, height: u64, tall: f64 }
+fn draw_outlines(stamps: Vec<Stamp>, sizes: Vec<P2>, mut images: Vec<Image>) -> Vec<u32> needs { std.tasks.Tasks } {
+    let out: Vec<u32> = []
+    let made: Map<u64, u32> = Map.new()
+    let sheets: Vec<Sheet> = []
+    for i in 0..stamps.len() {
+        let .Drawn { trace } = stamps[i].stencil else {
+            out.push(NONE)
+            continue
+        }
+        let size = sizes[i]
+        let long = max(size.x, size.y)
+        let pixels = max(128.0, min(1024.0, long / 0.0015))
+        let width = std.num.max(16, std.f64.ceil(pixels * size.x / long).to_u64()) + 2 * RIM
+        let height = std.num.max(16, std.f64.ceil(pixels * size.y / long).to_u64()) + 2 * RIM
+        let p = Print {}
+        trace.view().print(mut p)
+        p.word(width)
+        p.word(height)
+        p.number(floor(size.y / size.x * 1000.0))
+        let n = made.get(p.h) ?? (images.len() + sheets.len()).to_u32()
+        if n.to_u64() == images.len() + sheets.len() {
+            made.insert(p.h, n)
+            sheets.push(Sheet { trace: trace.view().to_owned(), width, height, tall: size.y / size.x })
+        }
+        out.push(n)
+    }
+    let drawn = std.tasks.par_map_dynamic(sheets, 1) { s => s.trace.distances(s.width, s.height, s.tall) }
+    images.append_move(move drawn)
+    out
+}
+
+fn plates_of(m: Stamp, drawn: u32, textures: Vec<Texture>, mut atlas: Atlas, p: Pictures) -> Plates {
+    let g = Plates {}
+    match m.stencil {
+        .Whole => {}
+        .Round => { g.kind = 1 }
+        .Drawn { .. } => {
+            g.kind = 2
+            g.shape = atlas.put(p, drawn.to_u64())
+        }
+        .Pictured { texture } => {
+            g.shape = atlas.place(p, texture, 0)
+            g.kind = 3
+            if textures[texture.to_u64()].order is .Scan { layer, .. } {
+                g.kind = 4
+                g.cutout = layer == .Cutout
+                g.response = atlas.place(p, texture, 1)
+            }
+        }
+    }
+    if (m.sets & SETS_IMAGE) != 0 {
+        g.image = atlas.place(p, m.paint.image, 0)
+        g.response = atlas.place(p, m.paint.image, 1)
+        g.size = m.paint.size
+    }
+    g
+}
+fn Stage.shapes_marks(s: Stage, name: str) -> bool {
+    for t in s.textures { if t.name == name { return t.order is .Picture { .. } || t.order is .Scan { .. } || t.order is .Marks } }
+    false
 }

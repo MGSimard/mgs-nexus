@@ -1,0 +1,46 @@
+namespace heliograph.sound
+
+/// The player in win/sound.c.
+shareable extern service Player {
+    /// Lists a sound. One that `repeats` goes on until it's stopped.
+    fn add(title: [u8], group: [u8], repeats: u32) = "hg_sound_add"
+    /// Waits until a sound has to be made and says which. -1 when Heliograph closes.
+    fn next() -> i32 = "hg_sound_next"
+    fn ready(index: u32, samples: [f32]) = "hg_sound_ready"
+    fn stop() = "hg_sound_stop"
+}
+
+struct Clip { title: str, group: str, make: fn() -> Take }
+fn Clip.repeats(c: Clip) -> bool { c.group == "Ambience" }
+
+fn library() -> Vec<Clip> {
+    [
+        Clip { title: "Button press", group: "Mechanisms", make: button },
+        Clip { title: "Metal lever", group: "Mechanisms", make: { => lever(true) } },
+        Clip { title: "Stone lever", group: "Mechanisms", make: { => lever(false) } },
+        Clip { title: "Sliding stone", group: "Mechanisms", make: stone_door },
+        Clip { title: "Steps on stone", group: "Movement", make: { => steps(false, false) } },
+        Clip { title: "Steps on a metal grate", group: "Movement", make: { => steps(true, false) } },
+        Clip { title: "Pivot on stone", group: "Movement", make: { => steps(false, true) } },
+        Clip { title: "Room tone", group: "Ambience", make: { => air(12.0, true) } },
+        Clip { title: "Wind through a gap", group: "Ambience", make: { => air(12.0, false) } },
+        Clip { title: "Rain on a ledge", group: "Ambience", make: rain },
+        Clip { title: "Cave drips", group: "Ambience", make: cave },
+        Clip { title: "Tide chamber", group: "Music", make: tide_chamber },
+    ]
+}
+
+fn list_sounds() needs { Player } {
+    for clip in library() { Player.add(clip.title, clip.group, if clip.repeats() { 1 } else { 0 }) }
+}
+
+/// Makes each sound the first time the editor asks for it.
+fn make_sounds() needs { Player } {
+    let clips = library()
+    while true {
+        let index = Player.next()
+        if index < 0 { return }
+        let make = clips[index.to_u64()].make
+        Player.ready(index.to_u32(), printed(make(), clips[index.to_u64()].repeats()))
+    }
+}

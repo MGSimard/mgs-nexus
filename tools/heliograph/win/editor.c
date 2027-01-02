@@ -68,13 +68,13 @@ bool editor_save(HWND owner, const char *expected, size_t length, const char *te
     return saved;
 }
 
-enum { X, Y, Z, RX, RY, RZ, WIDTH, DEPTH, HEIGHT, RED, GREEN, BLUE, ROUGH, METALNESS, POWER, FIELDS };
-enum { FIRST = 100, MATERIAL = 200, NOTICE };
+enum { X, Y, Z, RX, RY, RZ, WIDTH, DEPTH, HEIGHT, RED, GREEN, BLUE, ROUGH, METALNESS, POWER, ANGLE, CARVE, FIELDS };
+enum { FIRST = 100, MATERIAL = 200, NOTICE, SHAPE, THROUGH, SHOWN };
 typedef struct {
     const Scene *scene;
-    bool box, light, adding;
+    bool box, light, adding, mark, through, original_through, pictured, cut, punch, shown, original_shown;
     double initial[FIELDS], value[FIELDS], custom[5];
-    int paint, original;
+    int paint, original, shape;
     const wchar_t *title;
 } Form;
 
@@ -99,16 +99,62 @@ static void row(HWND dialog, Form *f, const wchar_t *label, int first, int count
     }
 }
 
+static void material_fields(HWND dialog, Form *f, int y);
+
 static void fields(HWND dialog, Form *f) {
     memcpy(f->custom, &f->initial[RED], sizeof(f->custom));
     SetWindowTextW(dialog, f->title);
     row(dialog, f, L"Position (m)   X  Y  Z", X, 3, 10);
     row(dialog, f, L"Rotation (deg)   X  Y  Z", RX, 3, 30);
     int y = 50;
-    if (f->box) {
+    if (f->mark) {
+        row(dialog, f, L"Width, depth, height (m)", WIDTH, 3, y);
+        y += 20;
+        if (!f->cut) {
+            row(dialog, f, L"Fade out at (deg)", ANGLE, 1, y);
+            HWND check = control(dialog, L"BUTTON", L"Through", THROUGH, BS_AUTOCHECKBOX | WS_TABSTOP, 162, y, 99, 15);
+            SendMessageW(check, BM_SETCHECK, f->through, 0);
+            y += 20;
+        }
+        if (!f->cut || f->initial[CARVE] > 0) {
+            row(dialog, f, f->cut ? L"Cut depth (mm)" : L"Carve (mm)", CARVE, 1, y);
+            y += 20;
+        }
+        control(dialog, L"STATIC", L"Shape", -1, 0, 10, y + 3, 90, 12);
+        HWND shapes = control(dialog, L"COMBOBOX", L"", SHAPE, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 108, y, 153, 130);
+        if (!f->adding) {
+            SendMessageW(shapes, CB_ADDSTRING, 0, (LPARAM)L"Keep current");
+            SendMessageW(shapes, CB_SETITEMDATA, 0, -1);
+        }
+        for (int i = 0; i < 2; ++i) {
+            int k = (int)SendMessageW(shapes, CB_ADDSTRING, 0, (LPARAM)(i ? L"Round" : L"Rectangle"));
+            SendMessageW(shapes, CB_SETITEMDATA, k, -2 - i);
+        }
+        for (UINT i = 0; i < f->scene->header->paints; ++i) {
+            const LabPaint *p = &f->scene->paints[i];
+            if (p->glows != 2 || (f->cut && p->picture)) continue;
+            wchar_t name[64];
+            swprintf_s(name, ARRAYSIZE(name), L"%hs", p->text);
+            int k = (int)SendMessageW(shapes, CB_ADDSTRING, 0, (LPARAM)name);
+            SendMessageW(shapes, CB_SETITEMDATA, k, i);
+        }
+        SendMessageW(shapes, CB_SETCURSEL, 0, 0);
+        y += 21;
+        HWND shown = control(dialog, L"BUTTON", L"Show mark", SHOWN, BS_AUTOCHECKBOX | WS_TABSTOP, 10, y, 90, 15);
+        SendMessageW(shown, BM_SETCHECK, f->shown, 0);
+        y += 19;
+    } else if (f->box) {
         row(dialog, f, L"Size (m)   X  Y  Z", WIDTH, 3, y);
         y += 20;
     }
+    if (!f->punch) material_fields(dialog, f, y);
+    int bottom = f->punch ? 136 : f->mark ? 257 : 175;
+    control(dialog, L"STATIC", L"", NOTICE, 0, 10, bottom - 24, 250, 20);
+    control(dialog, L"BUTTON", L"Save", IDOK, WS_TABSTOP | BS_DEFPUSHBUTTON, 147, bottom, 55, 16);
+    control(dialog, L"BUTTON", L"Cancel", IDCANCEL, WS_TABSTOP, 206, bottom, 55, 16);
+}
+
+static void material_fields(HWND dialog, Form *f, int y) {
     control(dialog, L"STATIC", L"Material", -1, 0, 10, y + 3, 90, 12);
     HWND list = control(dialog, L"COMBOBOX", L"", MATERIAL, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 108, y, 153, 130);
     SendMessageW(list, CB_ADDSTRING, 0, (LPARAM)(f->adding ? L"Custom" : L"Keep current"));
@@ -126,14 +172,11 @@ static void fields(HWND dialog, Form *f) {
     SendMessageW(list, CB_SETCURSEL, selected, 0);
     y += 21;
     row(dialog, f, f->light ? L"Glow   R  G  B" : L"Colour   R  G  B", RED, 3, y);
-    if (f->light) row(dialog, f, L"Power", POWER, 1, y + 20);
-    else {
+    if (f->light && !f->mark) row(dialog, f, L"Power", POWER, 1, y + 20);
+    else if (!f->light) {
         row(dialog, f, L"Roughness", ROUGH, 1, y + 20);
         row(dialog, f, L"Metal", METALNESS, 1, y + 40);
     }
-    control(dialog, L"STATIC", L"", NOTICE, 0, 10, 151, 250, 20);
-    control(dialog, L"BUTTON", L"Save", IDOK, WS_TABSTOP | BS_DEFPUSHBUTTON, 147, 175, 55, 16);
-    control(dialog, L"BUTTON", L"Cancel", IDCANCEL, WS_TABSTOP, 206, 175, 55, 16);
 }
 
 static bool invalid(HWND dialog, int i, const wchar_t *message) {
@@ -172,13 +215,24 @@ static bool collect(HWND dialog, Form *f) {
         if (empty || *end || !isfinite(v) || fabs(v) > 100000)
             return invalid(dialog, i, L"Enter a number between -100000 and 100000.");
         if (i >= WIDTH && i <= HEIGHT && v < .001) return invalid(dialog, i, L"Size must be at least 0.001 m.");
-        if (i >= RED && (v < 0 || (!f->light && v > 1)))
+        if (i == ANGLE && (v <= 0 || v > 180))
+            return invalid(dialog, i, L"Use an angle above 0 and up to 180 degrees.");
+        if (i >= RED && i <= POWER && (v < 0 || (!f->light && v > 1)))
             return invalid(dialog, i, f->light ? L"Enter zero or more." : L"Enter a value from 0 to 1.");
         f->value[i] = v;
     }
     if (f->light && max(f->value[RED], max(f->value[GREEN], f->value[BLUE])) < .000001)
         return invalid(dialog, RED, L"At least one glow value must be positive.");
-    f->paint = selected_paint(dialog);
+    f->paint = f->punch ? -1 : selected_paint(dialog);
+    if (f->mark) {
+        HWND list = GetDlgItem(dialog, SHAPE);
+        f->shape = (int)SendMessageW(list, CB_GETITEMDATA, SendMessageW(list, CB_GETCURSEL, 0, 0), 0);
+        f->through = IsDlgButtonChecked(dialog, THROUGH) == BST_CHECKED;
+        f->shown = IsDlgButtonChecked(dialog, SHOWN) == BST_CHECKED;
+        if (f->shape != -1) f->pictured = f->shape >= 0 && f->scene->paints[f->shape].picture;
+        if (f->pictured && f->value[CARVE]) return invalid(dialog, CARVE, L"Choose an outline to carve, or set Carve to 0.");
+        if (f->cut && f->initial[CARVE] && f->value[CARVE] <= 0) return invalid(dialog, CARVE, L"Use a positive cut depth.");
+    }
     return true;
 }
 
@@ -211,13 +265,55 @@ static bool ask(HWND owner, Form *f) {
         .dialog = {.style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME | DS_SETFONT | DS_CENTER,
                    .cx = 271, .cy = 201}, .points = 9, .font = L"Segoe UI"
     };
+    if (f->mark) form.dialog.cy = f->punch ? 162 : 283;
     return DialogBoxIndirectParamW(GetModuleHandleW(NULL), &form.dialog, owner, dialog_events, (LPARAM)f) == 1;
 }
 
-static void fill(Form *f, UINT index, View view, int action) {
+static void fill(Form *f, UINT index, View view, int action, const Pick *hit) {
     double *a = f->initial;
     f->original = -1;
-    f->adding = action == ADD_BOX || action == ADD_LIGHT;
+    f->adding = action == ADD_BOX || action == ADD_LIGHT || action == ADD_MARK;
+    f->mark = action == ADD_MARK || (!f->adding && is_mark(index));
+    double deg = 180 / acos(-1.0);
+    if (f->mark) {
+        f->title = f->adding ? L"Add mark" : action == COPY_OBJECT ? L"Copy mark" : L"Edit mark";
+        if (f->adding) {
+            f->shown = f->original_shown = true;
+            const float *n = hit->normal;
+            for (int i = 0; i < 3; ++i) a[X+i] = hit->at[i];
+            a[RX] = atan2(hypot(n[0], n[1]), n[2])*deg;
+            a[RZ] = hypot(n[0], n[1]) > .0001 ? atan2(n[0], -n[1])*deg : 0;
+            a[WIDTH] = a[HEIGHT] = .4;
+            a[DEPTH] = .15;
+            a[ANGLE] = 60;
+            a[RED] = a[GREEN] = a[BLUE] = 1;
+            a[ROUGH] = .55;
+            return;
+        }
+        const LabMark *m = &f->scene->marks[index & ~MARK_BIT];
+        f->light = (m->sets & SETS_GLOW) != 0;
+        f->pictured = (m->flags & MARK_PICTURE) != 0;
+        f->cut = (m->flags & MARK_PHYSICAL) != 0;
+        f->punch = f->cut && !m->carve;
+        f->shown = f->original_shown = (m->flags & MARK_SHOWN) != 0;
+        f->through = f->original_through = m->through;
+        for (int i = 0; i < 3; ++i) {
+            a[X+i] = m->at[i] + (action == COPY_OBJECT ? m->right[i]*m->size[0] : 0);
+            a[RED+i] = f->punch ? 0 : f->light ? m->glow[i] : (m->sets & SETS_COLOR) ? m->color[i] : 1;
+        }
+        double horizontal = hypot(m->right[0], m->right[1]);
+        a[RX] = horizontal > 1e-6 ? atan2(m->up[2], m->out[2])*deg : 0;
+        a[RY] = atan2(-m->right[2], horizontal)*deg;
+        a[RZ] = (horizontal > 1e-6 ? atan2(m->right[1], m->right[0]) : atan2(-m->up[0], m->up[1]))*deg;
+        a[WIDTH] = m->size[0];
+        a[HEIGHT] = m->size[1];
+        a[DEPTH] = m->depth;
+        a[CARVE] = m->carve*1000.;
+        a[ANGLE] = m->angle;
+        a[ROUGH] = f->punch ? 0 : m->rough;
+        a[METALNESS] = m->metal;
+        return;
+    }
     if (f->adding) {
         f->light = action == ADD_LIGHT;
         f->box = true;
@@ -234,7 +330,7 @@ static void fill(Form *f, UINT index, View view, int action) {
     const Scene *scene = f->scene;
     const LabName *name = &scene->names[index];
     const Thing *t = (const Thing *)(scene->data + scene->offsets[THINGS]) + index;
-    const float *m = (const float *)(scene->data + scene->offsets[MATERIALS]) + 60 * t->material;
+    const float *m = (const float *)(scene->data + scene->offsets[MATERIALS]) + MATERIAL_FLOATS * t->material;
     f->light = t->lamp != 0;
     f->box = name->size[0] > 0;
     f->title = action == COPY_OBJECT ? L"Copy object" : f->light ? L"Edit light" : L"Edit object";
@@ -246,7 +342,7 @@ static void fill(Form *f, UINT index, View view, int action) {
         a[RED + i] = m[(f->light ? 16 : 0) + i];
     }
     if (action == COPY_OBJECT) a[X] += f->box ? a[WIDTH] : .5;
-    double deg = 180 / acos(-1.0), horizontal = hypot(r[0], r[4]);
+    double horizontal = hypot(r[0], r[4]);
     a[RX] = horizontal > 1e-6 ? atan2(r[9], r[10]) * deg : 0;
     a[RY] = atan2(-r[8], horizontal) * deg;
     a[RZ] = (horizontal > 1e-6 ? atan2(r[4], r[0]) : atan2(-r[1], r[5])) * deg;
@@ -262,7 +358,7 @@ static bool changed(const Form *f, int start, int count) {
 }
 
 static bool describe(char *text, size_t room, const Scene *scene, UINT index, int action, Form *f, char name[64]) {
-    const char *target = index == NO_OBJECT ? "" : scene->names[index].text;
+    const char *target = selection_name(scene, index);
     size_t used = 0;
 #define ADD(...) do { int n = _snprintf_s(text + used, room - used, _TRUNCATE, __VA_ARGS__); if (n < 0) return false; used += n; } while (0)
     if (action == DELETE_OBJECT) {
@@ -272,11 +368,21 @@ static bool describe(char *text, size_t room, const Scene *scene, UINT index, in
     if (f->adding || action == COPY_OBJECT) {
         FILETIME now;
         GetSystemTimeAsFileTime(&now);
-        sprintf_s(name, 64, "%s_%lx%08lx", f->light ? "lamp" : "object", now.dwHighDateTime, now.dwLowDateTime);
+        sprintf_s(name, 64, "%s_%lx%08lx", f->mark ? "mark" : f->light ? "lamp" : "object", now.dwHighDateTime, now.dwLowDateTime);
     } else strcpy_s(name, 64, target);
     double *v = f->value;
+    if (action == RAISE_MARK || action == LOWER_MARK) {
+        ADD("\nedit { target \"%s\"; %s }\n", target, action == RAISE_MARK ? "above" : "below");
+        return true;
+    }
+    if (action == MOVE_MARK) {
+        ADD("\nedit { target \"%s\"; at %.8fm %.8fm %.8fm }\n", target, v[X], v[Y], v[Z]);
+        return true;
+    }
     const LabPaint *paint = f->paint < 0 ? NULL : &scene->paints[f->paint];
-    if (f->adding) {
+    if (f->adding && f->mark) {
+        ADD("\nmark %s {\n", name);
+    } else if (f->adding) {
         ADD("\n%s %s {\n    shape box(%.8fm, %.8fm, %.8fm)\n", f->light ? "light" : "object", name, v[WIDTH], v[DEPTH], v[HEIGHT]);
         if (f->light) ADD("    group %s\n", scene->header->layers > 1 ? scene->header->layer[1] : "key");
     } else {
@@ -285,8 +391,17 @@ static bool describe(char *text, size_t room, const Scene *scene, UINT index, in
         if (f->box && changed(f, WIDTH, 3)) ADD("    size %.8fm %.8fm %.8fm\n", v[WIDTH], v[DEPTH], v[HEIGHT]);
     }
     if (f->adding || action == COPY_OBJECT || changed(f, X, 3)) ADD("    at %.8fm %.8fm %.8fm\n", v[X], v[Y], v[Z]);
-    if (changed(f, RX, 3)) ADD("    turn %.8fdeg %.8fdeg %.8fdeg\n", v[RX], v[RY], v[RZ]);
-    if (f->light && (f->adding || changed(f, POWER, 1))) ADD("    power %.8f\n", v[POWER]);
+    if ((f->mark && f->adding) || changed(f, RX, 3)) ADD("    turn %.8fdeg %.8fdeg %.8fdeg\n", v[RX], v[RY], v[RZ]);
+    if (f->mark) {
+        if (f->shape != -1) ADD("    shape %s\n", f->shape == -2 ? "rectangle" : f->shape == -3 ? "round" : scene->paints[f->shape].text);
+        if (f->adding || changed(f, WIDTH, 1) || changed(f, HEIGHT, 1)) ADD("    size %.8fm %.8fm\n", v[WIDTH], v[HEIGHT]);
+        if (f->adding || changed(f, DEPTH, 1)) ADD("    depth %.8fm\n", v[DEPTH]);
+        if (!f->cut && (f->adding || changed(f, ANGLE, 1))) ADD("    angle %.8fdeg\n", v[ANGLE]);
+        if (!f->cut && f->through != f->original_through) ADD("    through %s\n", f->through ? "yes" : "no");
+        if (f->shown != f->original_shown) ADD("    shown %s\n", f->shown ? "yes" : "no");
+        if (changed(f, CARVE, 1)) ADD("    %s %.8fmm\n", f->cut ? "cut" : "carve", v[CARVE]);
+    }
+    if (f->light && !f->mark && (f->adding || changed(f, POWER, 1))) ADD("    power %.8f\n", v[POWER]);
     if (f->adding) {
         if (paint) ADD("    material like %s {\n", paint->text);
         else ADD("    material {\n");
@@ -302,7 +417,7 @@ static bool describe(char *text, size_t room, const Scene *scene, UINT index, in
     return true;
 }
 
-bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int action, char select[64]) {
+bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int action, const Pick *hit, char select[64]) {
     if (action == UNDO_EDIT) {
         Change *old = history;
         if (!old || !editor_save(owner, old->text, old->after, old->text, old->before)) return false;
@@ -311,15 +426,23 @@ bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int ac
         free(old);
         return true;
     }
-    if (object == NO_OBJECT && action != ADD_LIGHT && action != ADD_BOX) return false;
+    if (object == NO_OBJECT && action != ADD_LIGHT && action != ADD_BOX && action != ADD_MARK) return false;
+    if (action == ADD_MARK && hit->object == NO_OBJECT) {
+        MessageBoxW(owner, L"Click the surface where the mark should start.", L"Heliograph", MB_ICONINFORMATION);
+        return false;
+    }
     Form f = {.scene = scene};
-    if (action != DELETE_OBJECT) {
-        fill(&f, object, view, action);
+    if (action == RAISE_MARK || action == LOWER_MARK || action == MOVE_MARK) {
+        if (!is_mark(object)) return false;
+        if (action == MOVE_MARK) for (int k = 0; k < 3; ++k) f.value[X+k] = hit->at[k];
+    } else if (action != DELETE_OBJECT) {
+        fill(&f, object, view, action, hit);
         if (!ask(owner, &f)) return false;
-        if (action == EDIT_OBJECT && !changed(&f, X, 6) && !(f.box && changed(&f, WIDTH, 3)) &&
+        if (action == EDIT_OBJECT && !changed(&f, X, 6) && !((f.box || f.mark) && changed(&f, WIDTH, 3)) &&
+            !(f.mark && (f.shape != -1 || f.shown != f.original_shown || f.through != f.original_through || (!f.cut && changed(&f, ANGLE, 1)) || changed(&f, CARVE, 1))) &&
             !changed(&f, RED, f.light ? 3 : 5) && !(f.light && changed(&f, POWER, 1)) &&
             (f.paint < 0 || (int)scene->paints[f.paint].material == f.original)) return false;
-    } else if (scene->header->objects == 1) {
+    } else if (!is_mark(object) && scene->header->objects == 1) {
         MessageBoxW(owner, L"The scene needs at least one object.", L"Heliograph", MB_ICONINFORMATION);
         return false;
     }
@@ -342,7 +465,7 @@ bool editor_apply(HWND owner, const Scene *scene, UINT object, View view, int ac
     if (history && (history->after != before || memcmp(history->text, root, before))) editor_close();
     change->before = before;
     change->after = after;
-    strcpy_s(change->selected, 64, object == NO_OBJECT ? "" : scene->names[object].text);
+    strcpy_s(change->selected, 64, object == NO_OBJECT ? "" : selection_name(scene, object));
     change->previous = history;
     history = change;
     strcpy_s(select, 64, name);

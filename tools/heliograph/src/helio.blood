@@ -361,7 +361,7 @@ fn Reader.statement(mut r: Reader) -> Statement fails { Broken } {
         }
         return Statement { mark, act: .If { when, body, otherwise } }
     }
-    if r.word("part") {
+    if r.word("part") && r.words[r.at + 1].kind != .Text {
         r.at += 1
         let name = r.name()?
         let settings: Vec<Wanted> = []
@@ -383,6 +383,11 @@ fn Reader.statement(mut r: Reader) -> Statement fails { Broken } {
         return Statement { mark, act: .Part { name, settings, body } }
     }
 
+    if r.word("from") || r.word("part") {
+        let name = r.words[r.at].text.clone()
+        r.at += 1
+        return Statement { mark, act: .Set { name, row: r.row()? } }
+    }
     // A block has its { on the same line. Anything else is a setting and its values.
     let kind = r.name()?
     let called = r.kind() == .Word && !is_reserved(r.words[r.at].text)
@@ -405,6 +410,8 @@ fn Reader.statement(mut r: Reader) -> Statement fails { Broken } {
 // ---------- values ----------
 enum Value {
     Field { model: Box<Model> }
+    /// How much of a mark shows, which only the surface it lands on can tell.
+    Rule { rule: Box<Rule> }
     Number { value: f64, unit: Unit }
     Truth { on: bool }
     /// A name that isn't a value of its own, such as a material's.
@@ -608,6 +615,14 @@ struct Script { files: Vec<Source> = [], top: Vec<Statement> = [] }
 
 fn Script.line(s: Script, m: Mark) -> str { "${s.files[m.file.to_u64()].name}:${m.line}" }
 
+/// The folder of the file a line is in, with its slash.
+fn Script.folder(s: Script, m: Mark) -> str {
+    let name = s.files[m.file.to_u64()].name
+    let cut = name.len()
+    while cut > 0 && name.byte(cut - 1) != 47 { cut -= 1 }
+    name[0..cut].clone()
+}
+
 /// Adds a file, with the ones it uses in the place of each `use`.
 fn Script.load(mut s: Script, name: str, asked: Mark) needs { Texts } fails { Broken } {
     for f in s.files { if f.name == name { return } }
@@ -619,6 +634,7 @@ fn Script.load(mut s: Script, name: str, asked: Mark) needs { Texts } fails { Br
     if missing && file == 0 { s.files.push(Source { name: name.clone(), text: "" }) }
     if missing { fail Broken { mark: asked, why: "There's no file called $name." } }
     let text = std.text.from_utf8(bytes) catch { _ => { fail Broken { mark: asked, why: "$name isn't saved as UTF-8." } } }
+    if name.len() > 55 { fail Broken { mark: asked, why: "$name is too long. The name of a file has room for 51 letters with its folders." } }
     let words = words_of(text, file) catch {
         e => {
             s.files.push(Source { name: name.clone(), text: "" })
@@ -637,6 +653,27 @@ fn Script.load(mut s: Script, name: str, asked: Mark) needs { Texts } fails { Br
             s.load("$folder$file", statement.mark)?
             continue
         }
+        // Drawings travel with the Helio text, because stone that's carved again for a picture needs the same cuts.
+        if statement.act is .Block { kind, body, .. } {
+            if kind == "outline" {
+                for one in body {
+                    if one.act is .Set { name: setting, row } {
+                        if setting != "file" || row.items.len() != 1 { continue }
+                        if row.items[0].node is .Text { text: drawing } { s.attach("$folder$drawing", one.mark)? }
+                    }
+                }
+            }
+        }
         s.top.push(move statement)
     }
+}
+/// Adds a drawing's text, which isn't Helio.
+fn Script.attach(mut s: Script, name: str, asked: Mark) needs { Texts } fails { Broken } {
+    for f in s.files { if f.name == name { return } }
+    let size = Texts.size(name)
+    let bytes = Vec.zeroed_u8(if size > 0 { size.to_u64() } else { 0 })
+    if size < 0 || size > 0 && Texts.read(name, mut bytes) == 0 { fail Broken { mark: asked, why: "There's no file called ${name[4..name.len()]} beside the scene." } }
+    if name.len() > 55 { fail Broken { mark: asked, why: "$name is too long. The name of a file has room for 51 letters with its folders." } }
+    let text = std.text.from_utf8(bytes) catch { _ => { fail Broken { mark: asked, why: "$name isn't saved as UTF-8." } } }
+    s.files.push(Source { name: name.clone(), text: move text })
 }

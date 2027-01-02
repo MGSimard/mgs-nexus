@@ -36,6 +36,12 @@ Potential techniques:
 - Ensure navigation points correspond to actual environmental geometry.
 - Avoid inconsistencies between adjacent viewpoints.
 
+## Sound
+
+**Settled.** Use original, locally generated audio. Do not download or use anyone else's audio, including recorded room responses.
+
+[Heliograph](../../../../../tools/heliograph/README.md#sounds) makes the effects, ambience, music and echoes in Blood and plays them in its editor. Keep two versions of each sound, **Clean** and **1993**.
+
 ## Interactive Elements
 
 Potential implementation:

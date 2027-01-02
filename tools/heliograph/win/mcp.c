@@ -248,8 +248,31 @@ static void inspect(const Scene *scene, Json args) {
     }
     send_text("\\nMaterials");
     for (UINT i = 0; i < scene->header->paints; ++i) {
+        if (scene->paints[i].glows == 2) continue;
         send_text(" ");
         escaped(scene->paints[i].text);
+    }
+    send_text("\\nMark shapes: rectangle round");
+    for (UINT i = 0; i < scene->header->paints; ++i) {
+        if (scene->paints[i].glows != 2) continue;
+        send_text(" ");
+        escaped(scene->paints[i].text);
+    }
+    send_text("\\nMarks from back to front in metres");
+    for (UINT i = 0; i < scene->header->marks; ++i) {
+        const LabMark *m = &scene->marks[i];
+        if (!strstr(m->text, filter)) continue;
+        char line[512];
+        send_text("\\n");
+        escaped(m->text);
+        sprintf_s(line, sizeof(line), " at [%.6g %.6g %.6g] from [%.5g %.5g %.5g] up [%.5g %.5g %.5g] size [%.6g %.6g] depth %.6g%s%s%s | %u objects | ",
+            m->at[0], m->at[1], m->at[2], m->out[0], m->out[1], m->out[2], m->up[0], m->up[1], m->up[2],
+            m->size[0], m->size[1], m->depth, m->through ? " through" : "", (m->flags & MARK_SHOWN) ? "" : " hidden",
+            (m->flags & MARK_PHYSICAL) ? m->carve ? " cut" : " punch" : "", m->touched);
+        send_text(line);
+        escaped(scene->files[m->file].name);
+        sprintf_s(line, sizeof(line), ":%u", m->line);
+        send_text(line);
     }
     send_text("\\nObjects and world bounds in metres");
     for (UINT i = 0; i < scene->header->objects; ++i) {
@@ -359,7 +382,7 @@ static void call(Json params) {
             char summary[3072], file[4 * MAX_PATH];
             WideCharToMultiByte(CP_UTF8, 0, project, -1, file, sizeof(file), NULL, NULL);
             bool refresh = is(tool, "build_scene");
-            sprintf_s(summary, sizeof(summary), "%s | %u objects | %u cameras | %s", file, scene.header->objects,
+            sprintf_s(summary, sizeof(summary), "%s | %u objects | %u marks | %u cameras | %s", file, scene.header->objects, scene.header->marks,
                 scene.header->cameras, live(refresh) ? (refresh ? "Editor reload requested" : "Editor connected") : "Headless");
             warn(&scene, summary, sizeof(summary));
             result(summary, false);
@@ -374,7 +397,7 @@ static const char tools[] =
     "\"result\":{\"tools\":["
     "{\"name\":\"open_project\",\"description\":\"Select an existing Helio root for this session and report whether its editor is open.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Absolute .helio path or a path relative to the server working directory.\"}},\"required\":[\"path\"],\"additionalProperties\":false}},"
     "{\"name\":\"build_scene\",\"description\":\"Compile the current project and request a background reload in its open editor. Names any shape that came out coarser than asked.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"required\":[],\"additionalProperties\":false}},"
-    "{\"name\":\"inspect_scene\",\"description\":\"List camera names, materials, object IDs and world bounds in metres. Sampled shapes also give the size of their smallest detail. Shapes without one have exact edges.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"filter\":{\"type\":\"string\",\"description\":\"Case-sensitive substring of the object ID.\"}},\"required\":[],\"additionalProperties\":false}},"
+    "{\"name\":\"inspect_scene\",\"description\":\"List cameras, materials, mark shapes, marks in layer order with placement and object counts, and objects with world bounds in metres. Sampled shapes also give the size of their smallest detail.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"filter\":{\"type\":\"string\",\"description\":\"Case-sensitive substring of the object or mark ID.\"}},\"required\":[],\"additionalProperties\":false}},"
     "{\"name\":\"edit_scene\",\"description\":\"Append Helio to the root after compiling the proposed scene. Names any shape that came out coarser than asked. Example: object sample_box { shape box(1m, 1m, 1m); at 0m 0m 1m; material { color 0.8 0.2 0.1 } }. Move it with edit { target \\\"sample_box\\\"; at 2m 0m 1m }.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"helio\":{\"type\":\"string\",\"description\":\"One or more Helio statements. Saved to disk on success.\"}},\"required\":[\"helio\"],\"additionalProperties\":false}},"
     "{\"name\":\"render_view\",\"description\":\"Return a 1280 by 720 PNG and its path. Choose a saved camera or frame an object in the scene from one side. Default is the first camera in Textured. Other objects can occlude it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"object\":{\"type\":\"string\",\"description\":\"Exact object ID\"},\"side\":{\"type\":\"string\",\"enum\":[\"front\",\"right\",\"back\",\"left\",\"top\",\"bottom\"]},\"camera\":{\"type\":\"string\",\"description\":\"Saved camera name\"},\"mode\":{\"type\":\"string\",\"enum\":[\"Wireframe\",\"Grey box\",\"Fullbright\",\"Textured\",\"1997\",\"Cinematic\"]}},\"required\":[],\"additionalProperties\":false}}"
     "]}";

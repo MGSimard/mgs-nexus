@@ -1,0 +1,666 @@
+namespace heliograph
+
+// Finds what every mark lands on and writes it for the card. A mark is a box that looks along one direction: the first
+// surface it meets takes the paint, and whatever lies behind that stays clean.
+
+/// A mark's box in the world. Its frame points right, up and towards where the mark comes from.
+@derive(Copy)
+struct Beam {
+    place: Place
+    half: P2
+    /// From its near side to its far one, and how much of that lies in front of its spot.
+    depth: f64
+    margin: f64
+    /// Above 0 it's wrapped around the frame's up at this distance.
+    radius: f64 = 0.0
+}
+fn Beam.local(b: Beam, world: V3) -> V3 { b.place.back(world.sub(b.place.at)) }
+/// Across, up and how deep: the same numbers `stamped` in scene.hlsl works with.
+@inline(always)
+fn Beam.unrolled(b: Beam, q: V3) -> V3 {
+    if b.radius > 0.0 { v3(std.f64.atan2(q.x, q.z) * b.radius, q.y, b.radius + b.margin - length2(q.x, q.z)) } else { v3(q.x, q.y, b.margin - q.z) }
+}
+
+/// One object's triangles inside the box, unrolled, with how squarely each faces the mark.
+struct Patch { who: u32, points: Vec<V3>, squares: Vec<f64> }
+
+/// What a mark landed on. `plane` has two numbers a spot: how deep the first surface is and whose it is, then how hollow
+/// and how exposed it is there.
+struct Landing {
+    beam: Beam
+    on: Vec<u32> = []
+    plane: Vec<u32> = []
+    wide: u64 = 1
+    tall: u64 = 1
+    blocked: bool = false
+    grid: Vec<u32> = []
+    cells: [u64; 3] = [1, 1, 1]
+    reach: f64 = 1.0
+}
+
+fn World.mesh(w: World, who: u64) -> view Mesh { w.made[w.shape[who]].mesh }
+
+fn Thing.when_marked(t: Thing, m: Stamp) -> Place {
+    for (sequence, pose) in t.moves { if sequence > m.projected { return pose } }
+    t.place
+}
+
+fn World.patch(w: World, b: Beam, who: u64, pose: Place) -> Patch {
+    let out = Patch { who: who.to_u32(), points: [], squares: [] }
+    let m = w.made[w.shape[who]].mesh
+    let p = b.place.within(pose)
+    let step = b.radius * 0.12
+    let wall = b.radius + b.margin
+    let open: Vec<(V3, V3, V3)> = []
+    for t in 0..m.triangles() {
+        let first = p.out(m.corner(m.idx[t * 3].to_u64()))
+        let second = p.out(m.corner(m.idx[t * 3 + 1].to_u64()))
+        let third = p.out(m.corner(m.idx[t * 3 + 2].to_u64()))
+        if min(first.y, min(second.y, third.y)) > b.half.y || max(first.y, max(second.y, third.y)) < -b.half.y { continue }
+        let side = if b.radius > 0.0 { wall } else { b.half.x }
+        if min(first.x, min(second.x, third.x)) > side || max(first.x, max(second.x, third.x)) < -side { continue }
+        if b.radius == 0.0 && (min(first.z, min(second.z, third.z)) > b.margin || max(first.z, max(second.z, third.z)) < b.margin - b.depth) { continue }
+        let n = second.sub(first).cross(third.sub(first)).unit()
+        // A flat triangle on something round has to be cut up before it can be unrolled.
+        open.push((first, second, third))
+        while open.len() > 0 {
+            let (a, c, d) = open[open.len() - 1]
+            open.truncate(open.len() - 1)
+            if b.radius > 0.0 {
+                if min(a.z, min(c.z, d.z)) > wall || max(a.z, max(c.z, d.z)) < -wall ||
+                    min(a.x, min(c.x, d.x)) > wall || max(a.x, max(c.x, d.x)) < -wall ||
+                    min(a.y, min(c.y, d.y)) > b.half.y || max(a.y, max(c.y, d.y)) < -b.half.y { continue }
+                let ab = length2(c.x - a.x, c.z - a.z)
+                let bc = length2(d.x - c.x, d.z - c.z)
+                let ca = length2(a.x - d.x, a.z - d.z)
+                if max(ab, max(bc, ca)) > step {
+                    if ab >= bc && ab >= ca {
+                        let mid = a.add(c).scale(0.5)
+                        open.push((a, mid, d))
+                        open.push((mid, c, d))
+                    } else if bc >= ca {
+                        let mid = c.add(d).scale(0.5)
+                        open.push((a, c, mid))
+                        open.push((a, mid, d))
+                    } else {
+                        let mid = d.add(a).scale(0.5)
+                        open.push((a, c, mid))
+                        open.push((mid, c, d))
+                    }
+                    continue
+                }
+            }
+            let u = b.unrolled(a)
+            let v = b.unrolled(c)
+            let q = b.unrolled(d)
+            let square = n.z
+            if b.radius > 0.0 {
+                let round = TURN * b.radius
+                if v.x - u.x > round * 0.5 { v.x -= round } else if u.x - v.x > round * 0.5 { v.x += round }
+                if q.x - u.x > round * 0.5 { q.x -= round } else if u.x - q.x > round * 0.5 { q.x += round }
+                let middle = a.add(c).add(d)
+                square = (n.x * middle.x + n.z * middle.z) / max(1e-9, length2(middle.x, middle.z))
+            }
+            if min(u.x, min(v.x, q.x)) > b.half.x || max(u.x, max(v.x, q.x)) < -b.half.x { continue }
+            if min(u.y, min(v.y, q.y)) > b.half.y || max(u.y, max(v.y, q.y)) < -b.half.y { continue }
+            if min(u.z, min(v.z, q.z)) > b.depth || max(u.z, max(v.z, q.z)) < 0.0 { continue }
+            for one in [u, v, q] { out.points.push(one) }
+            out.squares.push(square)
+        }
+    }
+    out
+}
+
+/// Where a spot of the mark lies on its plane.
+@inline(always)
+fn Landing.pixel(l: Landing, v: V3) -> P2 { p2((v.x / l.beam.half.x + 1.0) * 0.5 * l.wide.to_f64(), (1.0 - v.y / l.beam.half.y) * 0.5 * l.tall.to_f64()) }
+/// Visits every spot of the plane that a triangle covers, and its middle, however small it is.
+fn Landing.cover(l: Landing, a: V3, b: V3, c: V3, mut to: Vec<(u64, f64)>) {
+    to.clear()
+    let wide = l.wide.to_f64()
+    let tall = l.tall.to_f64()
+    let half = l.beam.half
+    let p = l.pixel(a)
+    let q = l.pixel(b)
+    let r = l.pixel(c)
+    let area = (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)
+    let left = max(0.0, std.f64.ceil(min(p.x, min(q.x, r.x)) - 0.5)).to_i64()
+    let right = min(wide - 1.0, floor(max(p.x, max(q.x, r.x)) - 0.5)).to_i64()
+    let top = max(0.0, std.f64.ceil(min(p.y, min(q.y, r.y)) - 0.5)).to_i64()
+    let bottom = min(tall - 1.0, floor(max(p.y, max(q.y, r.y)) - 0.5)).to_i64()
+    if abs(area) > 1e-12 {
+        for j in top..=bottom {
+            for i in left..=right {
+                let x = i.to_f64() + 0.5
+                let y = j.to_f64() + 0.5
+                let e = ((q.x - x) * (r.y - y) - (q.y - y) * (r.x - x)) / area
+                let f = ((r.x - x) * (p.y - y) - (r.y - y) * (p.x - x)) / area
+                let g = 1.0 - e - f
+                if e < -1e-9 || f < -1e-9 || g < -1e-9 { continue }
+                to.push(((j * l.wide.to_i64() + i).to_u64(), a.z * e + b.z * f + c.z * g))
+            }
+        }
+    }
+    let m = a.add(b).add(c).scale(1.0 / 3.0)
+    if abs(m.x) < half.x && abs(m.y) < half.y {
+        let at = l.pixel(m)
+        to.push((floor(at.y).to_u64() * l.wide + floor(at.x).to_u64(), m.z))
+    }
+}
+
+/// How much nearer than the first surface something may seem and still be that surface. Stone is carved again, closer
+/// up, for finished pictures, and that moves it by more. scene.hlsl gets these with every pair.
+fn World.slack(w: World, who: u64) -> f64 { if w.ranges[w.shape[who]].carved { 0.06 } else { 0.008 } }
+
+fn World.land(w: World, m: Stamp, b: Beam, solid: Vec<bool>, worn: bool) -> Landing {
+    let out = Landing { beam: b }
+    if !m.shown || m.punch || m.cut > 0.0 && m.sets == 0 { return out }
+    if m.follow { return w.follow(m, move out) }
+    let longest = max(b.half.x, b.half.y) * 2.0
+    let texel = max(0.004, longest / 512.0)
+    out.wide = std.f64.ceil(max(4.0, b.half.x * 2.0 / texel)).to_u64()
+    out.tall = std.f64.ceil(max(4.0, b.half.y * 2.0 / texel)).to_u64()
+
+    // The world's view of the box, to leave out everything that's far from it.
+    let low = v3(1e30, 1e30, 1e30)
+    let high = v3(-1e30, -1e30, -1e30)
+    let wall = b.radius + b.margin
+    for x in [-1.0f64, 1.0] {
+        for y in [-1.0f64, 1.0] {
+            for z in [b.margin, b.margin - b.depth] {
+                let at = b.place.out(if b.radius > 0.0 { v3(x * wall, y * b.half.y, if z > 0.0 { wall } else { -wall }) } else { v3(x * b.half.x, y * b.half.y, z) })
+                low = v3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z))
+                high = v3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z))
+            }
+        }
+    }
+    let patches: Vec<Patch> = []
+    for i in 0..w.things.len() {
+        if w.things[i].added > m.projected { continue }
+        let pose = w.things[i].when_marked(m)
+        let to = if w.things[i].moves.len() == 0 { w.bounds[i] } else { bounds_of(w.mesh(i), pose) }
+        if to.from.x > high.x || to.to.x < low.x || to.from.y > high.y || to.to.y < low.y || to.from.z > high.z || to.to.z < low.z { continue }
+        let asked = m.on.contains(i.to_u32())
+        if !solid[i] && !asked || m.through && m.picky && !asked { continue }
+        let patch = w.patch(b, i, pose)
+        if patch.squares.len() > 0 { patches.push(move patch) }
+    }
+
+    let count = out.wide * out.tall
+    let near = Vec.filled(count, std.f64.INFINITY)
+    let whose = Vec.filled(count, 65535u32)
+    let spots: Vec<(u64, f64)> = []
+    for p in patches {
+        if m.through && !worn { break }
+        if w.cutout[p.who.to_u64()] { continue }
+        for t in 0..p.squares.len() {
+            if p.squares[t] <= 0.0 { continue }
+            out.cover(p.points[t * 3], p.points[t * 3 + 1], p.points[t * 3 + 2], mut spots)
+            for (o, d) in spots {
+                if d < 0.0 || d > b.depth || d >= near[o] { continue }
+                near[o] = d
+                whose[o] = p.who & 65535
+            }
+        }
+    }
+    let limit = cos(radians(m.angle))
+    for p in patches {
+        if m.picky && !m.on.contains(p.who) || m.except.contains(p.who) { continue }
+        let same = w.slack(p.who.to_u64())
+        let seen = false
+        for t in 0..p.squares.len() {
+            if p.squares[t] <= limit { continue }
+            out.cover(p.points[t * 3], p.points[t * 3 + 1], p.points[t * 3 + 2], mut spots)
+            for (o, d) in spots {
+                if d < 0.0 || d > b.depth { continue }
+                if m.through || d <= near[o] + (if whose[o] == (p.who & 65535) { same } else { 0.008 }) { seen = true } else { out.blocked = true }
+            }
+        }
+        if seen { out.on.push(p.who) }
+    }
+    if out.on.len() == 0 { out.blocked = false }
+    if out.on.len() == 0 || !out.blocked && !worn { return out }
+
+    let around = if worn { spread_out(near, out.wide, out.tall, std.f64.ceil(0.03 / texel).to_u64()) } else { near.clone() }
+    for o in 0..count {
+        let deep = if near[o] < std.f64.INFINITY { floor(near[o] / b.depth * 65534.0 + 0.5).to_u32() } else { 65535u32 }
+        out.plane.push(deep | whose[o] << 16)
+        let d = if deep == 65535 { 0.0 } else { (near[o] - around[o]) / 0.012 }
+        out.plane.push(floor(clamp01(d) * 255.0 + 0.5).to_u32() | floor(clamp01(-d) * 255.0 + 0.5).to_u32() << 8)
+    }
+    out
+}
+
+/// The average around every spot, leaving out the ones that hold nothing.
+fn spread_out(from: Vec<f64>, wide: u64, tall: u64, reach: u64) -> Vec<f64> {
+    let now = from.clone()
+    for across in [true, false] {
+        let next = Vec.filled(now.len(), 0.0f64)
+        let lines = if across { tall } else { wide }
+        let long = if across { wide } else { tall }
+        for line in 0..lines {
+            let sum: f64 = 0.0
+            let have: f64 = 0.0
+            let first = if across { line * wide } else { line }
+            let hop = if across { 1u64 } else { wide }
+            for i in 0..long + reach {
+                if i < long && now[first + i * hop] < std.f64.INFINITY {
+                    sum += now[first + i * hop]
+                    have += 1.0
+                }
+                if i >= reach * 2 + 1 && i - reach * 2 - 1 < long && now[first + (i - reach * 2 - 1) * hop] < std.f64.INFINITY {
+                    sum -= now[first + (i - reach * 2 - 1) * hop]
+                    have -= 1.0
+                }
+                if i >= reach { next[first + (i - reach) * hop] = if have > 0.5 { sum / have } else { std.f64.INFINITY } }
+            }
+        }
+        now = move next
+    }
+    now
+}
+
+// ---------- marks that follow a curved surface ----------
+/// A corner of the surface, and where it lies on the mark once it's known.
+@derive(Copy)
+struct Step { at: V3, n: V3, along: V3, spot: P2, far: f64, known: bool }
+
+/// The turn that takes one direction to another, used on a third.
+fn carried(v: V3, from: V3, to: V3) -> V3 {
+    let axis = from.cross(to)
+    let c = from.dot(to)
+    if c < -0.9999 { return v }
+    v.scale(c).add(axis.cross(v)).add(axis.scale(axis.dot(v) / (1.0 + c)))
+}
+
+/// Walks outwards over the surface from the middle of the mark and keeps track of how far it went right and up, so the
+/// mark bends with the surface instead of being projected through it. The result is a small grid around the surface,
+/// which fits the plain, the carved and the finest version of a shape alike.
+fn World.follow(w: World, m: Stamp, move out: Landing) -> Landing {
+    let b = out.beam
+    if m.on.len() == 0 { return out }
+    let who = m.on[0].to_u64()
+    let mesh = w.made[w.shape[who]].mesh
+    let p = b.place.within(w.things[who].when_marked(m))
+    let size = max(b.half.x, b.half.y)
+    let step = size / 16.0
+    let room = v3(b.half.x + step * 2.0, b.half.y + step * 2.0, 0.0)
+    let nodes: Vec<Step> = []
+    let faces: Vec<[u32; 3]> = []
+    let found: Map<(i64, i64, i64), u32> = Map.new()
+    let open: Vec<(V3, V3, V3)> = []
+    for t in 0..mesh.triangles() {
+        open.push((p.out(mesh.corner(mesh.idx[t * 3].to_u64())), p.out(mesh.corner(mesh.idx[t * 3 + 1].to_u64())), p.out(mesh.corner(mesh.idx[t * 3 + 2].to_u64()))))
+        while open.len() > 0 {
+            let (a, c, d) = open[open.len() - 1]
+            open.truncate(open.len() - 1)
+            if min(a.x, min(c.x, d.x)) > room.x || max(a.x, max(c.x, d.x)) < -room.x { continue }
+            if min(a.y, min(c.y, d.y)) > room.y || max(a.y, max(c.y, d.y)) < -room.y { continue }
+            if min(a.z, min(c.z, d.z)) > b.margin || max(a.z, max(c.z, d.z)) < b.margin - b.depth { continue }
+            let ab = c.sub(a).length()
+            let bc = d.sub(c).length()
+            let ca = a.sub(d).length()
+            let most = max(ab, max(bc, ca))
+            if most > step {
+                // The same edge is always halved, whichever of its triangles it's seen from, so both keep sharing corners.
+                if ab == most {
+                    let mid = a.add(c).scale(0.5)
+                    open.push((a, mid, d))
+                    open.push((mid, c, d))
+                } else if bc == most {
+                    let mid = c.add(d).scale(0.5)
+                    open.push((a, c, mid))
+                    open.push((a, mid, d))
+                } else {
+                    let mid = d.add(a).scale(0.5)
+                    open.push((a, c, mid))
+                    open.push((mid, c, d))
+                }
+                continue
+            }
+            let n = c.sub(a).cross(d.sub(a))
+            let face = [0u32; 3]
+            let k = 0u64
+            for at in [a, c, d] {
+                let key = (floor(at.x * 10000.0 + 0.5).to_i64(), floor(at.y * 10000.0 + 0.5).to_i64(), floor(at.z * 10000.0 + 0.5).to_i64())
+                let index = found.get(key) ?? nodes.len().to_u32()
+                if index.to_u64() == nodes.len() {
+                    found.insert(key, index)
+                    nodes.push(Step { at, n: V3 {}, along: V3 {}, spot: P2 {}, far: std.f64.INFINITY, known: false })
+                }
+                nodes[index.to_u64()].n = nodes[index.to_u64()].n.add(n)
+                face[k] = index
+                k += 1
+            }
+            if face[0] != face[1] && face[1] != face[2] && face[2] != face[0] { faces.push(face) }
+        }
+    }
+    if faces.len() == 0 { return out }
+    for i in 0..nodes.len() { nodes[i].n = nodes[i].n.unit() }
+    let beside: Vec<Vec<u32>> = [[] for _ in 0..nodes.len()]
+    for f in faces {
+        for k in 0u64..3 {
+            let a = f[k]
+            let c = f[(k + 1) % 3]
+            if !beside[a.to_u64()].contains(c) { beside[a.to_u64()].push(c) }
+            if !beside[c.to_u64()].contains(a) { beside[c.to_u64()].push(a) }
+        }
+    }
+
+    // It starts where the middle of the mark meets the surface first.
+    let start = V3 { z: -1e30 }
+    let way = v3(0.0, 0.0, 1.0)
+    for f in faces {
+        let a = nodes[f[0].to_u64()].at
+        let c = nodes[f[1].to_u64()].at
+        let d = nodes[f[2].to_u64()].at
+        let n = c.sub(a).cross(d.sub(a))
+        if n.z <= 0.0 { continue }
+        let e = (c.x * d.y - c.y * d.x) / n.z
+        let g = (d.x * a.y - d.y * a.x) / n.z
+        if e < -1e-9 || g < -1e-9 || e + g > 1.0 + 1e-9 { continue }
+        let z = a.z * e + c.z * g + d.z * (1.0 - e - g)
+        if z > start.z {
+            start = v3(0.0, 0.0, z)
+            way = n.unit()
+        }
+    }
+    if start.z < -1e29 { return out }
+    let right = v3(1.0, 0.0, 0.0)
+    let along = right.sub(way.scale(right.dot(way))).unit()
+    // Open corners by distance: a simple pile with the nearest one on top.
+    let pile: Vec<(f64, u32)> = []
+    for i in 0..nodes.len() {
+        let to = nodes[i].at.sub(start)
+        let far = to.length()
+        if far > step * 1.5 || nodes[i].n.dot(way) < 0.2 { continue }
+        nodes[i].along = carried(along, way, nodes[i].n)
+        let flat = to.sub(way.scale(to.dot(way)))
+        let long = max(1e-12, flat.length())
+        nodes[i].spot = p2(flat.dot(along) * far / long, flat.dot(way.cross(along)) * far / long)
+        nodes[i].far = far
+        heap_push(mut pile, (far, i.to_u32()))
+    }
+    let limit = length2(b.half.x, b.half.y) + step * 3.0
+    while heap_pop(mut pile) is .Some(next) {
+        let (far, index) = next
+        let i = index.to_u64()
+        if nodes[i].known || far > nodes[i].far { continue }
+        nodes[i].known = true
+        if far > limit { continue }
+        for other in beside[i] {
+            let k = other.to_u64()
+            let d = far + nodes[k].at.sub(nodes[i].at).length()
+            if nodes[k].known || d >= nodes[k].far { continue }
+            // The average over every neighbour that's already placed, which keeps small errors from adding up.
+            let spot = P2 {}
+            let lean = V3 {}
+            let weight = 0.0
+            for from in beside[k] {
+                let q = nodes[from.to_u64()]
+                if !q.known { continue }
+                let to = nodes[k].at.sub(q.at)
+                let long = max(1e-9, to.length())
+                let flat = to.sub(q.n.scale(to.dot(q.n)))
+                let short = max(1e-12, flat.length())
+                let share = 1.0 / long
+                spot = spot.add(q.spot.add(p2(flat.dot(q.along) * long / short, flat.dot(q.n.cross(q.along)) * long / short)).scale(share))
+                lean = lean.add(carried(q.along, q.n, nodes[k].n).scale(share))
+                weight += share
+            }
+            nodes[k].spot = spot.scale(1.0 / weight)
+            nodes[k].along = lean.sub(nodes[k].n.scale(lean.dot(nodes[k].n))).unit()
+            nodes[k].far = d
+            heap_push(mut pile, (d, other))
+        }
+    }
+
+    let extent = v3(b.half.x * 2.0, b.half.y * 2.0, b.depth)
+    let cell = max(extent.most() / 47.0, size / 20.0)
+    out.cells = [std.f64.ceil(extent.x / cell).to_u64() + 1, std.f64.ceil(extent.y / cell).to_u64() + 1, std.f64.ceil(extent.z / cell).to_u64() + 1]
+    out.reach = limit * 1.2
+    let gap = v3(extent.x / (out.cells[0] - 1).to_f64(), extent.y / (out.cells[1] - 1).to_f64(), extent.z / (out.cells[2] - 1).to_f64())
+    let count = out.cells[0] * out.cells[1] * out.cells[2]
+    let best = Vec.filled(count, std.f64.INFINITY)
+    out.grid = Vec.filled(count, 0x80008000u32)
+    let origin = v3(-b.half.x, -b.half.y, b.margin - b.depth)
+    let near = cell * 1.9
+    for f in faces {
+        let a = nodes[f[0].to_u64()]
+        let c = nodes[f[1].to_u64()]
+        let d = nodes[f[2].to_u64()]
+        if !a.known || !c.known || !d.known { continue }
+        let low = v3(min(a.at.x, min(c.at.x, d.at.x)) - near, min(a.at.y, min(c.at.y, d.at.y)) - near, min(a.at.z, min(c.at.z, d.at.z)) - near).sub(origin)
+        let high = v3(max(a.at.x, max(c.at.x, d.at.x)) + near, max(a.at.y, max(c.at.y, d.at.y)) + near, max(a.at.z, max(c.at.z, d.at.z)) + near).sub(origin)
+        for z in out.cell(low.z / gap.z, 2)..=out.cell(high.z / gap.z, 2) {
+            for y in out.cell(low.y / gap.y, 1)..=out.cell(high.y / gap.y, 1) {
+                for x in out.cell(low.x / gap.x, 0)..=out.cell(high.x / gap.x, 0) {
+                    let at = origin.add(v3(x.to_f64() * gap.x, y.to_f64() * gap.y, z.to_f64() * gap.z))
+                    let k = closest(at, a.at, c.at, d.at)
+                    let d2 = a.at.scale(k.x).add(c.at.scale(k.y)).add(d.at.scale(k.z)).sub(at).length()
+                    let o = (z * out.cells[1] + y) * out.cells[0] + x
+                    if d2 > near || d2 >= best[o] { continue }
+                    best[o] = d2
+                    let spot = a.spot.scale(k.x).add(c.spot.scale(k.y)).add(d.spot.scale(k.z))
+                    out.grid[o] = signed16(spot.x / out.reach) | signed16(spot.y / out.reach) << 16
+                }
+            }
+        }
+    }
+    out.on.push(who.to_u32())
+    out
+}
+fn Landing.cell(l: Landing, v: f64, k: u64) -> u64 { max(0.0, min((l.cells[k] - 1).to_f64(), v)).to_u64() }
+fn signed16(v: f64) -> u32 { (floor(max(-1.0, min(1.0, v)) * 32767.0 + 0.5).to_i32() + 65536).to_u32() & 65535 }
+
+/// The spot of a triangle nearest to a point, as shares of its three corners.
+fn closest(p: V3, a: V3, b: V3, c: V3) -> V3 {
+    let ab = b.sub(a)
+    let ac = c.sub(a)
+    let ap = p.sub(a)
+    let d1 = ab.dot(ap)
+    let d2 = ac.dot(ap)
+    if d1 <= 0.0 && d2 <= 0.0 { return v3(1.0, 0.0, 0.0) }
+    let bp = p.sub(b)
+    let d3 = ab.dot(bp)
+    let d4 = ac.dot(bp)
+    if d3 >= 0.0 && d4 <= d3 { return v3(0.0, 1.0, 0.0) }
+    let vc = d1 * d4 - d3 * d2
+    if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
+        let v = d1 / (d1 - d3)
+        return v3(1.0 - v, v, 0.0)
+    }
+    let cp = p.sub(c)
+    let d5 = ab.dot(cp)
+    let d6 = ac.dot(cp)
+    if d6 >= 0.0 && d5 <= d6 { return v3(0.0, 0.0, 1.0) }
+    let vb = d5 * d2 - d1 * d6
+    if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
+        let v = d2 / (d2 - d6)
+        return v3(1.0 - v, 0.0, v)
+    }
+    let va = d3 * d6 - d5 * d4
+    if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
+        let v = (d4 - d3) / (d4 - d3 + d5 - d6)
+        return v3(0.0, 1.0 - v, v)
+    }
+    let all = va + vb + vc
+    v3(va / all, vb / all, vc / all)
+}
+
+fn heap_push(mut pile: Vec<(f64, u32)>, one: (f64, u32)) {
+    pile.push(one)
+    let i = pile.len() - 1
+    while i > 0 {
+        let up = (i - 1) / 2
+        if pile[up].0 <= pile[i].0 { break }
+        pile.swap(up, i)
+        i = up
+    }
+}
+fn heap_pop(mut pile: Vec<(f64, u32)>) -> Option<(f64, u32)> {
+    if pile.len() == 0 { return .None }
+    let last = pile.len() - 1
+    pile.swap(0, last)
+    let top = pile[last]
+    pile.truncate(last)
+    let i = 0u64
+    while true {
+        let least = i
+        for k in [i * 2 + 1, i * 2 + 2] { if k < last && pile[k].0 < pile[least].0 { least = k } }
+        if least == i { break }
+        pile.swap(i, least)
+        i = least
+    }
+    .Some(top)
+}
+
+// ---------- where a mark starts ----------
+/// Its box in the world, once the sizes of everything are known.
+fn World.beam(w: World, m: Stamp, size: P2) -> Beam {
+    let under = if m.base == NONE { m.outer } else { w.things[m.base.to_u64()].when_marked(m) }
+    let f = under.holds(m.own)
+    let margin = max(0.002, min(0.1, m.depth * 0.1))
+    let half = size.scale(0.5)
+    if m.around {
+        let radius = m.radius
+        if radius == 0.0 {
+            for i in m.on {
+                let mesh = w.made[w.shape[i.to_u64()]].mesh
+                let p = f.within(w.things[i.to_u64()].when_marked(m))
+                let most = 0.0
+                for k in 0..mesh.corners() {
+                    let at = p.out(mesh.corner(k))
+                    most = max(most, length2(at.x, at.z))
+                    if abs(at.y) <= half.y { radius = max(radius, length2(at.x, at.z)) }
+                }
+                // A plain column has no corners between its ends.
+                if radius == 0.0 { radius = most }
+            }
+        }
+        radius = max(0.001, radius)
+        let a = m.slide / radius
+        let x = f.x.scale(cos(a)).sub(f.z.scale(sin(a)))
+        let z = f.z.scale(cos(a)).add(f.x.scale(sin(a)))
+        return Beam { place: Place { x, y: f.y, z, at: f.at }, half: p2(min(half.x, PI * radius), half.y), depth: m.depth + margin, margin, radius }
+    }
+    if m.side {
+        let low = v3(1e30, 1e30, 1e30)
+        let high = v3(-1e30, -1e30, -1e30)
+        let here = Place { at: V3 {}, ..f }
+        for i in m.on {
+            let mesh = w.made[w.shape[i.to_u64()]].mesh
+            let p = here.within(w.things[i.to_u64()].when_marked(m))
+            for k in 0..mesh.corners() {
+                let at = p.out(mesh.corner(k))
+                low = v3(min(low.x, at.x), min(low.y, at.y), min(low.z, at.z))
+                high = v3(max(high.x, at.x), max(high.y, at.y), max(high.z, at.z))
+            }
+        }
+        let at = v3((low.x + high.x) * 0.5 + m.own.at.x, (low.y + high.y) * 0.5 + m.own.at.y, high.z)
+        // A wide foot or a cornice sticks out in front of the part the mark is on, so it starts at the surface itself.
+        let top = -1e30
+        for i in m.on {
+            if m.physical() { break }
+            let mesh = w.made[w.shape[i.to_u64()]].mesh
+            let p = here.within(w.things[i.to_u64()].when_marked(m))
+            for t in 0..mesh.triangles() {
+                let a = p.out(mesh.corner(mesh.idx[t * 3].to_u64())).sub(at)
+                let b = p.out(mesh.corner(mesh.idx[t * 3 + 1].to_u64())).sub(at)
+                let c = p.out(mesh.corner(mesh.idx[t * 3 + 2].to_u64())).sub(at)
+                let n = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+                if n <= 0.0 { continue }
+                let e = (b.x * c.y - b.y * c.x) / n
+                let g = (c.x * a.y - c.y * a.x) / n
+                if e < 0.0 || g < 0.0 || e + g > 1.0 { continue }
+                top = max(top, a.z * e + b.z * g + c.z * (1.0 - e - g))
+            }
+        }
+        if top > -1e29 { at.z += top }
+        f.at = here.out(at)
+    }
+    Beam { place: f, half, depth: m.depth + margin, margin }
+}
+
+// ---------- for the card ----------
+// The same numbers as in shaders/scene.hlsl.
+const MARK_KIND: u32 = 7
+const MARK_AROUND: u32 = 8
+const MARK_FOLLOWS: u32 = 16
+const MARK_FRESH: u32 = 32
+const MARK_BLOCKED: u32 = 64
+const MARK_WORN: u32 = 128
+const MARK_CUTOUT: u32 = 256
+
+/// Where a mark's images are on the sheet, and the layer of the light desk it glows in.
+@derive(Copy)
+struct Plates { kind: u32 = 0, shape: [f64; 3] = [0.0; 3], image: [f64; 3] = [0.0; 3], response: [f64; 3] = [0.0; 3], size: P2 = P2 { x: 1.0, y: 1.0 }, cutout: bool = false, layer: u32 = 0 }
+
+/// The block the shaders read: which marks touch each object, then the marks themselves with everything they need.
+fn World.marks(w: World, stamps: Vec<Stamp>, landed: Vec<Landing>, plates: Vec<Plates>) -> Vec<u32> {
+    let objects = w.things.len()
+    let pairs = 0u64
+    for l in landed { pairs += l.on.len() }
+    let to = Vec.filled(objects * 2 + pairs * 16, 0u32)
+    if pairs == 0 { return to }
+    let starts: Vec<u32> = []
+    for n in 0..stamps.len() {
+        let m = stamps[n]
+        let l = landed[n]
+        let b = l.beam
+        let g = plates[n]
+        let rule_at = to.len().to_u32() * 4
+        let steps = 0u32
+        if m.amount is .Some(rule) {
+            steps = (rule.code.len() / 2).to_u32()
+            to.append_copy(rule.code)
+        }
+        let plane_at = to.len().to_u32() * 4
+        to.append_copy(l.plane)
+        let grid_at = to.len().to_u32() * 4
+        to.append_copy(l.grid)
+        while to.len() % 4 != 0 { to.push(0) }
+        starts.push(to.len().to_u32() * 4)
+        let worn = l.plane.len() > 0
+        let flags = g.kind | (if m.around { MARK_AROUND } else { 0 }) | (if m.follow { MARK_FOLLOWS } else { 0 }) | (if m.fresh { MARK_FRESH } else { 0 }) |
+            (if l.blocked { MARK_BLOCKED } else { 0 }) | (if worn { MARK_WORN } else { 0 }) | (if g.cutout { MARK_CUTOUT } else { 0 })
+        let gone = cos(radians(m.angle))
+        push_all(mut to, [b.half.x, b.half.y, b.depth, b.margin])
+        to.push(flags)
+        to.push(m.sets)
+        push_all(mut to, [gone, min(1.0, gone + 0.21)])
+        push_point(mut to, m.paint.color)
+        push_float(mut to, m.paint.rough)
+        push_point(mut to, m.paint.glow)
+        push_float(mut to, m.paint.metal)
+        push_all(mut to, [m.paint.wet, m.soft, m.carve])
+        to.push(g.layer)
+        push_all(mut to, g.shape)
+        push_float(mut to, b.radius)
+        push_all(mut to, g.image)
+        push_float(mut to, g.size.x)
+        push_all(mut to, g.response)
+        push_float(mut to, g.size.y)
+        for v in [rule_at, steps, plane_at, l.wide.to_u32() | l.tall.to_u32() << 16, grid_at, l.cells[0].to_u32() | l.cells[1].to_u32() << 10 | l.cells[2].to_u32() << 20] { to.push(v) }
+        push_all(mut to, [l.reach, m.paint.strength])
+    }
+    let at = objects * 2
+    for i in 0..objects {
+        to[i * 2] = at.to_u32() * 4
+        for n in 0..stamps.len() {
+            if !landed[n].on.contains(i.to_u32()) { continue }
+            let p = landed[n].beam.place.within(w.things[i].when_marked(stamps[n]))
+            let k = 0u64
+            for v in [p.x.x, p.y.x, p.z.x, p.at.x, p.x.y, p.y.y, p.z.y, p.at.y, p.x.z, p.y.z, p.z.z, p.at.z] {
+                to[at + k] = v.to_f32().to_bits()
+                k += 1
+            }
+            to[at + 12] = starts[n]
+            to[at + 13] = w.slack(i).to_f32().to_bits()
+            to[at + 14] = n.to_u32() + 1
+            to[i * 2 + 1] += 1
+            at += 16
+        }
+    }
+    to
+}

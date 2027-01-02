@@ -43,7 +43,6 @@ struct Material {
     // These four and `image` are places in the scene's list of textures.
     crust: u32 = 4294967295
     normals: u32 = 4294967295
-    /// A stamp on the front.
     decal: u32 = 4294967295
     detail: u32 = 4294967295
     detail_metres: f64 = 1.0
@@ -67,6 +66,9 @@ struct Thing {
     material: u32
     form: Form
     place: Place
+    // Earlier projections use the pose before each move, including for the shadow left on another object.
+    moves: Vec<(u64, Place)> = []
+    added: u64 = 0
     /// Its slider on the light desk, if it glows.
     light: str = ""
     /// How strongly its material glows.
@@ -118,6 +120,8 @@ fn Place.turned(p: Place, v: V3) -> V3 { p.x.scale(v.x).add(p.y.scale(v.y)).add(
 fn Place.out(p: Place, v: V3) -> V3 { p.turned(v).add(p.at) }
 /// A direction in the world as the object sees it.
 fn Place.back(p: Place, v: V3) -> V3 { v3(p.x.dot(v), p.y.dot(v), p.z.dot(v)) }
+/// The other way around: a place in the world as this one sees it.
+fn Place.within(p: Place, w: Place) -> Place { Place { x: p.back(w.x), y: p.back(w.y), z: p.back(w.z), at: p.back(w.at.sub(p.at)) } }
 /// A place inside this one, as the world sees it.
 fn Place.holds(p: Place, inner: Place) -> Place { Place { x: p.turned(inner.x), y: p.turned(inner.y), z: p.turned(inner.z), at: p.out(inner.at) } }
 
@@ -187,6 +191,60 @@ fn Sky.numbers(s: Sky, bits: u32, image: [f64; 3]) -> [f64; 32] {
 
 struct Paint { name: str, index: u32 }
 
+// ---------- marks ----------
+/// What a mark looks like from where it comes from.
+enum Stencil { Whole, Round, Drawn { trace: Box<Trace> }, Pictured { texture: u32 } }
+
+// What a mark changes about the surface it lands on. Everything else stays as it was.
+const SETS_COLOR: u32 = 1
+const SETS_ROUGH: u32 = 2
+const SETS_METAL: u32 = 4
+const SETS_WET: u32 = 8
+const SETS_GLOW: u32 = 16
+const SETS_IMAGE: u32 = 32
+
+/// Paint, dirt, water, light or a groove on whatever lies inside a box. src/stamp.blood finds out what that is.
+struct Stamp {
+    id: str
+    mark: Mark
+    projected: u64 = 0
+    /// The things it was asked to land on. Without `picky` it lands on everything in its way.
+    on: Vec<u32>
+    picky: bool
+    except: Vec<u32>
+    /// The thing it's measured from, or NONE when `outer` is the place it's measured from.
+    base: u32
+    outer: Place
+    /// Right, up and towards where it comes from, and its middle.
+    own: Place
+    /// Its spot counts from the middle of the side it comes from.
+    side: bool = false
+    /// How far around the axis it starts.
+    slide: f64 = 0.0
+    /// 0 leaves it to the shape.
+    width: f64
+    height: f64
+    depth: f64
+    stencil: Stencil
+    paint: Material = Material {}
+    sets: u32 = 0
+    light: str = ""
+    amount: Option<Rule> = .None
+    /// Degrees from facing it at which it's gone.
+    angle: f64 = 60.0
+    soft: f64 = 0.0
+    carve: f64 = 0.0
+    cut: f64 = 0.0
+    punch: bool = false
+    shown: bool = true
+    around: bool = false
+    /// 0 takes it from the shape it goes around.
+    radius: f64 = 0.0
+    follow: bool = false
+    through: bool = false
+    fresh: bool = false
+}
+
 /// A whole scene.
 struct Stage {
     paints: Vec<Paint> = []
@@ -195,5 +253,6 @@ struct Stage {
     textures: Vec<Texture> = []
     spots: Vec<Spot> = []
     links: Vec<Link> = []
+    stamps: Vec<Stamp> = []
     sky: Sky = Sky {}
 }

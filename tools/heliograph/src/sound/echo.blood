@@ -1,0 +1,179 @@
+namespace heliograph.sound
+
+struct Take { l: Vec<f64>, r: Vec<f64> }
+fn take(seconds: f64) -> Take { Take { l: silence(seconds), r: silence(seconds) } }
+fn Take.peak(t: Take) -> f64 {
+    let p = 0.0
+    for i in 0..t.l.len() { p = max(p, max(abs(t.l[i]), abs(t.r[i]))) }
+    p
+}
+fn Take.rms(t: Take) -> f64 {
+    let sum = 0.0
+    for i in 0..t.l.len() { sum += t.l[i] * t.l[i] + t.r[i] * t.r[i] }
+    sqrt(sum / (2.0 * t.l.len().to_f64()))
+}
+fn Take.scale(mut t: Take, gain: f64) { scale(mut t.l, gain); scale(mut t.r, gain) }
+fn Take.press(mut t: Take, drive: f64) {
+    let p = t.peak()
+    if p <= 0.0 { return }
+    for i in 0..t.l.len() {
+        t.l[i] = std.f64.tanh(t.l[i] / p * drive)
+        t.r[i] = std.f64.tanh(t.r[i] / p * drive)
+    }
+}
+fn Take.peak_at(mut t: Take, db: f64) { let p = t.peak(); if p > 0.0 { t.scale(decibels(db) / p) } }
+fn Take.average_at(mut t: Take, db: f64) { t.average_at_rms(decibels(db)) }
+fn Take.average_at_rms(mut t: Take, target: f64) {
+    let rms = t.rms()
+    if rms > 0.0 { t.scale(min(target / rms, decibels(-1.0) / t.peak())) }
+}
+fn Take.fade_out(mut t: Take, seconds: f64) {
+    let n = t.l.len()
+    let k = samples(seconds)
+    for i in 0..k {
+        let g = 0.5 - 0.5 * cos(PI * i.to_f64() / k.to_f64())
+        t.l[n - 1 - i] = t.l[n - 1 - i] * g
+        t.r[n - 1 - i] = t.r[n - 1 - i] * g
+    }
+}
+/// Moves everything after `seconds` back to the start, so the echo of the end is already there when the sound comes round.
+fn Take.fold(mut t: Take, seconds: f64) {
+    let n = samples(seconds)
+    for i in n..t.l.len() {
+        t.l[i % n] = t.l[i % n] + t.l[i]
+        t.r[i % n] = t.r[i % n] + t.r[i]
+    }
+    t.l = t.l.slice(0, n)
+    t.r = t.r.slice(0, n)
+}
+
+/// A box-shaped space. `low`, `mid` and `high` are how many seconds its echo takes to fade by 60 dB at those pitches. `early`
+/// is how strongly the walls answer, `late` how much of the long echo there is next to a sound one metre away.
+@derive(Copy)
+struct Room { wide: f64, deep: f64, tall: f64, low: f64, mid: f64, high: f64, early: f64, late: f64, seed: u64 }
+
+struct Stage { room: Room, dry: Take, send: Vec<f64> }
+fn stage(room: Room, seconds: f64) -> Stage { Stage { room, dry: take(seconds), send: silence(seconds) } }
+
+/// Places a sound `side` metres to the right of the listener and `ahead` metres in front.
+fn Stage.place(mut s: Stage, sound: [f64], at: f64, gain: f64, side: f64, ahead: f64) {
+    let r = s.room
+    let walls = [-1i32, 0, 1]
+    for nx in walls {
+        for ny in walls {
+            for nz in walls {
+                let bounces = abs(nx.to_f64()) + abs(ny.to_f64()) + abs(nz.to_f64())
+                if bounces > 2.0 { continue }
+                // The listener stands a little off centre. Dead centre, left and right walls answer at the same moment and
+                // the echo sounds hollow.
+                let x = if nx == 0 { side } else { nx.to_f64() * r.wide * (if nx > 0 { 0.94 } else { 1.06 }) - side }
+                let y = if ny == 0 { ahead } else { ny.to_f64() * r.deep * (if ny > 0 { 0.9 } else { 1.1 }) - ahead }
+                let z = if nz == 0 { -0.5 } else if nz > 0 { 2.0 * (r.tall - 1.6) + 0.5 } else { -2.7 }
+                let far = max(0.7, sqrt(x * x + y * y + z * z))
+                let level = gain / far * (if bounces == 0.0 { 1.0 } else { pow(r.early, bounces) })
+                let turn = (1.0 + x / far * 0.85) * PI / 4.0
+                let wait = at + far / 343.0
+                if bounces == 0.0 {
+                    mix(mut s.dry.l, sound, wait, level * cos(turn))
+                    mix(mut s.dry.r, sound, wait, level * sin(turn))
+                } else {
+                    let dull = sound.to_vec()
+                    keep_low(mut dull, 9000.0 / (1.0 + bounces + far * 0.04))
+                    mix(mut s.dry.l, dull, wait, level * cos(turn))
+                    mix(mut s.dry.r, dull, wait, level * sin(turn))
+                }
+            }
+        }
+    }
+    mix(mut s.send, sound, at + 0.006 + r.deep / 686.0, gain)
+}
+fn Stage.finish(mut s: Stage) -> Take {
+    let wet = s.room.linger(s.send)
+    // The same echo on one click tells how loud this room is, so `late` means the same thing in every room.
+    let click: Vec<f64> = Vec.filled(samples(s.room.low), 0.0)
+    click[0] = 1.0
+    let heard = s.room.linger(click)
+    let energy = 0.0
+    for i in 0..heard.l.len() { energy += heard.l[i] * heard.l[i] + heard.r[i] * heard.r[i] }
+    wet.scale(s.room.late / sqrt(energy))
+    mix(mut wet.l, s.dry.l, 0.0, 1.0)
+    mix(mut wet.r, s.dry.r, 0.0, 1.0)
+    wet
+}
+
+/// The long echo: sixteen delays that feed each other and lose a little of each pitch every time round.
+fn Room.linger(r: Room, sound: [f64]) -> Take {
+    let n = sound.len()
+    let out = Take { l: Vec.filled(n, 0.0), r: Vec.filled(n, 0.0) }
+    let d = dice(r.seed)
+    // The average distance between two walls sets how soon echoes come back.
+    let hop = 4.0 * r.wide * r.deep * r.tall / (2.0 * (r.wide * r.deep + r.deep * r.tall + r.wide * r.tall)) / 343.0
+    let base = max(0.021, min(0.075, hop * 1.3))
+    let line: Vec<Vec<f64>> = []
+    let size = [0.0f64; 16]
+    let gain = [[0.0f64; 16]; 3]
+    let low = [0.0f64; 16]
+    let high = [0.0f64; 16]
+    let sway = [0.0f64; 16]
+    for k in 0..16 {
+        let t = base * pow(2.6, k.to_f64() / 15.0) * d.between(0.97, 1.03)
+        size[k] = floor(t * SR)
+        gain[0][k] = pow(10.0, -3.0 * t / r.low)
+        gain[1][k] = pow(10.0, -3.0 * t / r.mid)
+        gain[2][k] = pow(10.0, -3.0 * t / r.high)
+        sway[k] = d.between(0.15, 0.7)
+        line.push(Vec.filled(size[k].to_u64() + 32, 0.0))
+    }
+    // Four short loops smear each sound before it enters, or the first echoes come back as separate clicks.
+    let smear: Vec<Vec<f64>> = []
+    for ms in [4.77f64, 3.6, 12.73, 9.31] { smear.push(Vec.filled(samples(ms * 0.001), 0.0)) }
+    let split_low = 1.0 - exp(-TURN * 280.0 / SR)
+    let split_high = 1.0 - exp(-TURN * 3600.0 / SR)
+    let v = [0.0f64; 16]
+    for i in 0..n {
+        let x = sound[i]
+        for k in 0..4 {
+            let m = smear[k].len()
+            let old = smear[k][i % m]
+            let y = old - 0.62 * x
+            smear[k][i % m] = x + 0.62 * y
+            x = y
+        }
+        for k in 0..16 {
+            let long = line[k].len()
+            // Each delay drifts by a few samples. Left still, sixteen delays ring like a pipe.
+            let back = size[k] + 8.0 + 7.0 * sin(TURN * (sway[k] * i.to_f64() / SR + k.to_f64() * 0.37))
+            let at = (i + long).to_f64() - back
+            let whole = floor(at)
+            let u = at - whole
+            let p = whole.to_u64()
+            let y = line[k][p % long] * (1.0 - u) + line[k][(p + 1) % long] * u
+            low[k] += split_low * (y - low[k])
+            high[k] += split_high * (y - high[k])
+            v[k] = gain[0][k] * low[k] + gain[1][k] * (high[k] - low[k]) + gain[2][k] * (y - high[k])
+        }
+        let a = 0.0
+        let b = 0.0
+        for k in 0..8 {
+            let flip = if k % 4 < 2 { 1.0 } else { -1.0 }
+            a += v[k * 2] * flip
+            b += v[k * 2 + 1] * flip
+        }
+        out.l[i] = a
+        out.r[i] = b
+        for half in [1u64, 2u64, 4u64, 8u64] {
+            for k in 0..16 {
+                if k & half != 0 { continue }
+                let p = v[k]
+                let q = v[k + half]
+                v[k] = (p + q) * 0.70710678
+                v[k + half] = (p - q) * 0.70710678
+            }
+        }
+        for k in 0..16 {
+            let long = line[k].len()
+            line[k][i % long] = v[k] + (if k % 2 == 0 { x } else { -x })
+        }
+    }
+    out
+}

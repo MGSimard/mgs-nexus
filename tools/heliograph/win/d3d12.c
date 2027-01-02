@@ -15,8 +15,9 @@ typedef struct {
     UINT old, greys;
     float split;
     UINT pitch, layers, overlay_only;
+    float mark_right[4], mark_up[4], mark_out[4], mark_at[4];
 } Frame;
-_Static_assert(sizeof(Frame) == 416, "Frame layout");
+_Static_assert(sizeof(Frame) == 480, "Frame layout");
 
 /**
  * Light adds up in `light`. The denoiser goes back and forth between the two in `work` and ends in the first. `mixed` has the
@@ -230,8 +231,9 @@ HRESULT gpu_open(HWND window, const Scene *scene, const wchar_t *shaders) {
     TRY(ID3D12Resource_Map(constants, 0, &none, (void **)&constant_bytes));
     TRY(gpu_buffer(256 * 16, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ, D3D12_RESOURCE_FLAG_NONE, &palette));
     TRY(ID3D12Resource_Map(palette, 0, &none, (void **)&colours));
-    TRY(make_buffer(16, &found));
-    TRY(gpu_buffer(16, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_FLAG_NONE, &answer));
+    _Static_assert(sizeof(Pick) == 32, "seen in live.hlsl writes four pairs");
+    TRY(make_buffer(sizeof(Pick), &found));
+    TRY(gpu_buffer(sizeof(Pick), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_FLAG_NONE, &answer));
     TRY(root_signature());
     TRY(make_still(window ? STILL_COUNT : 1));
     // A card that has never run Heliograph takes seconds over both of these, so they overlap.
@@ -339,6 +341,17 @@ static void frame_for(UINT target, const Shot *shot, Frame *f) {
         .chosen = target == STILL ? 0 : chosen + 1, .old = coloured && s->old && s->mode == MODE_CLASSIC
     };
     memcpy(f->sky, lab_sky(scene, s->switches), sizeof(f->sky));
+    if (target != STILL && is_mark(chosen) && (chosen & ~MARK_BIT) < h->marks) {
+        const LabMark *m = &scene->marks[chosen & ~MARK_BIT];
+        memcpy(f->mark_right, m->right, sizeof(m->right));
+        memcpy(f->mark_up, m->up, sizeof(m->up));
+        memcpy(f->mark_out, m->out, sizeof(m->out));
+        memcpy(f->mark_at, m->at, sizeof(m->at));
+        f->mark_right[3] = .5f * m->size[0];
+        f->mark_up[3] = .5f * m->size[1];
+        f->mark_out[3] = m->depth;
+        f->mark_at[3] = m->radius;
+    }
     f->sky[23] += s->rotation / 360;
     if (s->mode == MODE_FULLBRIGHT) f->sky[15] = 1;   // the exposure
     memcpy(f->gain, shot->gain, sizeof(f->gain));
@@ -509,10 +522,11 @@ static HRESULT fly(const Frame *f, UINT index) {
     ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
     ID3D12GraphicsCommandList4_SetPipelineState(gpu.list, gpu.pipelines.flight);
     const Thing *things = (const Thing *)(gpu.scene->data + gpu.scene->offsets[THINGS]);
+    const UINT *marks = (const UINT *)(gpu.scene->data + gpu.scene->offsets[MARKS]);
     for (UINT i = 0; i < gpu.scene->header->objects; ++i) {
         if (!in_view(&gpu.scene->names[i], f)) continue;
         const MeshRange *r = &gpu.scene->ranges[i];
-        bool full = things[i].paper != 0;
+        bool full = things[i].paper != 0 || marks[i*2+1] != 0;
         UINT args[] = {full ? r->first : r->block, i, gpu.nearby[i]};
         ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 3, args, 0);
         ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, full ? r->count : r->block_count, 1, 0, 0);
@@ -596,8 +610,9 @@ bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
         HRESULT hr = flight ? fly(&f, index) : draw_things(&f, shot, into);
         if (FAILED(hr)) draw_error = hr;
     }
-    if (!flat || over) {
-        D3D12_RECT area = {0, 0, flat ? min((LONG)width, (LONG)(split * width) + 2) : (LONG)f.shown[0], (LONG)f.shown[1]};
+    bool volume = f.mark_out[3] > 0;
+    if (!flat || over || volume) {
+        D3D12_RECT area = {0, 0, flat && !volume ? min((LONG)width, (LONG)(split * width) + 2) : (LONG)f.shown[0], (LONG)f.shown[1]};
         ID3D12GraphicsCommandList4_OMSetRenderTargets(gpu.list, 1, file ? &still_view : &back_view[index], FALSE, NULL);
         drawing(gpu.pipelines.film, &f, &area);
         ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 3, ((UINT[3]){0, samples}), 0);
@@ -605,7 +620,12 @@ bool gpu_show(UINT target, const Shot *shot, UINT samples, UINT slot) {
         ID3D12GraphicsCommandList4_SetGraphicsRootUnorderedAccessView(gpu.list, ROOT_INTO, address(flat ? found : p->halo[0]));
         ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_PALETTE, address(palette));
         ID3D12GraphicsCommandList4_SetGraphicsRootShaderResourceView(gpu.list, ROOT_PINNED, address(over ? pinned : palette));
-        ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
+        if (!flat || over) ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, 3, 1, 0, 0);
+        if (volume) {
+            UINT spans = f.mark_at[3] > 0 ? 48 : 1;
+            ID3D12GraphicsCommandList4_SetGraphicsRoot32BitConstants(gpu.list, ROOT_PASS, 3, ((UINT[3]){0, 0, spans}), 0);
+            ID3D12GraphicsCommandList4_DrawInstanced(gpu.list, (4 * spans + 8) * 6, 1, 0, 0);
+        }
     }
     if (file) {
         copy_out(still, readback[slot], footprint);
@@ -642,7 +662,7 @@ static void count_colours(void) {
     coloured = true;
 }
 
-HRESULT gpu_pick(const Shot *shot, float x, float y, UINT *object) {
+HRESULT gpu_pick(const Shot *shot, float x, float y, Pick *hit) {
     const Picture *p = &pictures[FULL];
     Frame f;
     frame_for(FULL, shot, &f);
@@ -655,9 +675,9 @@ HRESULT gpu_pick(const Shot *shot, float x, float y, UINT *object) {
     gpu_transition(found, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);
     ID3D12GraphicsCommandList4_CopyResource(gpu.list, answer, found);
     TRY(gpu_submit(NULL));
-    const UINT *seen;
+    const Pick *seen;
     TRY(ID3D12Resource_Map(answer, 0, NULL, (void **)&seen));
-    *object = *seen;
+    *hit = *seen;
     D3D12_RANGE none = {0};
     ID3D12Resource_Unmap(answer, 0, &none);
     return S_OK;
